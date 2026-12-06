@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { createCustomer, EAT_MS, PATIENCE_MS, payment, SERVE_XP, type Customer } from './customers';
 import type { Chair } from './items';
+import { besideTile } from './occupancy';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
-import { firstWorker, itemOfKind, runUntil, stockBrainBites, ticksFor } from './testUtils';
+import { firstWorker, itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor } from './testUtils';
 
 const NO_ARRIVALS = 1e12;
 
@@ -58,7 +59,7 @@ describe('serving', () => {
     expect(worker(state).task).toEqual({ kind: 'serve', customerId: zombie.id });
 
     runUntil(state, () => worker(state).carrying !== null);
-    expect(worker(state).carrying).toEqual({ recipeId: 'brainBites', servings: 1 });
+    expect(worker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBites' });
     expect(itemOfKind(state, 'counter').dish?.servings).toBe(7);
 
     runUntil(state, () => zombie.stage === 'eating');
@@ -85,14 +86,38 @@ describe('serving', () => {
     expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
   });
 
-  it('a worker clears the dirty plates, and the table takes zombies again', () => {
+  it('a worker takes the dirty plates off the table and carries them to the sink', () => {
     const state = restaurant(8);
     const table = itemOfKind(state, 'table');
-    table.dirtyPlates = 1;
+    table.dirtyPlates = 2;
     tick(state);
     expect(worker(state).task).toEqual({ kind: 'clear', tableId: table.id });
+
     runUntil(state, () => table.dirtyPlates === 0);
+    expect(worker(state).carrying).toEqual({ kind: 'plates', count: 2 });
+
+    runUntil(state, () => worker(state).task === null);
+    expect(worker(state).carrying).toBeNull();
+    expect(besideTile(itemOfKind(state, 'sink').tile)(worker(state).pos)).toBe(true);
+  });
+
+  it('a table is free for zombies as soon as its plates are picked up', () => {
+    const state = oneSeat(restaurant(8));
+    const table = itemOfKind(state, 'table');
+    table.dirtyPlates = 1;
+    runUntil(state, () => worker(state).carrying?.kind === 'plates');
+    state.nextArrivalMs = 0;
+    tick(state);
+    expect(state.customers).toHaveLength(1);
+  });
+
+  it('with no sink, dirty plates stay on the table', () => {
+    const state = restaurant(8);
+    state.items = state.items.filter((i) => i.kind !== 'sink');
+    itemOfKind(state, 'table').dirtyPlates = 1;
+    runTicks(state, ticksFor(10_000));
     expect(worker(state).task).toBeNull();
+    expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
   });
 
   it('a zombie does not give up while its food is being carried to it', () => {

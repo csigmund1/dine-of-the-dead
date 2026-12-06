@@ -162,6 +162,7 @@ const ITEM_BLOCKS: Record<ItemKind, { width: number; height: number; colors: Blo
   counter: { width: 28, height: 10, colors: { top: '#b08a5a', left: '#6d5234', right: '#4f3a24' } },
   table: { width: 24, height: 8, colors: { top: '#6b4a7a', left: '#45304f', right: '#33233b' } },
   chair: { width: 12, height: 6, colors: { top: '#8a6a3f', left: '#5a4428', right: '#43321d' } },
+  sink: { width: 24, height: 12, colors: { top: '#7a9ab0', left: '#4a5a68', right: '#36424c' } },
 };
 
 interface BlockColors {

@@ -21,7 +21,7 @@ describe('save data', () => {
     stockBrainBites(state, 8);
     itemOfKind(state, 'table').dirtyPlates = 2;
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
-    state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };
+    state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
     state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));

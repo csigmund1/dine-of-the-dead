@@ -4,7 +4,7 @@ import { isClaimed, isTileFree, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
-export type ItemKind = 'stove' | 'counter' | 'table' | 'chair';
+export type ItemKind = 'stove' | 'counter' | 'table' | 'chair' | 'sink';
 
 interface ItemBase {
   id: number;
@@ -33,8 +33,13 @@ export interface Chair extends ItemBase {
   kind: 'chair';
 }
 
+/** Where workers take dirty plates. */
+export interface Sink extends ItemBase {
+  kind: 'sink';
+}
+
 /** Something placed on the floor. Every item takes exactly one tile and keeps its own state. */
-export type PlacedItem = Stove | Counter | Table | Chair;
+export type PlacedItem = Stove | Counter | Table | Chair | Sink;
 export type ItemOf<K extends ItemKind> = Extract<PlacedItem, { kind: K }>;
 
 /** Narrows an item to one kind: `state.items.filter(ofKind('stove'))`. */
@@ -49,11 +54,13 @@ const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile'> 
   counter: {},
   table: { dirtyPlates: 0 },
   chair: {},
+  sink: {},
 };
 
 export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'stove', tile: { col: 1, row: 0 } },
   { kind: 'counter', tile: { col: 3, row: 0 } },
+  { kind: 'sink', tile: { col: 5, row: 0 } },
   { kind: 'table', tile: { col: 1, row: 3 } },
   { kind: 'chair', tile: { col: 1, row: 4 } },
   { kind: 'table', tile: { col: 4, row: 3 } },

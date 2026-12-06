@@ -71,7 +71,7 @@ describe('counters', () => {
     const counter = counterOf(createInitialState());
     stockCounter(counter, { recipeId: 'brainBites', servings: 1 });
     expect(counterAccepts(counter, 'fingerFries')).toBe(false);
-    expect(takeServing(counter)).toEqual({ recipeId: 'brainBites', servings: 1 });
+    expect(takeServing(counter)).toBe('brainBites');
     expect(counter.dish).toBeUndefined();
     expect(counterAccepts(counter, 'fingerFries')).toBe(true);
     expect(takeServing(counter)).toBeNull();

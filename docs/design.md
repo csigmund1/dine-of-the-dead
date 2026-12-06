@@ -23,7 +23,8 @@ All numbers in this document are starting points for tuning, not final values.
 4. **Serve.** A worker takes a serving from the counter to the zombie.
 5. **Pay.** The zombie eats and pays the base price plus a tip. The longer it
    waited, the smaller the tip.
-6. **Clear.** A worker clears the dirty plate, and the table is free again.
+6. **Clear.** A worker takes the dirty plates off the table, and the table is
+   free again. The worker carries them to a sink.
 7. **Grow.** XP from cooking and serving raises the restaurant's level. Levels
    unlock recipes, equipment, expansions and hiring slots, and grant brains.
 
@@ -36,7 +37,7 @@ All numbers in this document are starting points for tuning, not final values.
   urgent job, in this order:
   1. Take food to a seated zombie that is waiting for it.
   2. Carry a finished pot from a stove to a counter.
-  3. Clear a dirty table.
+  3. Carry dirty plates from a table to the sink.
   4. Start a dish the player has queued on a stove. That worker then stays at
      the stove until the dish is done.
 - Ties go to the closest job.
@@ -82,7 +83,7 @@ Starting recipe table (tunable):
 ## Restaurant and expansion
 
 - An isometric grid of floor tiles. It starts at 6×6.
-- Starting layout: 1 stove, 1 counter, 2 tables (each with a chair), 1 worker,
+- Starting layout: 1 stove, 1 counter, 1 sink, 2 tables (each with a chair), 1 worker,
   and the door.
 - Expansion adds one row and one column (6×6 → 7×7 → …). Each step costs more
   and needs a minimum level. Expansion never moves placed items.

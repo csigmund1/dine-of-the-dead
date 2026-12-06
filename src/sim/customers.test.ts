@@ -5,7 +5,7 @@ import { DOOR_TILE, sameTile } from './grid';
 import { moveItem, placeItem } from './items';
 import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { runUntil, stockBrainBites, ticksFor } from './testUtils';
+import { oneSeat, runUntil, stockBrainBites, ticksFor } from './testUtils';
 
 /**
  * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
@@ -15,13 +15,6 @@ function stocked(servings = 8, seed = 1): GameState {
   const state = createInitialState(seed);
   state.workers = [];
   stockBrainBites(state, servings);
-  return state;
-}
-
-/** Keeps only the first table and its chair. */
-function oneSeat(state: GameState): GameState {
-  const [, , , , secondTable, secondChair] = state.items;
-  state.items = state.items.filter((i) => i !== secondTable && i !== secondChair);
   return state;
 }
 

@@ -1,11 +1,17 @@
 import type { Tile } from './grid';
 import { atTile, route } from './occupancy';
-import type { Dish } from './recipes';
+import type { Dish, RecipeId } from './recipes';
 import type { GameState } from './state';
 import { planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Walking speed in tiles per second of sim time. */
 export const WORKER_SPEED = 2;
+
+/** What a worker can carry: a whole pot, one serving for a zombie, or dirty plates. */
+export type Cargo =
+  | { kind: 'pot'; dish: Dish }
+  | { kind: 'serving'; recipeId: RecipeId }
+  | { kind: 'plates'; count: number };
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
 export type Task =
@@ -15,14 +21,13 @@ export type Task =
   | { kind: 'deliver'; stoveId: number; counterId: number | null }
   /** Carry one serving from a counter to a seated zombie. */
   | { kind: 'serve'; customerId: number }
-  /** Take the dirty plates off a table. */
+  /** Carry the dirty plates from a table to a sink. */
   | { kind: 'clear'; tableId: number };
 
 export interface Worker extends Walker {
   id: number;
   task: Task | null;
-  /** A pot (all its servings) on the way to a counter, or one serving on the way to a zombie. */
-  carrying: Dish | null;
+  carrying: Cargo | null;
 }
 
 export const STARTING_WORKER_TILE: Tile = { col: 2, row: 2 };

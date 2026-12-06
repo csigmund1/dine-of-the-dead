@@ -55,7 +55,10 @@ describe('cooking', () => {
     const state = cookOne();
     runUntil(state, () => firstWorker(state).carrying !== null);
     expect(stoveOf(state).job).toBeUndefined();
-    expect(firstWorker(state).carrying).toEqual({ recipeId: 'brainBites', servings: 8 });
+    expect(firstWorker(state).carrying).toEqual({
+      kind: 'pot',
+      dish: { recipeId: 'brainBites', servings: 8 },
+    });
 
     runUntil(state, () => counterOf(state).dish !== undefined);
     expect(counterOf(state).dish).toEqual({ recipeId: 'brainBites', servings: 8 });

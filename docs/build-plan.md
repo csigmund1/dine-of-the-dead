@@ -35,8 +35,9 @@ Notes for later steps (from the step 7 review):
   `stoveId`, `canTakeOrder`). Before adding the oven, generalise to "stations"
   that share a cooking job. New item kinds add their starting state to
   `ITEM_DEFAULTS` in `src/sim/items.ts`.
-- What a worker carries is a `Dish`; the overlay picks pot vs bowl from the
-  worker's task. If more carried things appear, give the carried thing a kind.
+- Step 10 (more sinks): `findSink` in `src/sim/jobs.ts` takes the first sink. Pick
+  the nearest and keep it on the clear task (as deliver keeps `counterId`), with
+  one dropoff finder shared by offering the job and walking to it.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

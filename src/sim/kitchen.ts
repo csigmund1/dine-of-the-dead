@@ -95,13 +95,13 @@ export function stockCounter(counter: Counter, dish: Dish): void {
   };
 }
 
-/** Takes one serving off a counter (clearing it when the last one goes) and returns it. */
-export function takeServing(counter: Counter): Dish | null {
+/** Takes one serving off a counter (clearing it when the last one goes); returns its dish. */
+export function takeServing(counter: Counter): RecipeId | null {
   const dish = counter.dish;
   if (!dish) return null;
   dish.servings -= 1;
   if (dish.servings <= 0) delete counter.dish;
-  return { recipeId: dish.recipeId, servings: 1 };
+  return dish.recipeId;
 }
 
 /** A counter with food on it. */

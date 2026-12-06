@@ -16,7 +16,7 @@ import {
 test('starting furniture is drawn back-to-front', async ({ page }) => {
   const errors = await startGame(page);
   const list = await items(page);
-  expect(list.length).toBe(6);
+  expect(list.length).toBe(7);
 
   const depths = await Promise.all(list.map((i) => itemDepth(page, i.id)));
   list.forEach((item, idx) => {

@@ -108,14 +108,14 @@ describe('starting layout', () => {
   it('places every starting item', () => {
     const state = createInitialState();
     expect(state.items.map((i) => i.kind)).toEqual(STARTING_LAYOUT.map((i) => i.kind));
-    expect(state.items.map((i) => i.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(state.items.map((i) => i.id)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it('has 1 stove, 1 counter, 2 tables and 2 chairs', () => {
+  it('has 1 stove, 1 counter, 1 sink, 2 tables and 2 chairs', () => {
     const counts = createInitialState().items.reduce<Record<string, number>>((acc, i) => {
       acc[i.kind] = (acc[i.kind] ?? 0) + 1;
       return acc;
     }, {});
-    expect(counts).toEqual({ stove: 1, counter: 1, table: 2, chair: 2 });
+    expect(counts).toEqual({ stove: 1, counter: 1, sink: 1, table: 2, chair: 2 });
   });
 });

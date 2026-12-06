@@ -42,3 +42,11 @@ export const ticksFor = (ms: number): number => ms / TICK_MS;
 export function stockBrainBites(state: GameState, servings: number): void {
   stockCounter(counterOf(state), { recipeId: 'brainBites', servings });
 }
+
+/** Keeps only the first table and the first chair, so there is exactly one seat. */
+export function oneSeat(state: GameState): GameState {
+  const secondTable = state.items.filter(ofKind('table'))[1];
+  const secondChair = state.items.filter(ofKind('chair'))[1];
+  state.items = state.items.filter((i) => i !== secondTable && i !== secondChair);
+  return state;
+}

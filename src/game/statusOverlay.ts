@@ -4,7 +4,7 @@ import { ofKind, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
-import type { Worker } from '../sim/workers';
+import type { Cargo, Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
 import { itemTopY, TEX } from './placeholderArt';
 import { setTextureIfChanged, syncSprites } from './spriteSync';
@@ -17,6 +17,12 @@ const CARRY_HEIGHT = 5;
 const BAR = { width: 40, height: 7, gap: 10 };
 /** Gap (world px) between a counter's top and its servings label. */
 const LABEL_GAP = 8;
+const CARGO_TEXTURE: Record<Cargo['kind'], string> = {
+  pot: TEX.pot,
+  serving: TEX.bowl,
+  plates: TEX.dirtyPlate,
+};
+
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
@@ -80,14 +86,14 @@ export class StatusOverlay {
       },
     );
 
-    // In a worker's hands: a whole pot for a counter, or one bowl for a zombie.
+    // In a worker's hands: a whole pot, one bowl for a zombie, or dirty plates for the sink.
     syncSprites(
       this.carrySprites,
-      state.workers.filter((w): w is Worker & { carrying: object } => w.carrying !== null),
+      state.workers.filter((w): w is Worker & { carrying: Cargo } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
         const foot = walkerFoot(state, worker);
-        setTextureIfChanged(sprite, worker.task?.kind === 'serve' ? TEX.bowl : TEX.pot);
+        setTextureIfChanged(sprite, CARGO_TEXTURE[worker.carrying.kind]);
         sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT).setDepth(depthAt(foot) + 0.5);
       },
     );

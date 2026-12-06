@@ -6,7 +6,7 @@ import type { Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -86,7 +86,7 @@ function isWorker(value: unknown): value is Worker {
   return (
     isWalker(value) &&
     (value.task === null || isTask(value.task)) &&
-    (value.carrying === null || isDish(value.carrying))
+    (value.carrying === null || isCargo(value.carrying))
   );
 }
 
@@ -100,6 +100,20 @@ function isCustomer(value: unknown): value is Customer {
     isNonNegativeNumber(value.waitedMs) &&
     isNonNegativeNumber(value.eatingMs)
   );
+}
+
+function isCargo(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  switch (value.kind) {
+    case 'pot':
+      return isDish(value.dish);
+    case 'serving':
+      return isOneOf(RECIPE_IDS, value.recipeId);
+    case 'plates':
+      return isPositiveInteger(value.count);
+    default:
+      return false;
+  }
 }
 
 function isTask(value: unknown): boolean {
@@ -151,6 +165,7 @@ function isPlacedItem(value: unknown): value is PlacedItem {
     case 'table':
       return Number.isInteger(value.dirtyPlates) && (value.dirtyPlates as number) >= 0;
     case 'chair':
+    case 'sink':
       return true;
     default:
       return false;
