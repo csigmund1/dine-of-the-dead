@@ -18,6 +18,16 @@ describe('save data', () => {
     state.items[1]!.dish = { recipeId: 'brainBites', servings: 8 };
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
     state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };
+    state.customers.push({
+      id: 3,
+      pos: { col: 0, row: 4.5 },
+      path: [{ col: 0, row: 4 }],
+      facing: 'rowMinus',
+      stage: 'arriving',
+      chairId: 4,
+      order: 'brainBites',
+      waitedMs: 0,
+    });
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -82,6 +92,36 @@ describe('save data', () => {
         version: SAVE_VERSION,
         savedAtMs: 0,
         state: { ...createInitialState(), knownRecipes: ['toast'] },
+      }),
+    ],
+    [
+      'bad customer stage',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          customers: [
+            {
+              id: 1,
+              pos: { col: 0, row: 5 },
+              path: [],
+              facing: 'colPlus',
+              stage: 'dancing',
+              chairId: 4,
+              order: 'brainBites',
+              waitedMs: 0,
+            },
+          ],
+        },
+      }),
+    ],
+    [
+      'bad random state',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), rngState: -1 },
       }),
     ],
   ])('returns null for %s', (_label, raw) => {

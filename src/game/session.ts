@@ -8,10 +8,11 @@ export class Session {
   readonly clock: FixedStepClock;
   private readonly store: SaveStore;
 
-  constructor(store: SaveStore, timeScale = 1) {
+  /** `seed` starts a new game's random sequence (ignored when a save is loaded). */
+  constructor(store: SaveStore, timeScale = 1, seed = Date.now()) {
     this.store = store;
     this.clock = new FixedStepClock(timeScale);
-    this.state = deserialize(store.read())?.state ?? createInitialState();
+    this.state = deserialize(store.read())?.state ?? createInitialState(seed);
   }
 
   /** Called every frame with real elapsed milliseconds. */

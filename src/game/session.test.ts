@@ -18,11 +18,11 @@ function memoryStore(initial: string | null = null): SaveStore & { data: string 
 
 describe('Session', () => {
   it('starts a new game when there is no save', () => {
-    expect(new Session(memoryStore()).state).toEqual(createInitialState());
+    expect(new Session(memoryStore(), 1, 42).state).toEqual(createInitialState(42));
   });
 
   it('starts a new game when the save is corrupt', () => {
-    expect(new Session(memoryStore('garbage')).state).toEqual(createInitialState());
+    expect(new Session(memoryStore('garbage'), 1, 42).state).toEqual(createInitialState(42));
   });
 
   it('advances sim time from real time, scaled', () => {

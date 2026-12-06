@@ -1,6 +1,6 @@
 import type { Tile } from './grid';
 import type { StoveJob } from './kitchen';
-import { isTileFree, itemById } from './occupancy';
+import { isClaimed, isTileFree, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
@@ -35,10 +35,13 @@ export function placeItem(state: GameState, kind: ItemKind, tile: Tile): PlacedI
   return item;
 }
 
-/** Moves an existing item. Returns false (and changes nothing) if the move is not allowed. */
+/**
+ * Moves an existing item. Returns false (and changes nothing) if the move is not allowed, including
+ * when someone is sitting on it.
+ */
 export function moveItem(state: GameState, id: number, tile: Tile): boolean {
   const item = itemById(state, id);
-  if (!item || !isTileFree(state, tile, id)) return false;
+  if (!item || isClaimed(state, item.tile) || !isTileFree(state, tile, id)) return false;
   item.tile = { ...tile };
   return true;
 }

@@ -3,9 +3,10 @@ import { ITEM_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import type { Worker } from './workers';
+import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -49,7 +50,7 @@ function isSaveData(value: unknown): value is SaveData {
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
   return (
-    (['simTimeMs', 'coins', 'xp', 'brains'] as const).every((key) =>
+    (['simTimeMs', 'coins', 'xp', 'brains', 'nextArrivalMs'] as const).every((key) =>
       isNonNegativeNumber(value[key]),
     ) &&
     isPositiveInteger(value.floorSize) &&
@@ -59,20 +60,46 @@ function isGameState(value: unknown): value is GameState {
     Array.isArray(value.workers) &&
     value.workers.every(isWorker) &&
     Array.isArray(value.knownRecipes) &&
-    value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r))
+    value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r)) &&
+    Array.isArray(value.customers) &&
+    value.customers.every(isCustomer) &&
+    isPositiveInteger(value.nextCustomerId) &&
+    Number.isInteger(value.rngState) &&
+    (value.rngState as number) >= 0 &&
+    (value.rngState as number) <= 0xffffffff
+  );
+}
+
+/** Position, path and facing: the parts every walker shares. */
+function isWalker(value: Record<string, unknown>): boolean {
+  return (
+    isPositiveInteger(value.id) &&
+    isRecord(value.pos) &&
+    Number.isFinite(value.pos.col) &&
+    Number.isFinite(value.pos.row) &&
+    Array.isArray(value.path) &&
+    value.path.every(isTile) &&
+    isOneOf(DIRECTION_NAMES, value.facing)
   );
 }
 
 function isWorker(value: unknown): value is Worker {
-  if (!isRecord(value) || !isRecord(value.pos) || !Array.isArray(value.path)) return false;
+  if (!isRecord(value)) return false;
   return (
-    isPositiveInteger(value.id) &&
-    Number.isFinite(value.pos.col) &&
-    Number.isFinite(value.pos.row) &&
-    value.path.every(isTile) &&
-    isOneOf(DIRECTION_NAMES, value.facing) &&
+    isWalker(value) &&
     (value.task === null || isTask(value.task)) &&
     (value.carrying === null || isDish(value.carrying))
+  );
+}
+
+function isCustomer(value: unknown): value is Customer {
+  if (!isRecord(value)) return false;
+  return (
+    isWalker(value) &&
+    isOneOf(CUSTOMER_STAGES, value.stage) &&
+    isPositiveInteger(value.chairId) &&
+    isOneOf(RECIPE_IDS, value.order) &&
+    isNonNegativeNumber(value.waitedMs)
   );
 }
 

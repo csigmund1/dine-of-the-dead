@@ -1,4 +1,5 @@
 import { TICK_MS } from './clock';
+import { updateCustomers, type Customer } from './customers';
 import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
 import { updateJobs } from './jobs';
@@ -18,11 +19,18 @@ export interface GameState {
   nextItemId: number;
   workers: Worker[];
   knownRecipes: RecipeId[];
+  customers: Customer[];
+  nextCustomerId: number;
+  /** Sim time from which the next customer may come in (if there is food and a free seat). */
+  nextArrivalMs: number;
+  /** Seeded random generator state (see random.ts). */
+  rngState: number;
 }
 
 export const STARTING_COINS = 100;
 
-export function createInitialState(): GameState {
+/** `seed` starts the random sequence; the game passes a fresh one, tests a fixed one. */
+export function createInitialState(seed = 1): GameState {
   const state: GameState = {
     simTimeMs: 0,
     coins: STARTING_COINS,
@@ -33,6 +41,10 @@ export function createInitialState(): GameState {
     nextItemId: 1,
     workers: [createWorker(1, STARTING_WORKER_TILE)],
     knownRecipes: [...STARTING_RECIPES],
+    customers: [],
+    nextCustomerId: 1,
+    nextArrivalMs: 0,
+    rngState: seed >>> 0,
   };
   for (const { kind, tile } of STARTING_LAYOUT) {
     if (!placeItem(state, kind, tile)) throw new Error(`Starting layout blocked at ${kind}`);
@@ -45,6 +57,7 @@ export function tick(state: GameState): void {
   state.simTimeMs += TICK_MS;
   stepWorkers(state);
   updateJobs(state);
+  updateCustomers(state);
 }
 
 export function runTicks(state: GameState, count: number): void {

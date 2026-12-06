@@ -6,6 +6,12 @@ export interface Tile {
 
 export const STARTING_FLOOR_SIZE = 6;
 
+/**
+ * Where customers come in and go out, on the back-left wall. Floor expansion adds rows and
+ * columns at the far edges, so this tile stays on the wall. Furniture can never go here.
+ */
+export const DOOR_TILE: Tile = { col: 0, row: 5 };
+
 export function isOnFloor(tile: Tile, floorSize: number): boolean {
   return (
     Number.isInteger(tile.col) &&

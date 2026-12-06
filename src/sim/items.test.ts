@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { moveItem, placeItem, STARTING_LAYOUT } from './items';
+import { DOOR_TILE } from './grid';
 import { isTileFree, itemAt } from './occupancy';
 import { createInitialState, type GameState } from './state';
 
@@ -73,6 +74,30 @@ describe('moving items', () => {
     const table = state.items.find((i) => i.kind === 'table')!;
     expect(moveItem(state, table.id, worker.pos)).toBe(false);
     expect(placeItem(state, 'chair', worker.pos)).toBeNull();
+  });
+
+  it('never puts furniture on the door tile', () => {
+    const state = emptyState();
+    expect(placeItem(state, 'table', DOOR_TILE)).toBeNull();
+    const chair = placeItem(state, 'chair', { col: 0, row: 4 })!;
+    expect(moveItem(state, chair.id, DOOR_TILE)).toBe(false);
+  });
+
+  it('will not move a chair someone is sitting on', () => {
+    const state = emptyState();
+    const chair = placeItem(state, 'chair', { col: 2, row: 2 })!;
+    state.customers.push({
+      id: 1,
+      pos: { col: 2, row: 2 },
+      path: [],
+      facing: 'colPlus',
+      stage: 'waiting',
+      chairId: chair.id,
+      order: 'brainBites',
+      waitedMs: 0,
+    });
+    expect(moveItem(state, chair.id, { col: 3, row: 3 })).toBe(false);
+    expect(chair.tile).toEqual({ col: 2, row: 2 });
   });
 
   it('isTileFree ignores the item being moved', () => {

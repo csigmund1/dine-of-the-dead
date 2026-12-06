@@ -5,7 +5,8 @@ import { counterAccepts, isDone, stockCounter } from './kitchen';
 import { besideTile, itemById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
-import { faceToward, planRoute, type Task, type Worker } from './workers';
+import { faceToward, planRoute } from './walking';
+import type { Task, Worker } from './workers';
 
 /**
  * Workers choose their own work. Each tick, free workers take the most urgent job (nearest
