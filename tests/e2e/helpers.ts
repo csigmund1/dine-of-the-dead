@@ -28,3 +28,22 @@ export function selectedTile(page: Page): Promise<Tile | null> {
     () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).selectedTile,
   );
 }
+
+export function clickTile(page: Page, tile: Tile): Promise<void> {
+  return tileScreenPos(page, tile).then((position) =>
+    page.locator('#game canvas').click({ position }),
+  );
+}
+
+export function selectedItemId(page: Page): Promise<number | null> {
+  return page.evaluate(
+    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).selectedItemId,
+  );
+}
+
+export function itemDepth(page: Page, id: number): Promise<number | undefined> {
+  return page.evaluate(
+    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),
+    id,
+  );
+}

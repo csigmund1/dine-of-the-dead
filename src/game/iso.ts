@@ -38,3 +38,14 @@ export function floorBounds(floorSize: number): {
   const height = floorSize * TILE_H;
   return { x: -width / 2, y: -TILE_H / 2, width, height };
 }
+
+/**
+ * Draw order for anything standing on the floor: things lower on screen are nearer the viewer
+ * and must draw in front. Uses the world y of the object's foot point.
+ */
+export function depthAt(point: Point): number {
+  return point.y;
+}
+
+/** Depth for floor-level things (tiles, selection markers), always behind standing objects. */
+export const FLOOR_DEPTH = -1_000_000;

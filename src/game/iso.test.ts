@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { floorBounds, TILE_H, TILE_W, tileToWorld, worldToTile } from './iso';
+import { depthAt, FLOOR_DEPTH, floorBounds, TILE_H, TILE_W, tileToWorld, worldToTile } from './iso';
 
 describe('isometric conversion', () => {
   it('places tile (0,0) at the origin and steps by half a tile', () => {
@@ -54,5 +54,23 @@ describe('isometric conversion', () => {
       expect(p.y - TILE_H / 2).toBeGreaterThanOrEqual(b.y);
       expect(p.y + TILE_H / 2).toBeLessThanOrEqual(b.y + b.height);
     }
+  });
+});
+
+describe('depth sorting', () => {
+  const depthOf = (col: number, row: number): number => depthAt(tileToWorld({ col, row }));
+
+  it('draws tiles nearer the viewer (larger col + row) in front', () => {
+    expect(depthOf(1, 1)).toBeGreaterThan(depthOf(1, 0));
+    expect(depthOf(1, 1)).toBeGreaterThan(depthOf(0, 1));
+    expect(depthOf(5, 5)).toBeGreaterThan(depthOf(4, 5));
+  });
+
+  it('gives side-by-side tiles (same col + row) equal depth; they never overlap', () => {
+    expect(depthOf(2, 1)).toBe(depthOf(1, 2));
+  });
+
+  it('keeps the floor behind everything on a large floor', () => {
+    expect(FLOOR_DEPTH).toBeLessThan(depthOf(0, 0) - 1000);
   });
 });

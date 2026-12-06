@@ -1,6 +1,8 @@
+import { ITEM_KINDS, type PlacedItem } from './items';
 import type { GameState } from './state';
 
-export const SAVE_VERSION = 1;
+/** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
+export const SAVE_VERSION = 2;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -47,9 +49,25 @@ function isGameState(value: unknown): value is GameState {
     (['simTimeMs', 'coins', 'xp', 'brains'] as const).every((key) =>
       isNonNegativeNumber(value[key]),
     ) &&
-    Number.isInteger(value.floorSize) &&
-    (value.floorSize as number) >= 1
+    isPositiveInteger(value.floorSize) &&
+    isPositiveInteger(value.nextItemId) &&
+    Array.isArray(value.items) &&
+    value.items.every(isPlacedItem)
   );
+}
+
+function isPlacedItem(value: unknown): value is PlacedItem {
+  if (!isRecord(value) || !isRecord(value.tile)) return false;
+  return (
+    isPositiveInteger(value.id) &&
+    (ITEM_KINDS as readonly unknown[]).includes(value.kind) &&
+    Number.isInteger(value.tile.col) &&
+    Number.isInteger(value.tile.row)
+  );
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 1;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

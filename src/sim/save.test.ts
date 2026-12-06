@@ -9,6 +9,7 @@ describe('save data', () => {
     state.coins = 1234;
     state.xp = 56;
     state.brains = 3;
+    state.items[0]!.tile = { col: 5, row: 5 };
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -54,6 +55,17 @@ describe('save data', () => {
         version: SAVE_VERSION,
         savedAtMs: 0,
         state: { ...createInitialState(), floorSize: 2.5 },
+      }),
+    ],
+    [
+      'unknown item kind',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          items: [{ id: 1, kind: 'piano', tile: { col: 0, row: 0 } }],
+        },
       }),
     ],
   ])('returns null for %s', (_label, raw) => {
