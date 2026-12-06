@@ -40,12 +40,12 @@ test('tap an item, then a free tile, to move it', async ({ page }) => {
   await clickTile(page, { col: 1, row: 3 });
   expect(await selectedItemId(page)).toBe(table.id);
 
-  await clickTile(page, { col: 2, row: 2 });
-  expect((await itemOnTile(page, 2, 2))?.id).toBe(table.id);
+  await clickTile(page, { col: 3, row: 2 });
+  expect((await itemOnTile(page, 3, 2))?.id).toBe(table.id);
   expect(await itemOnTile(page, 1, 3)).toBeUndefined();
   // Stays selected so it can be nudged further; tap it again to put it down.
   expect(await selectedItemId(page)).toBe(table.id);
-  await clickTile(page, { col: 2, row: 2 });
+  await clickTile(page, { col: 3, row: 2 });
   expect(await selectedItemId(page)).toBeNull();
 });
 
@@ -89,8 +89,10 @@ test('arrows appear around a selected item and nudge it one tile', async ({ page
 
   await canvas.click({ position: (await arrowScreenPos(page, 'colPlus'))! });
   expect((await itemOnTile(page, 2, 3))?.id).toBe(table.id);
+  await canvas.click({ position: (await arrowScreenPos(page, 'colPlus'))! });
+  expect((await itemOnTile(page, 3, 3))?.id).toBe(table.id);
   await canvas.click({ position: (await arrowScreenPos(page, 'rowMinus'))! });
-  expect((await itemOnTile(page, 2, 2))?.id).toBe(table.id);
+  expect((await itemOnTile(page, 3, 2))?.id).toBe(table.id);
   expect(await selectedItemId(page)).toBe(table.id);
 });
 
@@ -127,4 +129,12 @@ test('dropping an item on an occupied tile puts it back', async ({ page }) => {
   expect((await itemOnTile(page, 1, 0))?.id).toBe(stove.id);
   // Dragging an item never pans the camera.
   expect(await tileScreenPos(page, { col: 0, row: 0 })).toEqual(camBefore);
+});
+
+test('no arrow points at the tile the worker stands on', async ({ page }) => {
+  await startGame(page);
+  // Worker starts at (2,2); move the table at (1,3) to (2,3), right in front of it.
+  await clickTile(page, { col: 1, row: 3 });
+  await page.locator('#game canvas').click({ position: (await arrowScreenPos(page, 'colPlus'))! });
+  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
 });

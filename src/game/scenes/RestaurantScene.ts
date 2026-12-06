@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
 import type { Direction, Tile } from '../../sim/grid';
+import { sendWorker } from '../../sim/workers';
 import { clampZoom, fitZoom } from '../camera';
 import { depthAt, FLOOR_DEPTH, floorBounds, tileToWorld, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { createPlaceholderArt, itemOriginY, itemTexture, TEX } from '../placeholderArt';
+import { syncSprites } from '../spriteSync';
+import { walkBob, WORKER_FACING } from '../workerView';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 
@@ -17,6 +20,7 @@ export class RestaurantScene extends Phaser.Scene {
   private debugText: Phaser.GameObjects.Text | undefined;
   private uiCamera!: Phaser.Cameras.Scene2D.Camera;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
+  private readonly workerSprites = new Map<number, Phaser.GameObjects.Image>();
   editor!: ItemEditor;
 
   constructor() {
@@ -41,6 +45,7 @@ export class RestaurantScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     this.session.update(delta);
     this.syncItems();
+    this.syncWorkers();
     this.editor.update();
     this.updateDebugText();
   }
@@ -81,33 +86,46 @@ export class RestaurantScene extends Phaser.Scene {
     }
   }
 
-  /** Makes the item sprites match the sim: creates, moves and removes them as needed. */
+  /** Makes the item sprites match the sim. */
   private syncItems(): void {
-    const seen = new Set<number>();
-    for (const item of this.session.state.items) {
-      seen.add(item.id);
-      let sprite = this.itemSprites.get(item.id);
-      if (!sprite) {
-        sprite = this.worldObject(this.add.image(0, 0, itemTexture(item.kind)));
-        sprite.setOrigin(0.5, itemOriginY(item.kind));
-        this.itemSprites.set(item.id, sprite);
-      }
-      const foot = tileToWorld(this.editor.displayTile(item));
-      const dragging = this.editor.isDragging(item);
-      // A dragged item floats above everything so it is never hidden by what it passes over.
-      sprite
-        .setPosition(foot.x, foot.y)
-        .setDepth(dragging ? OVERLAY_DEPTH - 1 : depthAt(foot))
-        .setAlpha(dragging ? 0.8 : 1);
-      if (this.editor.isBlocked(item)) sprite.setTint(BLOCKED_TINT);
-      else sprite.clearTint();
-    }
-    for (const [id, sprite] of this.itemSprites) {
-      if (!seen.has(id)) {
-        sprite.destroy();
-        this.itemSprites.delete(id);
-      }
-    }
+    syncSprites(
+      this.itemSprites,
+      this.session.state.items,
+      (item) =>
+        this.worldObject(this.add.image(0, 0, itemTexture(item.kind))).setOrigin(
+          0.5,
+          itemOriginY(item.kind),
+        ),
+      (sprite, item) => {
+        const foot = tileToWorld(this.editor.displayTile(item));
+        const dragging = this.editor.isDragging(item);
+        // A dragged item floats above everything so it is never hidden by what it passes over.
+        sprite
+          .setPosition(foot.x, foot.y)
+          .setDepth(dragging ? OVERLAY_DEPTH - 1 : depthAt(foot))
+          .setAlpha(dragging ? 0.8 : 1);
+        if (this.editor.isBlocked(item)) sprite.setTint(BLOCKED_TINT);
+        else sprite.clearTint();
+      },
+    );
+  }
+
+  /** Makes the worker sprites match the sim. */
+  private syncWorkers(): void {
+    syncSprites(
+      this.workerSprites,
+      this.session.state.workers,
+      () => this.worldObject(this.add.image(0, 0, TEX.workerFront)).setOrigin(0.5, 1),
+      (sprite, worker) => {
+        const foot = tileToWorld(worker.pos);
+        const facing = WORKER_FACING[worker.facing];
+        if (sprite.texture.key !== facing.texture) sprite.setTexture(facing.texture);
+        sprite
+          .setFlipX(facing.flipX)
+          .setPosition(foot.x, foot.y - walkBob(worker.pos, worker.path.length > 0))
+          .setDepth(depthAt(foot));
+      },
+    );
   }
 
   /** Draw depth of an item's sprite. Used by tests. */
@@ -170,7 +188,7 @@ export class RestaurantScene extends Phaser.Scene {
 
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       if (gesture === 'drag') this.editor.endDrag();
-      else if (gesture === 'tap') this.editor.tap(main.getWorldPoint(pointer.x, pointer.y));
+      else if (gesture === 'tap') this.onTap(main.getWorldPoint(pointer.x, pointer.y));
     });
 
     this.input.on(
@@ -179,6 +197,15 @@ export class RestaurantScene extends Phaser.Scene {
         main.setZoom(clampZoom(main.zoom + (dy > 0 ? -1 : 1)));
       },
     );
+  }
+
+  private onTap(world: Point): void {
+    const result = this.editor.tap(world);
+    // Dev only, until workers pick their own jobs: tapping an empty floor tile sends the worker there.
+    const worker = this.session.state.workers[0];
+    if (this.settings.dev && worker && result.kind === 'emptyFloor') {
+      sendWorker(this.session.state, worker.id, result.tile);
+    }
   }
 
   private setUpAutosave(): void {

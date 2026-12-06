@@ -1,4 +1,5 @@
-import { isOnFloor, sameTile, type Tile } from './grid';
+import type { Tile } from './grid';
+import { isTileFree } from './occupancy';
 import type { GameState } from './state';
 
 export const ITEM_KINDS = ['stove', 'counter', 'table', 'chair'] as const;
@@ -19,17 +20,6 @@ export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'table', tile: { col: 4, row: 3 } },
   { kind: 'chair', tile: { col: 4, row: 4 } },
 ];
-
-export function itemAt(state: GameState, tile: Tile): PlacedItem | undefined {
-  return state.items.find((item) => sameTile(item.tile, tile));
-}
-
-/** A tile is free if it is on the floor and holds no item (other than `ignoreId`, the item being moved). */
-export function isTileFree(state: GameState, tile: Tile, ignoreId?: number): boolean {
-  if (!isOnFloor(tile, state.floorSize)) return false;
-  const occupant = itemAt(state, tile);
-  return occupant === undefined || occupant.id === ignoreId;
-}
 
 /** Places a new item. Returns it, or null if the tile is not free. */
 export function placeItem(state: GameState, kind: ItemKind, tile: Tile): PlacedItem | null {

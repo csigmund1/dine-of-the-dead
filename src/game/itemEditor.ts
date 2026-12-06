@@ -7,10 +7,13 @@ import {
   type Direction,
   type Tile,
 } from '../sim/grid';
-import { isTileFree, itemAt, moveItem, type PlacedItem } from '../sim/items';
+import { moveItem, type PlacedItem } from '../sim/items';
+import { isTileFree, itemAt } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
 import { FLOOR_DEPTH, TILE_H, TILE_W, tileToWorld, worldToTile, type Point } from './iso';
 import { TEX } from './placeholderArt';
+
+export type TapResult = { kind: 'edited' } | { kind: 'emptyFloor'; tile: Tile };
 
 /** Arrows sit this fraction of the way from the item's tile centre toward the neighbour's. */
 const ARROW_REACH = 1;
@@ -80,24 +83,35 @@ export class ItemEditor {
     return itemAt(this.state, worldToTile(world));
   }
 
-  tap(world: Point): void {
+  /**
+   * Handles a tap and reports what it did. 'emptyFloor' means a free floor tile was tapped while
+   * nothing was selected; the editor did nothing else with it, so the caller may use it.
+   */
+  tap(world: Point): TapResult {
     const arrow = this.arrowAt(world);
     const item = this.selectedItem();
     if (arrow && item) {
       moveItem(this.state, item.id, neighbor(item.tile, arrow));
-      return;
+      return { kind: 'edited' };
     }
 
     const tile = worldToTile(world);
-    if (!isOnFloor(tile, this.state.floorSize)) return this.select(null, null);
+    if (!isOnFloor(tile, this.state.floorSize)) {
+      this.select(null, null);
+      return { kind: 'edited' };
+    }
 
     const tapped = itemAt(this.state, tile);
-    if (item && tapped?.id === item.id) return this.select(tile, null); // tap again to put down
-    if (item && !tapped) {
+    if (item && tapped?.id === item.id) {
+      this.select(tile, null); // tap again to put down
+    } else if (item && !tapped) {
       moveItem(this.state, item.id, tile);
-      return this.select(tile, item.id);
+      this.select(tile, item.id);
+    } else {
+      this.select(tile, tapped?.id ?? null);
+      if (!tapped) return { kind: 'emptyFloor', tile };
     }
-    this.select(tile, tapped?.id ?? null);
+    return { kind: 'edited' };
   }
 
   /** Slides an item to the tile under the pointer. Nothing is committed until endDrag. */

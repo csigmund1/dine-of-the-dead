@@ -1,6 +1,7 @@
 import { TICK_MS } from './clock';
 import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
+import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
 
 /** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
 export interface GameState {
@@ -13,6 +14,7 @@ export interface GameState {
   floorSize: number;
   items: PlacedItem[];
   nextItemId: number;
+  workers: Worker[];
 }
 
 export const STARTING_COINS = 100;
@@ -26,6 +28,7 @@ export function createInitialState(): GameState {
     floorSize: STARTING_FLOOR_SIZE,
     items: [],
     nextItemId: 1,
+    workers: [createWorker(1, STARTING_WORKER_TILE)],
   };
   for (const { kind, tile } of STARTING_LAYOUT) {
     if (!placeItem(state, kind, tile)) throw new Error(`Starting layout blocked at ${kind}`);
@@ -36,6 +39,7 @@ export function createInitialState(): GameState {
 /** Advances the game by one fixed tick. Game rules are added here step by step. */
 export function tick(state: GameState): void {
   state.simTimeMs += TICK_MS;
+  stepWorkers(state);
 }
 
 export function runTicks(state: GameState, count: number): void {

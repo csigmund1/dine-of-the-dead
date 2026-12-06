@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIRECTION_NAMES, isOnFloor, neighbor } from './grid';
+import { DIRECTION_NAMES, isOnFloor, nearestTile, neighbor } from './grid';
 
 describe('isOnFloor', () => {
   it.each([
@@ -24,5 +24,11 @@ describe('neighbor', () => {
 
   it('lists all four directions', () => {
     expect(DIRECTION_NAMES).toHaveLength(4);
+  });
+});
+
+describe('nearestTile', () => {
+  it('rounds a fractional position to the nearest tile', () => {
+    expect(nearestTile({ col: 1.4, row: 2.6 })).toEqual({ col: 1, row: 3 });
   });
 });

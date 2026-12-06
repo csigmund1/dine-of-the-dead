@@ -1,8 +1,10 @@
+import { DIRECTION_NAMES } from './grid';
 import { ITEM_KINDS, type PlacedItem } from './items';
 import type { GameState } from './state';
+import type { Worker } from './workers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -52,18 +54,34 @@ function isGameState(value: unknown): value is GameState {
     isPositiveInteger(value.floorSize) &&
     isPositiveInteger(value.nextItemId) &&
     Array.isArray(value.items) &&
-    value.items.every(isPlacedItem)
+    value.items.every(isPlacedItem) &&
+    Array.isArray(value.workers) &&
+    value.workers.every(isWorker)
   );
 }
 
-function isPlacedItem(value: unknown): value is PlacedItem {
-  if (!isRecord(value) || !isRecord(value.tile)) return false;
+function isWorker(value: unknown): value is Worker {
+  if (!isRecord(value) || !isRecord(value.pos) || !Array.isArray(value.path)) return false;
   return (
     isPositiveInteger(value.id) &&
-    (ITEM_KINDS as readonly unknown[]).includes(value.kind) &&
-    Number.isInteger(value.tile.col) &&
-    Number.isInteger(value.tile.row)
+    Number.isFinite(value.pos.col) &&
+    Number.isFinite(value.pos.row) &&
+    value.path.every(isTile) &&
+    isOneOf(DIRECTION_NAMES, value.facing)
   );
+}
+
+function isTile(value: unknown): boolean {
+  return isRecord(value) && Number.isInteger(value.col) && Number.isInteger(value.row);
+}
+
+function isPlacedItem(value: unknown): value is PlacedItem {
+  if (!isRecord(value)) return false;
+  return isPositiveInteger(value.id) && isOneOf(ITEM_KINDS, value.kind) && isTile(value.tile);
+}
+
+function isOneOf(list: readonly unknown[], value: unknown): boolean {
+  return list.includes(value);
 }
 
 function isPositiveInteger(value: unknown): value is number {

@@ -10,7 +10,60 @@ export const TEX = {
   tileBlocked: 'ph-tile-blocked',
   /** Points along +col (down-right). Flip for the other directions. */
   arrow: 'ph-arrow',
+  /** Worker facing down-right (+col). Mirrored for down-left. */
+  workerFront: 'ph-worker-front',
+  /** Worker facing up-right (-row). Mirrored for up-left. */
+  workerBack: 'ph-worker-back',
 } as const;
+
+/** Placeholder chef. H hat, S skin, E eye, R hair, W whites, A apron, P trousers, O shoes. */
+const WORKER_FRONT = [
+  '..HHHHH...',
+  '.HHHHHHH..',
+  '.HHHHHHH..',
+  '..SSSSS...',
+  '.SSSSESE..',
+  '.SSSSSSS..',
+  '..SSSSS...',
+  '.WWWWWWW..',
+  'WWWWWWWWW.',
+  'SWAAAAAWS.',
+  'SWAAAAAWS.',
+  '.WAAAAAW..',
+  '.WAAAAAW..',
+  '.PPP.PPP..',
+  '.PPP.PPP..',
+  '.OOO.OOOO.',
+];
+const WORKER_BACK = [
+  '...HHHHH..',
+  '..HHHHHHH.',
+  '..HHHHHHH.',
+  '...RRRRR..',
+  '..RRRRRRR.',
+  '..RRRRRRR.',
+  '...RRRRR..',
+  '..WWWWWWW.',
+  '.WWWWWWWWW',
+  '.SWWWWWWWS',
+  '.SWWWWWWWS',
+  '..WWWWWWW.',
+  '..WWWWWWW.',
+  '..PPP.PPP.',
+  '..PPP.PPP.',
+  '.OOOO.OOO.',
+];
+const WORKER_KEY: Record<string, number> = { H: 3, S: 4, E: 2, R: 5, W: 6, A: 7, P: 8, O: 2 };
+const WORKER_COLORS: Record<number, string> = {
+  1: '#1a1420',
+  2: '#241a2a',
+  3: '#f2eee6',
+  4: '#e0b48a',
+  5: '#5a3a26',
+  6: '#d8d2c8',
+  7: '#7a9a5a',
+  8: '#3a3550',
+};
 
 export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
 
@@ -60,7 +113,19 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.floorB, '#433650', '#2a2133');
   makeDiamond(scene, TEX.tileSelect, null, '#8fd16a');
   makeDiamond(scene, TEX.tileBlocked, null, '#d14a4a');
-  makePixels(scene, TEX.arrow, outlined(arrowPixels(), 1), { 1: '#8fd16a', 2: '#16210f' });
+  makePixels(scene, TEX.arrow, outlined(arrowPixels(), 2), { 1: '#8fd16a', 2: '#16210f' });
+  makePixels(
+    scene,
+    TEX.workerFront,
+    outlined(parsePixels(WORKER_FRONT, WORKER_KEY), 1),
+    WORKER_COLORS,
+  );
+  makePixels(
+    scene,
+    TEX.workerBack,
+    outlined(parsePixels(WORKER_BACK, WORKER_KEY), 1),
+    WORKER_COLORS,
+  );
   for (const [kind, block] of Object.entries(ITEM_BLOCKS)) {
     makeBlock(scene, itemTexture(kind as ItemKind), block.width, block.height, block.colors);
   }
@@ -151,8 +216,8 @@ interface Pt {
   y: number;
 }
 
-/** Adds a 1-pixel border and marks empty pixels next to filled ones with colour index 2. */
-export function outlined(grid: PixelGrid, fill: number): PixelGrid {
+/** Adds a 1-pixel border and marks empty pixels next to any filled pixel with `outline`. */
+export function outlined(grid: PixelGrid, outline: number): PixelGrid {
   const h = grid.length + 2;
   const w = (grid[0]?.length ?? 0) + 2;
   const at = (x: number, y: number): number => grid[y - 1]?.[x - 1] ?? 0;
@@ -160,15 +225,18 @@ export function outlined(grid: PixelGrid, fill: number): PixelGrid {
   for (let y = 0; y < h; y++) {
     const row: number[] = [];
     for (let x = 0; x < w; x++) {
-      if (at(x, y) === fill) row.push(fill);
-      else {
-        const touches = [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].includes(fill);
-        row.push(touches ? 2 : 0);
-      }
+      const own = at(x, y);
+      const touches = [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].some((v) => v);
+      row.push(own || (touches ? outline : 0));
     }
     out.push(row);
   }
   return out;
+}
+
+/** Turns rows of characters into a pixel grid using a character → colour-index key. */
+export function parsePixels(rows: string[], key: Record<string, number>): PixelGrid {
+  return rows.map((row) => [...row].map((ch) => key[ch] ?? 0));
 }
 
 function makePixels(

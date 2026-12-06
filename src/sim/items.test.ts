@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isTileFree, itemAt, moveItem, placeItem, STARTING_LAYOUT } from './items';
+import { moveItem, placeItem, STARTING_LAYOUT } from './items';
+import { isTileFree, itemAt } from './occupancy';
 import { createInitialState, type GameState } from './state';
 
 function emptyState(): GameState {
-  return { ...createInitialState(), items: [], nextItemId: 1 };
+  return { ...createInitialState(), items: [], nextItemId: 1, workers: [] };
 }
 
 describe('placing items', () => {
@@ -64,6 +65,14 @@ describe('moving items', () => {
     expect(moveItem(state, a.id, { col: 9, row: 9 })).toBe(false);
     expect(moveItem(state, 999, { col: 2, row: 2 })).toBe(false);
     expect(state).toEqual(before);
+  });
+
+  it('refuses the tile a worker stands on', () => {
+    const state = createInitialState();
+    const worker = state.workers[0]!;
+    const table = state.items.find((i) => i.kind === 'table')!;
+    expect(moveItem(state, table.id, worker.pos)).toBe(false);
+    expect(placeItem(state, 'chair', worker.pos)).toBeNull();
   });
 
   it('isTileFree ignores the item being moved', () => {

@@ -37,3 +37,8 @@ export function neighbor(tile: Tile, dir: Direction): Tile {
 export function sameTile(a: Tile, b: Tile): boolean {
   return a.col === b.col && a.row === b.row;
 }
+
+/** The tile whose centre is nearest a (possibly fractional) tile position. */
+export function nearestTile(pos: Tile): Tile {
+  return { col: Math.round(pos.col), row: Math.round(pos.row) };
+}

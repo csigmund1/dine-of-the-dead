@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrowPixels, blockLayout, diamondRows, outlined } from './placeholderArt';
+import { arrowPixels, blockLayout, diamondRows, outlined, parsePixels } from './placeholderArt';
 
 describe('diamondRows', () => {
   const rows = diamondRows(32, 16);
@@ -50,11 +50,24 @@ describe('arrow pixels', () => {
 });
 
 describe('outlined', () => {
-  it('pads by one pixel and rings the shape with index 2', () => {
-    expect(outlined([[1]], 1)).toEqual([
+  it('pads by one pixel and rings the shape with the outline index', () => {
+    expect(outlined([[1]], 2)).toEqual([
       [0, 2, 0],
       [2, 1, 2],
       [0, 2, 0],
     ]);
+  });
+});
+
+describe('parsePixels', () => {
+  it('maps characters to colour indexes, unknown characters to empty', () => {
+    expect(parsePixels(['ab.', '.ba'], { a: 1, b: 2 })).toEqual([
+      [1, 2, 0],
+      [0, 2, 1],
+    ]);
+  });
+
+  it('keeps multi-colour shapes when outlining', () => {
+    expect(outlined([[1, 3]], 9)[1]).toEqual([9, 1, 3, 9]);
   });
 });
