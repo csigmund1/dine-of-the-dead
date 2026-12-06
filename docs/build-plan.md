@@ -16,22 +16,22 @@ A step is not started until the one before it is solid.
 
 ## Steps
 
-| #  | Step | Done when |
-|----|------|-----------|
-| 0  | Project setup: Vite, TypeScript, Phaser 4, Vitest, Playwright, ESLint, Prettier | Page loads in the browser; `npm run check` passes |
-| 1  | Game clock and save data: fixed time steps, dev-mode time scale, save and load | Same inputs give the same results; a save loads back identically; time scale is correct |
-| 2  | Isometric 6×6 floor: grid ↔ screen conversion, camera, tile tapping | Conversion tests pass; screenshot looks right |
-| 3  | Placing stove, counter and tables: tile occupancy, depth sorting | Placement tests pass; nearer objects draw in front |
-| 4  | One worker walking to a tile: pathfinding, 4 facings, placeholder sprite | Path tests pass; worker walks around obstacles |
-| 5  | Cooking: tap stove → pay → worker walks over and stays → timer → pot to counter | Coin math correct; worker busy for the whole cook; dev-mode timing correct |
-| 6  | Zombie customers: arrive, take a free table, wait until patience runs out, leave | Arrival and patience tests pass |
-| 7  | Serving and payment: job priorities, serve, price + tip, clear plates — **full loop** | Tip and priority tests pass; one complete loop runs |
-| 8  | Several workers and a hire button | Jobs split across workers correctly |
-| 9  | XP and levels: unlocks, brains awarded | Level-curve tests pass |
-| 10 | Shop, buying equipment, expanding the floor | Expansion keeps existing items in place |
-| 11 | Cookbook screen | Shows exactly what is unlocked |
-| 12 | Offline catch-up and the return summary | Simulated 8-hour absence tests pass |
-| 13 | Real art: PixelLab sprites that pass the style check | Visual check |
+| #   | Step                                                                                  | Done when                                                                               |
+| --- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 0   | Project setup: Vite, TypeScript, Phaser 4, Vitest, Playwright, ESLint, Prettier       | Page loads in the browser; `npm run check` passes                                       |
+| 1   | Game clock and save data: fixed time steps, dev-mode time scale, save and load        | Same inputs give the same results; a save loads back identically; time scale is correct |
+| 2   | Isometric 6×6 floor: grid ↔ screen conversion, camera, tile tapping                   | Conversion tests pass; screenshot looks right                                           |
+| 3   | Placing stove, counter and tables: tile occupancy, depth sorting                      | Placement tests pass; nearer objects draw in front                                      |
+| 4   | One worker walking to a tile: pathfinding, 4 facings, placeholder sprite              | Path tests pass; worker walks around obstacles                                          |
+| 5   | Cooking: tap stove → pay → worker walks over and stays → timer → pot to counter       | Coin math correct; worker busy for the whole cook; dev-mode timing correct              |
+| 6   | Zombie customers: arrive, take a free table, wait until patience runs out, leave      | Arrival and patience tests pass                                                         |
+| 7   | Serving and payment: job priorities, serve, price + tip, clear plates — **full loop** | Tip and priority tests pass; one complete loop runs                                     |
+| 8   | Several workers and a hire button                                                     | Jobs split across workers correctly                                                     |
+| 9   | XP and levels: unlocks, brains awarded                                                | Level-curve tests pass                                                                  |
+| 10  | Shop, buying equipment, expanding the floor                                           | Expansion keeps existing items in place                                                 |
+| 11  | Cookbook screen                                                                       | Shows exactly what is unlocked                                                          |
+| 12  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass                                                     |
+| 13  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                            |
 
 Art can be made alongside the code from step 4 onward.
 

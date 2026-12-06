@@ -4,8 +4,8 @@ You own a restaurant whose customers are the undead. You hire human workers,
 cook dishes on real-time timers, and keep the serving counter stocked so the
 zombies who wander in get fed — and pay — before they lose patience.
 
-Inspiration: the mechanics of *Zombie Cafe* (Capcom, 2011) and the look and
-feel of *Zombie Restaurant* (CyberAgent, 2011). Dine of the Dead is an original
+Inspiration: the mechanics of _Zombie Cafe_ (Capcom, 2011) and the look and
+feel of _Zombie Restaurant_ (CyberAgent, 2011). Dine of the Dead is an original
 game: its own name, characters, art and rules.
 
 All numbers in this document are starting points for tuning, not final values.
@@ -56,12 +56,12 @@ All numbers in this document are starting points for tuning, not final values.
 
 Starting recipe table (tunable):
 
-| Recipe        | Level | Equipment | Cost | Cook time | Servings | Price/serving | XP |
-|---------------|------:|-----------|-----:|----------:|---------:|--------------:|---:|
-| Brain Bites   | 1     | Stove     | 10   | 1 min     | 8        | 2             | 1  |
-| Finger Fries  | 2     | Stove     | 40   | 10 min    | 20       | 3             | 4  |
-| Gutbucket Stew| 4     | Stove     | 150  | 1 h       | 60       | 4             | 15 |
-| Eyeball Pie   | 6     | Oven      | 500  | 4 h       | 150      | 5             | 50 |
+| Recipe         | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
+| -------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
+| Brain Bites    |     1 | Stove     |   10 |     1 min |        8 |             2 |   1 |
+| Finger Fries   |     2 | Stove     |   40 |    10 min |       20 |             3 |   4 |
+| Gutbucket Stew |     4 | Stove     |  150 |       1 h |       60 |             4 |  15 |
+| Eyeball Pie    |     6 | Oven      |  500 |       4 h |      150 |             5 |  50 |
 
 ## Customers
 

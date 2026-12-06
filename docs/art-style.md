@@ -1,7 +1,7 @@
 # Art Style
 
 Target look: chunky isometric pixel art in the spirit of Gridwright's
-*Isometric Zombies & Survivors* pack, but simpler and smaller. Gridwright's
+_Isometric Zombies & Survivors_ pack, but simpler and smaller. Gridwright's
 assets are a visual reference only: they are not used in the game and are never
 given to AI tools.
 
@@ -22,10 +22,10 @@ given to AI tools.
 
 ## First sprites
 
-| Sprite | Animations |
-|--------|------------|
+| Sprite                    | Animations                         |
+| ------------------------- | ---------------------------------- |
 | Worker (cooks and serves) | idle, walk, walk carrying, cooking |
-| Zombie | idle, walk, sit, eat |
+| Zombie                    | idle, walk, sit, eat               |
 
 ## Tools
 
