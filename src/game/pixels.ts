@@ -51,6 +51,24 @@ export function arrowPixels(): PixelGrid {
   return grid;
 }
 
+/**
+ * A doorway lying in the back-left wall plane, `width` px along the wall and `height` px tall:
+ * each column sits half a pixel higher than the one to its left, following the floor edge.
+ * 1 = wooden frame, 2 = dark opening, 3 = the glow along its floor.
+ */
+export function doorPixels(width: number, height: number): PixelGrid {
+  const slope = width / 2;
+  return Array.from({ length: height + slope }, (_, y) =>
+    Array.from({ length: width }, (_, x) => {
+      const bottom = height + slope - 1 - Math.floor(x / 2);
+      const top = bottom - height + 1;
+      if (y < top || y > bottom) return 0;
+      if (x < 2 || x >= width - 2 || y < top + 2) return 1;
+      return y > bottom - 3 ? 3 : 2;
+    }),
+  );
+}
+
 interface Pt {
   x: number;
   y: number;

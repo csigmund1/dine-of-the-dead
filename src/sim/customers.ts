@@ -1,8 +1,8 @@
 import { TICK_MS } from './clock';
-import { DIRECTION_NAMES, DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
+import { DOOR_TILE, sameTile, type Tile } from './grid';
 import type { PlacedItem } from './items';
 import { stockedCounters } from './kitchen';
-import { atTile, itemAt, itemById, route } from './occupancy';
+import { atTile, besideTile, itemById, route } from './occupancy';
 import { pickRandom, randomBetween } from './random';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -14,14 +14,15 @@ export const CUSTOMER_SPEED = 1;
 export const PATIENCE_MS = 60_000;
 /** Time from one arrival to the next is picked at random in this range. Later: shrinks with level. */
 export const ARRIVAL_GAP_MS = { min: 8_000, max: 16_000 } as const;
+/** When no one can come in yet (no food or seat), check again after this long. */
+const ADMIT_RETRY_MS = 1_000;
 
 /** Walking to its chair, seated and waiting for food, or walking out through the door. */
 export const CUSTOMER_STAGES = ['arriving', 'waiting', 'leaving'] as const;
-export type CustomerStage = (typeof CUSTOMER_STAGES)[number];
 
 export interface Customer extends Walker {
   id: number;
-  stage: CustomerStage;
+  stage: (typeof CUSTOMER_STAGES)[number];
   /** The chair it is heading for or sitting on. */
   chairId: number;
   /** The dish it wants, chosen from what was on the counters when it came in. */
@@ -30,21 +31,41 @@ export interface Customer extends Walker {
   waitedMs: number;
 }
 
+/** A zombie just in through the door, about to walk `path` to its chair. */
+export function createCustomer(
+  id: number,
+  chairId: number,
+  order: RecipeId,
+  path: Tile[] = [],
+): Customer {
+  return {
+    id,
+    pos: { ...DOOR_TILE },
+    path,
+    facing: 'colPlus',
+    stage: 'arriving',
+    chairId,
+    order,
+    waitedMs: 0,
+  };
+}
+
 /**
  * Customers walk, sit, wait and leave; then a new one may come in. A zombie only comes in when
  * there is a free seat it can reach and a dish on the counters that no one else has claimed.
  */
 export function updateCustomers(state: GameState): void {
   for (const customer of state.customers) {
-    const chair = itemById(state, customer.chairId);
-    const seat = customer.stage === 'arriving' ? chair?.tile : undefined;
-    walk(state, customer, stepPerTick(CUSTOMER_SPEED), seat);
+    // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
+    const chair = customer.stage === 'arriving' ? itemById(state, customer.chairId) : undefined;
+    walk(state, customer, stepPerTick(CUSTOMER_SPEED), chair?.tile);
     advance(state, customer, chair);
   }
-  state.customers = state.customers.filter((c) => !hasLeft(c));
+  if (state.customers.some(hasLeft)) state.customers = state.customers.filter((c) => !hasLeft(c));
   admitCustomer(state);
 }
 
+/** `chair` is the customer's chair while it is arriving, otherwise undefined. */
 function advance(state: GameState, customer: Customer, chair: PlacedItem | undefined): void {
   switch (customer.stage) {
     case 'arriving': {
@@ -90,6 +111,8 @@ const hasLeft = (c: Customer): boolean =>
 
 function admitCustomer(state: GameState): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
+  // Until someone can come in, check again a little later rather than every tick.
+  state.nextArrivalMs = state.simTimeMs + ADMIT_RETRY_MS;
   const dishes = unclaimedDishes(state); // cheap, so checked before the route searches
   if (dishes.length === 0) return;
   const seats = freeSeats(state)
@@ -98,22 +121,13 @@ function admitCustomer(state: GameState): void {
   const seat = pickRandom(state, seats);
   const order = seat && pickRandom(state, dishes);
   if (!seat || !order) return;
-  state.customers.push({
-    id: state.nextCustomerId++,
-    pos: { ...DOOR_TILE },
-    path: seat.path,
-    facing: 'colPlus',
-    stage: 'arriving',
-    chairId: seat.chair.id,
-    order,
-    waitedMs: 0,
-  });
+  state.customers.push(createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path));
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }
 
 /** A seat is a chair beside a table. It is free if no customer is coming to or sitting on it. */
-export function freeSeats(state: GameState): PlacedItem[] {
+function freeSeats(state: GameState): PlacedItem[] {
   return state.items.filter(
     (chair) =>
       chair.kind === 'chair' &&
@@ -123,11 +137,8 @@ export function freeSeats(state: GameState): PlacedItem[] {
 }
 
 function tableBeside(state: GameState, tile: Tile): PlacedItem | undefined {
-  for (const dir of DIRECTION_NAMES) {
-    const item = itemAt(state, neighbor(tile, dir));
-    if (item?.kind === 'table') return item;
-  }
-  return undefined;
+  const beside = besideTile(tile);
+  return state.items.find((item) => item.kind === 'table' && beside(item.tile));
 }
 
 /** Dishes on the counters with more servings than customers already waiting for them. */

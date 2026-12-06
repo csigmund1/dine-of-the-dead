@@ -1,20 +1,21 @@
 import Phaser from 'phaser';
-import type { Direction, Tile } from '../../sim/grid';
+import { DOOR_TILE, sameTile, type Direction, type Tile } from '../../sim/grid';
 import type { PlacedItem } from '../../sim/items';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
 import { itemAt } from '../../sim/occupancy';
+import type { Walker } from '../../sim/walking';
 import { sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
-import { depthAt, FLOOR_DEPTH, tileToWorld, worldToTile, type Point } from '../iso';
+import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
-import { createPlaceholderArt, itemOriginY, itemTexture, TEX } from '../placeholderArt';
+import { createPlaceholderArt, DOOR, itemOriginY, itemTexture, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { Hud } from '../ui/hud';
 import { View } from '../view';
-import { WORKER_FACING, workerFoot } from '../workerView';
+import { walkerFoot, WORKER_FACING, ZOMBIE_FACING, type FacingSprite } from '../walkerView';
 
 /** A pointer that moves further than this (screen px) is a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
@@ -28,6 +29,7 @@ export class RestaurantScene extends Phaser.Scene {
   private debugText: Phaser.GameObjects.Text | undefined;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly workerSprites = new Map<number, Phaser.GameObjects.Image>();
+  private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
   /** Play mode: tapping a stove opens the cook menu. Edit mode: tapping/dragging moves furniture. */
   private editMode = false;
   editor!: ItemEditor;
@@ -62,7 +64,8 @@ export class RestaurantScene extends Phaser.Scene {
     const state = this.session.state;
     this.session.update(delta);
     this.syncItems();
-    this.syncWorkers();
+    this.syncWalkers(this.workerSprites, state.workers, WORKER_FACING);
+    this.syncWalkers(this.customerSprites, state.customers, ZOMBIE_FACING);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item));
     this.hud.setStats(state.coins, state.xp);
@@ -93,9 +96,15 @@ export class RestaurantScene extends Phaser.Scene {
     for (let row = 0; row < size; row++) {
       for (let col = 0; col < size; col++) {
         const { x, y } = tileToWorld({ col, row });
-        floor.add(this.add.image(x, y, (col + row) % 2 === 0 ? TEX.floorA : TEX.floorB));
+        const checker = (col + row) % 2 === 0 ? TEX.floorA : TEX.floorB;
+        const texture = sameTile({ col, row }, DOOR_TILE) ? TEX.doorMat : checker;
+        floor.add(this.add.image(x, y, texture));
       }
     }
+    // The doorway stands in the back-left wall, centred on the door tile's back-left edge.
+    const door = tileToWorld(DOOR_TILE);
+    const edgeStart = door.x - TILE_W / 2 + (TILE_W / 2 - DOOR.width) / 2;
+    floor.add(this.add.image(edgeStart, door.y - 1, TEX.door).setOrigin(0, 1));
   }
 
   /** Where an item is drawn right now (follows a drag in progress). */
@@ -125,26 +134,33 @@ export class RestaurantScene extends Phaser.Scene {
     );
   }
 
-  private syncWorkers(): void {
+  /** Workers and customers: turned to face where they walk, drawn in front of what they stand on. */
+  private syncWalkers<W extends Walker & { id: number }>(
+    sprites: Map<number, Phaser.GameObjects.Image>,
+    walkers: readonly W[],
+    facings: Record<Direction, FacingSprite>,
+  ): void {
     syncSprites(
-      this.workerSprites,
-      this.session.state.workers,
-      () => this.view.world(this.add.image(0, 0, TEX.workerFront)).setOrigin(0.5, 1),
-      (sprite, worker) => {
-        const foot = workerFoot(worker);
-        const facing = WORKER_FACING[worker.facing];
+      sprites,
+      walkers,
+      (w) => this.view.world(this.add.image(0, 0, facings[w.facing].texture)).setOrigin(0.5, 1),
+      (sprite, walker) => {
+        const foot = walkerFoot(this.session.state, walker);
+        const facing = facings[walker.facing];
         if (sprite.texture.key !== facing.texture) sprite.setTexture(facing.texture);
         sprite
           .setFlipX(facing.flipX)
           .setPosition(foot.x, foot.y)
-          .setDepth(depthAt(tileToWorld(worker.pos)));
+          // Just in front of the tile's own depth, so anyone on an item (a chair) draws over it.
+          .setDepth(depthAt(tileToWorld(walker.pos)) + 0.25);
       },
     );
   }
 
   private updateDebugText(): void {
     if (!this.debugText) return;
-    const { simTimeMs, coins, xp, brains } = this.session.state;
+    const { simTimeMs, coins, xp, brains, customers, nextArrivalMs } = this.session.state;
+    const nextIn = Math.max(0, (nextArrivalMs - simTimeMs) / 1000).toFixed(0);
     const { selectedTile, selectedItemId } = this.editor;
     const tile = selectedTile ? `${selectedTile.col},${selectedTile.row}` : '-';
     const item = selectedItemId === null ? '-' : `#${selectedItemId}`;
@@ -153,6 +169,7 @@ export class RestaurantScene extends Phaser.Scene {
         `sim time  ${(simTimeMs / 1000).toFixed(1)}s`,
         `speed     ${this.session.clock.timeScale}x`,
         `coins ${coins}  xp ${xp}  brains ${brains}`,
+        `zombies   ${customers.length}  next in ${nextIn}s`,
         `tile      ${tile}   item ${item}`,
       ].join('\n'),
     );

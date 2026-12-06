@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { moveItem, placeItem, STARTING_LAYOUT } from './items';
+import { createCustomer } from './customers';
 import { DOOR_TILE } from './grid';
 import { isTileFree, itemAt } from './occupancy';
 import { createInitialState, type GameState } from './state';
@@ -87,14 +88,9 @@ describe('moving items', () => {
     const state = emptyState();
     const chair = placeItem(state, 'chair', { col: 2, row: 2 })!;
     state.customers.push({
-      id: 1,
+      ...createCustomer(1, chair.id, 'brainBites'),
       pos: { col: 2, row: 2 },
-      path: [],
-      facing: 'colPlus',
       stage: 'waiting',
-      chairId: chair.id,
-      order: 'brainBites',
-      waitedMs: 0,
     });
     expect(moveItem(state, chair.id, { col: 3, row: 3 })).toBe(false);
     expect(chair.tile).toEqual({ col: 2, row: 2 });

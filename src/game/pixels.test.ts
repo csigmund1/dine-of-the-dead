@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrowPixels, blockLayout, diamondRows, outlined, parsePixels } from './pixels';
+import { arrowPixels, blockLayout, diamondRows, doorPixels, outlined, parsePixels } from './pixels';
 
 describe('diamondRows', () => {
   const rows = diamondRows(32, 16);
@@ -69,5 +69,19 @@ describe('parsePixels', () => {
 
   it('keeps multi-colour shapes when outlining', () => {
     expect(outlined([[1, 3]], 9)[1]).toEqual([9, 1, 3, 9]);
+  });
+});
+
+describe('doorPixels', () => {
+  it('is a framed opening whose columns rise half a pixel per pixel to the right', () => {
+    const grid = doorPixels(12, 24);
+    expect(grid).toHaveLength(30);
+    const bottomOf = (x: number): number => grid.map((row) => row[x] !== 0).lastIndexOf(true);
+    expect(bottomOf(0)).toBe(29);
+    expect(bottomOf(11)).toBe(24);
+    const filled = (x: number): number => grid.filter((row) => row[x] !== 0).length;
+    expect(new Set(Array.from({ length: 12 }, (_, x) => filled(x)))).toEqual(new Set([24]));
+    expect(grid[20]![1]).toBe(1); // frame at the sides
+    expect(grid[20]![6]).toBe(2); // dark inside
   });
 });

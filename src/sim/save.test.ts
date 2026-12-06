@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createCustomer } from './customers';
 import { deserialize, SAVE_VERSION, serialize } from './save';
 import { createInitialState, runTicks } from './state';
 
@@ -18,16 +19,7 @@ describe('save data', () => {
     state.items[1]!.dish = { recipeId: 'brainBites', servings: 8 };
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
     state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };
-    state.customers.push({
-      id: 3,
-      pos: { col: 0, row: 4.5 },
-      path: [{ col: 0, row: 4 }],
-      facing: 'rowMinus',
-      stage: 'arriving',
-      chairId: 4,
-      order: 'brainBites',
-      waitedMs: 0,
-    });
+    state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -101,18 +93,7 @@ describe('save data', () => {
         savedAtMs: 0,
         state: {
           ...createInitialState(),
-          customers: [
-            {
-              id: 1,
-              pos: { col: 0, row: 5 },
-              path: [],
-              facing: 'colPlus',
-              stage: 'dancing',
-              chairId: 4,
-              order: 'brainBites',
-              waitedMs: 0,
-            },
-          ],
+          customers: [{ ...createCustomer(1, 4, 'brainBites'), stage: 'dancing' }],
         },
       }),
     ],

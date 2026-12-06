@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
+import type { Customer } from '../../src/sim/customers';
 import type { Direction, Tile } from '../../src/sim/grid';
 import type { ItemKind, PlacedItem } from '../../src/sim/items';
 
@@ -98,4 +99,8 @@ export async function itemOnTile(
 
 export function coins(page: Page): Promise<number> {
   return page.evaluate(() => window.__session!.state.coins);
+}
+
+export function customers(page: Page): Promise<Customer[]> {
+  return page.evaluate(() => window.__session!.state.customers);
 }

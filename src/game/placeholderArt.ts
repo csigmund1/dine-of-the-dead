@@ -5,6 +5,7 @@ import {
   arrowPixels,
   blockLayout,
   diamondRows,
+  doorPixels,
   outlined,
   parsePixels,
   type PixelGrid,
@@ -26,6 +27,14 @@ export const TEX = {
   pot: 'ph-pot',
   /** Food on a counter. */
   bowl: 'ph-bowl',
+  /** Zombie customer facing down-right (+col). Mirrored for down-left. */
+  zombieFront: 'ph-zombie-front',
+  /** Zombie customer facing up-right (-row). Mirrored for up-left. */
+  zombieBack: 'ph-zombie-back',
+  /** Floor tile at the door. */
+  doorMat: 'ph-door-mat',
+  /** The doorway in the back-left wall, drawn above the door tile's back-left edge. */
+  door: 'ph-door',
 } as const;
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
@@ -89,6 +98,58 @@ const WORKER_COLORS: Record<number, string> = {
   8: '#3a3550',
 };
 
+/** Placeholder zombie. R hair, S skin, D skin shadow, E eye, M mouth, T torn shirt, P trousers. */
+const ZOMBIE_FRONT = [
+  '..RRRR....',
+  '.RRRRRR...',
+  '.SSSSSSR..',
+  '.SESSSES..',
+  '.SSSSSSD..',
+  '..SMMMSD..',
+  '...SSSD...',
+  '.TTTTTTT..',
+  'TTTTTTTTT.',
+  'SSTTTTTSS.',
+  'SSTT.TTSS.',
+  '..TTTTTT..',
+  '..PPPPPP..',
+  '..PP..PP..',
+  '..PP..PP..',
+  '.SSS..SSS.',
+];
+const ZOMBIE_BACK = [
+  '...RRRR...',
+  '..RRRRRR..',
+  '..RRRRRRR.',
+  '..RRRDRRR.',
+  '..RRRRRRR.',
+  '..DSSSSSD.',
+  '...DSSSD..',
+  '..TTTTTTT.',
+  '.TTTTTTTTT',
+  '.SSTTTTTSS',
+  '.SSTTTTTSS',
+  '...T.TTTT.',
+  '...PPPPPP.',
+  '...PP..PP.',
+  '...PP..PP.',
+  '..SSS..SSS',
+];
+const ZOMBIE_KEY: Record<string, number> = { R: 2, S: 3, D: 4, E: 5, M: 6, T: 7, P: 8 };
+const ZOMBIE_COLORS: Record<number, string> = {
+  1: '#1a1420',
+  2: '#3b3226',
+  3: '#8fb87a',
+  4: '#5e7f52',
+  5: '#e04848',
+  6: '#4a1c24',
+  7: '#6a5a7a',
+  8: '#3a3550',
+};
+
+/** Door size in px: width along the wall and height of the opening. */
+export const DOOR = { width: 12, height: 24 } as const;
+
 export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
 
 /** Placeholder block shape for each item: base diamond width (px), height (px) and colours. */
@@ -120,12 +181,20 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.floorB, '#433650', '#2a2133');
   makeDiamond(scene, TEX.tileSelect, null, '#8fd16a');
   makeDiamond(scene, TEX.tileBlocked, null, '#d14a4a');
+  makeDiamond(scene, TEX.doorMat, '#5a2e2a', '#3a1c1a');
+  makePixels(scene, TEX.door, doorPixels(DOOR.width, DOOR.height), {
+    1: '#6d5234',
+    2: '#0c0810',
+    3: '#2a3a22',
+  });
   makePixels(scene, TEX.arrow, outlined(arrowPixels(), 2), { 1: '#8fd16a', 2: '#16210f' });
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.workerFront, WORKER_FRONT, WORKER_KEY, WORKER_COLORS],
     [TEX.workerBack, WORKER_BACK, WORKER_KEY, WORKER_COLORS],
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],
+    [TEX.zombieFront, ZOMBIE_FRONT, ZOMBIE_KEY, ZOMBIE_COLORS],
+    [TEX.zombieBack, ZOMBIE_BACK, ZOMBIE_KEY, ZOMBIE_COLORS],
   ];
   for (const [key, rows, charKey, colors] of drawn) {
     makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors);

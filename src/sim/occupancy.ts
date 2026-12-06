@@ -41,8 +41,8 @@ export function tilesClaimedBy(walker: Walker): Tile[] {
 }
 
 export function isClaimed(state: GameState, tile: Tile): boolean {
-  const walkers: Walker[] = [...state.workers, ...state.customers];
-  return walkers.some((w) => tilesClaimedBy(w).some((t) => sameTile(t, tile)));
+  const claims = (w: Walker): boolean => tilesClaimedBy(w).some((t) => sameTile(t, tile));
+  return state.workers.some(claims) || state.customers.some(claims);
 }
 
 /**
@@ -68,6 +68,11 @@ export const besideTile =
   (t: Tile): boolean =>
     DIRECTION_NAMES.some((d) => sameTile(neighbor(target, d), t));
 
+/** Whether a walker may step onto `tile`: any walkable tile, plus its own `seat` (a chair). */
+export function canEnter(state: GameState, tile: Tile, seat?: Tile): boolean {
+  return isWalkable(state, tile) || (!!seat && sameTile(tile, seat));
+}
+
 /**
  * Shortest walkable route to the nearest tile meeting `isGoal` (see findPath), or null. `seat` is
  * one item tile the walker may also enter: the chair a customer is heading for.
@@ -78,10 +83,5 @@ export function route(
   isGoal: (t: Tile) => boolean,
   seat?: Tile,
 ): Tile[] | null {
-  return findPath(
-    state.floorSize,
-    from,
-    isGoal,
-    (t) => isWalkable(state, t) || (!!seat && sameTile(t, seat)),
-  );
+  return findPath(state.floorSize, from, isGoal, (t) => canEnter(state, t, seat));
 }

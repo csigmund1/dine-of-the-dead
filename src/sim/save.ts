@@ -64,9 +64,7 @@ function isGameState(value: unknown): value is GameState {
     Array.isArray(value.customers) &&
     value.customers.every(isCustomer) &&
     isPositiveInteger(value.nextCustomerId) &&
-    Number.isInteger(value.rngState) &&
-    (value.rngState as number) >= 0 &&
-    (value.rngState as number) <= 0xffffffff
+    isUint32(value.rngState)
   );
 }
 
@@ -148,6 +146,10 @@ function isOneOf(list: readonly unknown[], value: unknown): boolean {
 
 function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 1;
+}
+
+function isUint32(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffffff;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

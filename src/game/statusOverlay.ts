@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { PATIENCE_MS } from '../sim/customers';
 import type { PlacedItem } from '../sim/items';
 import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
@@ -7,7 +8,7 @@ import { depthAt, type Point } from './iso';
 import { itemTopY, TEX } from './placeholderArt';
 import { syncSprites } from './spriteSync';
 import type { View } from './view';
-import { workerFoot } from './workerView';
+import { walkerFoot } from './walkerView';
 
 /** Height (world px) at which a carried pot is held: in the worker's hands, in front of the body. */
 const CARRY_HEIGHT = 5;
@@ -15,6 +16,18 @@ const CARRY_HEIGHT = 5;
 const BAR = { width: 40, height: 7, gap: 10 };
 /** Gap (world px) between a counter's top and its servings label. */
 const LABEL_GAP = 8;
+/** Height (world px) of a figure's head above its feet, for the patience bar. */
+const HEAD_HEIGHT = 18;
+const BAR_COLORS = {
+  frame: 0x1a1420,
+  empty: 0x433650,
+  good: 0x8fd16a,
+  warn: 0xe0b040,
+  bad: 0xd14a4a,
+} as const;
+/** Patience bar colour by how much is left: green, then amber, then red. */
+const patienceColor = (left: number): number =>
+  left > 0.5 ? BAR_COLORS.good : left > 0.25 ? BAR_COLORS.warn : BAR_COLORS.bad;
 
 /**
  * Shows what the kitchen is doing: pots and food drawn in the world, plus screen-space progress
@@ -58,7 +71,7 @@ export class StatusOverlay {
       state.workers.filter((w): w is Worker & { carrying: object } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
-        const foot = workerFoot(worker);
+        const foot = walkerFoot(state, worker);
         sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT).setDepth(depthAt(foot) + 0.5);
       },
     );
@@ -84,18 +97,30 @@ export class StatusOverlay {
       },
     );
 
-    // Progress bars over stoves with an unfinished dish.
-    const g = this.bars.clear();
+    // Progress bars over stoves with an unfinished dish; patience bars over waiting zombies.
+    this.bars.clear();
     for (const stove of state.items) {
       if (!stove.job || isDone(stove.job)) continue;
-      const p = this.view.worldToScreen(aboveItem(stove, BAR.gap));
-      const x = Math.round(p.x - BAR.width / 2);
-      const y = Math.round(p.y - BAR.height);
-      g.fillStyle(0x1a1420).fillRect(x - 1, y - 1, BAR.width + 2, BAR.height + 2);
-      g.fillStyle(0x433650).fillRect(x, y, BAR.width, BAR.height);
-      const filled = Math.round(BAR.width * cookProgress(stove.job));
-      if (filled > 0) g.fillStyle(0x8fd16a).fillRect(x, y, filled, BAR.height);
+      this.drawBar(aboveItem(stove, BAR.gap), cookProgress(stove.job), BAR_COLORS.good);
     }
+    for (const customer of state.customers) {
+      if (customer.stage !== 'waiting') continue;
+      const foot = walkerFoot(state, customer);
+      const left = Math.max(0, 1 - customer.waitedMs / PATIENCE_MS);
+      this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
+    }
+  }
+
+  /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */
+  private drawBar(at: Point, fraction: number, color: number): void {
+    const p = this.view.worldToScreen(at);
+    const x = Math.round(p.x - BAR.width / 2);
+    const y = Math.round(p.y - BAR.height);
+    const g = this.bars;
+    g.fillStyle(BAR_COLORS.frame).fillRect(x - 1, y - 1, BAR.width + 2, BAR.height + 2);
+    g.fillStyle(BAR_COLORS.empty).fillRect(x, y, BAR.width, BAR.height);
+    const filled = Math.round(BAR.width * fraction);
+    if (filled > 0) g.fillStyle(color).fillRect(x, y, filled, BAR.height);
   }
 
   private worldImage(texture: string): Phaser.GameObjects.Image {

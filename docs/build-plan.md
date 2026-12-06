@@ -18,20 +18,19 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–5 are done on branch `v1-build` (2026-12-06). Next: **step 6**.
+Steps 0–6 are done on branch `v1-build` (2026-12-06). Next: **step 7**. The
+next whole-codebase review is due after step 7 (the last one was after step 4).
 
-Notes for step 6 (zombie customers):
+Notes for step 7 (serving and payment):
 
-- Customers are sim entities like workers (`src/sim/workers.ts` is the model:
-  `pos`, `path`, `facing`), walking with `route(state, from, goal)` from
-  `src/sim/occupancy.ts`. Add a door/entry tile on the floor edge.
-- Customers arrive only when a counter has food and a table+chair is free;
-  they walk to the chair, wait up to their patience (design: 60 s), and leave
-  unpaid if not served. Use a seeded RNG stored in state for randomness (lint
-  forbids `Math.random` in `src/sim`).
-- Serving, payment and tips are step 7, not step 6.
-- Rendering follows `syncWorkers` in `RestaurantScene` (placeholder zombie
-  sprite, 2 drawn facings + 2 mirrored, see `workerView.ts`).
+- Customers (`src/sim/customers.ts`) wait in stage `'waiting'` with an `order`
+  and `waitedMs`; serving adds a stage after it (eating, then paying, then a
+  dirty table to clear). `unclaimedDishes` already reserves one serving per
+  customer.
+- Walkers share `src/sim/walking.ts`; a customer may step onto its own chair via
+  the `seat` argument of `walk`/`route` (`canEnter` in occupancy.ts).
+- Art (step 13): a proper sitting pose; today a seated zombie is just lifted
+  onto the chair.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 import { TICK_MS } from './clock';
-import { DIRECTION_NAMES, DIRECTIONS, sameTile, type Direction, type Tile } from './grid';
-import { atTile, isWalkable, route } from './occupancy';
+import { DIRECTION_NAMES, DIRECTIONS, type Direction, type Tile } from './grid';
+import { atTile, canEnter, route } from './occupancy';
 import type { GameState } from './state';
 
 /** Anyone who walks the floor tile by tile: workers and customers. */
@@ -63,7 +63,7 @@ export function walk(state: GameState, walker: Walker, step: number, seat?: Tile
 function rerouteIfBlocked(state: GameState, walker: Walker, seat: Tile | undefined): void {
   const next = walker.path[0];
   const goal = walker.path.at(-1);
-  if (!next || !goal || isWalkable(state, next) || (seat && sameTile(next, seat))) return;
+  if (!next || !goal || canEnter(state, next, seat)) return;
   walker.path = route(state, walker.pos, atTile(goal), seat) ?? [];
 }
 
