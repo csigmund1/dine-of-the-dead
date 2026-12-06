@@ -9,4 +9,9 @@ npm run dev                       # http://localhost:5173
 npm run check                     # typecheck, lint, format, unit + browser tests
 ```
 
+Address options while developing:
+
+- `?dev` shows the debug readout and dev controls (tap an empty tile to send the worker there).
+- `?speed=N` runs the game clock N times faster, e.g. `?dev&speed=10`.
+
 See `docs/` for the design, build plan and art style.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrowPixels, blockLayout, diamondRows, outlined, parsePixels } from './placeholderArt';
+import { arrowPixels, blockLayout, diamondRows, outlined, parsePixels } from './pixels';
 
 describe('diamondRows', () => {
   const rows = diamondRows(32, 16);
