@@ -43,8 +43,12 @@ function isSaveData(value: unknown): value is SaveData {
 
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
-  return (['simTimeMs', 'coins', 'xp', 'brains'] as const).every((key) =>
-    isNonNegativeNumber(value[key]),
+  return (
+    (['simTimeMs', 'coins', 'xp', 'brains'] as const).every((key) =>
+      isNonNegativeNumber(value[key]),
+    ) &&
+    Number.isInteger(value.floorSize) &&
+    (value.floorSize as number) >= 1
   );
 }
 

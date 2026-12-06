@@ -1,13 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-
-async function startGame(page: Page, query = ''): Promise<string[]> {
-  const errors: string[] = [];
-  page.on('pageerror', (err) => errors.push(err.message));
-  await page.goto(`/${query}`);
-  await expect(page.locator('#game canvas')).toBeVisible();
-  await page.waitForFunction(() => window.__game?.scene.isActive('Restaurant'));
-  return errors;
-}
+import { startGame, waitForScene } from './helpers';
 
 const simTime = (page: Page): Promise<number> =>
   page.evaluate(() => window.__session!.state.simTimeMs);
@@ -28,12 +20,12 @@ test('?speed runs the clock faster', async ({ page }) => {
 });
 
 test('progress survives a reload', async ({ page }) => {
-  await startGame(page);
+  await startGame(page, '');
   await page.evaluate(() => {
     window.__session!.state.coins = 4321;
     window.__session!.save(Date.now());
   });
   await page.reload();
-  await page.waitForFunction(() => window.__game?.scene.isActive('Restaurant'));
+  await waitForScene(page);
   expect(await page.evaluate(() => window.__session!.state.coins)).toBe(4321);
 });

@@ -1,0 +1,30 @@
+import { expect, type Page } from '@playwright/test';
+import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
+import type { Tile } from '../../src/sim/grid';
+
+/** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
+export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(`/${query}`);
+  await expect(page.locator('#game canvas')).toBeVisible();
+  await waitForScene(page);
+  return errors;
+}
+
+export function waitForScene(page: Page): Promise<unknown> {
+  return page.waitForFunction(() => window.__game?.scene.isActive('Restaurant'));
+}
+
+export function tileScreenPos(page: Page, tile: Tile): Promise<{ x: number; y: number }> {
+  return page.evaluate(
+    (t) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).tileToScreen(t),
+    tile,
+  );
+}
+
+export function selectedTile(page: Page): Promise<Tile | null> {
+  return page.evaluate(
+    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).selectedTile,
+  );
+}

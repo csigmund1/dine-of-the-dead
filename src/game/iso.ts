@@ -1,0 +1,40 @@
+import type { Tile } from '../sim/grid';
+
+/** Floor tile size in pixels at 1x: 2:1 pixel isometric. */
+export const TILE_W = 32;
+export const TILE_H = 16;
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** World-pixel position of a tile's centre. Tile (0,0) is centred on the origin. */
+export function tileToWorld(tile: Tile): Point {
+  return {
+    x: ((tile.col - tile.row) * TILE_W) / 2,
+    y: ((tile.col + tile.row) * TILE_H) / 2,
+  };
+}
+
+/**
+ * The tile whose diamond contains a world-pixel point. Tiles extend past the floor;
+ * check the result with isOnFloor.
+ */
+export function worldToTile(point: Point): Tile {
+  const u = point.x / (TILE_W / 2);
+  const v = point.y / (TILE_H / 2);
+  return { col: Math.round((v + u) / 2), row: Math.round((v - u) / 2) };
+}
+
+/** World-pixel bounding box of a square floor of the given size. */
+export function floorBounds(floorSize: number): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const width = floorSize * TILE_W;
+  const height = floorSize * TILE_H;
+  return { x: -width / 2, y: -TILE_H / 2, width, height };
+}

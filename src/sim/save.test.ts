@@ -48,6 +48,14 @@ describe('save data', () => {
         state: { ...createInitialState(), coins: -5 },
       }),
     ],
+    [
+      'bad floor size',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), floorSize: 2.5 },
+      }),
+    ],
   ])('returns null for %s', (_label, raw) => {
     expect(deserialize(raw)).toBeNull();
   });

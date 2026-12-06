@@ -9,6 +9,7 @@ describe('game state', () => {
       coins: STARTING_COINS,
       xp: 0,
       brains: 0,
+      floorSize: 6,
     });
   });
 
