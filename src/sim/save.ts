@@ -1,10 +1,11 @@
 import { DIRECTION_NAMES } from './grid';
 import { ITEM_KINDS, type PlacedItem } from './items';
+import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import type { Worker } from './workers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -56,7 +57,9 @@ function isGameState(value: unknown): value is GameState {
     Array.isArray(value.items) &&
     value.items.every(isPlacedItem) &&
     Array.isArray(value.workers) &&
-    value.workers.every(isWorker)
+    value.workers.every(isWorker) &&
+    Array.isArray(value.knownRecipes) &&
+    value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r))
   );
 }
 
@@ -67,7 +70,32 @@ function isWorker(value: unknown): value is Worker {
     Number.isFinite(value.pos.col) &&
     Number.isFinite(value.pos.row) &&
     value.path.every(isTile) &&
-    isOneOf(DIRECTION_NAMES, value.facing)
+    isOneOf(DIRECTION_NAMES, value.facing) &&
+    (value.task === null || isTask(value.task)) &&
+    (value.carrying === null || isDish(value.carrying))
+  );
+}
+
+function isTask(value: unknown): boolean {
+  if (!isRecord(value) || !isPositiveInteger(value.stoveId)) return false;
+  if (value.kind === 'cook') return true;
+  return (
+    value.kind === 'deliver' && (value.counterId === null || isPositiveInteger(value.counterId))
+  );
+}
+
+function isDish(value: unknown): boolean {
+  return (
+    isRecord(value) && isOneOf(RECIPE_IDS, value.recipeId) && isPositiveInteger(value.servings)
+  );
+}
+
+function isStoveJob(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isOneOf(RECIPE_IDS, value.recipeId) &&
+    isOneOf(['waiting', 'cooking', 'done'], value.stage) &&
+    isNonNegativeNumber(value.remainingMs)
   );
 }
 
@@ -77,7 +105,13 @@ function isTile(value: unknown): boolean {
 
 function isPlacedItem(value: unknown): value is PlacedItem {
   if (!isRecord(value)) return false;
-  return isPositiveInteger(value.id) && isOneOf(ITEM_KINDS, value.kind) && isTile(value.tile);
+  return (
+    isPositiveInteger(value.id) &&
+    isOneOf(ITEM_KINDS, value.kind) &&
+    isTile(value.tile) &&
+    (value.job === undefined || isStoveJob(value.job)) &&
+    (value.dish === undefined || isDish(value.dish))
+  );
 }
 
 function isOneOf(list: readonly unknown[], value: unknown): boolean {

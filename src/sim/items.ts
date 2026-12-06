@@ -1,5 +1,7 @@
 import type { Tile } from './grid';
+import type { StoveJob } from './kitchen';
 import { isTileFree } from './occupancy';
+import type { Dish } from './recipes';
 import type { GameState } from './state';
 
 export const ITEM_KINDS = ['stove', 'counter', 'table', 'chair'] as const;
@@ -10,6 +12,10 @@ export interface PlacedItem {
   id: number;
   kind: ItemKind;
   tile: Tile;
+  /** Stoves only: the dish being made, if any. */
+  job?: StoveJob;
+  /** Counters only: the servings on offer, if any. */
+  dish?: Dish;
 }
 
 export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [

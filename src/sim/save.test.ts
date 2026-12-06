@@ -10,6 +10,10 @@ describe('save data', () => {
     state.xp = 56;
     state.brains = 3;
     state.items[0]!.tile = { col: 5, row: 5 };
+    state.items[0]!.job = { recipeId: 'brainBites', stage: 'cooking', remainingMs: 1234 };
+    state.items[1]!.dish = { recipeId: 'brainBites', servings: 8 };
+    state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
+    state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -66,6 +70,14 @@ describe('save data', () => {
           ...createInitialState(),
           items: [{ id: 1, kind: 'piano', tile: { col: 0, row: 0 } }],
         },
+      }),
+    ],
+    [
+      'unknown recipe',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), knownRecipes: ['toast'] },
       }),
     ],
   ])('returns null for %s', (_label, raw) => {

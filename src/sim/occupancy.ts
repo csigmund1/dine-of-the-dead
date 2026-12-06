@@ -1,6 +1,6 @@
 import { isOnFloor, nearestTile, sameTile, type Tile } from './grid';
 import type { PlacedItem } from './items';
-import { findPath } from './pathfinding';
+import { atTile, besideTile, findPath } from './pathfinding';
 import type { GameState } from './state';
 import type { Worker } from './workers';
 
@@ -41,5 +41,10 @@ export function isTileFree(state: GameState, tile: Tile, ignoreId?: number): boo
 
 /** Shortest walkable route between two tiles (see findPath), or null if there is none. */
 export function routeFor(state: GameState, from: Tile, goal: Tile): Tile[] | null {
-  return findPath(state.floorSize, from, goal, (t) => isWalkable(state, t));
+  return findPath(state.floorSize, from, atTile(goal), (t) => isWalkable(state, t));
+}
+
+/** Shortest walkable route to any tile beside `target` (to use an item), or null. */
+export function routeBeside(state: GameState, from: Tile, target: Tile): Tile[] | null {
+  return findPath(state.floorSize, from, besideTile(target), (t) => isWalkable(state, t));
 }

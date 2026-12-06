@@ -1,19 +1,18 @@
 import { DIRECTION_NAMES, isOnFloor, neighbor, sameTile, type Tile } from './grid';
 
 /**
- * Shortest 4-direction path from `start` to `goal` over tiles where `passable` is true.
- * Returns the tiles to step through, excluding `start` and ending with `goal`;
- * an empty array if already there; null if the goal can't be reached.
+ * Shortest 4-direction path from `start` to the nearest tile where `isGoal` is true, over tiles
+ * where `passable` is true. Returns the tiles to step through, excluding `start` and ending at the
+ * goal; an empty array if `start` is already a goal; null if no goal can be reached.
  * Breadth-first with a fixed neighbour order, so the same inputs always give the same path.
  */
 export function findPath(
   floorSize: number,
   start: Tile,
-  goal: Tile,
+  isGoal: (tile: Tile) => boolean,
   passable: (tile: Tile) => boolean,
 ): Tile[] | null {
-  if (sameTile(start, goal)) return [];
-  if (!isOnFloor(goal, floorSize) || !passable(goal)) return null;
+  if (isGoal(start)) return [];
 
   const key = (t: Tile): number => t.row * floorSize + t.col;
   const cameFrom = new Map<number, Tile>([[key(start), start]]);
@@ -25,12 +24,24 @@ export function findPath(
       const next = neighbor(current, dir);
       if (!isOnFloor(next, floorSize) || cameFrom.has(key(next)) || !passable(next)) continue;
       cameFrom.set(key(next), current);
-      if (sameTile(next, goal)) return tracePath(cameFrom, key, start, goal);
+      if (isGoal(next)) return tracePath(cameFrom, key, start, next);
       queue.push(next);
     }
   }
   return null;
 }
+
+/** Goal test for reaching one exact tile. */
+export const atTile =
+  (goal: Tile) =>
+  (t: Tile): boolean =>
+    sameTile(t, goal);
+
+/** Goal test for standing on any tile next to `target` (e.g. to use a stove). */
+export const besideTile =
+  (target: Tile) =>
+  (t: Tile): boolean =>
+    Math.abs(t.col - target.col) + Math.abs(t.row - target.row) === 1;
 
 function tracePath(
   cameFrom: Map<number, Tile>,

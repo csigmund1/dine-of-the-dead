@@ -1,11 +1,17 @@
 import { TICK_MS } from './clock';
 import { DIRECTION_NAMES, DIRECTIONS, type Direction, type Tile } from './grid';
 import { isWalkable, routeFor } from './occupancy';
+import type { Dish } from './recipes';
 import type { GameState } from './state';
 
 /** Walking speed in tiles per second of sim time. */
 export const WORKER_SPEED = 2;
 const STEP_PER_TICK = (WORKER_SPEED * TICK_MS) / 1000;
+
+/** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
+export type Task =
+  | { kind: 'cook'; stoveId: number }
+  | { kind: 'deliver'; stoveId: number; counterId: number | null };
 
 export interface Worker {
   id: number;
@@ -14,26 +20,39 @@ export interface Worker {
   /** Tiles still to walk through, in order. Empty when standing still. */
   path: Tile[];
   facing: Direction;
+  task: Task | null;
+  /** A pot being carried from a stove to a counter. */
+  carrying: Dish | null;
 }
 
 export const STARTING_WORKER_TILE: Tile = { col: 2, row: 2 };
 
 export function createWorker(id: number, tile: Tile): Worker {
-  return { id, pos: { ...tile }, path: [], facing: 'colPlus' };
+  return { id, pos: { ...tile }, path: [], facing: 'colPlus', task: null, carrying: null };
 }
 
 /**
- * Sends a worker to a tile. A worker part-way between tiles finishes that step first.
- * Returns false (and keeps the current path) if the goal can't be reached.
+ * Gives a worker a new route, planned by `plan` from where the worker will next stand still.
+ * A worker part-way between tiles finishes that step first. Returns false (and keeps the
+ * current path) if `plan` finds no route.
  */
-export function sendWorker(state: GameState, workerId: number, goal: Tile): boolean {
-  const worker = state.workers.find((w) => w.id === workerId);
-  if (!worker) return false;
+export function planRoute(worker: Worker, plan: (from: Tile) => Tile[] | null): boolean {
   const stepping = worker.path[0];
-  const rest = routeFor(state, stepping ?? worker.pos, goal);
+  const rest = plan(stepping ?? worker.pos);
   if (rest === null) return false;
   worker.path = stepping ? [stepping, ...rest] : rest;
   return true;
+}
+
+/** Sends a worker to a tile. Returns false if there is no such worker or no route. */
+export function sendWorker(state: GameState, workerId: number, goal: Tile): boolean {
+  const worker = state.workers.find((w) => w.id === workerId);
+  return !!worker && planRoute(worker, (from) => routeFor(state, from, goal));
+}
+
+/** Turns a standing worker to face a neighbouring tile (e.g. the stove it is using). */
+export function faceToward(worker: Worker, tile: Tile): void {
+  worker.facing = facingFor(tile.col - worker.pos.col, tile.row - worker.pos.row) ?? worker.facing;
 }
 
 /** Moves every worker one tick along its path. */
