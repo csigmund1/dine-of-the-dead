@@ -16,7 +16,22 @@ The game is built in small steps. Each step depends only on finished steps.
 
 A step is not started until the one before it is solid.
 
-## Steps
+## Progress
+
+Steps 0–5 are done on branch `v1-build` (2026-12-06). Next: **step 6**.
+
+Notes for step 6 (zombie customers):
+
+- Customers are sim entities like workers (`src/sim/workers.ts` is the model:
+  `pos`, `path`, `facing`), walking with `route(state, from, goal)` from
+  `src/sim/occupancy.ts`. Add a door/entry tile on the floor edge.
+- Customers arrive only when a counter has food and a table+chair is free;
+  they walk to the chair, wait up to their patience (design: 60 s), and leave
+  unpaid if not served. Use a seeded RNG stored in state for randomness (lint
+  forbids `Math.random` in `src/sim`).
+- Serving, payment and tips are step 7, not step 6.
+- Rendering follows `syncWorkers` in `RestaurantScene` (placeholder zombie
+  sprite, 2 drawn facings + 2 mirrored, see `workerView.ts`).
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
