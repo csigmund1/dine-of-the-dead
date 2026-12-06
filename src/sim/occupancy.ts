@@ -7,7 +7,7 @@ import {
   sameTile,
   type Tile,
 } from './grid';
-import type { PlacedItem } from './items';
+import { ofKind, type ItemKind, type ItemOf, type PlacedItem } from './items';
 import { findPath } from './pathfinding';
 import type { GameState } from './state';
 import type { Walker } from './walking';
@@ -23,6 +23,16 @@ export function itemAt(state: GameState, tile: Tile): PlacedItem | undefined {
 
 export function itemById(state: GameState, id: number): PlacedItem | undefined {
   return state.items.find((item) => item.id === id);
+}
+
+/** The item with this id if it is of this kind (e.g. the stove a task refers to). */
+export function itemOfKindById<K extends ItemKind>(
+  state: GameState,
+  id: number,
+  kind: K,
+): ItemOf<K> | undefined {
+  const item = itemById(state, id);
+  return ofKind(kind)(item) ? item : undefined;
 }
 
 /** Workers can walk on any floor tile without furniture. */

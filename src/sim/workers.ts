@@ -9,13 +9,19 @@ export const WORKER_SPEED = 2;
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
 export type Task =
+  /** Stay at a stove until its dish is cooked. */
   | { kind: 'cook'; stoveId: number }
-  | { kind: 'deliver'; stoveId: number; counterId: number | null };
+  /** Carry a finished pot from a stove to a counter (chosen on the way). */
+  | { kind: 'deliver'; stoveId: number; counterId: number | null }
+  /** Carry one serving from a counter to a seated zombie. */
+  | { kind: 'serve'; customerId: number }
+  /** Take the dirty plates off a table. */
+  | { kind: 'clear'; tableId: number };
 
 export interface Worker extends Walker {
   id: number;
   task: Task | null;
-  /** A pot being carried from a stove to a counter. */
+  /** A pot (all its servings) on the way to a counter, or one serving on the way to a zombie. */
   carrying: Dish | null;
 }
 

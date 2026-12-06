@@ -1,12 +1,12 @@
 import { DIRECTION_NAMES } from './grid';
-import { ITEM_KINDS, type PlacedItem } from './items';
+import type { PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import type { Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -97,16 +97,28 @@ function isCustomer(value: unknown): value is Customer {
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isPositiveInteger(value.chairId) &&
     isOneOf(RECIPE_IDS, value.order) &&
-    isNonNegativeNumber(value.waitedMs)
+    isNonNegativeNumber(value.waitedMs) &&
+    isNonNegativeNumber(value.eatingMs)
   );
 }
 
 function isTask(value: unknown): boolean {
-  if (!isRecord(value) || !isPositiveInteger(value.stoveId)) return false;
-  if (value.kind === 'cook') return true;
-  return (
-    value.kind === 'deliver' && (value.counterId === null || isPositiveInteger(value.counterId))
-  );
+  if (!isRecord(value)) return false;
+  switch (value.kind) {
+    case 'cook':
+      return isPositiveInteger(value.stoveId);
+    case 'deliver':
+      return (
+        isPositiveInteger(value.stoveId) &&
+        (value.counterId === null || isPositiveInteger(value.counterId))
+      );
+    case 'serve':
+      return isPositiveInteger(value.customerId);
+    case 'clear':
+      return isPositiveInteger(value.tableId);
+    default:
+      return false;
+  }
 }
 
 function isDish(value: unknown): boolean {
@@ -130,14 +142,19 @@ function isTile(value: unknown): boolean {
 }
 
 function isPlacedItem(value: unknown): value is PlacedItem {
-  if (!isRecord(value)) return false;
-  return (
-    isPositiveInteger(value.id) &&
-    isOneOf(ITEM_KINDS, value.kind) &&
-    isTile(value.tile) &&
-    (value.job === undefined || isStoveJob(value.job)) &&
-    (value.dish === undefined || isDish(value.dish))
-  );
+  if (!isRecord(value) || !isPositiveInteger(value.id) || !isTile(value.tile)) return false;
+  switch (value.kind) {
+    case 'stove':
+      return value.job === undefined || isStoveJob(value.job);
+    case 'counter':
+      return value.dish === undefined || isDish(value.dish);
+    case 'table':
+      return Number.isInteger(value.dirtyPlates) && (value.dirtyPlates as number) >= 0;
+    case 'chair':
+      return true;
+    default:
+      return false;
+  }
 }
 
 function isOneOf(list: readonly unknown[], value: unknown): boolean {

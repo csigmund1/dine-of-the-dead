@@ -9,9 +9,13 @@ import { itemOfKind, runUntil } from './testUtils';
 
 const ticksFor = (ms: number): number => ms / TICK_MS;
 
-/** The starting restaurant with `servings` of Brain Bites on the counter. */
+/**
+ * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
+ * is ever served (serving is tested in serving.test.ts).
+ */
 function stocked(servings = 8, seed = 1): GameState {
   const state = createInitialState(seed);
+  state.workers = [];
   itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings };
   return state;
 }

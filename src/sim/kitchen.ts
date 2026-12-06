@@ -1,5 +1,5 @@
-import type { PlacedItem } from './items';
-import { itemById } from './occupancy';
+import { ofKind, type Counter, type PlacedItem } from './items';
+import { itemOfKindById } from './occupancy';
 import { RECIPES, type Dish, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
@@ -29,8 +29,8 @@ export type CookResult =
 
 /** Whether `recipeId` could be started on `stationId` now, and if not, why. Changes nothing. */
 export function cookCheck(state: GameState, stationId: number, recipeId: RecipeId): CookResult {
-  const station = itemById(state, stationId);
-  if (!station || station.kind !== 'stove') return 'notEquipment';
+  const station = itemOfKindById(state, stationId, 'stove');
+  if (!station) return 'notEquipment';
   if (station.job) return 'busy';
   if (!state.knownRecipes.includes(recipeId)) return 'unknownRecipe';
   const recipe = RECIPES[recipeId];
@@ -73,7 +73,7 @@ export function startCooking(
   cookMs: number | null = null,
 ): CookResult {
   const result = cookCheck(state, stationId, recipeId);
-  const station = itemById(state, stationId);
+  const station = itemOfKindById(state, stationId, 'stove');
   if (result !== 'ok' || !station) return result;
   const recipe = RECIPES[recipeId];
   state.coins -= recipe.cost;
@@ -83,19 +83,32 @@ export function startCooking(
 }
 
 /** A counter takes a pot if it is empty or already holds the same dish. */
-export function counterAccepts(counter: PlacedItem, recipeId: RecipeId): boolean {
-  return counter.kind === 'counter' && (!counter.dish || counter.dish.recipeId === recipeId);
+export function counterAccepts(counter: Counter, recipeId: RecipeId): boolean {
+  return !counter.dish || counter.dish.recipeId === recipeId;
 }
 
 /** Puts a pot's servings on a counter (adding to the same dish if it is already there). */
-export function stockCounter(counter: PlacedItem, dish: Dish): void {
+export function stockCounter(counter: Counter, dish: Dish): void {
   counter.dish = {
     recipeId: dish.recipeId,
     servings: (counter.dish?.servings ?? 0) + dish.servings,
   };
 }
 
-/** Counters with food on them. */
-export function stockedCounters(state: GameState): PlacedItem[] {
-  return state.items.filter((i) => i.kind === 'counter' && i.dish);
+/** Takes one serving off a counter (clearing it when the last one goes) and returns it. */
+export function takeServing(counter: Counter): Dish | null {
+  const dish = counter.dish;
+  if (!dish) return null;
+  dish.servings -= 1;
+  if (dish.servings <= 0) delete counter.dish;
+  return { recipeId: dish.recipeId, servings: 1 };
+}
+
+/** A counter with food on it. */
+export type StockedCounter = Counter & { dish: Dish };
+
+export function stockedCounters(state: GameState): StockedCounter[] {
+  return state.items
+    .filter(ofKind('counter'))
+    .filter((c): c is StockedCounter => c.dish !== undefined);
 }

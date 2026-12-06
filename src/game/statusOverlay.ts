@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { PATIENCE_MS } from '../sim/customers';
-import type { PlacedItem } from '../sim/items';
+import { ofKind, type PlacedItem } from '../sim/items';
 import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Worker } from '../sim/workers';
@@ -49,7 +49,8 @@ export class StatusOverlay {
   /** `itemFoot` gives where an item is drawn right now (it may be mid-drag). */
   update(state: GameState, itemFoot: (item: PlacedItem) => Point): void {
     const stocked = stockedCounters(state);
-    const readyPots = state.items.filter((i) => i.job && isDone(i.job));
+    const stoves = state.items.filter(ofKind('stove'));
+    const readyPots = stoves.filter((s) => s.job && isDone(s.job));
     const aboveItem = (item: PlacedItem, gap: number): Point => {
       const foot = itemFoot(item);
       return { x: foot.x, y: foot.y - itemTopY(item.kind) - gap };
@@ -99,7 +100,7 @@ export class StatusOverlay {
 
     // Progress bars over stoves with an unfinished dish; patience bars over waiting zombies.
     this.bars.clear();
-    for (const stove of state.items) {
+    for (const stove of stoves) {
       if (!stove.job || isDone(stove.job)) continue;
       this.drawBar(aboveItem(stove, BAR.gap), cookProgress(stove.job), BAR_COLORS.good);
     }

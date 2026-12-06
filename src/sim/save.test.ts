@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCustomer } from './customers';
 import { deserialize, SAVE_VERSION, serialize } from './save';
+import { itemOfKind } from './testUtils';
 import { createInitialState, runTicks } from './state';
 
 describe('save data', () => {
@@ -10,13 +11,15 @@ describe('save data', () => {
     state.coins = 1234;
     state.xp = 56;
     state.brains = 3;
-    state.items[0]!.tile = { col: 5, row: 5 };
-    state.items[0]!.job = {
+    const stove = itemOfKind(state, 'stove');
+    stove.tile = { col: 5, row: 5 };
+    stove.job = {
       recipeId: 'brainBites',
       remainingMs: 1234,
       totalMs: 3000,
     };
-    state.items[1]!.dish = { recipeId: 'brainBites', servings: 8 };
+    itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings: 8 };
+    itemOfKind(state, 'table').dirtyPlates = 2;
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
     state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };
     state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });

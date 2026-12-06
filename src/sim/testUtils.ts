@@ -1,11 +1,11 @@
-import type { ItemKind, PlacedItem } from './items';
+import { ofKind, type ItemKind, type ItemOf } from './items';
 import type { StoveJob } from './kitchen';
 import { tick, type GameState } from './state';
 
 /** Shared helpers for sim unit tests. */
 
-export function itemOfKind(state: GameState, kind: ItemKind): PlacedItem {
-  const item = state.items.find((i) => i.kind === kind);
+export function itemOfKind<K extends ItemKind>(state: GameState, kind: K): ItemOf<K> {
+  const item = state.items.find(ofKind(kind));
   if (!item) throw new Error(`no ${kind} in state`);
   return item;
 }

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cookOptions, cookProgress, counterAccepts, startCooking, stockCounter } from './kitchen';
+import {
+  cookOptions,
+  cookProgress,
+  counterAccepts,
+  startCooking,
+  stockCounter,
+  takeServing,
+} from './kitchen';
 import { RECIPES } from './recipes';
 import { createInitialState, STARTING_COINS, type GameState } from './state';
 import { itemOfKind } from './testUtils';
@@ -63,8 +70,14 @@ describe('counters', () => {
     expect(counter.dish).toEqual({ recipeId: 'brainBites', servings: 16 });
   });
 
-  it('never accept anything if not a counter', () => {
-    expect(counterAccepts(stoveOf(createInitialState()), 'brainBites')).toBe(false);
+  it('accept a different dish only once empty', () => {
+    const counter = counterOf(createInitialState());
+    stockCounter(counter, { recipeId: 'brainBites', servings: 1 });
+    expect(counterAccepts(counter, 'fingerFries')).toBe(false);
+    expect(takeServing(counter)).toEqual({ recipeId: 'brainBites', servings: 1 });
+    expect(counter.dish).toBeUndefined();
+    expect(counterAccepts(counter, 'fingerFries')).toBe(true);
+    expect(takeServing(counter)).toBeNull();
   });
 });
 

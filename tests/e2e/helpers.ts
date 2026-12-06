@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import type { Direction, Tile } from '../../src/sim/grid';
-import type { ItemKind, PlacedItem } from '../../src/sim/items';
+import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
 
 /** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
 export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
@@ -83,8 +83,8 @@ export function items(page: Page): Promise<PlacedItem[]> {
   return page.evaluate(() => window.__session!.state.items);
 }
 
-export async function itemOfKind(page: Page, kind: ItemKind): Promise<PlacedItem> {
-  const found = (await items(page)).find((i) => i.kind === kind);
+export async function itemOfKind<K extends ItemKind>(page: Page, kind: K): Promise<ItemOf<K>> {
+  const found = (await items(page)).find((i): i is ItemOf<K> => i.kind === kind);
   if (!found) throw new Error(`no ${kind}`);
   return found;
 }

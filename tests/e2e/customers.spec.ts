@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { coins, customers, items, startGame } from './helpers';
+import { clickTile, coins, customers, items, startGame } from './helpers';
 
 /** Puts `servings` of Brain Bites straight onto the counter. */
 function stockCounter(page: Page, servings: number): Promise<void> {
@@ -15,8 +15,11 @@ test('no zombies come while there is no food', async ({ page }) => {
   expect(await customers(page)).toEqual([]);
 });
 
-test('a zombie comes in for food, sits, runs out of patience and leaves', async ({ page }) => {
+test('with no one to serve it, a zombie sits, runs out of patience and leaves', async ({
+  page,
+}) => {
   const errors = await startGame(page, '?dev&speed=20');
+  await page.evaluate(() => (window.__session!.state.workers = [])); // nobody to serve it
   await stockCounter(page, 1);
 
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('waiting');
@@ -32,5 +35,32 @@ test('a zombie comes in for food, sits, runs out of patience and leaves', async 
     })
     .toBe(false);
   expect(await coins(page)).toBe(100);
+  expect(errors).toEqual([]);
+});
+
+test('the full loop: cook, a zombie is served, pays and leaves; its plate is cleared', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=8');
+  await clickTile(page, { col: 1, row: 0 }); // the stove
+  await page.getByRole('button', { name: /Brain Bites/ }).click();
+  expect(await coins(page)).toBe(90);
+
+  await expect
+    .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
+    .toBe('eating');
+  // Paid: back above what was spent on the dish.
+  await expect.poll(() => coins(page), { timeout: 15_000 }).toBeGreaterThan(90);
+  await expect(page.getByTestId('stats')).toHaveText(/Coins 9[2-9]|Coins 1\d\d/);
+  await expect
+    .poll(async () => (await items(page)).some((i) => i.kind === 'table' && i.dirtyPlates > 0), {
+      timeout: 10_000,
+    })
+    .toBe(true);
+  await expect
+    .poll(async () => (await items(page)).every((i) => i.kind !== 'table' || i.dirtyPlates === 0), {
+      timeout: 10_000,
+    })
+    .toBe(true);
   expect(errors).toEqual([]);
 });

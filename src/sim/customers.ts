@@ -1,10 +1,10 @@
 import { TICK_MS } from './clock';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
-import type { PlacedItem } from './items';
+import { ofKind, type Chair, type Table } from './items';
 import { stockedCounters } from './kitchen';
-import { atTile, besideTile, itemById, route } from './occupancy';
+import { atTile, besideTile, itemOfKindById, route } from './occupancy';
 import { pickRandom, randomBetween } from './random';
-import type { RecipeId } from './recipes';
+import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
@@ -16,9 +16,15 @@ export const PATIENCE_MS = 60_000;
 export const ARRIVAL_GAP_MS = { min: 8_000, max: 16_000 } as const;
 /** When no one can come in yet (no food or seat), check again after this long. */
 const ADMIT_RETRY_MS = 1_000;
+/** How long a served zombie takes to eat before paying and leaving. */
+export const EAT_MS = 10_000;
+/** The biggest tip, as a share of the price, for food served without any wait. */
+export const MAX_TIP_RATE = 0.5;
+/** XP for each serving handed to a zombie. */
+export const SERVE_XP = 1;
 
-/** Walking to its chair, seated and waiting for food, or walking out through the door. */
-export const CUSTOMER_STAGES = ['arriving', 'waiting', 'leaving'] as const;
+/** Walking to its chair, seated waiting for food, eating, or walking out through the door. */
+export const CUSTOMER_STAGES = ['arriving', 'waiting', 'eating', 'leaving'] as const;
 
 export interface Customer extends Walker {
   id: number;
@@ -27,8 +33,26 @@ export interface Customer extends Walker {
   chairId: number;
   /** The dish it wants, chosen from what was on the counters when it came in. */
   order: RecipeId;
-  /** Time spent seated without food. At PATIENCE_MS it gives up and leaves. */
+  /**
+   * Time spent seated without food. At PATIENCE_MS it gives up and leaves, unless a worker is
+   * already bringing its food. Sets the tip.
+   */
   waitedMs: number;
+  /** Time spent eating. At EAT_MS it pays and leaves. */
+  eatingMs: number;
+}
+
+/** What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited. */
+export function payment(recipeId: RecipeId, waitedMs: number): number {
+  const { price } = RECIPES[recipeId];
+  const tip = price * MAX_TIP_RATE * Math.max(0, 1 - waitedMs / PATIENCE_MS);
+  return price + Math.round(tip);
+}
+
+/** A worker hands the zombie its food. */
+export function serveCustomer(state: GameState, customer: Customer): void {
+  customer.stage = 'eating';
+  state.xp += SERVE_XP;
 }
 
 /** A zombie just in through the door, about to walk `path` to its chair. */
@@ -47,6 +71,7 @@ export function createCustomer(
     chairId,
     order,
     waitedMs: 0,
+    eatingMs: 0,
   };
 }
 
@@ -57,7 +82,8 @@ export function createCustomer(
 export function updateCustomers(state: GameState): void {
   for (const customer of state.customers) {
     // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
-    const chair = customer.stage === 'arriving' ? itemById(state, customer.chairId) : undefined;
+    const chair =
+      customer.stage === 'arriving' ? itemOfKindById(state, customer.chairId, 'chair') : undefined;
     walk(state, customer, stepPerTick(CUSTOMER_SPEED), chair?.tile);
     advance(state, customer, chair);
   }
@@ -66,7 +92,7 @@ export function updateCustomers(state: GameState): void {
 }
 
 /** `chair` is the customer's chair while it is arriving, otherwise undefined. */
-function advance(state: GameState, customer: Customer, chair: PlacedItem | undefined): void {
+function advance(state: GameState, customer: Customer, chair: Chair | undefined): void {
   switch (customer.stage) {
     case 'arriving': {
       if (!chair) return leave(state, customer);
@@ -87,8 +113,19 @@ function advance(state: GameState, customer: Customer, chair: PlacedItem | undef
     }
     case 'waiting':
       customer.waitedMs += TICK_MS;
-      if (customer.waitedMs >= PATIENCE_MS) leave(state, customer);
+      if (customer.waitedMs >= PATIENCE_MS && !foodOnTheWay(state, customer)) {
+        leave(state, customer);
+      }
       return;
+    case 'eating': {
+      customer.eatingMs += TICK_MS;
+      if (customer.eatingMs < EAT_MS) return;
+      state.coins += payment(customer.order, customer.waitedMs);
+      const seat = itemOfKindById(state, customer.chairId, 'chair');
+      const table = seat && tableBeside(state, seat.tile);
+      if (table) table.dirtyPlates += 1;
+      return leave(state, customer);
+    }
     case 'leaving':
       // Retries each tick if furniture has walled the customer in.
       if (customer.path.length === 0 && !sameTile(customer.pos, DOOR_TILE))
@@ -117,7 +154,7 @@ function admitCustomer(state: GameState): void {
   if (dishes.length === 0) return;
   const seats = freeSeats(state)
     .map((chair) => ({ chair, path: route(state, DOOR_TILE, atTile(chair.tile), chair.tile) }))
-    .filter((s): s is { chair: PlacedItem; path: Tile[] } => s.path !== null);
+    .filter((s): s is { chair: Chair; path: Tile[] } => s.path !== null);
   const seat = pickRandom(state, seats);
   const order = seat && pickRandom(state, dishes);
   if (!seat || !order) return;
@@ -126,29 +163,45 @@ function admitCustomer(state: GameState): void {
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }
 
-/** A seat is a chair beside a table. It is free if no customer is coming to or sitting on it. */
-function freeSeats(state: GameState): PlacedItem[] {
-  return state.items.filter(
-    (chair) =>
-      chair.kind === 'chair' &&
-      tableBeside(state, chair.tile) !== undefined &&
-      !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
+/**
+ * A seat is a chair beside a clean table (no dirty plates). It is free if no customer is coming
+ * to or sitting on it.
+ */
+function freeSeats(state: GameState): Chair[] {
+  return state.items
+    .filter(ofKind('chair'))
+    .filter(
+      (chair) =>
+        tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
+        !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
+    );
+}
+
+export function tableBeside(state: GameState, tile: Tile): Table | undefined {
+  const beside = besideTile(tile);
+  return state.items.filter(ofKind('table')).find((table) => beside(table.tile));
+}
+
+/** Whether a worker is already carrying this customer's food to it. */
+function foodOnTheWay(state: GameState, customer: Customer): boolean {
+  return state.workers.some(
+    (w) => w.task?.kind === 'serve' && w.task.customerId === customer.id && w.carrying !== null,
   );
 }
 
-function tableBeside(state: GameState, tile: Tile): PlacedItem | undefined {
-  const beside = besideTile(tile);
-  return state.items.find((item) => item.kind === 'table' && beside(item.tile));
-}
-
-/** Dishes on the counters with more servings than customers already waiting for them. */
+/**
+ * Dishes on the counters with more servings than customers already waiting for them. (A serving
+ * a worker has picked up is off the counter and no longer counted against its customer.)
+ */
 export function unclaimedDishes(state: GameState): RecipeId[] {
   const servings = new Map<RecipeId, number>();
   for (const { dish } of stockedCounters(state)) {
-    if (dish) servings.set(dish.recipeId, (servings.get(dish.recipeId) ?? 0) + dish.servings);
+    servings.set(dish.recipeId, (servings.get(dish.recipeId) ?? 0) + dish.servings);
   }
   for (const c of state.customers) {
-    if (c.stage !== 'leaving') servings.set(c.order, (servings.get(c.order) ?? 0) - 1);
+    const stillNeedsServing =
+      (c.stage === 'arriving' || c.stage === 'waiting') && !foodOnTheWay(state, c);
+    if (stillNeedsServing) servings.set(c.order, (servings.get(c.order) ?? 0) - 1);
   }
   return [...servings].filter(([, left]) => left > 0).map(([id]) => id);
 }
