@@ -32,20 +32,25 @@ test('starting furniture is drawn back-to-front', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('tap an item, then a free tile, to move it', async ({ page }) => {
+test('tapping empty floor deselects an item without moving it', async ({ page }) => {
   await startGame(page);
   const table = (await itemOnTile(page, 1, 3))!;
   expect(table.kind).toBe('table');
 
-  await clickTile(page, { col: 1, row: 3 });
+  await clickTile(page, table.tile);
   expect(await selectedItemId(page)).toBe(table.id);
 
   await clickTile(page, { col: 3, row: 2 });
-  expect((await itemOnTile(page, 3, 2))?.id).toBe(table.id);
-  expect(await itemOnTile(page, 1, 3)).toBeUndefined();
-  // Stays selected so it can be nudged further; tap it again to put it down.
-  expect(await selectedItemId(page)).toBe(table.id);
-  await clickTile(page, { col: 3, row: 2 });
+  expect((await itemOnTile(page, 1, 3))?.id).toBe(table.id);
+  expect(await itemOnTile(page, 3, 2)).toBeUndefined();
+  expect(await selectedItemId(page)).toBeNull();
+});
+
+test('tapping the selected item again deselects it', async ({ page }) => {
+  await startGame(page);
+  const table = (await itemOnTile(page, 1, 3))!;
+  await clickTile(page, table.tile);
+  await clickTile(page, table.tile);
   expect(await selectedItemId(page)).toBeNull();
 });
 
@@ -67,8 +72,7 @@ test('a moved item is redrawn at its new depth and survives a reload', async ({ 
   const chair = (await itemOnTile(page, 4, 4))!;
   const before = await itemDepth(page, chair.id);
 
-  await clickTile(page, chair.tile);
-  await clickTile(page, { col: 0, row: 0 });
+  await dragBetweenTiles(page, chair.tile, { col: 0, row: 0 });
   await page.waitForTimeout(50);
   const after = await itemDepth(page, chair.id);
   expect(after!).toBeLessThan(before!);

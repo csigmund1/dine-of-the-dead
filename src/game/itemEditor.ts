@@ -34,7 +34,8 @@ const ARROW_FLIP: Record<Direction, { x: boolean; y: boolean }> = {
 
 /**
  * Selecting and moving furniture. Tap an item to select it; tap an arrow to nudge it one tile;
- * tap a free tile to move it there; drag it to slide it, snapping to the grid.
+ * drag it to slide it, snapping to the grid. Arrows and dragging are the only ways to move an item;
+ * tapping anywhere else just changes or clears the selection.
  */
 export class ItemEditor {
   /** The tile the player last tapped. */
@@ -101,17 +102,15 @@ export class ItemEditor {
       return { kind: 'edited' };
     }
 
+    // Tapping a different item selects it. Anything else (the selected item again, or empty floor)
+    // clears the item selection; empty floor with nothing selected is left to the caller.
     const tapped = itemAt(this.state, tile);
-    if (item && tapped?.id === item.id) {
-      this.select(tile, null); // tap again to put down
-    } else if (item && !tapped) {
-      moveItem(this.state, item.id, tile);
-      this.select(tile, item.id);
-    } else {
-      this.select(tile, tapped?.id ?? null);
-      if (!tapped) return { kind: 'emptyFloor', tile };
+    if (tapped && tapped.id !== item?.id) {
+      this.select(tile, tapped.id);
+      return { kind: 'edited' };
     }
-    return { kind: 'edited' };
+    this.select(tile, null);
+    return item || tapped ? { kind: 'edited' } : { kind: 'emptyFloor', tile };
   }
 
   /** Slides an item to the tile under the pointer. Nothing is committed until endDrag. */
