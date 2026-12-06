@@ -25,8 +25,10 @@ export const TEX = {
   workerBack: 'ph-worker-back',
   /** A cooking pot: finished on a stove, or carried by a worker. */
   pot: 'ph-pot',
-  /** Food on a counter. */
+  /** Food: on a counter, carried to a zombie, or in front of one eating. */
   bowl: 'ph-bowl',
+  /** A dirty plate left on a table. */
+  dirtyPlate: 'ph-dirty-plate',
   /** Zombie customer facing down-right (+col). Mirrored for down-left. */
   zombieFront: 'ph-zombie-front',
   /** Zombie customer facing up-right (-row). Mirrored for up-left. */
@@ -39,7 +41,8 @@ export const TEX = {
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
 const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
-const PROP_KEY: Record<string, number> = { K: 3, M: 4, H: 2, G: 5, B: 6 };
+const DIRTY_PLATE = ['..BBBBB..', '.BBSBBSB.', 'BSBBBBBSB', '.BBBSBBB.', '..BBBBB..'];
+const PROP_KEY: Record<string, number> = { K: 3, M: 4, H: 2, G: 5, B: 6, S: 7 };
 const PROP_COLORS: Record<number, string> = {
   1: '#1a1420',
   2: '#3a3540',
@@ -47,6 +50,7 @@ const PROP_COLORS: Record<number, string> = {
   4: '#9a96a0',
   5: '#8fd16a',
   6: '#d8d2c8',
+  7: '#6a4a2a',
 };
 
 /** Placeholder chef. H hat, S skin, E eye, R hair, W whites, A apron, P trousers, O shoes. */
@@ -193,6 +197,7 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     [TEX.workerBack, WORKER_BACK, WORKER_KEY, WORKER_COLORS],
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],
+    [TEX.dirtyPlate, DIRTY_PLATE, PROP_KEY, PROP_COLORS],
     [TEX.zombieFront, ZOMBIE_FRONT, ZOMBIE_KEY, ZOMBIE_COLORS],
     [TEX.zombieBack, ZOMBIE_BACK, ZOMBIE_KEY, ZOMBIE_COLORS],
   ];

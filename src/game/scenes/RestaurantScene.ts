@@ -11,7 +11,7 @@ import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { createPlaceholderArt, DOOR, itemOriginY, itemTexture, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
-import { syncSprites } from '../spriteSync';
+import { setTextureIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { Hud } from '../ui/hud';
 import { View } from '../view';
@@ -147,7 +147,7 @@ export class RestaurantScene extends Phaser.Scene {
       (sprite, walker) => {
         const foot = walkerFoot(this.session.state, walker);
         const facing = facings[walker.facing];
-        if (sprite.texture.key !== facing.texture) sprite.setTexture(facing.texture);
+        setTextureIfChanged(sprite, facing.texture);
         sprite
           .setFlipX(facing.flipX)
           .setPosition(foot.x, foot.y)

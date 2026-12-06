@@ -25,3 +25,11 @@ export function syncSprites<E extends { id: number }, S extends { destroy(): voi
     }
   }
 }
+
+/** Swaps a sprite's texture only when it differs (setTexture also resets the frame and size). */
+export function setTextureIfChanged(
+  sprite: { texture: { key: string }; setTexture(key: string): unknown },
+  texture: string,
+): void {
+  if (sprite.texture.key !== texture) sprite.setTexture(texture);
+}

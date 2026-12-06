@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
-import { PATIENCE_MS } from '../sim/customers';
+import { PATIENCE_MS, payment, tableBeside, type Customer } from '../sim/customers';
 import { ofKind, type PlacedItem } from '../sim/items';
+import { itemOfKindById } from '../sim/occupancy';
 import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
 import { itemTopY, TEX } from './placeholderArt';
-import { syncSprites } from './spriteSync';
+import { setTextureIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
 import { walkerFoot } from './walkerView';
 
@@ -16,6 +17,9 @@ const CARRY_HEIGHT = 5;
 const BAR = { width: 40, height: 7, gap: 10 };
 /** Gap (world px) between a counter's top and its servings label. */
 const LABEL_GAP = 8;
+/** How far (screen px) and how long (ms) a payment amount floats up before fading. */
+const FLOAT_RISE = 28;
+const FLOAT_MS = 1000;
 /** Height (world px) of a figure's head above its feet, for the patience bar. */
 const HEAD_HEIGHT = 18;
 const BAR_COLORS = {
@@ -38,6 +42,8 @@ export class StatusOverlay {
   private readonly carrySprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
+  /** Each customer's stage last frame, to spot the moment it pays. */
+  private lastStages = new Map<number, Customer['stage']>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -50,32 +56,37 @@ export class StatusOverlay {
   update(state: GameState, itemFoot: (item: PlacedItem) => Point): void {
     const stocked = stockedCounters(state);
     const stoves = state.items.filter(ofKind('stove'));
-    const readyPots = stoves.filter((s) => s.job && isDone(s.job));
     const aboveItem = (item: PlacedItem, gap: number): Point => {
       const foot = itemFoot(item);
       return { x: foot.x, y: foot.y - itemTopY(item.kind) - gap };
     };
 
-    // Food: a bowl on stocked counters, a pot on stoves with a finished dish.
+    // What sits on top of items: food on counters, finished pots, meals and dirty plates.
+    const props = propTextures(state);
     syncSprites(
       this.propSprites,
-      [...stocked, ...readyPots],
-      (item) => this.worldImage(item.kind === 'counter' ? TEX.bowl : TEX.pot),
+      state.items.filter((item) => props.has(item.id)),
+      () => this.worldImage(TEX.bowl),
       (sprite, item) => {
         const p = aboveItem(item, -3);
+        setTextureIfChanged(sprite, props.get(item.id) ?? TEX.bowl);
         sprite.setPosition(p.x, p.y).setDepth(depthAt(itemFoot(item)) + 0.5);
       },
     );
 
+    // In a worker's hands: a whole pot for a counter, or one bowl for a zombie.
     syncSprites(
       this.carrySprites,
       state.workers.filter((w): w is Worker & { carrying: object } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
         const foot = walkerFoot(state, worker);
+        setTextureIfChanged(sprite, worker.task?.kind === 'serve' ? TEX.bowl : TEX.pot);
         sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT).setDepth(depthAt(foot) + 0.5);
       },
     );
+
+    this.showPayments(state);
 
     syncSprites(
       this.servingLabels,
@@ -112,6 +123,40 @@ export class StatusOverlay {
     }
   }
 
+  /** Floats "+N" over each zombie as it pays (the moment it stops eating). */
+  private showPayments(state: GameState): void {
+    for (const customer of state.customers) {
+      if (this.lastStages.get(customer.id) === 'eating' && customer.stage === 'leaving') {
+        const foot = walkerFoot(state, customer);
+        const amount = payment(customer.order, customer.waitedMs);
+        this.floatText(`+${amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
+      }
+    }
+    this.lastStages = new Map(state.customers.map((c) => [c.id, c.stage]));
+  }
+
+  private floatText(text: string, at: Point): void {
+    const p = this.view.worldToScreen(at);
+    const label = this.view.screen(
+      this.scene.add
+        .text(p.x, p.y, text, {
+          fontFamily: 'monospace',
+          fontSize: '16px',
+          color: '#f2d060',
+          stroke: '#1a1420',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5, 1),
+    );
+    this.scene.tweens.add({
+      targets: label,
+      y: p.y - FLOAT_RISE,
+      alpha: 0,
+      duration: FLOAT_MS,
+      onComplete: () => label.destroy(),
+    });
+  }
+
   /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */
   private drawBar(at: Point, fraction: number, color: number): void {
     const p = this.view.worldToScreen(at);
@@ -127,4 +172,24 @@ export class StatusOverlay {
   private worldImage(texture: string): Phaser.GameObjects.Image {
     return this.view.world(this.scene.add.image(0, 0, texture).setOrigin(0.5, 1));
   }
+}
+
+/**
+ * The texture drawn on top of each item that has something on it, by item id: food on a stocked
+ * counter, a finished pot on a stove, a meal in front of an eating zombie, or dirty plates.
+ */
+function propTextures(state: GameState): Map<number, string> {
+  const props = new Map<number, string>();
+  for (const item of state.items) {
+    if (item.kind === 'counter' && item.dish) props.set(item.id, TEX.bowl);
+    if (item.kind === 'stove' && item.job && isDone(item.job)) props.set(item.id, TEX.pot);
+    if (item.kind === 'table' && item.dirtyPlates > 0) props.set(item.id, TEX.dirtyPlate);
+  }
+  for (const customer of state.customers) {
+    if (customer.stage !== 'eating') continue;
+    const chair = itemOfKindById(state, customer.chairId, 'chair');
+    const table = chair && tableBeside(state, chair.tile);
+    if (table) props.set(table.id, TEX.bowl);
+  }
+  return props;
 }
