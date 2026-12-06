@@ -10,7 +10,11 @@ describe('save data', () => {
     state.xp = 56;
     state.brains = 3;
     state.items[0]!.tile = { col: 5, row: 5 };
-    state.items[0]!.job = { recipeId: 'brainBites', stage: 'cooking', remainingMs: 1234 };
+    state.items[0]!.job = {
+      recipeId: 'brainBites',
+      remainingMs: 1234,
+      totalMs: 3000,
+    };
     state.items[1]!.dish = { recipeId: 'brainBites', servings: 8 };
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
     state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };

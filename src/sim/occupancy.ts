@@ -1,6 +1,6 @@
-import { isOnFloor, nearestTile, sameTile, type Tile } from './grid';
+import { DIRECTION_NAMES, isOnFloor, nearestTile, neighbor, sameTile, type Tile } from './grid';
 import type { PlacedItem } from './items';
-import { atTile, besideTile, findPath } from './pathfinding';
+import { findPath } from './pathfinding';
 import type { GameState } from './state';
 import type { Worker } from './workers';
 
@@ -11,6 +11,10 @@ import type { Worker } from './workers';
 
 export function itemAt(state: GameState, tile: Tile): PlacedItem | undefined {
   return state.items.find((item) => sameTile(item.tile, tile));
+}
+
+export function itemById(state: GameState, id: number): PlacedItem | undefined {
+  return state.items.find((item) => item.id === id);
 }
 
 /** Workers can walk on any floor tile without furniture. */
@@ -39,12 +43,19 @@ export function isTileFree(state: GameState, tile: Tile, ignoreId?: number): boo
   return occupant === undefined || occupant.id === ignoreId;
 }
 
-/** Shortest walkable route between two tiles (see findPath), or null if there is none. */
-export function routeFor(state: GameState, from: Tile, goal: Tile): Tile[] | null {
-  return findPath(state.floorSize, from, atTile(goal), (t) => isWalkable(state, t));
-}
+/** Goal: stand on exactly this tile. */
+export const atTile =
+  (goal: Tile) =>
+  (t: Tile): boolean =>
+    sameTile(t, goal);
 
-/** Shortest walkable route to any tile beside `target` (to use an item), or null. */
-export function routeBeside(state: GameState, from: Tile, target: Tile): Tile[] | null {
-  return findPath(state.floorSize, from, besideTile(target), (t) => isWalkable(state, t));
+/** Goal: stand on any tile next to `target` (e.g. to use a stove). */
+export const besideTile =
+  (target: Tile) =>
+  (t: Tile): boolean =>
+    DIRECTION_NAMES.some((d) => sameTile(neighbor(target, d), t));
+
+/** Shortest walkable route to the nearest tile meeting `isGoal` (see findPath), or null. */
+export function route(state: GameState, from: Tile, isGoal: (t: Tile) => boolean): Tile[] | null {
+  return findPath(state.floorSize, from, isGoal, (t) => isWalkable(state, t));
 }

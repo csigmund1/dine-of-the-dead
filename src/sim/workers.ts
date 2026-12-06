@@ -1,6 +1,6 @@
 import { TICK_MS } from './clock';
 import { DIRECTION_NAMES, DIRECTIONS, type Direction, type Tile } from './grid';
-import { isWalkable, routeFor } from './occupancy';
+import { atTile, isWalkable, route } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
@@ -47,7 +47,7 @@ export function planRoute(worker: Worker, plan: (from: Tile) => Tile[] | null): 
 /** Sends a worker to a tile. Returns false if there is no such worker or no route. */
 export function sendWorker(state: GameState, workerId: number, goal: Tile): boolean {
   const worker = state.workers.find((w) => w.id === workerId);
-  return !!worker && planRoute(worker, (from) => routeFor(state, from, goal));
+  return !!worker && planRoute(worker, (from) => route(state, from, atTile(goal)));
 }
 
 /** Turns a standing worker to face a neighbouring tile (e.g. the stove it is using). */
@@ -87,7 +87,7 @@ function rerouteIfBlocked(state: GameState, worker: Worker): void {
   const next = worker.path[0];
   const goal = worker.path.at(-1);
   if (!next || !goal || isWalkable(state, next)) return;
-  worker.path = routeFor(state, worker.pos, goal) ?? [];
+  worker.path = route(state, worker.pos, atTile(goal)) ?? [];
 }
 
 function facingFor(dCol: number, dRow: number): Direction | undefined {

@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Direction, Tile } from '../../src/sim/grid';
+import type { ItemKind, PlacedItem } from '../../src/sim/items';
 
 /** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
 export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
@@ -67,4 +68,34 @@ export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promis
   await page.mouse.down();
   await page.mouse.move(box.x + b.x, box.y + b.y, { steps: 8 });
   await page.mouse.up();
+}
+
+/** Switches to edit mode, where furniture can be selected and moved. */
+export async function enterEditMode(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+}
+
+// --- Reading game state ---
+
+export function items(page: Page): Promise<PlacedItem[]> {
+  return page.evaluate(() => window.__session!.state.items);
+}
+
+export async function itemOfKind(page: Page, kind: ItemKind): Promise<PlacedItem> {
+  const found = (await items(page)).find((i) => i.kind === kind);
+  if (!found) throw new Error(`no ${kind}`);
+  return found;
+}
+
+export async function itemOnTile(
+  page: Page,
+  col: number,
+  row: number,
+): Promise<PlacedItem | undefined> {
+  return (await items(page)).find((i) => i.tile.col === col && i.tile.row === row);
+}
+
+export function coins(page: Page): Promise<number> {
+  return page.evaluate(() => window.__session!.state.coins);
 }

@@ -31,18 +31,6 @@ export function findPath(
   return null;
 }
 
-/** Goal test for reaching one exact tile. */
-export const atTile =
-  (goal: Tile) =>
-  (t: Tile): boolean =>
-    sameTile(t, goal);
-
-/** Goal test for standing on any tile next to `target` (e.g. to use a stove). */
-export const besideTile =
-  (target: Tile) =>
-  (t: Tile): boolean =>
-    Math.abs(t.col - target.col) + Math.abs(t.row - target.row) === 1;
-
 function tracePath(
   cameFrom: Map<number, Tile>,
   key: (t: Tile) => number,

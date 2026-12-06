@@ -1,0 +1,72 @@
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #e8e2d6;
+}
+#ui button,
+#ui .panel {
+  pointer-events: auto;
+}
+#ui button {
+  font: inherit;
+  color: inherit;
+  background: #2a2133;
+  border: 2px solid #8fd16a;
+  box-shadow: 0 2px 0 #16210f;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+#ui button:disabled {
+  border-color: #5a4f66;
+  color: #7a7186;
+  cursor: not-allowed;
+}
+#ui button[aria-pressed='true'] {
+  background: #3d5a2a;
+}
+.hud-stats {
+  position: absolute;
+  top: 8px;
+  right: 96px;
+  padding: 6px 10px;
+  background: #1a1420cc;
+  border: 2px solid #433650;
+}
+.hud-edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  min-width: 280px;
+  padding: 10px;
+  background: #1a1420ee;
+  border: 2px solid #8fd16a;
+}
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #8fd16a;
+}
+.panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.panel li button {
+  width: 100%;
+  text-align: left;
+}
+.recipe-stats {
+  display: block;
+  font-size: 12px;
+  color: #b8b0c4;
+}

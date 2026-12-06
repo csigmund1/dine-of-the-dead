@@ -1,21 +1,17 @@
-import { expect, test, type Page } from '@playwright/test';
-import type { PlacedItem } from '../../src/sim/items';
+import { expect, test } from '@playwright/test';
 import {
   arrowScreenPos,
   clickTile,
+  enterEditMode,
   dragBetweenTiles,
   itemDepth,
+  itemOnTile,
+  items,
   selectedItemId,
   startGame,
   tileScreenPos,
   waitForScene,
 } from './helpers';
-
-const items = (page: Page): Promise<PlacedItem[]> =>
-  page.evaluate(() => window.__session!.state.items);
-
-const itemOnTile = async (page: Page, col: number, row: number) =>
-  (await items(page)).find((i) => i.tile.col === col && i.tile.row === row);
 
 test('starting furniture is drawn back-to-front', async ({ page }) => {
   const errors = await startGame(page);
@@ -34,6 +30,7 @@ test('starting furniture is drawn back-to-front', async ({ page }) => {
 
 test('tapping empty floor deselects an item without moving it', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const table = (await itemOnTile(page, 1, 3))!;
   expect(table.kind).toBe('table');
 
@@ -48,6 +45,7 @@ test('tapping empty floor deselects an item without moving it', async ({ page })
 
 test('tapping the selected item again deselects it', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const table = (await itemOnTile(page, 1, 3))!;
   await clickTile(page, table.tile);
   await clickTile(page, table.tile);
@@ -56,6 +54,7 @@ test('tapping the selected item again deselects it', async ({ page }) => {
 
 test('tapping another item switches selection instead of stacking', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const stove = (await itemOnTile(page, 1, 0))!;
   const counter = (await itemOnTile(page, 3, 0))!;
 
@@ -69,6 +68,7 @@ test('tapping another item switches selection instead of stacking', async ({ pag
 
 test('a moved item is redrawn at its new depth and survives a reload', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const chair = (await itemOnTile(page, 4, 4))!;
   const before = await itemDepth(page, chair.id);
 
@@ -85,6 +85,7 @@ test('a moved item is redrawn at its new depth and survives a reload', async ({ 
 
 test('arrows appear around a selected item and nudge it one tile', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const table = (await itemOnTile(page, 1, 3))!;
   expect(await arrowScreenPos(page, 'colPlus')).toBeNull(); // nothing selected yet
 
@@ -102,6 +103,7 @@ test('arrows appear around a selected item and nudge it one tile', async ({ page
 
 test('arrows are hidden where the item cannot go', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   // The stove at (1,0) sits on the back edge: nothing beyond row 0.
   await clickTile(page, { col: 1, row: 0 });
   expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
@@ -114,6 +116,7 @@ test('arrows are hidden where the item cannot go', async ({ page }) => {
 
 test('dragging an item snaps it to the tile where it is dropped', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const counter = (await itemOnTile(page, 3, 0))!;
   await dragBetweenTiles(page, counter.tile, { col: 4, row: 2 });
   expect((await itemOnTile(page, 4, 2))?.id).toBe(counter.id);
@@ -123,6 +126,7 @@ test('dragging an item snaps it to the tile where it is dropped', async ({ page 
 
 test('dropping an item on an occupied tile puts it back', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const counter = (await itemOnTile(page, 3, 0))!;
   const stove = (await itemOnTile(page, 1, 0))!;
   const camBefore = await tileScreenPos(page, { col: 0, row: 0 });
@@ -137,6 +141,7 @@ test('dropping an item on an occupied tile puts it back', async ({ page }) => {
 
 test('no arrow points at the tile the worker stands on', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   // Worker starts at (2,2); move the table at (1,3) to (2,3), right in front of it.
   await clickTile(page, { col: 1, row: 3 });
   await page.locator('#game canvas').click({ position: (await arrowScreenPos(page, 'colPlus'))! });

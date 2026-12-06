@@ -5,7 +5,7 @@ import type { GameState } from './state';
 import type { Worker } from './workers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 6;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -94,8 +94,9 @@ function isStoveJob(value: unknown): boolean {
   return (
     isRecord(value) &&
     isOneOf(RECIPE_IDS, value.recipeId) &&
-    isOneOf(['waiting', 'cooking', 'done'], value.stage) &&
-    isNonNegativeNumber(value.remainingMs)
+    isNonNegativeNumber(value.remainingMs) &&
+    isNonNegativeNumber(value.totalMs) &&
+    (value.totalMs as number) > 0
   );
 }
 

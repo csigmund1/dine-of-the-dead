@@ -1,36 +1,84 @@
 import type { PlacedItem } from './items';
+import { itemById } from './occupancy';
 import { RECIPES, type Dish, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
-/** A dish being made on a stove. `waiting` = paid for, no cook yet; `done` = pot ready to carry. */
+/** A dish being made on a stove. It is paid for when queued; a free worker comes to cook it. */
 export interface StoveJob {
   recipeId: RecipeId;
-  stage: 'waiting' | 'cooking' | 'done';
-  /** Cook time left. Counts down only while a worker is at the stove. */
+  /** Cook time left. Counts down only while a worker is at the stove. 0 = pot ready to carry. */
   remainingMs: number;
+  /** The full cook time this dish started with. */
+  totalMs: number;
 }
 
-export type CookResult = 'ok' | 'notAStove' | 'busy' | 'unknownRecipe' | 'notEnoughCoins';
+export const isDone = (job: StoveJob): boolean => job.remainingMs <= 0;
 
-/**
- * Pays for a dish and queues it on an idle stove. A free worker will come and cook it.
- * `cookMs` overrides the recipe's cook time (dev mode).
- */
-export function startCooking(
-  state: GameState,
-  stoveId: number,
-  recipeId: RecipeId,
-  cookMs?: number,
-): CookResult {
-  const stove = state.items.find((i) => i.id === stoveId);
-  if (!stove || stove.kind !== 'stove') return 'notAStove';
-  if (stove.job) return 'busy';
+/** How far along a dish is, from 0 (not started) to 1 (done). */
+export function cookProgress(job: StoveJob): number {
+  return Math.min(1, 1 - job.remainingMs / job.totalMs);
+}
+
+/** Whether an item can be given a dish to cook right now: equipment that is not in use. */
+export function canTakeOrder(item: PlacedItem): boolean {
+  return item.kind === 'stove' && !item.job;
+}
+
+export type CookResult =
+  'ok' | 'notEquipment' | 'busy' | 'unknownRecipe' | 'wrongEquipment' | 'notEnoughCoins';
+
+/** Whether `recipeId` could be started on `stationId` now, and if not, why. Changes nothing. */
+export function cookCheck(state: GameState, stationId: number, recipeId: RecipeId): CookResult {
+  const station = itemById(state, stationId);
+  if (!station || station.kind !== 'stove') return 'notEquipment';
+  if (station.job) return 'busy';
   if (!state.knownRecipes.includes(recipeId)) return 'unknownRecipe';
   const recipe = RECIPES[recipeId];
+  if (recipe.equipment !== station.kind) return 'wrongEquipment';
   if (state.coins < recipe.cost) return 'notEnoughCoins';
+  return 'ok';
+}
 
+export interface CookOption {
+  id: RecipeId;
+  /** 'ok' if it can be cooked now; otherwise why not (e.g. 'notEnoughCoins'). */
+  result: CookResult;
+  /** How long it will take on this station. */
+  cookMs: number;
+}
+
+/**
+ * The known recipes this station can make, for a menu. `cookMs` overrides every cook time
+ * (dev mode); pass the same value to startCooking.
+ */
+export function cookOptions(
+  state: GameState,
+  stationId: number,
+  cookMs: number | null = null,
+): CookOption[] {
+  return state.knownRecipes
+    .map((id) => ({
+      id,
+      result: cookCheck(state, stationId, id),
+      cookMs: cookMs ?? RECIPES[id].cookMs,
+    }))
+    .filter((o) => o.result !== 'wrongEquipment');
+}
+
+/** Pays for a dish and queues it on the station. See cookCheck for why it may refuse. */
+export function startCooking(
+  state: GameState,
+  stationId: number,
+  recipeId: RecipeId,
+  cookMs: number | null = null,
+): CookResult {
+  const result = cookCheck(state, stationId, recipeId);
+  const station = itemById(state, stationId);
+  if (result !== 'ok' || !station) return result;
+  const recipe = RECIPES[recipeId];
   state.coins -= recipe.cost;
-  stove.job = { recipeId, stage: 'waiting', remainingMs: cookMs ?? recipe.cookMs };
+  const totalMs = cookMs ?? recipe.cookMs;
+  station.job = { recipeId, remainingMs: totalMs, totalMs };
   return 'ok';
 }
 
@@ -45,4 +93,9 @@ export function stockCounter(counter: PlacedItem, dish: Dish): void {
     recipeId: dish.recipeId,
     servings: (counter.dish?.servings ?? 0) + dish.servings,
   };
+}
+
+/** Counters with food on them. */
+export function stockedCounters(state: GameState): PlacedItem[] {
+  return state.items.filter((i) => i.kind === 'counter' && i.dish);
 }

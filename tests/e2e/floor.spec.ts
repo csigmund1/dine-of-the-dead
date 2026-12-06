@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { selectedTile as selected, startGame, tileScreenPos } from './helpers';
+import { enterEditMode, selectedTile as selected, startGame, tileScreenPos } from './helpers';
 
 test('clicking a tile selects exactly that tile', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const canvas = page.locator('#game canvas');
   for (const tile of [
     { col: 0, row: 0 },
@@ -18,6 +19,7 @@ test('clicking a tile selects exactly that tile', async ({ page }) => {
 
 test('clicking off the floor clears the selection', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   const canvas = page.locator('#game canvas');
   await canvas.click({ position: await tileScreenPos(page, { col: 1, row: 1 }) });
   expect(await selected(page)).not.toBeNull();

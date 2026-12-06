@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nearestTile } from '../../src/sim/grid';
 import type { Worker } from '../../src/sim/workers';
-import { clickTile, dragBetweenTiles, startGame } from './helpers';
+import { clickTile, dragBetweenTiles, enterEditMode, itemOfKind, startGame } from './helpers';
 
 const worker = (page: Page): Promise<Worker> =>
   page.evaluate(() => window.__session!.state.workers[0]!);
@@ -44,16 +44,14 @@ test('the worker walks around furniture to reach a tile behind it', async ({ pag
 
 test('clicking furniture does not send the worker', async ({ page }) => {
   await startGame(page, '?dev&speed=4');
-  await clickTile(page, { col: 1, row: 0 }); // the stove
+  await clickTile(page, { col: 1, row: 4 }); // a chair
   await page.waitForTimeout(200);
   expect((await worker(page)).path).toEqual([]);
 });
 
 test('furniture cannot be dropped on the worker', async ({ page }) => {
   await startGame(page);
+  await enterEditMode(page);
   await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 2, row: 2 });
-  const counter = await page.evaluate(
-    () => window.__session!.state.items.find((i) => i.kind === 'counter')!.tile,
-  );
-  expect(counter).toEqual({ col: 3, row: 0 });
+  expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 0 });
 });

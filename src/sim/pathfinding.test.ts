@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECTION_NAMES, neighbor, sameTile, type Tile } from './grid';
-import { atTile, besideTile, findPath } from './pathfinding';
+import { atTile, besideTile } from './occupancy';
+import { findPath } from './pathfinding';
 
 const open = (): boolean => true;
 const blocking =

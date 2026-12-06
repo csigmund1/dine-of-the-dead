@@ -22,7 +22,23 @@ export const TEX = {
   workerFront: 'ph-worker-front',
   /** Worker facing up-right (-row). Mirrored for up-left. */
   workerBack: 'ph-worker-back',
+  /** A cooking pot: finished on a stove, or carried by a worker. */
+  pot: 'ph-pot',
+  /** Food on a counter. */
+  bowl: 'ph-bowl',
 } as const;
+
+const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
+const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
+const PROP_KEY: Record<string, number> = { K: 3, M: 4, H: 2, G: 5, B: 6 };
+const PROP_COLORS: Record<number, string> = {
+  1: '#1a1420',
+  2: '#3a3540',
+  3: '#5a5560',
+  4: '#9a96a0',
+  5: '#8fd16a',
+  6: '#d8d2c8',
+};
 
 /** Placeholder chef. H hat, S skin, E eye, R hair, W whites, A apron, P trousers, O shoes. */
 const WORKER_FRONT = [
@@ -89,6 +105,11 @@ interface BlockColors {
   right: string;
 }
 
+/** How far (world px) an item's top face sits above its foot point; things placed on it go here. */
+export function itemTopY(kind: ItemKind): number {
+  return ITEM_BLOCKS[kind].height;
+}
+
 export function itemOriginY(kind: ItemKind): number {
   const { width, height } = ITEM_BLOCKS[kind];
   return blockLayout(width, height).originY;
@@ -100,18 +121,15 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.tileSelect, null, '#8fd16a');
   makeDiamond(scene, TEX.tileBlocked, null, '#d14a4a');
   makePixels(scene, TEX.arrow, outlined(arrowPixels(), 2), { 1: '#8fd16a', 2: '#16210f' });
-  makePixels(
-    scene,
-    TEX.workerFront,
-    outlined(parsePixels(WORKER_FRONT, WORKER_KEY), 1),
-    WORKER_COLORS,
-  );
-  makePixels(
-    scene,
-    TEX.workerBack,
-    outlined(parsePixels(WORKER_BACK, WORKER_KEY), 1),
-    WORKER_COLORS,
-  );
+  const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
+    [TEX.workerFront, WORKER_FRONT, WORKER_KEY, WORKER_COLORS],
+    [TEX.workerBack, WORKER_BACK, WORKER_KEY, WORKER_COLORS],
+    [TEX.pot, POT, PROP_KEY, PROP_COLORS],
+    [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],
+  ];
+  for (const [key, rows, charKey, colors] of drawn) {
+    makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors);
+  }
   for (const [kind, block] of Object.entries(ITEM_BLOCKS)) {
     makeBlock(scene, itemTexture(kind as ItemKind), block.width, block.height, block.colors);
   }
