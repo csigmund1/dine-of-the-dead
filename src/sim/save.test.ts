@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { deserialize, SAVE_VERSION, serialize } from './save';
+import { createInitialState, runTicks } from './state';
+
+describe('save data', () => {
+  it('loads back exactly what was saved', () => {
+    const state = createInitialState();
+    runTicks(state, 50);
+    state.coins = 1234;
+    state.xp = 56;
+    state.brains = 3;
+
+    const loaded = deserialize(serialize(state, 1_700_000_000_000));
+
+    expect(loaded).toEqual({ version: SAVE_VERSION, savedAtMs: 1_700_000_000_000, state });
+  });
+
+  it('a loaded game continues identically to one that was never saved', () => {
+    const original = createInitialState();
+    runTicks(original, 100);
+    const loaded = deserialize(serialize(original, 0))!.state;
+
+    runTicks(original, 100);
+    runTicks(loaded, 100);
+
+    expect(loaded).toEqual(original);
+  });
+
+  it.each([
+    ['no save', null],
+    ['not JSON', '{oops'],
+    ['not an object', '42'],
+    ['wrong version', JSON.stringify({ version: 999, savedAtMs: 0, state: createInitialState() })],
+    ['missing state', JSON.stringify({ version: SAVE_VERSION, savedAtMs: 0 })],
+    [
+      'bad field',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), coins: 'lots' },
+      }),
+    ],
+    [
+      'negative field',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), coins: -5 },
+      }),
+    ],
+  ])('returns null for %s', (_label, raw) => {
+    expect(deserialize(raw)).toBeNull();
+  });
+});

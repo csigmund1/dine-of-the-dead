@@ -8,6 +8,10 @@ export default tseslint.config(
   ...tseslint.configs.strict,
   prettier,
   {
+    files: ['**/*.test.ts', 'tests/**/*.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     // Game rules must stay engine-free and deterministic.
     files: ['src/sim/**/*.ts'],
     rules: {
