@@ -14,6 +14,17 @@ Build one step of `docs/build-plan.md` at a time: build → test → refactor �
 retest (`npm run check`) → commit. Never start the next step until the current
 one passes. Never build several features at once.
 
+Refactor pass, every step, before committing:
+
+1. Go through the checklist: duplication (including with code from earlier
+   steps), dead code, unclear names, files getting too large, and missing or
+   redundant tests.
+2. Run `/simplify` on the step's changes.
+3. Retest, then report a **Refactor** line in the step summary: what changed,
+   or that nothing needed to.
+
+Every 3 steps, review the whole codebase, not just the latest diff.
+
 ## Code layout
 
 - `src/sim/` — game rules in plain TypeScript. **Must not import Phaser** (lint

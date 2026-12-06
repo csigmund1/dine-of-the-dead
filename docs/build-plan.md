@@ -7,7 +7,9 @@ The game is built in small steps. Each step depends only on finished steps.
 1. **Build** the smallest version of the feature.
 2. **Test** it: unit tests for rules in `src/sim`, and a browser check
    (Playwright smoke test or screenshot) for anything visual.
-3. **Refactor** to remove duplication and needless complexity.
+3. **Refactor**: checklist (duplication incl. earlier steps, dead code, names,
+   file size, test gaps) plus `/simplify` on the step's changes. Every 3 steps,
+   review the whole codebase.
 4. **Retest**: the full suite (`npm run check`) must pass, so earlier features
    still work.
 5. **Commit**, then move to the next step.
