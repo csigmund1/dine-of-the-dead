@@ -5,9 +5,7 @@ import { DOOR_TILE, sameTile } from './grid';
 import { moveItem, placeItem } from './items';
 import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { itemOfKind, runUntil } from './testUtils';
-
-const ticksFor = (ms: number): number => ms / TICK_MS;
+import { runUntil, stockBrainBites, ticksFor } from './testUtils';
 
 /**
  * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
@@ -16,7 +14,7 @@ const ticksFor = (ms: number): number => ms / TICK_MS;
 function stocked(servings = 8, seed = 1): GameState {
   const state = createInitialState(seed);
   state.workers = [];
-  itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings };
+  stockBrainBites(state, servings);
   return state;
 }
 

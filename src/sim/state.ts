@@ -2,6 +2,7 @@ import { TICK_MS } from './clock';
 import { updateCustomers, type Customer } from './customers';
 import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
+import type { SimEvent } from './ledger';
 import { updateJobs } from './jobs';
 import { STARTING_RECIPES, type RecipeId } from './recipes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
@@ -52,14 +53,18 @@ export function createInitialState(seed = 1): GameState {
   return state;
 }
 
-/** Advances the game by one fixed tick. Game rules are added here step by step. */
-export function tick(state: GameState): void {
+/** Advances the game by one fixed tick. Returns what happened that the player should see. */
+export function tick(state: GameState): SimEvent[] {
+  const events: SimEvent[] = [];
   state.simTimeMs += TICK_MS;
   stepWorkers(state);
   updateJobs(state);
-  updateCustomers(state);
+  updateCustomers(state, events);
+  return events;
 }
 
-export function runTicks(state: GameState, count: number): void {
-  for (let i = 0; i < count; i++) tick(state);
+export function runTicks(state: GameState, count: number): SimEvent[] {
+  const events: SimEvent[] = [];
+  for (let i = 0; i < count; i++) events.push(...tick(state));
+  return events;
 }

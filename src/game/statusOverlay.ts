@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
-import { PATIENCE_MS, payment, tableBeside, type Customer } from '../sim/customers';
+import { customerTable, patienceLeft } from '../sim/customers';
 import { ofKind, type PlacedItem } from '../sim/items';
-import { itemOfKindById } from '../sim/occupancy';
+import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Worker } from '../sim/workers';
@@ -42,8 +42,6 @@ export class StatusOverlay {
   private readonly carrySprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
-  /** Each customer's stage last frame, to spot the moment it pays. */
-  private lastStages = new Map<number, Customer['stage']>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -52,8 +50,15 @@ export class StatusOverlay {
     this.bars = view.screen(scene.add.graphics());
   }
 
-  /** `itemFoot` gives where an item is drawn right now (it may be mid-drag). */
-  update(state: GameState, itemFoot: (item: PlacedItem) => Point): void {
+  /**
+   * `itemFoot` gives where an item is drawn right now (it may be mid-drag); `events` are what the
+   * sim reported this frame.
+   */
+  update(
+    state: GameState,
+    itemFoot: (item: PlacedItem) => Point,
+    events: readonly SimEvent[],
+  ): void {
     const stocked = stockedCounters(state);
     const stoves = state.items.filter(ofKind('stove'));
     const aboveItem = (item: PlacedItem, gap: number): Point => {
@@ -69,7 +74,8 @@ export class StatusOverlay {
       () => this.worldImage(TEX.bowl),
       (sprite, item) => {
         const p = aboveItem(item, -3);
-        setTextureIfChanged(sprite, props.get(item.id) ?? TEX.bowl);
+        const texture = props.get(item.id);
+        if (texture) setTextureIfChanged(sprite, texture);
         sprite.setPosition(p.x, p.y).setDepth(depthAt(itemFoot(item)) + 0.5);
       },
     );
@@ -86,7 +92,7 @@ export class StatusOverlay {
       },
     );
 
-    this.showPayments(state);
+    this.showPayments(state, events);
 
     syncSprites(
       this.servingLabels,
@@ -118,21 +124,19 @@ export class StatusOverlay {
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const foot = walkerFoot(state, customer);
-      const left = Math.max(0, 1 - customer.waitedMs / PATIENCE_MS);
+      const left = patienceLeft(customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
   }
 
-  /** Floats "+N" over each zombie as it pays (the moment it stops eating). */
-  private showPayments(state: GameState): void {
-    for (const customer of state.customers) {
-      if (this.lastStages.get(customer.id) === 'eating' && customer.stage === 'leaving') {
-        const foot = walkerFoot(state, customer);
-        const amount = payment(customer.order, customer.waitedMs);
-        this.floatText(`+${amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
-      }
+  /** Floats "+N" over each zombie that paid during the ticks this frame ran. */
+  private showPayments(state: GameState, events: readonly SimEvent[]): void {
+    for (const event of events) {
+      const customer = state.customers.find((c) => c.id === event.customerId);
+      if (!customer) continue; // already out of the door
+      const foot = walkerFoot(state, customer);
+      this.floatText(`+${event.amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
     }
-    this.lastStages = new Map(state.customers.map((c) => [c.id, c.stage]));
   }
 
   private floatText(text: string, at: Point): void {
@@ -187,8 +191,7 @@ function propTextures(state: GameState): Map<number, string> {
   }
   for (const customer of state.customers) {
     if (customer.stage !== 'eating') continue;
-    const chair = itemOfKindById(state, customer.chairId, 'chair');
-    const table = chair && tableBeside(state, chair.tile);
+    const table = customerTable(state, customer);
     if (table) props.set(table.id, TEX.bowl);
   }
   return props;

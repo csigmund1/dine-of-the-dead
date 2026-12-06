@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCustomer } from './customers';
 import { deserialize, SAVE_VERSION, serialize } from './save';
-import { itemOfKind } from './testUtils';
+import { itemOfKind, stockBrainBites } from './testUtils';
 import { createInitialState, runTicks } from './state';
 
 describe('save data', () => {
@@ -18,7 +18,7 @@ describe('save data', () => {
       remainingMs: 1234,
       totalMs: 3000,
     };
-    itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings: 8 };
+    stockBrainBites(state, 8);
     itemOfKind(state, 'table').dirtyPlates = 2;
     state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
     state.workers[0]!.carrying = { recipeId: 'brainBites', servings: 8 };

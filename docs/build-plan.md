@@ -18,19 +18,25 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–6 are done on branch `v1-build` (2026-12-06). Next: **step 7**. The
-next whole-codebase review is due after step 7 (the last one was after step 4).
+Steps 0–7 are done on branch `v1-build` (2026-12-06): the full loop runs
+(cook, stock, zombies arrive, are served, pay, leave; plates are cleared). Next:
+**step 8**. The last whole-codebase review was after step 7; the next is due
+after step 10.
 
-Notes for step 7 (serving and payment):
+Notes for later steps (from the step 7 review):
 
-- Customers (`src/sim/customers.ts`) wait in stage `'waiting'` with an `order`
-  and `waitedMs`; serving adds a stage after it (eating, then paying, then a
-  dirty table to clear). `unclaimedDishes` already reserves one serving per
-  customer.
-- Walkers share `src/sim/walking.ts`; a customer may step onto its own chair via
-  the `seat` argument of `walk`/`route` (`canEnter` in occupancy.ts).
-- Art (step 13): a proper sitting pose; today a seated zombie is just lifted
-  onto the chair.
+- Step 8 (several workers): `assignNearest` in `src/sim/jobs.ts` runs one route
+  search per free worker per job. With several workers, search outward once
+  from each job to the nearest free worker, and keep the found path rather than
+  searching again in `goBeside`.
+- Step 9 (levels): XP only changes in `gainXp` (`src/sim/ledger.ts`); add level-up
+  there and report it as a `SimEvent`, as `earn` does for payments.
+- Step 10 (shop): cooking is tied to the `stove` kind (`Stove`, `StoveJob`,
+  `stoveId`, `canTakeOrder`). Before adding the oven, generalise to "stations"
+  that share a cooking job. New item kinds add their starting state to
+  `ITEM_DEFAULTS` in `src/sim/items.ts`.
+- What a worker carries is a `Dish`; the overlay picks pot vs bowl from the
+  worker's task. If more carried things appear, give the carried thing a kind.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

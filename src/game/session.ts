@@ -1,4 +1,5 @@
 import { FixedStepClock } from '../sim/clock';
+import type { SimEvent } from '../sim/ledger';
 import { deserialize, serialize, type SaveStore } from '../sim/save';
 import { createInitialState, runTicks, type GameState } from '../sim/state';
 
@@ -15,9 +16,9 @@ export class Session {
     this.state = deserialize(store.read())?.state ?? createInitialState(seed);
   }
 
-  /** Called every frame with real elapsed milliseconds. */
-  update(realDeltaMs: number): void {
-    runTicks(this.state, this.clock.advance(realDeltaMs));
+  /** Called every frame with real elapsed milliseconds. Returns the events of the ticks run. */
+  update(realDeltaMs: number): SimEvent[] {
+    return runTicks(this.state, this.clock.advance(realDeltaMs));
   }
 
   save(nowMs: number): void {

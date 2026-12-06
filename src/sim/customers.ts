@@ -3,6 +3,7 @@ import { DOOR_TILE, sameTile, type Tile } from './grid';
 import { ofKind, type Chair, type Table } from './items';
 import { stockedCounters } from './kitchen';
 import { atTile, besideTile, itemOfKindById, route } from './occupancy';
+import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -42,17 +43,27 @@ export interface Customer extends Walker {
   eatingMs: number;
 }
 
+/** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
+export function patienceLeft(waitedMs: number): number {
+  return Math.max(0, 1 - waitedMs / PATIENCE_MS);
+}
+
 /** What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited. */
 export function payment(recipeId: RecipeId, waitedMs: number): number {
   const { price } = RECIPES[recipeId];
-  const tip = price * MAX_TIP_RATE * Math.max(0, 1 - waitedMs / PATIENCE_MS);
-  return price + Math.round(tip);
+  return price + Math.round(price * MAX_TIP_RATE * patienceLeft(waitedMs));
 }
 
 /** A worker hands the zombie its food. */
 export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
-  state.xp += SERVE_XP;
+  gainXp(state, SERVE_XP);
+}
+
+/** The table a customer eats at: the one beside its chair. */
+export function customerTable(state: GameState, customer: Customer): Table | undefined {
+  const chair = itemOfKindById(state, customer.chairId, 'chair');
+  return chair && tableBeside(state, chair.tile);
 }
 
 /** A zombie just in through the door, about to walk `path` to its chair. */
@@ -79,20 +90,25 @@ export function createCustomer(
  * Customers walk, sit, wait and leave; then a new one may come in. A zombie only comes in when
  * there is a free seat it can reach and a dish on the counters that no one else has claimed.
  */
-export function updateCustomers(state: GameState): void {
+export function updateCustomers(state: GameState, events: SimEvent[]): void {
   for (const customer of state.customers) {
     // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
     const chair =
       customer.stage === 'arriving' ? itemOfKindById(state, customer.chairId, 'chair') : undefined;
     walk(state, customer, stepPerTick(CUSTOMER_SPEED), chair?.tile);
-    advance(state, customer, chair);
+    advance(state, customer, chair, events);
   }
   if (state.customers.some(hasLeft)) state.customers = state.customers.filter((c) => !hasLeft(c));
   admitCustomer(state);
 }
 
 /** `chair` is the customer's chair while it is arriving, otherwise undefined. */
-function advance(state: GameState, customer: Customer, chair: Chair | undefined): void {
+function advance(
+  state: GameState,
+  customer: Customer,
+  chair: Chair | undefined,
+  events: SimEvent[],
+): void {
   switch (customer.stage) {
     case 'arriving': {
       if (!chair) return leave(state, customer);
@@ -120,9 +136,8 @@ function advance(state: GameState, customer: Customer, chair: Chair | undefined)
     case 'eating': {
       customer.eatingMs += TICK_MS;
       if (customer.eatingMs < EAT_MS) return;
-      state.coins += payment(customer.order, customer.waitedMs);
-      const seat = itemOfKindById(state, customer.chairId, 'chair');
-      const table = seat && tableBeside(state, seat.tile);
+      earn(state, events, payment(customer.order, customer.waitedMs), customer.id);
+      const table = customerTable(state, customer);
       if (table) table.dirtyPlates += 1;
       return leave(state, customer);
     }
@@ -177,9 +192,9 @@ function freeSeats(state: GameState): Chair[] {
     );
 }
 
-export function tableBeside(state: GameState, tile: Tile): Table | undefined {
+function tableBeside(state: GameState, tile: Tile): Table | undefined {
   const beside = besideTile(tile);
-  return state.items.filter(ofKind('table')).find((table) => beside(table.tile));
+  return state.items.find((i): i is Table => i.kind === 'table' && beside(i.tile));
 }
 
 /** Whether a worker is already carrying this customer's food to it. */

@@ -1,15 +1,9 @@
 import { TICK_MS } from './clock';
+import { gainXp } from './ledger';
 import { serveCustomer } from './customers';
 import type { Tile } from './grid';
 import { ofKind, type Counter } from './items';
-import {
-  counterAccepts,
-  isDone,
-  stockCounter,
-  stockedCounters,
-  takeServing,
-  type StockedCounter,
-} from './kitchen';
+import { counterAccepts, isDone, stockCounter, takeServing } from './kitchen';
 import { besideTile, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -22,7 +16,9 @@ import type { Task, Worker } from './workers';
  * Priority: serve a waiting zombie, carry a finished pot to a counter, clear a dirty table, cook.
  */
 export function updateJobs(state: GameState): void {
-  for (const { task, at } of openJobs(state)) assignNearest(state, at, task);
+  if (state.workers.some(isFree)) {
+    for (const { task, at } of openJobs(state)) assignNearest(state, at, task);
+  }
   for (const worker of state.workers) if (worker.task) advanceTask(state, worker, worker.task);
 }
 
@@ -34,9 +30,9 @@ interface OpenJob {
 
 function openJobs(state: GameState): OpenJob[] {
   const jobs: OpenJob[] = [];
-  const taken = (task: Task): boolean => state.workers.some((w) => sameJob(w.task, task));
+  const taken = new Set(state.workers.map((w) => w.task && jobKey(w.task)));
   const offer = (task: Task, at: Tile): void => {
-    if (!taken(task)) jobs.push({ task, at });
+    if (!taken.has(jobKey(task))) jobs.push({ task, at });
   };
 
   for (const customer of state.customers) {
@@ -59,25 +55,26 @@ function openJobs(state: GameState): OpenJob[] {
   return jobs;
 }
 
-/** Whether two tasks are the same job (a deliver's chosen counter doesn't matter). */
-function sameJob(a: Task | null, b: Task): boolean {
-  if (!a || a.kind !== b.kind) return false;
-  switch (b.kind) {
+/** Identifies a job: its kind and what it is for (a deliver's chosen counter doesn't matter). */
+function jobKey(task: Task): string {
+  switch (task.kind) {
     case 'cook':
     case 'deliver':
-      return 'stoveId' in a && a.stoveId === b.stoveId;
+      return `${task.kind}:${task.stoveId}`;
     case 'serve':
-      return 'customerId' in a && a.customerId === b.customerId;
+      return `serve:${task.customerId}`;
     case 'clear':
-      return 'tableId' in a && a.tableId === b.tableId;
+      return `clear:${task.tableId}`;
   }
 }
+
+const isFree = (w: Worker): boolean => !w.task && !w.carrying && w.path.length === 0;
 
 /** Gives the task to the free worker with the shortest walk to `target` (ties: lowest id). */
 function assignNearest(state: GameState, target: Tile, task: Task): void {
   let best: { worker: Worker; steps: number } | null = null;
   for (const worker of state.workers) {
-    if (worker.task || worker.carrying || worker.path.length > 0) continue;
+    if (!isFree(worker)) continue;
     const path = route(state, worker.pos, besideTile(target));
     if (path && (!best || path.length < best.steps)) best = { worker, steps: path.length };
   }
@@ -99,7 +96,7 @@ function advanceTask(state: GameState, worker: Worker, task: Task): void {
       if (!goBeside(state, worker, stove.tile)) return; // walking; the timer waits for the cook
       job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
       if (isDone(job)) {
-        state.xp += RECIPES[job.recipeId].xp;
+        gainXp(state, RECIPES[job.recipeId].xp);
         finish(worker);
       }
       return;
@@ -108,34 +105,36 @@ function advanceTask(state: GameState, worker: Worker, task: Task): void {
     case 'deliver': {
       const stove = itemOfKindById(state, task.stoveId, 'stove');
       const job = stove?.job;
-      const pickup = stove &&
-        job &&
-        isDone(job) && {
-          tile: stove.tile,
-          act: () => {
-            worker.carrying = { recipeId: job.recipeId, servings: RECIPES[job.recipeId].servings };
-            delete stove.job;
-          },
-        };
+      const pickup: Stop | null =
+        stove && job && isDone(job)
+          ? {
+              tile: stove.tile,
+              act: () => {
+                const { servings } = RECIPES[job.recipeId];
+                worker.carrying = { recipeId: job.recipeId, servings };
+                delete stove.job;
+              },
+            }
+          : null;
       const pot = worker.carrying;
       const counter = pot && findCounter(state, pot.recipeId, worker, task.counterId);
       if (counter) task.counterId = counter.id;
-      const dropoff = counter && { tile: counter.tile, act: () => stockCounter(counter, pot) };
       // With no counter free, the worker holds the pot and waits.
-      return carry(state, worker, pickup || null, dropoff || null);
+      const dropoff: Stop | null =
+        counter && pot ? { tile: counter.tile, act: () => stockCounter(counter, pot) } : null;
+      return carry(state, worker, pickup, dropoff);
     }
 
     case 'serve': {
       const customer = state.customers.find((c) => c.id === task.customerId);
       const chair = customer && itemOfKindById(state, customer.chairId, 'chair');
       if (!customer || !chair) return dropAndFinish(worker); // it left
-      const counter = customer.stage === 'waiting' && counterWith(state, customer.order);
-      const pickup = counter && {
-        tile: counter.tile,
-        act: () => (worker.carrying = takeServing(counter)),
-      };
-      const dropoff = { tile: chair.tile, act: () => serveCustomer(state, customer) };
-      return carry(state, worker, pickup || null, dropoff);
+      const counter = customer.stage === 'waiting' ? counterWith(state, customer.order) : undefined;
+      const pickup: Stop | null = counter
+        ? { tile: counter.tile, act: () => (worker.carrying = takeServing(counter)) }
+        : null;
+      const dropoff: Stop = { tile: chair.tile, act: () => serveCustomer(state, customer) };
+      return carry(state, worker, pickup, dropoff);
     }
 
     case 'clear': {
@@ -198,8 +197,10 @@ function goBeside(state: GameState, worker: Worker, target: Tile): boolean {
 }
 
 /** A counter with servings of this dish (first by id). */
-function counterWith(state: GameState, recipeId: RecipeId): StockedCounter | undefined {
-  return stockedCounters(state).find((c) => c.dish.recipeId === recipeId);
+function counterWith(state: GameState, recipeId: RecipeId): Counter | undefined {
+  return state.items.find(
+    (i): i is Counter => i.kind === 'counter' && i.dish?.recipeId === recipeId,
+  );
 }
 
 /**
@@ -213,7 +214,8 @@ function findCounter(
   preferredId: number | null = null,
 ): Counter | undefined {
   let first: Counter | undefined;
-  for (const c of state.items.filter(ofKind('counter'))) {
+  for (const c of state.items) {
+    if (c.kind !== 'counter') continue;
     const usable =
       counterAccepts(c, recipeId) &&
       !state.workers.some(

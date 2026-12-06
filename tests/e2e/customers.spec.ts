@@ -1,12 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickTile, coins, customers, items, startGame } from './helpers';
+import { clickTile, coins, customers, itemOfKind, items, startGame } from './helpers';
 
 /** Puts `servings` of Brain Bites straight onto the counter. */
-function stockCounter(page: Page, servings: number): Promise<void> {
-  return page.evaluate((n) => {
-    const counter = window.__session!.state.items.find((i) => i.kind === 'counter')!;
-    counter.dish = { recipeId: 'brainBites', servings: n };
-  }, servings);
+async function stockCounter(page: Page, servings: number): Promise<void> {
+  const { id } = await itemOfKind(page, 'counter');
+  await page.evaluate(
+    ([counterId, n]) => {
+      const counter = window.__session!.state.items.find((i) => i.id === counterId);
+      if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: n };
+    },
+    [id, servings] as const,
+  );
 }
 
 test('no zombies come while there is no food', async ({ page }) => {

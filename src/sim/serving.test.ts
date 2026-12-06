@@ -5,7 +5,7 @@ import type { Chair } from './items';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
-import { itemOfKind, runUntil } from './testUtils';
+import { firstWorker, itemOfKind, runUntil, stockBrainBites, ticksFor } from './testUtils';
 
 const NO_ARRIVALS = 1e12;
 
@@ -13,7 +13,7 @@ const NO_ARRIVALS = 1e12;
 function restaurant(servings = 8): GameState {
   const state = createInitialState();
   state.nextArrivalMs = NO_ARRIVALS;
-  if (servings > 0) itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings };
+  if (servings > 0) stockBrainBites(state, servings);
   return state;
 }
 
@@ -30,7 +30,7 @@ function seatZombie(state: GameState, waitedMs = 0): Customer {
   return zombie;
 }
 
-const worker = (state: GameState) => state.workers[0]!;
+const worker = firstWorker;
 
 describe('payment', () => {
   const price = RECIPES.brainBites.price;
@@ -74,12 +74,14 @@ describe('serving', () => {
     const waited = zombie.waitedMs;
 
     // The tick it is served on counts as its first tick of eating.
-    runTicks(state, EAT_MS / TICK_MS - 2);
+    runTicks(state, ticksFor(EAT_MS) - 2);
     expect(zombie.stage).toBe('eating');
     expect(state.coins).toBe(STARTING_COINS);
-    tick(state);
+    const events = tick(state);
     expect(zombie.stage).toBe('leaving');
-    expect(state.coins).toBe(STARTING_COINS + payment('brainBites', waited));
+    const paid = payment('brainBites', waited);
+    expect(state.coins).toBe(STARTING_COINS + paid);
+    expect(events).toEqual([{ kind: 'paid', customerId: zombie.id, amount: paid }]);
     expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
   });
 
@@ -117,9 +119,9 @@ describe('serving', () => {
   it('no zombie sits at a table with dirty plates', () => {
     const state = createInitialState();
     state.workers = []; // nobody to clear them
-    itemOfKind(state, 'counter').dish = { recipeId: 'brainBites', servings: 8 };
+    stockBrainBites(state, 8);
     for (const t of state.items) if (t.kind === 'table') t.dirtyPlates = 1;
-    runTicks(state, 30_000 / TICK_MS);
+    runTicks(state, ticksFor(30_000));
     expect(state.customers).toEqual([]);
   });
 });

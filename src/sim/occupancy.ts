@@ -36,7 +36,7 @@ export function itemOfKindById<K extends ItemKind>(
 }
 
 /** Workers can walk on any floor tile without furniture. */
-export function isWalkable(state: GameState, tile: Tile): boolean {
+function isWalkable(state: GameState, tile: Tile): boolean {
   return itemAt(state, tile) === undefined;
 }
 

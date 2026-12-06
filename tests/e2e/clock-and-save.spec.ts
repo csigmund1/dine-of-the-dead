@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { startGame, waitForScene } from './helpers';
+import { coins, startGame, waitForScene } from './helpers';
 
 const simTime = (page: Page): Promise<number> =>
   page.evaluate(() => window.__session!.state.simTimeMs);
@@ -27,5 +27,5 @@ test('progress survives a reload', async ({ page }) => {
   });
   await page.reload();
   await waitForScene(page);
-  expect(await page.evaluate(() => window.__session!.state.coins)).toBe(4321);
+  expect(await coins(page)).toBe(4321);
 });

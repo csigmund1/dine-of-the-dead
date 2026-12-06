@@ -1,6 +1,9 @@
+import { TICK_MS } from './clock';
 import { ofKind, type ItemKind, type ItemOf } from './items';
+import { stockCounter } from './kitchen';
 import type { StoveJob } from './kitchen';
 import { tick, type GameState } from './state';
+import type { Worker } from './workers';
 
 /** Shared helpers for sim unit tests. */
 
@@ -22,3 +25,20 @@ export function runUntil(state: GameState, done: () => boolean, max = 2000): num
 /** Whether a cook has started working on this dish. */
 export const hasStarted = (job: StoveJob | undefined): boolean =>
   !!job && job.remainingMs < job.totalMs;
+
+export const stoveOf = (state: GameState) => itemOfKind(state, 'stove');
+export const counterOf = (state: GameState) => itemOfKind(state, 'counter');
+
+export function firstWorker(state: GameState): Worker {
+  const worker = state.workers[0];
+  if (!worker) throw new Error('no worker in state');
+  return worker;
+}
+
+/** Ticks in `ms` of sim time. */
+export const ticksFor = (ms: number): number => ms / TICK_MS;
+
+/** Puts servings of Brain Bites on the first counter, the way a worker would. */
+export function stockBrainBites(state: GameState, servings: number): void {
+  stockCounter(counterOf(state), { recipeId: 'brainBites', servings });
+}

@@ -8,11 +8,8 @@ import {
   takeServing,
 } from './kitchen';
 import { RECIPES } from './recipes';
-import { createInitialState, STARTING_COINS, type GameState } from './state';
-import { itemOfKind } from './testUtils';
-
-const stoveOf = (s: GameState) => itemOfKind(s, 'stove');
-const counterOf = (s: GameState) => itemOfKind(s, 'counter');
+import { createInitialState, STARTING_COINS } from './state';
+import { counterOf, stoveOf } from './testUtils';
 
 describe('startCooking', () => {
   it('pays for the dish and queues it on the stove', () => {

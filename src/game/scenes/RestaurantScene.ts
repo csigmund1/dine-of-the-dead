@@ -62,12 +62,12 @@ export class RestaurantScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const state = this.session.state;
-    this.session.update(delta);
+    const events = this.session.update(delta);
     this.syncItems();
     this.syncWalkers(this.workerSprites, state.workers, WORKER_FACING);
     this.syncWalkers(this.customerSprites, state.customers, ZOMBIE_FACING);
     this.editor.update();
-    this.overlay.update(state, (item) => this.itemFoot(item));
+    this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.hud.setStats(state.coins, state.xp);
     this.updateDebugText();
   }

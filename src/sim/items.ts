@@ -4,8 +4,7 @@ import { isClaimed, isTileFree, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
-export const ITEM_KINDS = ['stove', 'counter', 'table', 'chair'] as const;
-export type ItemKind = (typeof ITEM_KINDS)[number];
+export type ItemKind = 'stove' | 'counter' | 'table' | 'chair';
 
 interface ItemBase {
   id: number;
@@ -44,6 +43,14 @@ export const ofKind =
   (item: PlacedItem | undefined): item is ItemOf<K> =>
     item?.kind === kind;
 
+/** The state each kind of item starts with (beyond id, kind and tile). */
+const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile'> } = {
+  stove: {},
+  counter: {},
+  table: { dirtyPlates: 0 },
+  chair: {},
+};
+
 export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'stove', tile: { col: 1, row: 0 } },
   { kind: 'counter', tile: { col: 3, row: 0 } },
@@ -60,10 +67,12 @@ export function placeItem<K extends ItemKind>(
   tile: Tile,
 ): ItemOf<K> | null {
   if (!isTileFree(state, tile)) return null;
-  const base = { id: state.nextItemId++, tile: { ...tile } };
-  const item = (
-    kind === 'table' ? { ...base, kind, dirtyPlates: 0 } : { ...base, kind }
-  ) as ItemOf<K>;
+  const item = {
+    id: state.nextItemId++,
+    kind,
+    tile: { ...tile },
+    ...ITEM_DEFAULTS[kind],
+  } as ItemOf<K>;
   state.items.push(item);
   return item;
 }
