@@ -16,3 +16,24 @@ export function isOnFloor(tile: Tile, floorSize: number): boolean {
     tile.row < floorSize
   );
 }
+
+/** The four directions to a neighbouring tile. On screen, +col is down-right and +row is down-left. */
+export const DIRECTIONS = {
+  colPlus: { col: 1, row: 0 },
+  colMinus: { col: -1, row: 0 },
+  rowPlus: { col: 0, row: 1 },
+  rowMinus: { col: 0, row: -1 },
+} as const satisfies Record<string, Tile>;
+
+export type Direction = keyof typeof DIRECTIONS;
+
+export const DIRECTION_NAMES = Object.keys(DIRECTIONS) as Direction[];
+
+export function neighbor(tile: Tile, dir: Direction): Tile {
+  const d = DIRECTIONS[dir];
+  return { col: tile.col + d.col, row: tile.row + d.row };
+}
+
+export function sameTile(a: Tile, b: Tile): boolean {
+  return a.col === b.col && a.row === b.row;
+}

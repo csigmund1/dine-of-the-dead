@@ -1,6 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { PlacedItem } from '../../src/sim/items';
-import { clickTile, itemDepth, selectedItemId, startGame, waitForScene } from './helpers';
+import {
+  arrowScreenPos,
+  clickTile,
+  dragBetweenTiles,
+  itemDepth,
+  selectedItemId,
+  startGame,
+  tileScreenPos,
+  waitForScene,
+} from './helpers';
 
 const items = (page: Page): Promise<PlacedItem[]> =>
   page.evaluate(() => window.__session!.state.items);
@@ -34,6 +43,9 @@ test('tap an item, then a free tile, to move it', async ({ page }) => {
   await clickTile(page, { col: 2, row: 2 });
   expect((await itemOnTile(page, 2, 2))?.id).toBe(table.id);
   expect(await itemOnTile(page, 1, 3)).toBeUndefined();
+  // Stays selected so it can be nudged further; tap it again to put it down.
+  expect(await selectedItemId(page)).toBe(table.id);
+  await clickTile(page, { col: 2, row: 2 });
   expect(await selectedItemId(page)).toBeNull();
 });
 
@@ -65,4 +77,54 @@ test('a moved item is redrawn at its new depth and survives a reload', async ({ 
   await page.reload();
   await waitForScene(page);
   expect((await itemOnTile(page, 0, 0))?.id).toBe(chair.id);
+});
+
+test('arrows appear around a selected item and nudge it one tile', async ({ page }) => {
+  await startGame(page);
+  const table = (await itemOnTile(page, 1, 3))!;
+  expect(await arrowScreenPos(page, 'colPlus')).toBeNull(); // nothing selected yet
+
+  await clickTile(page, table.tile);
+  const canvas = page.locator('#game canvas');
+
+  await canvas.click({ position: (await arrowScreenPos(page, 'colPlus'))! });
+  expect((await itemOnTile(page, 2, 3))?.id).toBe(table.id);
+  await canvas.click({ position: (await arrowScreenPos(page, 'rowMinus'))! });
+  expect((await itemOnTile(page, 2, 2))?.id).toBe(table.id);
+  expect(await selectedItemId(page)).toBe(table.id);
+});
+
+test('arrows are hidden where the item cannot go', async ({ page }) => {
+  await startGame(page);
+  // The stove at (1,0) sits on the back edge: nothing beyond row 0.
+  await clickTile(page, { col: 1, row: 0 });
+  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
+  expect(await arrowScreenPos(page, 'colPlus')).not.toBeNull();
+
+  // The chair at (1,4) has its table directly behind it at (1,3).
+  await clickTile(page, { col: 1, row: 4 });
+  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
+});
+
+test('dragging an item snaps it to the tile where it is dropped', async ({ page }) => {
+  await startGame(page);
+  const counter = (await itemOnTile(page, 3, 0))!;
+  await dragBetweenTiles(page, counter.tile, { col: 4, row: 2 });
+  expect((await itemOnTile(page, 4, 2))?.id).toBe(counter.id);
+  expect(await itemOnTile(page, 3, 0)).toBeUndefined();
+  expect(await selectedItemId(page)).toBe(counter.id);
+});
+
+test('dropping an item on an occupied tile puts it back', async ({ page }) => {
+  await startGame(page);
+  const counter = (await itemOnTile(page, 3, 0))!;
+  const stove = (await itemOnTile(page, 1, 0))!;
+  const camBefore = await tileScreenPos(page, { col: 0, row: 0 });
+
+  await dragBetweenTiles(page, counter.tile, stove.tile);
+
+  expect((await itemOnTile(page, 3, 0))?.id).toBe(counter.id);
+  expect((await itemOnTile(page, 1, 0))?.id).toBe(stove.id);
+  // Dragging an item never pans the camera.
+  expect(await tileScreenPos(page, { col: 0, row: 0 })).toEqual(camBefore);
 });

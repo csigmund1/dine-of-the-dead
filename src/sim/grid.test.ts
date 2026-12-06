@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOnFloor } from './grid';
+import { DIRECTION_NAMES, isOnFloor, neighbor } from './grid';
 
 describe('isOnFloor', () => {
   it.each([
@@ -10,5 +10,19 @@ describe('isOnFloor', () => {
     [{ col: 1.5, row: 1 }, false],
   ])('%o on a 6x6 floor → %s', (tile, expected) => {
     expect(isOnFloor(tile, 6)).toBe(expected);
+  });
+});
+
+describe('neighbor', () => {
+  it('steps one tile in each direction', () => {
+    const t = { col: 2, row: 3 };
+    expect(neighbor(t, 'colPlus')).toEqual({ col: 3, row: 3 });
+    expect(neighbor(t, 'colMinus')).toEqual({ col: 1, row: 3 });
+    expect(neighbor(t, 'rowPlus')).toEqual({ col: 2, row: 4 });
+    expect(neighbor(t, 'rowMinus')).toEqual({ col: 2, row: 2 });
+  });
+
+  it('lists all four directions', () => {
+    expect(DIRECTION_NAMES).toHaveLength(4);
   });
 });

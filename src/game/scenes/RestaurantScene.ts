@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { isOnFloor, type Tile } from '../../sim/grid';
-import { itemAt, moveItem } from '../../sim/items';
+import type { Direction, Tile } from '../../sim/grid';
 import { clampZoom, fitZoom } from '../camera';
-import { depthAt, FLOOR_DEPTH, floorBounds, tileToWorld, worldToTile, type Point } from '../iso';
+import { depthAt, FLOOR_DEPTH, floorBounds, tileToWorld, type Point } from '../iso';
+import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { createPlaceholderArt, itemOriginY, itemTexture, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
@@ -15,15 +15,9 @@ export class RestaurantScene extends Phaser.Scene {
   private session!: Session;
   private settings!: Settings;
   private debugText: Phaser.GameObjects.Text | undefined;
-  private selectMarker!: Phaser.GameObjects.Image;
   private uiCamera!: Phaser.Cameras.Scene2D.Camera;
-  private dragging = false;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
-
-  /** The tile the player last tapped. UI state only; not saved. */
-  selectedTile: Tile | null = null;
-  /** The item picked up for moving, if any. The next tap on a free tile moves it there. */
-  selectedItemId: number | null = null;
+  editor!: ItemEditor;
 
   constructor() {
     super('Restaurant');
@@ -38,9 +32,7 @@ export class RestaurantScene extends Phaser.Scene {
     createPlaceholderArt(this);
     this.setUpCameras();
     this.drawFloor();
-    this.selectMarker = this.worldObject(this.add.image(0, 0, TEX.tileSelect))
-      .setDepth(FLOOR_DEPTH + 1)
-      .setVisible(false);
+    this.editor = new ItemEditor(this, this.session.state, (obj) => this.worldObject(obj));
     this.syncItems();
     this.setUpInput();
     this.setUpAutosave();
@@ -49,13 +41,23 @@ export class RestaurantScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     this.session.update(delta);
     this.syncItems();
+    this.editor.update();
     this.updateDebugText();
   }
 
   /** Screen position (CSS px relative to the canvas) of a tile's centre. Used by tests. */
   tileToScreen(tile: Tile): Point {
+    return this.worldToScreen(tileToWorld(tile));
+  }
+
+  /** Screen position of a move arrow, or null if it is hidden. Used by tests. */
+  arrowToScreen(dir: Direction): Point | null {
+    const p = this.editor.arrowWorldPos(dir);
+    return p && this.worldToScreen(p);
+  }
+
+  private worldToScreen(p: Point): Point {
     const cam = this.cameras.main;
-    const p = tileToWorld(tile);
     return {
       x: (p.x - cam.worldView.x) * cam.zoom,
       y: (p.y - cam.worldView.y) * cam.zoom,
@@ -90,8 +92,15 @@ export class RestaurantScene extends Phaser.Scene {
         sprite.setOrigin(0.5, itemOriginY(item.kind));
         this.itemSprites.set(item.id, sprite);
       }
-      const foot = tileToWorld(item.tile);
-      sprite.setPosition(foot.x, foot.y).setDepth(depthAt(foot));
+      const foot = tileToWorld(this.editor.displayTile(item));
+      const dragging = this.editor.isDragging(item);
+      // A dragged item floats above everything so it is never hidden by what it passes over.
+      sprite
+        .setPosition(foot.x, foot.y)
+        .setDepth(dragging ? OVERLAY_DEPTH - 1 : depthAt(foot))
+        .setAlpha(dragging ? 0.8 : 1);
+      if (this.editor.isBlocked(item)) sprite.setTint(BLOCKED_TINT);
+      else sprite.clearTint();
     }
     for (const [id, sprite] of this.itemSprites) {
       if (!seen.has(id)) {
@@ -132,26 +141,36 @@ export class RestaurantScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, fit);
   }
 
+  /**
+   * Pointer rules: a press-and-move on an item drags it; on anything else it pans the camera.
+   * A press without moving is a tap, handled by the item editor.
+   */
   private setUpInput(): void {
     const main = this.cameras.main;
+    let pressedItemId: number | null = null;
+    let gesture: 'tap' | 'pan' | 'drag' = 'tap';
 
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      this.dragging = false;
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+      gesture = 'tap';
+      pressedItemId = this.editor.itemUnder(main.getWorldPoint(pointer.x, pointer.y))?.id ?? null;
     });
 
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
       if (!pointer.isDown) return;
-      if (!this.dragging && pointer.getDistance() > DRAG_THRESHOLD) this.dragging = true;
-      if (this.dragging) {
+      if (gesture === 'tap' && pointer.getDistance() > DRAG_THRESHOLD) {
+        gesture = pressedItemId === null ? 'pan' : 'drag';
+      }
+      if (gesture === 'pan') {
         main.scrollX -= (pointer.x - pointer.prevPosition.x) / main.zoom;
         main.scrollY -= (pointer.y - pointer.prevPosition.y) / main.zoom;
+      } else if (gesture === 'drag' && pressedItemId !== null) {
+        this.editor.dragTo(pressedItemId, main.getWorldPoint(pointer.x, pointer.y));
       }
     });
 
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
-      if (this.dragging) return;
-      const world = main.getWorldPoint(pointer.x, pointer.y);
-      this.handleTap(worldToTile(world));
+      if (gesture === 'drag') this.editor.endDrag();
+      else if (gesture === 'tap') this.editor.tap(main.getWorldPoint(pointer.x, pointer.y));
     });
 
     this.input.on(
@@ -160,34 +179,6 @@ export class RestaurantScene extends Phaser.Scene {
         main.setZoom(clampZoom(main.zoom + (dy > 0 ? -1 : 1)));
       },
     );
-  }
-
-  /**
-   * Tap rules: tap an item to pick it up; tap a free tile to put it down there; tap another
-   * item to pick that one up instead; tap off the floor to cancel.
-   */
-  private handleTap(tile: Tile): void {
-    const state = this.session.state;
-    if (!isOnFloor(tile, state.floorSize)) {
-      this.select(null, null);
-      return;
-    }
-    if (this.selectedItemId !== null && moveItem(state, this.selectedItemId, tile)) {
-      this.select(tile, null);
-      return;
-    }
-    this.select(tile, itemAt(state, tile)?.id ?? null);
-  }
-
-  private select(tile: Tile | null, itemId: number | null): void {
-    this.selectedTile = tile;
-    this.selectedItemId = itemId;
-    if (!tile) {
-      this.selectMarker.setVisible(false);
-      return;
-    }
-    const { x, y } = tileToWorld(tile);
-    this.selectMarker.setPosition(x, y).setVisible(true);
   }
 
   private setUpAutosave(): void {
@@ -207,8 +198,9 @@ export class RestaurantScene extends Phaser.Scene {
   private updateDebugText(): void {
     if (!this.debugText) return;
     const { simTimeMs, coins, xp, brains } = this.session.state;
-    const tile = this.selectedTile ? `${this.selectedTile.col},${this.selectedTile.row}` : '-';
-    const item = this.selectedItemId === null ? '-' : `#${this.selectedItemId}`;
+    const { selectedTile, selectedItemId } = this.editor;
+    const tile = selectedTile ? `${selectedTile.col},${selectedTile.row}` : '-';
+    const item = selectedItemId === null ? '-' : `#${selectedItemId}`;
     this.debugText.setText(
       [
         `sim time  ${(simTimeMs / 1000).toFixed(1)}s`,

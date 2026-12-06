@@ -7,6 +7,9 @@ export const TEX = {
   floorA: 'ph-floor-a',
   floorB: 'ph-floor-b',
   tileSelect: 'ph-tile-select',
+  tileBlocked: 'ph-tile-blocked',
+  /** Points along +col (down-right). Flip for the other directions. */
+  arrow: 'ph-arrow',
 } as const;
 
 export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
@@ -56,6 +59,8 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.floorA, '#3a2f45', '#2a2133');
   makeDiamond(scene, TEX.floorB, '#433650', '#2a2133');
   makeDiamond(scene, TEX.tileSelect, null, '#8fd16a');
+  makeDiamond(scene, TEX.tileBlocked, null, '#d14a4a');
+  makePixels(scene, TEX.arrow, outlined(arrowPixels(), 1), { 1: '#8fd16a', 2: '#16210f' });
   for (const [kind, block] of Object.entries(ITEM_BLOCKS)) {
     makeBlock(scene, itemTexture(kind as ItemKind), block.width, block.height, block.colors);
   }
@@ -109,5 +114,79 @@ function makeBlock(
   for (let y = width / 4; y < width / 4 + height; y++) sides(y, 0, width);
   ctx.fillStyle = colors.top;
   rows.forEach(([start, end], y) => ctx.fillRect(start, y, end - start, 1));
+  texture.refresh();
+}
+
+/** A pixel grid: 0 = empty, other numbers index a colour. */
+export type PixelGrid = number[][];
+
+/**
+ * A flat arrowhead lying on the floor and pointing along +col (screen down-right, 2:1 slope).
+ * Its back edge runs along the row axis so it reads as lying in the isometric plane.
+ */
+export function arrowPixels(): PixelGrid {
+  const p1 = { x: 8, y: 1 };
+  const p2 = { x: 0, y: 5 };
+  const tip = { x: 12, y: 7 };
+  const cross = (a: Pt, b: Pt, c: Pt): number =>
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const grid: PixelGrid = [];
+  for (let y = 0; y < 9; y++) {
+    const row: number[] = [];
+    for (let x = 0; x < 13; x++) {
+      const c = { x: x + 0.5, y: y + 0.5 };
+      const d1 = cross(p1, p2, c);
+      const d2 = cross(p2, tip, c);
+      const d3 = cross(tip, p1, c);
+      const inside = (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
+      row.push(inside ? 1 : 0);
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+/** Adds a 1-pixel border and marks empty pixels next to filled ones with colour index 2. */
+export function outlined(grid: PixelGrid, fill: number): PixelGrid {
+  const h = grid.length + 2;
+  const w = (grid[0]?.length ?? 0) + 2;
+  const at = (x: number, y: number): number => grid[y - 1]?.[x - 1] ?? 0;
+  const out: PixelGrid = [];
+  for (let y = 0; y < h; y++) {
+    const row: number[] = [];
+    for (let x = 0; x < w; x++) {
+      if (at(x, y) === fill) row.push(fill);
+      else {
+        const touches = [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].includes(fill);
+        row.push(touches ? 2 : 0);
+      }
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+function makePixels(
+  scene: Phaser.Scene,
+  key: string,
+  grid: PixelGrid,
+  colors: Record<number, string>,
+): void {
+  if (scene.textures.exists(key)) return;
+  const texture = newCanvas(scene, key, grid[0]?.length ?? 1, grid.length);
+  const ctx = texture.getContext();
+  grid.forEach((row, y) =>
+    row.forEach((value, x) => {
+      const color = colors[value];
+      if (!color) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, 1, 1);
+    }),
+  );
   texture.refresh();
 }

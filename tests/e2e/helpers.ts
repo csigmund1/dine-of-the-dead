@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
-import type { Tile } from '../../src/sim/grid';
+import type { Direction, Tile } from '../../src/sim/grid';
 
 /** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
 export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
@@ -25,7 +25,7 @@ export function tileScreenPos(page: Page, tile: Tile): Promise<{ x: number; y: n
 
 export function selectedTile(page: Page): Promise<Tile | null> {
   return page.evaluate(
-    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).selectedTile,
+    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).editor.selectedTile,
   );
 }
 
@@ -37,7 +37,7 @@ export function clickTile(page: Page, tile: Tile): Promise<void> {
 
 export function selectedItemId(page: Page): Promise<number | null> {
   return page.evaluate(
-    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).selectedItemId,
+    () => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).editor.selectedItemId,
   );
 }
 
@@ -46,4 +46,25 @@ export function itemDepth(page: Page, id: number): Promise<number | undefined> {
     (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),
     id,
   );
+}
+
+export function arrowScreenPos(
+  page: Page,
+  dir: Direction,
+): Promise<{ x: number; y: number } | null> {
+  return page.evaluate(
+    (d) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).arrowToScreen(d),
+    dir,
+  );
+}
+
+/** Presses at one tile, drags through the intermediate points and releases at another. */
+export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promise<void> {
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  const a = await tileScreenPos(page, from);
+  const b = await tileScreenPos(page, to);
+  await page.mouse.move(box.x + a.x, box.y + a.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + b.x, box.y + b.y, { steps: 8 });
+  await page.mouse.up();
 }

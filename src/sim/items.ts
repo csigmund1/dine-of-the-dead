@@ -1,4 +1,4 @@
-import { isOnFloor, type Tile } from './grid';
+import { isOnFloor, sameTile, type Tile } from './grid';
 import type { GameState } from './state';
 
 export const ITEM_KINDS = ['stove', 'counter', 'table', 'chair'] as const;
@@ -19,8 +19,6 @@ export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'table', tile: { col: 4, row: 3 } },
   { kind: 'chair', tile: { col: 4, row: 4 } },
 ];
-
-const sameTile = (a: Tile, b: Tile): boolean => a.col === b.col && a.row === b.row;
 
 export function itemAt(state: GameState, tile: Tile): PlacedItem | undefined {
   return state.items.find((item) => sameTile(item.tile, tile));
