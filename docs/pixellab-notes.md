@@ -11,11 +11,21 @@ PixelLab work runs in the `pixellab` subagent (`.claude/agents/pixellab.md`),
 so its tool definitions, help text and long URL lists stay out of the main
 session.
 
-## Account and costs (trial plan, 2026-12-07)
+## Account (paid plan, from 2026-12-07)
 
-- **One job at a time.** Asking for 2 directions in one call fails with "needs
-  2 parallel generations … your plan allows 1 at a time". Animate one direction
-  per call, then add the other with `animation_group_id`.
+- Tier 1 "Pixel Apprentice": **2000 generations**, renewed on the 7th of each
+  month (next 2027-01-07). There are no credits as a fallback.
+- The help says Tier 1 runs up to **8 background jobs at once**. This is not
+  tested yet: if a 2-direction call still fails, keep one direction per call.
+- `edit_image` should now be allowed (10 per call, or 16 frames at ≤64 px for
+  the same price). Not tested yet.
+
+## Costs and limits (trial plan, 2026-12-07)
+
+- **One job at a time** (trial only, see above). Asking for 2 directions in one
+  call failed with "needs 2 parallel generations … your plan allows 1 at a
+  time". Animate one direction per call, then add the other with
+  `animation_group_id`.
 - **Costs:** `create_character` v3 = 2 generations (all 8 directions).
   `animate_character` v3 at 48/64 px = 1 per direction. `edit_image_pixen` = 1
   per image (at most 256×256 area, sides multiples of 4).
@@ -139,6 +149,48 @@ Results (2026-12-07): legs untouched below the belt, no props, heads moved
 with the lean; frames still need a clean-up pass (stray pixels at the hands,
 a hand showing through the back in NE). Two neighbouring skeletons less than
 ~1 px apart came back as identical frames.
+
+## Objects (furniture and props, 12d/12e)
+
+Compared with `search_help` on 2026-12-07 (free). None of the object tools has
+a true 2:1 isometric view; `high top-down` is the closest, and the prompt has
+to ask for the isometric look. Untested until the stove try.
+
+| Tool                        | Cost (our sizes)                                        | Takes a style image | Palette         | Notes                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------- | ------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_object_pro_flash`   | 5 (1 direction, ≤96 px)                                 | yes, one            | yes             | **Chosen.** Pass `n_directions=1` (the default is 8). Width and height 16–256 in multiples of 4. Always faces south. 1 result per call. The style image must fit inside the canvas. |
+| `create_map_object`         | 1 (said by the knowledge agent, not in the tool's help) | no                  | no              | Canvas 32–400 px. Its "style match" paints the object into a map crop, so it can't copy an approved object's style. Use it only for cheap sketches.                                 |
+| `create_1_direction_object` | 10 (43–64 px)                                           | yes, up to 8        | yes             | Square canvas only. Gives 16–64 candidates to pick from (`select_object_frames` / `dismiss_review`): good for choosing among options, wasteful for matching.                        |
+| `create_object_state`       | 10                                                      | (the source object) | yes             | The same object in another state (a lit stove), in the same group. A `pro_flash` call with the base stove as the style image costs 5 but may change the shape.                      |
+| `create_isometric_tile`     | 1                                                       | no                  | no              | Floor tiles and blocks. Not for furniture; maybe for the floor later.                                                                                                               |
+| `reduce_colors`             | 0.1                                                     | n/a                 | `palette_image` | Quantizes onto `art/palette.png`. Our `sprites:snap` does the same for free.                                                                                                        |
+| `edit_image`                | 10                                                      | reference mode      | no              | Restyles a draft toward a reference. A costly fallback when a draft drifts.                                                                                                         |
+
+**Recipe (furniture):** 5 generations per object.
+
+```
+create_object_pro_flash(
+  description="<object>, isometric 2:1 pixel art game furniture, seen from
+    the front-left corner, lit from the top left, single black outline,
+    empty, nothing on top",
+  n_directions=1, view="high top-down", width=48, height=64,
+  palette=[<the 35 hex colours of art/palette.hex>],
+  style_image=<approved stove, after the stove try>)
+```
+
+- The **stove try** has no style image: 3 calls with different looks (3 × 5 =
+  15). The approved stove then becomes the `style_image` of every later call,
+  the same file each time, so the set matches.
+- Canvas: 48×64 for every furniture item (the oven is taller, the chair and
+  table shorter; the empty space is trimmed later). Props: 32×32 (the 16×16
+  size is experimental), cropped down afterwards.
+- Keep food and dishes out of furniture prompts ("empty, nothing on top"): the
+  game draws the props.
+- Snap the results onto the palette (`sprites:snap`) even with `palette`
+  passed. Check that the output is on a 1 px grid: the tool may run an
+  image-to-pixel-art step.
+- Fetch with `get_object(object_id)` once the job is done, then `curl` the PNG.
+  Drafts go in `art/sprites/object-drafts/`.
 
 ## What works and what doesn't
 
