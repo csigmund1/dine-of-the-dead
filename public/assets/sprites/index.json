@@ -117,6 +117,22 @@
           "fps": 8
         },
         {
+          "key": "cook-ai2-se",
+          "base": "cook-ai2",
+          "direction": "se",
+          "frames": [
+            "cook-ai2-se-0",
+            "cook-ai2-se-1",
+            "cook-ai2-se-2",
+            "cook-ai2-se-3",
+            "cook-ai2-se-4",
+            "cook-ai2-se-5",
+            "cook-ai2-se-6",
+            "cook-ai2-se-7"
+          ],
+          "fps": 8
+        },
+        {
           "key": "hold-pose-se",
           "base": "hold-pose",
           "direction": "se",
