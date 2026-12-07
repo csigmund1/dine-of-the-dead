@@ -9,6 +9,7 @@ import { buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/sh
 import type { Walker } from '../../sim/walking';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
+import { listenForGestures } from '../gestures';
 import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { createPlaceholderArt, DOOR, itemOriginY, itemTexture, TEX } from '../placeholderArt';
@@ -20,8 +21,6 @@ import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { walkerFoot, WORKER_FACING, ZOMBIE_FACING, type FacingSprite } from '../walkerView';
 
-/** A pointer that moves further than this (screen px) is a drag, not a tap. */
-const DRAG_THRESHOLD = 6;
 /** Dev mode: what the "+coins" cheat gives. */
 const CHEAT_COINS = 100;
 
@@ -98,7 +97,7 @@ export class RestaurantScene extends Phaser.Scene {
       nextLevelXp: xpForLevel(level + 1),
       brains: state.brains,
     });
-    this.hud.setHire(hireCheck(state), hireCost(state), nextSlotLevel(state));
+    this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
@@ -227,43 +226,16 @@ export class RestaurantScene extends Phaser.Scene {
     this.hud.setEditMode(on);
   }
 
-  /**
-   * Pointer rules: in edit mode a press-and-move on an item drags it; anything else that moves
-   * pans the camera. A press without moving is a tap.
-   */
+  /** In edit mode, pressing on an item and moving drags it; anything else that moves pans. */
   private setUpInput(): void {
-    let pressedItemId: number | null = null;
-    let gesture: 'tap' | 'pan' | 'drag' = 'tap';
-    const worldAt = (p: Phaser.Input.Pointer): Point => this.view.screenToWorld(p.x, p.y);
-
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      gesture = 'tap';
-      pressedItemId = this.editMode ? (this.editor.itemUnder(worldAt(pointer))?.id ?? null) : null;
+    listenForGestures(this, (x, y) => this.view.screenToWorld(x, y), {
+      draggableAt: (world) => (this.editMode ? (this.editor.itemUnder(world)?.id ?? null) : null),
+      tap: (world) => this.onTap(world),
+      pan: (dx, dy) => this.view.pan(dx, dy),
+      drag: (itemId, world) => this.editor.dragTo(itemId, world),
+      endDrag: () => this.editor.endDrag(),
+      zoom: (step) => this.view.zoomBy(step),
     });
-
-    this.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer: Phaser.Input.Pointer) => {
-      if (!pointer.isDown) return;
-      if (gesture === 'tap' && pointer.getDistance() > DRAG_THRESHOLD) {
-        gesture = pressedItemId === null ? 'pan' : 'drag';
-      }
-      if (gesture === 'pan') {
-        this.view.pan(pointer.x - pointer.prevPosition.x, pointer.y - pointer.prevPosition.y);
-      } else if (gesture === 'drag' && pressedItemId !== null) {
-        this.editor.dragTo(pressedItemId, worldAt(pointer));
-      }
-    });
-
-    this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
-      if (gesture === 'drag') this.editor.endDrag();
-      else if (gesture === 'tap') this.onTap(worldAt(pointer));
-    });
-
-    this.input.on(
-      Phaser.Input.Events.POINTER_WHEEL,
-      (_p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-        this.view.zoomBy(dy > 0 ? -1 : 1);
-      },
-    );
   }
 
   private onTap(world: Point): void {

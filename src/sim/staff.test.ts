@@ -66,7 +66,7 @@ describe('hiring', () => {
   it('refuses without enough coins and changes nothing', () => {
     const state = atLevel(createInitialState(), 2);
     state.coins = HIRE_COSTS[0] - 1;
-    expect(hireCheck(state)).toBe('notEnoughCoins');
+    expect(hireCheck(state).result).toBe('notEnoughCoins');
     const before = structuredClone(state);
     expect(hireWorker(state)).toBe('notEnoughCoins');
     expect(state).toEqual(before);
@@ -81,16 +81,16 @@ describe('hiring', () => {
 
     atLevel(state, 2);
     expect(hireWorker(state)).toBe('ok');
-    expect(hireCheck(state)).toBe('needsLevel'); // the 3rd waits for level 3
+    expect(hireCheck(state).result).toBe('needsLevel'); // the 3rd waits for level 3
     expect(nextSlotLevel(state)).toBe(3);
     atLevel(state, 3);
     expect(hireWorker(state)).toBe('ok');
     atLevel(state, 4);
-    expect(hireCheck(state)).toBe('needsLevel'); // the 4th waits for level 5
+    expect(hireCheck(state).result).toBe('needsLevel'); // the 4th waits for level 5
     atLevel(state, 5);
     expect(hireWorker(state)).toBe('ok');
     expect(nextSlotLevel(state)).toBeNull();
-    expect(hireCheck(state)).toBe('staffFull');
+    expect(hireCheck(state).result).toBe('staffFull');
   });
 });
 
@@ -129,6 +129,20 @@ describe('several workers', () => {
     runUntil(state, () => hasStarted(stoveOf(state).job) && hasStarted(second.job));
     const tasks = state.workers.map((w) => w.task?.kind);
     expect(tasks).toEqual(['cook', 'cook']);
+  });
+
+  it('two cooks at neighbouring stoves stand on different tiles', () => {
+    // Stoves at (1,0) and (1,2) with (1,1) between them; (1,2) can also be cooked from (0,2).
+    const state = twoWorkers(2, 1);
+    firstWorker(state).pos = { col: 1, row: 1 };
+    placeItem(state, 'chair', { col: 2, row: 2 }); // so the second cook's shortest way is via (1,1)
+    const second = placeItem(state, 'stove', { col: 1, row: 2 })!;
+    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    startCooking(state, second.id, 'brainBites', 3000);
+    runUntil(state, () => hasStarted(stoveOf(state).job) && hasStarted(second.job));
+    const [a, b] = state.workers.map((w) => w.pos);
+    expect(a).toEqual({ col: 1, row: 1 });
+    expect(b).toEqual({ col: 0, row: 2 });
   });
 
   it('while one worker cooks, another serves', () => {

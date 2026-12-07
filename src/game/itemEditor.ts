@@ -7,8 +7,8 @@ import {
   type Direction,
   type Tile,
 } from '../sim/grid';
-import { moveItem, type PlacedItem } from '../sim/items';
-import { isTileFree, itemAt, itemById } from '../sim/occupancy';
+import { canMoveItem, moveItem, type PlacedItem } from '../sim/items';
+import { itemAt, itemById } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
 import { FLOOR_DEPTH, TILE_H, TILE_W, tileToWorld, worldToTile, type Point } from './iso';
 import { TEX } from './placeholderArt';
@@ -69,7 +69,7 @@ export class ItemEditor {
   /** Where an arrow is drawn, or null if that direction is blocked or nothing is selected. */
   arrowWorldPos(dir: Direction): Point | null {
     const item = this.selectedItem();
-    if (!item || this.drag || !isTileFree(this.state, neighbor(item.tile, dir), item.id)) {
+    if (!item || this.drag || !canMoveItem(this.state, item.id, neighbor(item.tile, dir))) {
       return null;
     }
     const centre = tileToWorld(item.tile);
@@ -129,7 +129,7 @@ export class ItemEditor {
 
   /** Whether an item is being dragged over a tile it can't be dropped on. */
   isBlocked(item: PlacedItem): boolean {
-    return this.drag?.itemId === item.id && !isTileFree(this.state, this.drag.tile, item.id);
+    return this.drag?.itemId === item.id && !canMoveItem(this.state, item.id, this.drag.tile);
   }
 
   /** Drops any selection or drag (e.g. when leaving edit mode). */

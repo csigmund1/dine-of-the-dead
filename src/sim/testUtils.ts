@@ -1,5 +1,6 @@
 import { TICK_MS } from './clock';
-import { ofKind, type ItemKind, type ItemOf } from './items';
+import type { Tile } from './grid';
+import { newItem, ofKind, type ItemKind, type ItemOf } from './items';
 import { stockCounter } from './kitchen';
 import { xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
@@ -70,4 +71,14 @@ export function rich(level = 1): GameState {
   const state = atLevel(createInitialState(), level);
   state.coins = 10_000;
   return state;
+}
+
+/**
+ * Puts an item on a tile with no checks at all: for layouts the game itself would refuse, such as
+ * furniture that cuts something off from the door.
+ */
+export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile: Tile): ItemOf<K> {
+  const item = newItem(state, kind, tile);
+  state.items.push(item);
+  return item;
 }

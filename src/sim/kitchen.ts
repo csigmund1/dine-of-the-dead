@@ -1,7 +1,8 @@
+import type { Check } from './check';
 import { isStation, ofKind, type Counter, type PlacedItem, type Station } from './items';
 import { spend } from './ledger';
 import { itemById } from './occupancy';
-import { RECIPES, type Dish, type RecipeId } from './recipes';
+import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
 /** A dish being made on a station (stove or oven). It is paid for when queued; a free worker comes to cook it. */
@@ -38,16 +39,20 @@ export function stations(state: GameState): Station[] {
 export type CookResult =
   'ok' | 'notEquipment' | 'busy' | 'unknownRecipe' | 'wrongEquipment' | 'notEnoughCoins';
 
-/** Whether `recipeId` could be started on `stationId` now, and if not, why. Changes nothing. */
-export function cookCheck(state: GameState, stationId: number, recipeId: RecipeId): CookResult {
+/** Whether `recipeId` could be started on `stationId` now: the station and recipe, or why not. */
+export function cookCheck(
+  state: GameState,
+  stationId: number,
+  recipeId: RecipeId,
+): Check<CookResult, { station: Station; recipe: Recipe }> {
   const station = stationById(state, stationId);
-  if (!station) return 'notEquipment';
-  if (station.job) return 'busy';
-  if (!state.knownRecipes.includes(recipeId)) return 'unknownRecipe';
-  const recipe = RECIPES[recipeId];
-  if (recipe.equipment !== station.kind) return 'wrongEquipment';
-  if (state.coins < recipe.cost) return 'notEnoughCoins';
-  return 'ok';
+  if (!station) return { result: 'notEquipment' };
+  if (station.job) return { result: 'busy' };
+  if (!state.knownRecipes.includes(recipeId)) return { result: 'unknownRecipe' };
+  const recipe: Recipe = RECIPES[recipeId];
+  if (recipe.equipment !== station.kind) return { result: 'wrongEquipment' };
+  if (state.coins < recipe.cost) return { result: 'notEnoughCoins' };
+  return { result: 'ok', station, recipe };
 }
 
 export interface CookOption {
@@ -70,7 +75,7 @@ export function cookOptions(
   return state.knownRecipes
     .map((id) => ({
       id,
-      result: cookCheck(state, stationId, id),
+      result: cookCheck(state, stationId, id).result,
       cookMs: cookMs ?? RECIPES[id].cookMs,
     }))
     .filter((o) => o.result !== 'wrongEquipment');
@@ -83,10 +88,9 @@ export function startCooking(
   recipeId: RecipeId,
   cookMs: number | null = null,
 ): CookResult {
-  const result = cookCheck(state, stationId, recipeId);
-  const station = stationById(state, stationId);
-  if (result !== 'ok' || !station) return result;
-  const recipe = RECIPES[recipeId];
+  const check = cookCheck(state, stationId, recipeId);
+  if (check.result !== 'ok') return check.result;
+  const { station, recipe } = check;
   spend(state, recipe.cost);
   const totalMs = cookMs ?? recipe.cookMs;
   station.job = { recipeId, remainingMs: totalMs, totalMs };

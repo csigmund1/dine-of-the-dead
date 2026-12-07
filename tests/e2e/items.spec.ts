@@ -147,3 +147,24 @@ test('no arrow points at the tile the worker stands on', async ({ page }) => {
   await page.locator('#game canvas').click({ position: (await arrowScreenPos(page, 'colPlus'))! });
   expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
 });
+
+test('an item cannot be moved where it would cut another off from the door', async ({ page }) => {
+  await startGame(page);
+  // The sink in the corner at (5,0) keeps one open side, (5,1), once (4,0) is taken.
+  await page.evaluate(() => {
+    const state = window.__session!.state;
+    state.items.push(
+      { id: 90, kind: 'counter', tile: { col: 4, row: 0 } },
+      { id: 91, kind: 'table', tile: { col: 5, row: 2 }, dirtyPlates: 0 },
+    );
+  });
+  await enterEditMode(page);
+  await clickTile(page, { col: 5, row: 2 });
+  expect(await selectedItemId(page)).toBe(91);
+  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull(); // onto (5,1): would seal the sink in
+  expect(await arrowScreenPos(page, 'colMinus')).not.toBeNull();
+  await page.screenshot({ path: 'test-results/cut-off-arrows.png' });
+
+  await dragBetweenTiles(page, { col: 5, row: 2 }, { col: 5, row: 1 });
+  expect((await itemOnTile(page, 5, 2))?.id).toBe(91); // the drop was refused
+});

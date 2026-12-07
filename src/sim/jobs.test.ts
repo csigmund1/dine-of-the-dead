@@ -6,7 +6,7 @@ import { isDone, startCooking } from './kitchen';
 import { besideTile } from './occupancy';
 import { RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { counterOf, firstWorker, hasStarted, runUntil, stoveOf } from './testUtils';
+import { counterOf, firstWorker, hasStarted, runUntil, stoveOf, placeAnyway } from './testUtils';
 
 const COOK_MS = 3000;
 const started = (s: GameState) => hasStarted(stoveOf(s).job);
@@ -132,7 +132,7 @@ describe('cooking', () => {
       { col: 2, row: 0 },
       { col: 1, row: 1 },
     ]) {
-      expect(placeItem(state, 'chair', tile)).not.toBeNull();
+      placeAnyway(state, 'chair', tile);
     }
     runTicks(state, 50);
     expect(firstWorker(state).task).toBeNull();

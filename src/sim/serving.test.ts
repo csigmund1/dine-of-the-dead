@@ -37,8 +37,6 @@ function seatZombie(state: GameState, waitedMs = 0): Customer {
   return zombie;
 }
 
-const worker = firstWorker;
-
 describe('payment', () => {
   const price = RECIPES.brainBites.price;
   it.each([
@@ -62,15 +60,15 @@ describe('serving', () => {
     const state = restaurant(8);
     const zombie = seatZombie(state);
     tick(state);
-    expect(worker(state).task).toEqual({ kind: 'serve', customerId: zombie.id });
+    expect(firstWorker(state).task).toEqual({ kind: 'serve', customerId: zombie.id });
 
-    runUntil(state, () => worker(state).carrying !== null);
-    expect(worker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBites' });
+    runUntil(state, () => firstWorker(state).carrying !== null);
+    expect(firstWorker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBites' });
     expect(itemOfKind(state, 'counter').dish?.servings).toBe(7);
 
     runUntil(state, () => zombie.stage === 'eating');
-    expect(worker(state).carrying).toBeNull();
-    expect(worker(state).task).toBeNull();
+    expect(firstWorker(state).carrying).toBeNull();
+    expect(firstWorker(state).task).toBeNull();
     expect(state.xp).toBe(SERVE_XP);
   });
 
@@ -97,21 +95,21 @@ describe('serving', () => {
     const table = itemOfKind(state, 'table');
     table.dirtyPlates = 2;
     tick(state);
-    expect(worker(state).task).toMatchObject({ kind: 'clear', tableId: table.id });
+    expect(firstWorker(state).task).toMatchObject({ kind: 'clear', tableId: table.id });
 
     runUntil(state, () => table.dirtyPlates === 0);
-    expect(worker(state).carrying).toEqual({ kind: 'plates', count: 2 });
+    expect(firstWorker(state).carrying).toEqual({ kind: 'plates', count: 2 });
 
-    runUntil(state, () => worker(state).task === null);
-    expect(worker(state).carrying).toBeNull();
-    expect(besideTile(itemOfKind(state, 'sink').tile)(worker(state).pos)).toBe(true);
+    runUntil(state, () => firstWorker(state).task === null);
+    expect(firstWorker(state).carrying).toBeNull();
+    expect(besideTile(itemOfKind(state, 'sink').tile)(firstWorker(state).pos)).toBe(true);
   });
 
   it('a table is free for zombies as soon as its plates are picked up', () => {
     const state = oneSeat(restaurant(8));
     const table = itemOfKind(state, 'table');
     table.dirtyPlates = 1;
-    runUntil(state, () => worker(state).carrying?.kind === 'plates');
+    runUntil(state, () => firstWorker(state).carrying?.kind === 'plates');
     state.nextArrivalMs = 0;
     tick(state);
     expect(state.customers).toHaveLength(1);
@@ -123,12 +121,12 @@ describe('serving', () => {
     const near = placeItem(state, 'sink', { col: 0, row: 2 })!;
     table.dirtyPlates = 1;
     tick(state);
-    expect(worker(state).task).toMatchObject({ kind: 'clear', sinkId: near.id });
+    expect(firstWorker(state).task).toMatchObject({ kind: 'clear', sinkId: near.id });
 
-    runUntil(state, () => worker(state).carrying !== null);
+    runUntil(state, () => firstWorker(state).carrying !== null);
     placeItem(state, 'sink', { col: 2, row: 3 }); // nearer now, but the worker keeps its choice
-    runUntil(state, () => worker(state).task === null);
-    expect(besideTile(near.tile)(worker(state).pos)).toBe(true);
+    runUntil(state, () => firstWorker(state).task === null);
+    expect(besideTile(near.tile)(firstWorker(state).pos)).toBe(true);
   });
 
   it('with no sink, dirty plates stay on the table', () => {
@@ -136,14 +134,14 @@ describe('serving', () => {
     state.items = state.items.filter((i) => i.kind !== 'sink');
     itemOfKind(state, 'table').dirtyPlates = 1;
     runTicks(state, ticksFor(10_000));
-    expect(worker(state).task).toBeNull();
+    expect(firstWorker(state).task).toBeNull();
     expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
   });
 
   it('a zombie does not give up while its food is being carried to it', () => {
     const state = restaurant(8);
     const zombie = seatZombie(state);
-    runUntil(state, () => worker(state).carrying !== null);
+    runUntil(state, () => firstWorker(state).carrying !== null);
     zombie.waitedMs = PATIENCE_MS - TICK_MS; // runs out on the way
     runUntil(state, () => zombie.stage !== 'waiting');
     expect(zombie.waitedMs).toBeGreaterThan(PATIENCE_MS);
@@ -156,8 +154,8 @@ describe('serving', () => {
     const zombie = seatZombie(state, PATIENCE_MS - 2 * TICK_MS);
     runTicks(state, 3);
     expect(zombie.stage).toBe('leaving');
-    runUntil(state, () => worker(state).task === null);
-    expect(worker(state).carrying).toBeNull();
+    runUntil(state, () => firstWorker(state).task === null);
+    expect(firstWorker(state).carrying).toBeNull();
     expect(itemOfKind(state, 'counter').dish?.servings).toBe(8);
   });
 
@@ -178,7 +176,7 @@ describe('job priority', () => {
     stove.job = { recipeId: 'brainBites', remainingMs: 0, totalMs: 3000 };
     seatZombie(state);
     tick(state);
-    expect(worker(state).task?.kind).toBe('serve');
+    expect(firstWorker(state).task?.kind).toBe('serve');
   });
 
   it('carrying a finished pot comes before clearing, and clearing before cooking', () => {
@@ -187,13 +185,13 @@ describe('job priority', () => {
     stove.job = { recipeId: 'brainBites', remainingMs: 0, totalMs: 3000 };
     itemOfKind(state, 'table').dirtyPlates = 1;
     tick(state);
-    expect(worker(state).task?.kind).toBe('deliver');
+    expect(firstWorker(state).task?.kind).toBe('deliver');
 
-    runUntil(state, () => worker(state).task === null);
+    runUntil(state, () => firstWorker(state).task === null);
     startCooking(state, stove.id, 'brainBites', 3000);
     tick(state);
-    expect(worker(state).task?.kind).toBe('clear');
-    runUntil(state, () => worker(state).task?.kind === 'cook');
+    expect(firstWorker(state).task?.kind).toBe('clear');
+    runUntil(state, () => firstWorker(state).task?.kind === 'cook');
   });
 });
 

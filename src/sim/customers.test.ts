@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { ARRIVAL_GAP_MS, PATIENCE_MS, unclaimedDishes, type Customer } from './customers';
 import { DOOR_TILE, sameTile } from './grid';
-import { moveItem, placeItem } from './items';
+import { moveItem } from './items';
 import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { oneSeat, runUntil, stockBrainBites, ticksFor } from './testUtils';
+import { oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
 
 /**
  * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
@@ -87,8 +87,8 @@ describe('customer arrival', () => {
 
   it('does not come in when no seat can be reached from the door', () => {
     const state = stocked();
-    placeItem(state, 'counter', { col: 0, row: 4 });
-    placeItem(state, 'counter', { col: 1, row: 5 });
+    placeAnyway(state, 'counter', { col: 0, row: 4 });
+    placeAnyway(state, 'counter', { col: 1, row: 5 });
     runTicks(state, ticksFor(30_000));
     expect(state.customers).toEqual([]);
   });

@@ -5,7 +5,7 @@ import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
 import { placeItem, type ItemKind } from './items';
 import { buyCheck, buyItem, expandCheck, expandFloor, nextExpansion, shopOptions } from './shop';
 import { createInitialState } from './state';
-import { atLevel, rich } from './testUtils';
+import { atLevel, rich, placeAnyway } from './testUtils';
 
 describe('the shop', () => {
   it('sells every kind of item', () => {
@@ -34,12 +34,12 @@ describe('the shop', () => {
 
   it('items unlock with the level', () => {
     const state = rich(1);
-    expect(buyCheck(state, 'stove')).toBe('needsLevel');
+    expect(buyCheck(state, 'stove').result).toBe('needsLevel');
     expect(buyItem(state, 'oven')).toBe('needsLevel');
     atLevel(state, SHOP.stove.level);
-    expect(buyCheck(state, 'stove')).toBe('ok');
+    expect(buyCheck(state, 'stove').result).toBe('ok');
     atLevel(state, SHOP.oven.level);
-    expect(buyCheck(state, 'oven')).toBe('ok');
+    expect(buyCheck(state, 'oven').result).toBe('ok');
   });
 
   it('refuses without enough coins and changes nothing', () => {
@@ -54,7 +54,7 @@ describe('the shop', () => {
     const state = rich();
     state.workers = [];
     for (let row = 0; row < state.floorSize; row++) {
-      for (let col = 0; col < state.floorSize; col++) placeItem(state, 'chair', { col, row });
+      for (let col = 0; col < state.floorSize; col++) placeAnyway(state, 'chair', { col, row });
     }
     state.items = state.items.filter((i) => !(i.tile.col === 2 && i.tile.row === 2));
     // (2,2) is the only empty tile: an item there would leave no way in.
@@ -126,7 +126,7 @@ describe('expanding the floor', () => {
       expect(expandFloor(state)).toBe('ok');
       if (i > 0) expect(expansion.price).toBeGreaterThan(EXPANSIONS[i - 1]!.price);
     }
-    expect(expandCheck(state)).toBe('maxSize');
+    expect(expandCheck(state).result).toBe('maxSize');
     expect(nextExpansion(state)).toBeUndefined();
   });
 

@@ -22,21 +22,29 @@ Steps 0–10 are done on branch `v1-build` (2026-12-06): the full loop runs
 (cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
 up to 4 workers can be hired, XP raises the level (brains, recipes, worker
 slots, shop items, bigger floors), and the shop sells equipment, including
-the oven, and floor expansions. Next: the whole-codebase review, then
-**step 11**. The last whole-codebase review was after step 7.
+the oven, and floor expansions. The whole-codebase review after step 10 is
+done. Next: **step 11**. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
-- Busy workers can still share a tile (e.g. two neighbouring stoves with one
-  tile between them); only idle workers spread out (`isRoomFor` in
-  `src/sim/occupancy.ts`). If it shows, prefer free tiles in `goBeside`.
+- Workers on a job head for a tile beside it that no other worker is on or
+  heading for (`goBeside` in `src/sim/tasks.ts`); they share a tile only when
+  there is no other. Idle workers spread out (`spreadOut` in `jobs.ts`). Job
+  assignment (`assignNearest`) still ignores crowding, so a worker sent to a
+  taken tile re-plans on its first step; if that shows, let the task own the
+  tile it stands on (as `deliver` owns its counter).
 - Levels are granted at the end of each tick (`reachLevels` in
   `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
   `gainXp`. What each level unlocks is listed by `unlocksAt`
   (`src/sim/levels.ts`) from the tables in `recipes.ts` and `catalog.ts`.
-- A new item goes where a worker can walk up to it from the door, but placing
-  or moving furniture can still cut off other items. If it shows, check that
-  every item stays reachable before placing or moving one.
+- Placing or moving furniture may not cut anything off from the door: every
+  item keeps a reachable tile beside it and everyone on the floor a way out
+  (`canPlaceAt` in `src/sim/layout.ts`). Edit mode hides arrows and tints a
+  drag red where a move would do that.
+- Check/act pairs (`cookCheck`/`startCooking`, `hireCheck`/`hireWorker`,
+  `buyCheck`/`buyItem`, `expandCheck`/`expandFloor`) share the `Check` type
+  (`src/sim/check.ts`): the check returns what the action needs. New actions
+  should follow the same shape.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

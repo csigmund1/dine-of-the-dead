@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_MS } from './clock';
 import { placeItem } from './items';
 import { createInitialState, runTicks, type GameState } from './state';
 import { nearestTile, sameTile } from './grid';
 import { tilesClaimedBy } from './occupancy';
+import { ticksFor } from './testUtils';
 import { sendWorker, WORKER_SPEED, type Worker } from './workers';
 
 /** Ticks needed to walk n tiles. */
-const ticksFor = (tiles: number): number => Math.ceil((tiles / WORKER_SPEED) * (1000 / TICK_MS));
+const ticksToWalk = (tiles: number): number => Math.ceil(ticksFor((tiles / WORKER_SPEED) * 1000));
 
 function setup(): { state: GameState; worker: Worker } {
   const state = createInitialState();
@@ -28,7 +28,7 @@ describe('worker movement', () => {
     const { state, worker } = setup();
     expect(sendWorker(state, worker.id, { col: 3, row: 0 })).toBe(true);
 
-    runTicks(state, ticksFor(3) - 1);
+    runTicks(state, ticksToWalk(3) - 1);
     expect(worker.pos.col).toBeLessThan(3);
 
     runTicks(state, 1);
@@ -42,7 +42,7 @@ describe('worker movement', () => {
   it('only ever moves along grid lines', () => {
     const { state, worker } = setup();
     sendWorker(state, worker.id, { col: 4, row: 3 });
-    for (let i = 0; i < ticksFor(7); i++) {
+    for (let i = 0; i < ticksToWalk(7); i++) {
       runTicks(state, 1);
       const offCol = worker.pos.col % 1 !== 0;
       const offRow = worker.pos.row % 1 !== 0;
@@ -57,7 +57,7 @@ describe('worker movement', () => {
     runTicks(state, 1);
     expect(worker.facing).toBe('rowPlus');
     sendWorker(state, worker.id, { col: 0, row: 0 });
-    runTicks(state, ticksFor(1));
+    runTicks(state, ticksToWalk(1));
     expect(worker.facing).toBe('rowMinus');
   });
 
@@ -65,7 +65,7 @@ describe('worker movement', () => {
     const { state, worker } = setup();
     placeItem(state, 'table', { col: 1, row: 0 });
     sendWorker(state, worker.id, { col: 2, row: 0 });
-    for (let i = 0; i < ticksFor(10); i++) {
+    for (let i = 0; i < ticksToWalk(10); i++) {
       runTicks(state, 1);
       expect(sameTile(nearestTile(worker.pos), { col: 1, row: 0 })).toBe(false);
     }
@@ -87,7 +87,7 @@ describe('worker movement', () => {
     runTicks(state, 2); // part-way to (1,0)
     sendWorker(state, worker.id, { col: 1, row: 2 });
     expect(worker.path[0]).toEqual({ col: 1, row: 0 });
-    runTicks(state, ticksFor(4));
+    runTicks(state, ticksToWalk(4));
     expect(worker.pos).toEqual({ col: 1, row: 2 });
   });
 
@@ -95,7 +95,7 @@ describe('worker movement', () => {
     const { state, worker } = setup();
     sendWorker(state, worker.id, { col: 4, row: 0 });
     placeItem(state, 'counter', { col: 3, row: 0 });
-    runTicks(state, ticksFor(10));
+    runTicks(state, ticksToWalk(10));
     expect(worker.pos).toEqual({ col: 4, row: 0 });
   });
 
@@ -103,7 +103,7 @@ describe('worker movement', () => {
     const { state, worker } = setup();
     sendWorker(state, worker.id, { col: 4, row: 0 });
     placeItem(state, 'counter', { col: 4, row: 0 });
-    runTicks(state, ticksFor(10));
+    runTicks(state, ticksToWalk(10));
     expect(worker.path).toEqual([]);
     expect(Number.isInteger(worker.pos.col) && Number.isInteger(worker.pos.row)).toBe(true);
   });

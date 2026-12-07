@@ -1,3 +1,4 @@
+import type { Check } from './check';
 import { DOOR_TILE, type Tile } from './grid';
 import { spend } from './ledger';
 import { STAFF_SLOT_LEVELS } from './levels';
@@ -52,19 +53,20 @@ export function hireCost(state: GameState): number {
   return HIRE_COSTS[Math.max(0, index)] ?? HIRE_COSTS[0];
 }
 
-/** Whether a worker can be hired now, and if not, why. Changes nothing. */
-export function hireCheck(state: GameState): HireResult {
+/** Whether a worker can be hired now: what it costs, or why not. */
+export function hireCheck(state: GameState): Check<HireResult, { cost: number }> {
   const slotLevel = nextSlotLevel(state);
-  if (slotLevel === null) return 'staffFull';
-  if (slotLevel > state.level) return 'needsLevel';
-  return state.coins < hireCost(state) ? 'notEnoughCoins' : 'ok';
+  if (slotLevel === null) return { result: 'staffFull' };
+  if (slotLevel > state.level) return { result: 'needsLevel' };
+  const cost = hireCost(state);
+  return state.coins < cost ? { result: 'notEnoughCoins' } : { result: 'ok', cost };
 }
 
 /** Pays for a new worker, who walks in through the door. See hireCheck for why it may refuse. */
 export function hireWorker(state: GameState): HireResult {
-  const result = hireCheck(state);
-  if (result !== 'ok') return result;
-  spend(state, hireCost(state));
+  const check = hireCheck(state);
+  if (check.result !== 'ok') return check.result;
+  spend(state, check.cost);
   const id = Math.max(0, ...state.workers.map((w) => w.id)) + 1;
   state.workers.push(createWorker(id, DOOR_TILE));
   return 'ok';

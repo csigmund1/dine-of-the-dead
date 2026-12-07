@@ -1,6 +1,7 @@
 import type { Tile } from './grid';
 import type { CookJob } from './kitchen';
-import { isClaimed, isTileFree, itemById } from './occupancy';
+import { canPlaceAt } from './layout';
+import { isClaimed, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
@@ -85,30 +86,39 @@ export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'chair', tile: { col: 4, row: 4 } },
 ];
 
-/** Places a new item. Returns it, or null if the tile is not free. */
+/**
+ * Places a new item. Returns it, or null if it can't go there: the tile is not free or the item
+ * would cut something off from the door (see canPlaceAt).
+ */
 export function placeItem<K extends ItemKind>(
   state: GameState,
   kind: K,
   tile: Tile,
 ): ItemOf<K> | null {
-  if (!isTileFree(state, tile)) return null;
-  const item = {
-    id: state.nextItemId++,
-    kind,
-    tile: { ...tile },
-    ...ITEM_DEFAULTS[kind],
-  } as ItemOf<K>;
+  if (!canPlaceAt(state, tile)) return null;
+  const item = newItem(state, kind, tile);
   state.items.push(item);
   return item;
 }
 
+/** A new item of this kind, with a fresh id and its starting state. Does not place it. */
+export function newItem<K extends ItemKind>(state: GameState, kind: K, tile: Tile): ItemOf<K> {
+  return { id: state.nextItemId++, kind, tile: { ...tile }, ...ITEM_DEFAULTS[kind] } as ItemOf<K>;
+}
+
 /**
- * Moves an existing item. Returns false (and changes nothing) if the move is not allowed, including
- * when someone is sitting on it.
+ * Whether an item may move to `tile`: no one is sitting on it, and it may go there (the tile is free
+ * and nothing gets cut off from the door; see canPlaceAt).
  */
+export function canMoveItem(state: GameState, id: number, tile: Tile): boolean {
+  const item = itemById(state, id);
+  return !!item && !isClaimed(state, item.tile) && canPlaceAt(state, tile, id);
+}
+
+/** Moves an existing item. Returns false (and changes nothing) if canMoveItem says no. */
 export function moveItem(state: GameState, id: number, tile: Tile): boolean {
   const item = itemById(state, id);
-  if (!item || isClaimed(state, item.tile) || !isTileFree(state, tile, id)) return false;
+  if (!item || !canMoveItem(state, id, tile)) return false;
   item.tile = { ...tile };
   return true;
 }

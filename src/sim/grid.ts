@@ -40,6 +40,11 @@ export function neighbor(tile: Tile, dir: Direction): Tile {
   return { col: tile.col + d.col, row: tile.row + d.row };
 }
 
+/** The neighbouring tiles that are on the floor, in DIRECTION_NAMES order. */
+export function neighborsOnFloor(tile: Tile, floorSize: number): Tile[] {
+  return DIRECTION_NAMES.map((d) => neighbor(tile, d)).filter((t) => isOnFloor(t, floorSize));
+}
+
 export function sameTile(a: Tile, b: Tile): boolean {
   return a.col === b.col && a.row === b.row;
 }

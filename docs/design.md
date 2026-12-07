@@ -96,6 +96,9 @@ Starting recipe table (tunable):
 - The shop sells stoves, ovens and other equipment, counters, tables and
   chairs, and sinks. A bought item appears on a free tile near the middle of
   the floor, selected in edit mode, for the player to move into place.
+- Furniture can't be placed or moved where it would cut anything off from the
+  door: every item must keep a tile beside it that workers can walk to, and
+  everyone on the floor a way out.
 
 Shop table (tunable):
 

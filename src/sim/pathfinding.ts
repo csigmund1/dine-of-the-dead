@@ -1,4 +1,7 @@
-import { DIRECTION_NAMES, isOnFloor, neighbor, sameTile, type Tile } from './grid';
+import { neighborsOnFloor, sameTile, type Tile } from './grid';
+
+/** A tile as one number, unique among the tiles on a floor of this size (not off it). */
+export const tileIndex = (t: Tile, floorSize: number): number => t.row * floorSize + t.col;
 
 /**
  * Shortest 4-direction path from `start` to the nearest tile where `isGoal` is true, over tiles
@@ -13,35 +16,46 @@ export function findPath(
   passable: (tile: Tile) => boolean,
 ): Tile[] | null {
   if (isGoal(start)) return [];
+  const { cameFrom, goal } = search(floorSize, start, passable, isGoal);
+  if (!goal) return null;
+  const path: Tile[] = [];
+  for (let t: Tile | undefined = goal; t && !sameTile(t, start);) {
+    path.push(t);
+    t = cameFrom.get(tileIndex(t, floorSize));
+  }
+  return path.reverse();
+}
 
-  const key = (t: Tile): number => t.row * floorSize + t.col;
+/** Every tile reachable from `start` (included) over passable tiles, as `tileIndex` numbers. */
+export function reachableTiles(
+  floorSize: number,
+  start: Tile,
+  passable: (tile: Tile) => boolean,
+): Set<number> {
+  return new Set(search(floorSize, start, passable).cameFrom.keys());
+}
+
+/**
+ * Breadth-first search from `start`: where each visited tile was reached from (by tileIndex), and
+ * the first tile found where `isGoal` is true, if any (the search stops there).
+ */
+function search(
+  floorSize: number,
+  start: Tile,
+  passable: (tile: Tile) => boolean,
+  isGoal: (tile: Tile) => boolean = () => false,
+): { cameFrom: Map<number, Tile>; goal?: Tile } {
+  const key = (t: Tile): number => tileIndex(t, floorSize);
   const cameFrom = new Map<number, Tile>([[key(start), start]]);
   const queue: Tile[] = [start];
-
   // for-of over an array also visits elements pushed during the loop.
   for (const current of queue) {
-    for (const dir of DIRECTION_NAMES) {
-      const next = neighbor(current, dir);
-      if (!isOnFloor(next, floorSize) || cameFrom.has(key(next)) || !passable(next)) continue;
+    for (const next of neighborsOnFloor(current, floorSize)) {
+      if (cameFrom.has(key(next)) || !passable(next)) continue;
       cameFrom.set(key(next), current);
-      if (isGoal(next)) return tracePath(cameFrom, key, start, next);
+      if (isGoal(next)) return { cameFrom, goal: next };
       queue.push(next);
     }
   }
-  return null;
-}
-
-function tracePath(
-  cameFrom: Map<number, Tile>,
-  key: (t: Tile) => number,
-  start: Tile,
-  goal: Tile,
-): Tile[] {
-  const path: Tile[] = [];
-  let t: Tile | undefined = goal;
-  while (t && !sameTile(t, start)) {
-    path.push(t);
-    t = cameFrom.get(key(t));
-  }
-  return path.reverse();
+  return { cameFrom };
 }

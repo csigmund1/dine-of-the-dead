@@ -59,8 +59,8 @@ export function isClaimed(state: GameState, tile: Tile): boolean {
 }
 
 /**
- * Whether an idle worker may stand on this tile: not the doorway (customers come through it), and
- * no other worker is on it, stepping into it or heading for it.
+ * Whether a worker may stand on this tile without crowding: not the doorway (customers come
+ * through it), and no other worker is on it, stepping into it or heading for it.
  */
 export function isRoomFor(state: GameState, worker: Walker, tile: Tile): boolean {
   if (sameTile(tile, DOOR_TILE)) return false;
