@@ -30,5 +30,10 @@ given to AI tools.
 ## Tools
 
 - **PixelLab** (MCP server) generates characters and animations.
+- **The user designs the look.** Show each generated sprite (or a contact
+  sheet) and get the user's OK before wiring it into the game. Ask before
+  spending PixelLab generations in bulk.
+- Reference assets (such as Gridwright's) are never given to PixelLab or any
+  other tool.
 - **Project scripts** check each sprite against these rules (size, palette,
   frame count, anchor) and pack frames into sprite sheets for Phaser.
