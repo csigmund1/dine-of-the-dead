@@ -22,6 +22,11 @@ export class FixedStepClock {
     this.scale = FixedStepClock.validScale(value);
   }
 
+  /** How far (0–1) the time carried over has got toward the next tick. */
+  get tickProgress(): number {
+    return this.carryMs / TICK_MS;
+  }
+
   /** Feeds in real elapsed milliseconds; returns how many ticks to run now. */
   advance(realMs: number): number {
     if (!(realMs > 0)) return 0;

@@ -20,7 +20,8 @@ import { setDepthIfChanged, setTextureIfChanged, syncSprites } from '../spriteSy
 import { StatusOverlay } from '../statusOverlay';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
-import { isWalking, walkBob, walkerDepth, walkerFoot, ZOMBIE_FACING } from '../walkerView';
+import { Motion } from '../motion';
+import { walkBob, ZOMBIE_FACING } from '../walkerView';
 import { WorkerFigures } from '../workerFigures';
 
 /** Dev mode: what the "+coins" cheat gives. */
@@ -38,6 +39,7 @@ export class RestaurantScene extends Phaser.Scene {
   private drawnFloorSize = 0;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private workers!: WorkerFigures;
+  private motion!: Motion;
   private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
   /** Play mode: tapping a station opens the cook menu. Edit mode: tapping/dragging moves furniture. */
   private editMode = false;
@@ -59,10 +61,11 @@ export class RestaurantScene extends Phaser.Scene {
   create(): void {
     createPlaceholderArt(this);
     const sprites = createSpriteAnimations(this);
+    this.motion = new Motion(() => this.session.clock.tickProgress);
     this.view = new View(this, () => this.session.state.floorSize);
-    this.workers = new WorkerFigures(this, this.view, sprites);
+    this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
-    this.overlay = new StatusOverlay(this, this.view);
+    this.overlay = new StatusOverlay(this, this.view, this.motion);
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
@@ -82,7 +85,10 @@ export class RestaurantScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     const state = this.session.state;
-    const events = this.session.update(delta);
+    const events = this.session.update(delta, () => {
+      this.motion.remember(state.workers);
+      this.motion.remember(state.customers);
+    });
     if (state.floorSize !== this.drawnFloorSize) {
       this.drawFloor();
       this.view.fit(); // the floor grew: zoom out to show all of it
@@ -208,13 +214,11 @@ export class RestaurantScene extends Phaser.Scene {
       state.customers,
       (c) => this.view.world(this.add.image(0, 0, ZOMBIE_FACING[c.facing].view)).setOrigin(0.5, 1),
       (sprite, customer) => {
-        const foot = walkerFoot(state, customer);
+        const { pos, foot, depth, moving } = this.motion.drawn(state, customer);
         const facing = ZOMBIE_FACING[customer.facing];
         setTextureIfChanged(sprite, facing.view);
-        sprite
-          .setFlipX(facing.flipX)
-          .setPosition(foot.x, foot.y - walkBob(customer.pos, isWalking(customer)));
-        setDepthIfChanged(sprite, walkerDepth(customer));
+        sprite.setFlipX(facing.flipX).setPosition(foot.x, foot.y - walkBob(pos, moving));
+        setDepthIfChanged(sprite, depth);
       },
     );
   }

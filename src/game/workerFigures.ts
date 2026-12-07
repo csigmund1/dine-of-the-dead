@@ -5,14 +5,8 @@ import { choosePose, newFidgetTimer, type FidgetTimer, type Pose } from './pose'
 import { animationMs, findAnimation, phaserAnimKey, type SpriteIndex } from './spriteIndex';
 import { setDepthIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
-import {
-  isWalking,
-  walkerDepth,
-  walkerFoot,
-  WORKER_FACING,
-  WORKER_VIEWS,
-  type WorkerView,
-} from './walkerView';
+import type { Motion } from './motion';
+import { WORKER_FACING, WORKER_VIEWS, type WorkerView } from './walkerView';
 
 const SPRITE = 'worker';
 const POSES: readonly Pose[] = ['idle', 'fidget', 'walk'];
@@ -38,6 +32,7 @@ export class WorkerFigures {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly view: View,
+    private readonly motion: Motion,
     index: SpriteIndex,
     private readonly random: () => number = Math.random,
   ) {
@@ -74,13 +69,12 @@ export class WorkerFigures {
 
   private place(state: GameState, figure: Figure, worker: Worker, nowMs: number): void {
     const { view, flipX } = WORKER_FACING[worker.facing];
-    const walking = isWalking(worker);
-    const pose = choosePose(figure.timer, walking, nowMs, this.fidgetMs[view], this.random);
+    const drawn = this.motion.drawn(state, worker);
+    const pose = choosePose(figure.timer, drawn.moving, nowMs, this.fidgetMs[view], this.random);
     const key = this.keys[pose][view];
     const { sprite } = figure;
     if (sprite.anims.currentAnim?.key !== key) sprite.play(key);
-    const foot = walkerFoot(state, worker);
-    sprite.setFlipX(flipX).setPosition(foot.x, foot.y);
-    setDepthIfChanged(sprite, walkerDepth(worker));
+    sprite.setFlipX(flipX).setPosition(drawn.foot.x, drawn.foot.y);
+    setDepthIfChanged(sprite, drawn.depth);
   }
 }

@@ -16,9 +16,18 @@ export class Session {
     this.state = deserialize(store.read())?.state ?? createInitialState(seed);
   }
 
-  /** Called every frame with real elapsed milliseconds. Returns the events of the ticks run. */
-  update(realDeltaMs: number): SimEvent[] {
-    return runTicks(this.state, this.clock.advance(realDeltaMs));
+  /**
+   * Called every frame with real elapsed milliseconds. Returns the events of the ticks run.
+   * `beforeLastTick` runs just before the frame's last tick, if any tick runs: the drawing code
+   * remembers positions there to draw movement smoothly between ticks.
+   */
+  update(realDeltaMs: number, beforeLastTick?: () => void): SimEvent[] {
+    const ticks = this.clock.advance(realDeltaMs);
+    if (ticks === 0) return [];
+    const events = runTicks(this.state, ticks - 1);
+    beforeLastTick?.();
+    events.push(...runTicks(this.state, 1));
+    return events;
   }
 
   save(nowMs: number): void {

@@ -1,5 +1,5 @@
 import type { Check } from './check';
-import type { Tile } from './grid';
+import { tileDistance, type Tile } from './grid';
 import { EXPANSIONS, SHOP, SHOP_KINDS, type Expansion } from './catalog';
 import { placeItem, type ItemKind, type ItemOf } from './items';
 import { spend } from './ledger';
@@ -64,7 +64,7 @@ export function buyItem<K extends ItemKind>(
  */
 function placementTile(state: GameState): Tile | null {
   const mid = (state.floorSize - 1) / 2;
-  const distance = (t: Tile): number => Math.abs(t.col - mid) + Math.abs(t.row - mid);
+  const distance = (t: Tile): number => tileDistance(t, { col: mid, row: mid });
   const tiles: Tile[] = [];
   for (let row = 0; row < state.floorSize; row++) {
     for (let col = 0; col < state.floorSize; col++) tiles.push({ col, row });

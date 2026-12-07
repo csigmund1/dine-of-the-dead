@@ -1,5 +1,5 @@
 import { TICK_MS } from './clock';
-import { DIRECTION_NAMES, DIRECTIONS, type Direction, type Tile } from './grid';
+import { DIRECTION_NAMES, DIRECTIONS, tileDistance, type Direction, type Tile } from './grid';
 import { atTile, canEnter, route } from './occupancy';
 import type { GameState } from './state';
 
@@ -44,7 +44,7 @@ export function walk(state: GameState, walker: Walker, step: number, seat?: Tile
     if (!target) return;
     const dCol = target.col - walker.pos.col;
     const dRow = target.row - walker.pos.row;
-    const dist = Math.abs(dCol) + Math.abs(dRow); // always along one axis
+    const dist = tileDistance(target, walker.pos); // always along one axis
     walker.facing = facingFor(dCol, dRow) ?? walker.facing;
 
     if (dist > budget) {

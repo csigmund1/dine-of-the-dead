@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIRECTION_NAMES, isOnFloor, nearestTile, neighbor } from './grid';
+import { DIRECTION_NAMES, isOnFloor, nearestTile, neighbor, tileDistance } from './grid';
 
 describe('isOnFloor', () => {
   it.each([
@@ -30,5 +30,12 @@ describe('neighbor', () => {
 describe('nearestTile', () => {
   it('rounds a fractional position to the nearest tile', () => {
     expect(nearestTile({ col: 1.4, row: 2.6 })).toEqual({ col: 1, row: 3 });
+  });
+});
+
+describe('tileDistance', () => {
+  it('counts steps along the grid axes', () => {
+    expect(tileDistance({ col: 1, row: 1 }, { col: 3, row: 0 })).toBe(3);
+    expect(tileDistance({ col: 1.5, row: 2 }, { col: 1, row: 2 })).toBe(0.5);
   });
 });

@@ -52,6 +52,25 @@ export function workerLook(page: Page, index = 0) {
   }, index);
 }
 
+/** The first worker's feet on screen (y) over the next `frames` animation frames. */
+export function workerFootPerFrame(page: Page, frames: number): Promise<number[]> {
+  return page.evaluate(
+    (count) =>
+      new Promise<number[]>((resolve) => {
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const id = window.__session!.state.workers[0]!.id;
+        const out: number[] = [];
+        const sample = () => {
+          out.push(scene.workerLook(id)!.bottom.y);
+          if (out.length < count) requestAnimationFrame(sample);
+          else resolve(out);
+        };
+        requestAnimationFrame(sample);
+      }),
+    frames,
+  );
+}
+
 export function cameraZoom(page: Page): Promise<number> {
   return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
 }

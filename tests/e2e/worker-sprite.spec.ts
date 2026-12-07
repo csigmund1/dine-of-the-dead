@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cameraZoom, clickTile, startGame, tileScreenPos, workerLook } from './helpers';
+import {
+  cameraZoom,
+  clickTile,
+  startGame,
+  tileScreenPos,
+  workerFootPerFrame,
+  workerLook,
+} from './helpers';
 
 const look = (page: Page) => workerLook(page);
 
@@ -49,4 +56,14 @@ test('the worker walking away from the viewer uses the NE walk', async ({ page }
   expect((await look(page)).flipX).toBe(false);
   await page.waitForTimeout(300);
   await shotAround(page, { col: 2, row: 1 }, 'test-results/worker-sprite-walk-ne.png');
+});
+
+test('the worker glides every frame between sim ticks instead of jumping', async ({ page }) => {
+  await startGame(page, '?dev');
+  await clickTile(page, { col: 2, row: 5 }); // 3 tiles: 1.5 s of walking
+  await expect.poll(async () => (await workerLook(page)).anim).toBe('worker:walk-se');
+  const ys = await workerFootPerFrame(page, 20);
+  const steps = ys.slice(1).map((y, i) => y - ys[i]!);
+  // Sim ticks come every 100 ms (6 frames); drawn straight from the sim, 5 of 6 steps would be 0.
+  expect(steps.every((step) => step > 0)).toBe(true);
 });

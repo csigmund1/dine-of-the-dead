@@ -9,7 +9,7 @@ import { depthAt, type Point } from './iso';
 import { itemTopY, TEX } from './placeholderArt';
 import { setDepthIfChanged, setTextureIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
-import { walkerFoot } from './walkerView';
+import type { Motion } from './motion';
 
 /**
  * Height (world px) of a carried pot's bottom above the feet: in the worker's hands (the real
@@ -55,6 +55,7 @@ export class StatusOverlay {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly view: View,
+    private readonly motion: Motion,
   ) {
     this.bars = view.screen(scene.add.graphics());
   }
@@ -95,7 +96,7 @@ export class StatusOverlay {
       state.workers.filter((w): w is Worker & { carrying: Cargo } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
-        const foot = walkerFoot(state, worker);
+        const { foot } = this.motion.drawn(state, worker);
         setTextureIfChanged(sprite, CARGO_TEXTURE[worker.carrying.kind]);
         sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT);
         setDepthIfChanged(sprite, depthAt(foot) + 0.5);
@@ -133,7 +134,7 @@ export class StatusOverlay {
     }
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
-      const foot = walkerFoot(state, customer);
+      const { foot } = this.motion.drawn(state, customer);
       const left = patienceLeft(customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
@@ -145,7 +146,7 @@ export class StatusOverlay {
       if (event.kind !== 'paid') continue;
       const customer = state.customers.find((c) => c.id === event.customerId);
       if (!customer) continue; // already out of the door
-      const foot = walkerFoot(state, customer);
+      const { foot } = this.motion.drawn(state, customer);
       this.floatText(`+${event.amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
     }
   }

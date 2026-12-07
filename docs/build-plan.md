@@ -101,7 +101,12 @@ Notes for later steps:
   (`src/game/pose.ts`) picks walk/idle/fidget, with the fidget's randomness in
   the game only. While carrying, the worker still uses `walk` until
   `walk-carry` exists; the zombie will reuse `choosePose` in 12c. Animations
-  play at real speed, not the dev time scale. For 12c (from the 12b review):
+  play at real speed, not the dev time scale. Walkers are drawn between sim
+  ticks (`Motion` in `src/game/motion.ts`): the sim moves them once per
+  100 ms tick, so drawing them straight from the sim made them jump about 7 px
+  a few times a second. Anything drawn on or over a walker must use
+  `motion.drawn(state, walker)` (position, feet, depth, moving), not
+  `walker.pos`. For 12c (from the 12b review):
   generalise `WorkerFigures` into a figures class taking the sprite name,
   facing table and walkers, rather than copying it for the zombie; have the
   packer write a `loop` flag per animation (from `art/sprites.json`) instead

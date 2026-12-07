@@ -1,7 +1,6 @@
 import { nearestTile, type Direction, type Tile } from '../sim/grid';
 import { itemAt } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
-import type { Walker } from '../sim/walking';
 import { depthAt, tileToWorld, type Point } from './iso';
 import { itemTopY, TEX } from './placeholderArt';
 
@@ -39,17 +38,15 @@ export function walkBob(pos: Tile, walking: boolean): number {
 const SEAT_SINK = 3;
 
 /**
- * Where a walker's feet are drawn: on its tile, raised onto the top of any item it is on (a
- * customer in its chair).
+ * Where a walker drawn at `pos` (see Motion) has its feet: on the floor, raised onto the top of any
+ * item it is on (a customer in its chair).
  */
-export function walkerFoot(state: GameState, walker: Walker): Point {
-  const foot = tileToWorld(walker.pos);
-  const under = itemAt(state, nearestTile(walker.pos));
+export function walkerFoot(state: GameState, pos: Tile): Point {
+  const foot = tileToWorld(pos);
+  const under = itemAt(state, nearestTile(pos));
   const lift = under ? itemTopY(under.kind) - SEAT_SINK : 0;
   return { x: foot.x, y: foot.y - lift };
 }
 
 /** Just in front of the tile's own depth, so anyone on an item (a chair) draws over it. */
-export const walkerDepth = (walker: Walker): number => depthAt(tileToWorld(walker.pos)) + 0.25;
-
-export const isWalking = (walker: Walker): boolean => walker.path.length > 0;
+export const walkerDepth = (pos: Tile): number => depthAt(tileToWorld(pos)) + 0.25;

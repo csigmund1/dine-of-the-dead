@@ -3,14 +3,7 @@ import { DIRECTION_NAMES, type Direction } from '../sim/grid';
 import { createInitialState } from '../sim/state';
 import { tileToWorld } from './iso';
 import { TEX } from './placeholderArt';
-import {
-  isWalking,
-  walkBob,
-  walkerFoot,
-  WORKER_FACING,
-  ZOMBIE_FACING,
-  type Facing,
-} from './walkerView';
+import { walkBob, walkerFoot, WORKER_FACING, ZOMBIE_FACING, type Facing } from './walkerView';
 
 describe.each([
   ['worker', WORKER_FACING, ['se', 'ne']],
@@ -40,9 +33,9 @@ describe('walkerFoot', () => {
   it('draws someone on an item (a chair) raised onto it', () => {
     const state = createInitialState();
     const chair = state.items.find((i) => i.kind === 'chair')!;
-    const onFloor = { pos: { col: 2, row: 1 }, path: [], facing: 'colPlus' as const };
-    const onChair = { ...onFloor, pos: { ...chair.tile } };
-    expect(walkerFoot(state, onFloor)).toEqual(tileToWorld(onFloor.pos));
+    const onFloor = { col: 2, row: 1 };
+    const onChair = { ...chair.tile };
+    expect(walkerFoot(state, onFloor)).toEqual(tileToWorld(onFloor));
     expect(walkerFoot(state, onChair).y).toBeLessThan(tileToWorld(chair.tile).y);
   });
 });
@@ -56,13 +49,5 @@ describe('walkBob', () => {
     expect(walkBob({ col: 1, row: 0 }, true)).toBe(0);
     expect(walkBob({ col: 1.25, row: 0 }, true)).toBe(1);
     expect(walkBob({ col: 1.5, row: 0 }, true)).toBe(0);
-  });
-});
-
-describe('isWalking', () => {
-  it('is true only with tiles left to walk', () => {
-    const standing = { pos: { col: 1, row: 1 }, path: [], facing: 'colPlus' as const };
-    expect(isWalking(standing)).toBe(false);
-    expect(isWalking({ ...standing, path: [{ col: 2, row: 1 }] })).toBe(true);
   });
 });
