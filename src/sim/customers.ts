@@ -191,15 +191,17 @@ export function seats(state: GameState): Chair[] {
 }
 
 /**
- * A seat is free if its table is clean (no dirty plates) and no customer is coming to or sitting
- * on it.
+ * A seat is a chair beside a clean table (no dirty plates). It is free if no customer is coming
+ * to or sitting on it.
  */
 function freeSeats(state: GameState): Chair[] {
-  return seats(state).filter(
-    (chair) =>
-      tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
-      !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
-  );
+  return state.items
+    .filter(ofKind('chair'))
+    .filter(
+      (chair) =>
+        tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
+        !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
+    );
 }
 
 function tableBeside(state: GameState, tile: Tile): Table | undefined {

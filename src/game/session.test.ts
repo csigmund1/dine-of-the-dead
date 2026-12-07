@@ -55,22 +55,25 @@ describe('Session', () => {
     expect(second.state).toEqual(first.state);
   });
 
-  it('catches up on the time since the save, and reports it on the first update', () => {
+  it('catches up on the time since the save on its first update', () => {
     const saved = createInitialState(42);
     stockBrainBites(saved, 100);
     const hour = 3_600_000;
     const session = new Session(memoryStore(serialize(saved, 1_000)), 1_000 + hour);
+    expect(session.state.simTimeMs).toBe(0);
+
+    const events = session.update(1_000 + hour);
 
     expect(session.state.simTimeMs).toBe(hour);
     expect(session.state.coins).toBeGreaterThan(saved.coins);
-    const events = session.update(1_000 + hour);
-    expect(events.at(-1)).toMatchObject({ kind: 'away', summary: { awayMs: hour } });
+    expect(events.at(-1)).toMatchObject({ kind: 'away', summary: { awayMs: hour - TICK_MS } });
     expect(session.update(1_000 + hour + 50)).toEqual([]); // reported once
   });
 
   it('applies the time scale to the time away', () => {
-    const store = memoryStore(serialize(createInitialState(42), 0));
-    expect(new Session(store, 60_000, 10).state.simTimeMs).toBe(600_000);
+    const session = new Session(memoryStore(serialize(createInitialState(42), 0)), 60_000, 10);
+    session.update(60_000);
+    expect(session.state.simTimeMs).toBe(600_000);
   });
 
   it('catches up on a long gap between frames (a background tab) instead of running every tick', () => {
@@ -86,8 +89,10 @@ describe('Session', () => {
 
   it('treats a clock that went backwards as no time passing', () => {
     const session = new Session(memoryStore(serialize(createInitialState(42), 5_000)), 1_000);
+    expect(session.update(1_000)).toEqual([]); // saved "in the future"
+    session.update(500); // and the clock steps back again
     expect(session.state.simTimeMs).toBe(0);
-    expect(session.update(500)).toEqual([]);
-    expect(session.state.simTimeMs).toBe(0);
+    session.update(1_200);
+    expect(session.state.simTimeMs).toBe(200); // only time after the latest reading counts
   });
 });

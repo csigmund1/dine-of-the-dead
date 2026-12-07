@@ -75,7 +75,8 @@ test('the worker glides every frame between sim ticks instead of jumping', async
   await clickTile(page, { col: 2, row: 5 }); // 3 tiles: 1.5 s of walking
   await expect.poll(async () => (await workerLook(page)).anim).toBe('worker:walk-se');
   // The walk shows as soon as the route is set, a tick before the worker first moves.
-  await page.waitForFunction(() => window.__session!.state.workers[0]!.pos.row > 2.2);
+  const start = (await workerLook(page)).bottom.y;
+  await expect.poll(async () => (await workerLook(page)).bottom.y).toBeGreaterThan(start);
   const ys = await workerFootPerFrame(page, 20);
   const steps = ys.slice(1).map((y, i) => y - ys[i]!);
   // Sim ticks come every 100 ms (6 frames); drawn straight from the sim, 5 of 6 steps would be 0.

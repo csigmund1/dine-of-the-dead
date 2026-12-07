@@ -52,12 +52,10 @@ export function earn(
   events.push({ kind: 'paid', customerId, amount });
 }
 
-/** Zombies served while the player was away pay without a tip, and no one sees it happen. */
-export function earnAway(state: GameState, amount: number): void {
-  state.coins += amount;
-}
-
-/** Dev mode only: free coins for testing. */
-export function grantCoins(state: GameState, amount: number): void {
+/**
+ * Coins that come without a 'paid' event: the dev cheat, and zombies served while the player was
+ * away (no one saw them pay).
+ */
+export function addCoins(state: GameState, amount: number): void {
   state.coins += amount;
 }

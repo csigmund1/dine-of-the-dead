@@ -11,7 +11,7 @@ import {
 } from './offline';
 import { RECIPES } from './recipes';
 import { deserialize, serialize } from './save';
-import { createInitialState, runTicks, type GameState } from './state';
+import { createInitialState, runTicks } from './state';
 import {
   counterOf,
   firstWorker,
@@ -24,8 +24,6 @@ import {
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
-const copy = (state: GameState): GameState => deserialize(serialize(state, 0))!.state;
-
 function summaryOf(events: SimEvent[]): AwaySummary {
   const last = events.at(-1);
   if (last?.kind !== 'away') throw new Error('no away summary');
@@ -36,7 +34,7 @@ describe('catching up on time away', () => {
   it('runs a short gap tick by tick, exactly as if the game had been open', () => {
     const state = createInitialState(7);
     stockBrainBites(state, 8);
-    const open = copy(state);
+    const open = structuredClone(state);
 
     const events = catchUp(state, EXACT_CATCH_UP_MS);
     const openEvents = runTicks(open, ticksFor(EXACT_CATCH_UP_MS));
@@ -90,7 +88,7 @@ describe('catching up on time away', () => {
   it('sells no more than the open restaurant would in the same time', () => {
     const away = createInitialState(7);
     stockBrainBites(away, 10_000);
-    const open = copy(away);
+    const open = structuredClone(away);
 
     const summary = summaryOf(catchUp(away, HOUR));
     runTicks(open, ticksFor(HOUR));
@@ -193,7 +191,7 @@ describe('catching up on time away', () => {
     const a = createInitialState(7);
     stockBrainBites(a, 40);
     runTicks(a, 300);
-    const b = copy(a);
+    const b = deserialize(serialize(a, 0))!.state;
     catchUp(a, 8 * HOUR);
     catchUp(b, 8 * HOUR);
     expect(b).toEqual(a);
@@ -201,7 +199,7 @@ describe('catching up on time away', () => {
 
   it('does nothing for no time or negative time', () => {
     const state = createInitialState(7);
-    const before = copy(state);
+    const before = structuredClone(state);
     expect(catchUp(state, 0)).toEqual([]);
     expect(catchUp(state, -5 * HOUR)).toEqual([]);
     expect(state).toEqual(before);

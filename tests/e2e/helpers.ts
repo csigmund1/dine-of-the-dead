@@ -129,6 +129,14 @@ export async function itemOnTile(
   return (await items(page)).find((i) => i.tile.col === col && i.tile.row === row);
 }
 
+/** Puts `servings` of Brain Bites straight onto the first counter. */
+export function stockCounter(page: Page, servings: number): Promise<void> {
+  return page.evaluate((n) => {
+    const counter = window.__session!.state.items.find((i) => i.kind === 'counter');
+    if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: n };
+  }, servings);
+}
+
 export function coins(page: Page): Promise<number> {
   return page.evaluate(() => window.__session!.state.coins);
 }

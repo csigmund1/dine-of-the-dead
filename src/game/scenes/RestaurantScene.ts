@@ -3,7 +3,7 @@ import { DOOR_TILE, sameTile, type Direction, type Tile } from '../../sim/grid';
 import type { PlacedItem } from '../../sim/items';
 import { cookbook } from '../../sim/cookbook';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
-import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
+import { gainXp, addCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
@@ -124,7 +124,7 @@ export class RestaurantScene extends Phaser.Scene {
   private devCheats(): DevActions {
     const state = this.session.state;
     return {
-      onAddCoins: () => grantCoins(state, CHEAT_COINS),
+      onAddCoins: () => addCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
     };
   }

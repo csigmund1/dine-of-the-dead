@@ -1,7 +1,7 @@
 import { TICK_MS } from './clock';
 import { ARRIVAL_GAP_MS, arrivalSpeedup, seats, SERVE_XP } from './customers';
-import { isDone, stationById, stations, stockedCounters, takeServings } from './kitchen';
-import { earnAway, gainXp, reachLevels, type SimEvent } from './ledger';
+import { isDone, stations, stockedCounters, takeServings } from './kitchen';
+import { addCoins, gainXp, reachLevels, type SimEvent } from './ledger';
 import { RECIPES } from './recipes';
 import { runTicks, tick, type GameState } from './state';
 
@@ -52,9 +52,7 @@ export function catchUp(state: GameState, awayMs: number): SimEvent[] {
 
   const endMs = state.simTimeMs + ticks * TICK_MS;
   const start = { coins: state.coins, xp: state.xp };
-  const cooking = stations(state)
-    .filter((s) => s.job && !isDone(s.job))
-    .map((s) => s.id);
+  const cookingAtStart = stillCooking(state);
   // Close the door until the player is back (later still if it was already closed for longer).
   state.nextArrivalMs = Math.max(state.nextArrivalMs, endMs);
   const windDown = windDownTicks(state);
@@ -68,10 +66,7 @@ export function catchUp(state: GameState, awayMs: number): SimEvent[] {
     awayMs: ticks * TICK_MS,
     coins: state.coins - start.coins,
     servings: windDown.filter((e) => e.kind === 'paid').length + servedAway,
-    dishes: cooking.filter((id) => {
-      const job = stationById(state, id)?.job;
-      return !job || isDone(job);
-    }).length,
+    dishes: cookingAtStart - stillCooking(state), // no dish can be started while away
     xp: state.xp - start.xp,
     soldOut: stockedCounters(state).length === 0,
   };
@@ -87,6 +82,10 @@ function windDownTicks(state: GameState): SimEvent[] {
   for (let ms = 0; ms < WIND_DOWN_MS && !settled(); ms += TICK_MS) events.push(...tick(state));
   return events;
 }
+
+/** How many stations have a dish that is not done yet. */
+const stillCooking = (state: GameState): number =>
+  stations(state).filter((s) => s.job && !isDone(s.job)).length;
 
 /** Every dish on a station cooks for `ms` more, with or without a worker beside it. */
 function cookAway(state: GameState, ms: number): void {
@@ -104,7 +103,7 @@ function serveAway(state: GameState, ms: number): number {
   for (const counter of stockedCounters(state)) {
     const { recipeId } = counter.dish;
     const taken = takeServings(counter, left);
-    earnAway(state, taken * RECIPES[recipeId].price);
+    addCoins(state, taken * RECIPES[recipeId].price);
     gainXp(state, taken * SERVE_XP);
     served += taken;
     left -= taken;

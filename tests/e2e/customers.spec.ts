@@ -1,17 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clickTile, coins, customers, itemOfKind, items, startGame } from './helpers';
-
-/** Puts `servings` of Brain Bites straight onto the counter. */
-async function stockCounter(page: Page, servings: number): Promise<void> {
-  const { id } = await itemOfKind(page, 'counter');
-  await page.evaluate(
-    ([counterId, n]) => {
-      const counter = window.__session!.state.items.find((i) => i.id === counterId);
-      if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: n };
-    },
-    [id, servings] as const,
-  );
-}
+import { expect, test } from '@playwright/test';
+import { clickTile, coins, customers, items, startGame, stockCounter } from './helpers';
 
 test('no zombies come while there is no food', async ({ page }) => {
   await startGame(page, '?dev&speed=20');

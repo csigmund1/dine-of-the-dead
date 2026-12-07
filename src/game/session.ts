@@ -8,27 +8,24 @@ import { createInitialState, runTicks, type GameState } from '../sim/state';
  * Connects the pure sim to real time and storage. Contains no game rules and no Phaser.
  *
  * Time is read from the wall clock (`nowMs`, e.g. Date.now()), not from frame deltas: the browser
- * stops drawing frames in a background tab, and the time it was away (or the page was closed,
- * from the save's timestamp) is caught up with `catchUp` rather than lost. The dev time scale
- * applies to that time too.
+ * stops drawing frames in a background tab, and the time it was away is caught up with `catchUp`
+ * on the next update rather than lost. A loaded game starts its clock at the save's timestamp, so
+ * the time the page was closed is caught up the same way. The dev time scale applies to both.
  */
 export class Session {
   readonly state: GameState;
   readonly clock: FixedStepClock;
   private readonly store: SaveStore;
-  /** Wall-clock time of the last update. */
+  /** Wall-clock time of the last update (or of the save, so the first update catches up). */
   private lastMs: number;
-  /** Events from catching up on load, handed out by the first update. */
-  private pending: SimEvent[] = [];
 
   /** `seed` starts a new game's random sequence (ignored when a save is loaded). */
   constructor(store: SaveStore, nowMs: number, timeScale = 1, seed = nowMs) {
     this.store = store;
     this.clock = new FixedStepClock(timeScale);
-    this.lastMs = nowMs;
     const save = deserialize(store.read());
     this.state = save?.state ?? createInitialState(seed);
-    if (save) this.pending = catchUp(this.state, (nowMs - save.savedAtMs) * timeScale);
+    this.lastMs = Math.min(save?.savedAtMs ?? nowMs, nowMs);
   }
 
   /**
@@ -39,12 +36,10 @@ export class Session {
    */
   update(nowMs: number, beforeLastTick?: () => void): SimEvent[] {
     const ticks = this.clock.advance(nowMs - this.lastMs);
-    this.lastMs = nowMs;
-    const events = this.pending;
-    this.pending = [];
-    if (ticks === 0) return events;
+    this.lastMs = Math.max(this.lastMs, nowMs);
+    if (ticks === 0) return [];
     // Usually a few ticks; after a long gap catchUp keeps this from running every one of them.
-    events.push(...catchUp(this.state, (ticks - 1) * TICK_MS));
+    const events = catchUp(this.state, (ticks - 1) * TICK_MS);
     beforeLastTick?.();
     events.push(...runTicks(this.state, 1));
     return events;

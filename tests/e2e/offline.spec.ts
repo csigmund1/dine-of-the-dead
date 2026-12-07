@@ -1,15 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-import { coins, startGame, waitForScene } from './helpers';
+import { expect, test } from '@playwright/test';
+import { SAVE_KEY } from '../../src/game/storage';
+import { coins, startGame, stockCounter, waitForScene } from './helpers';
 
 const HOUR = 3_600_000;
-
-/** Puts servings of Brain Bites on the first counter. */
-function stockCounter(page: Page, servings: number): Promise<void> {
-  return page.evaluate((n) => {
-    const counter = window.__session!.state.items.find((i) => i.kind === 'counter');
-    if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: n };
-  }, servings);
-}
 
 test('coming back after 8 hours: the food was sold, and a summary says so', async ({ page }) => {
   await startGame(page, '');
@@ -17,13 +10,19 @@ test('coming back after 8 hours: the food was sold, and a summary says so', asyn
   // A save made 8 hours ago, put back in place just before the page loads again (the page saves
   // itself on the way out, with the time it left). The food goes on the counter in the same
   // frame, so no zombie has come in for it yet.
-  const save = await page.evaluate((hour) => {
-    const counter = window.__session!.state.items.find((i) => i.kind === 'counter');
-    if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: 150 };
-    window.__session!.save(Date.now() - 8 * hour);
-    return localStorage.getItem('dine-of-the-dead.save')!;
-  }, HOUR);
-  await page.addInitScript((data) => localStorage.setItem('dine-of-the-dead.save', data), save);
+  const save = await page.evaluate(
+    ([hour, key]) => {
+      const counter = window.__session!.state.items.find((i) => i.kind === 'counter');
+      if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: 150 };
+      window.__session!.save(Date.now() - 8 * hour);
+      return localStorage.getItem(key)!;
+    },
+    [HOUR, SAVE_KEY] as const,
+  );
+  await page.addInitScript(([key, data]) => localStorage.setItem(key, data), [
+    SAVE_KEY,
+    save,
+  ] as const);
   await page.reload();
   await waitForScene(page);
 

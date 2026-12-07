@@ -1,6 +1,6 @@
 import type { SaveStore } from '../sim/save';
 
-const SAVE_KEY = 'dine-of-the-dead.save';
+export const SAVE_KEY = 'dine-of-the-dead.save';
 
 /** Browser save store. Reads and writes fail quietly (e.g. private mode) rather than crashing. */
 export const localSaveStore: SaveStore = {
