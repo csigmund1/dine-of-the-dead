@@ -35,8 +35,13 @@ test('the worker is drawn with its real sprite: standing, walking and fidgeting'
 
   // Walking toward the viewer: the SE walk, down-left mirrored.
   await clickTile(page, { col: 2, row: 5 });
-  await expect.poll(async () => (await look(page)).anim).toBe('worker:walk-se');
-  expect((await look(page)).flipX).toBe(true); // +row is down-left: SE mirrored
+  // +row is down-left: SE mirrored. Checked together, since a step around someone may face elsewhere.
+  await expect
+    .poll(async () => {
+      const { anim, flipX } = await look(page);
+      return { anim, flipX };
+    })
+    .toEqual({ anim: 'worker:walk-se', flipX: true });
   await page.waitForTimeout(300);
   await shotAround(page, { col: 2, row: 4 }, 'test-results/worker-sprite-walk.png');
 
@@ -52,8 +57,12 @@ test('the worker is drawn with its real sprite: standing, walking and fidgeting'
 test('the worker walking away from the viewer uses the NE walk', async ({ page }) => {
   await startGame(page, '?dev&speed=2');
   await clickTile(page, { col: 2, row: 0 }); // -row is up-right: NE as drawn
-  await expect.poll(async () => (await look(page)).anim).toBe('worker:walk-ne');
-  expect((await look(page)).flipX).toBe(false);
+  await expect
+    .poll(async () => {
+      const { anim, flipX } = await look(page);
+      return { anim, flipX };
+    })
+    .toEqual({ anim: 'worker:walk-ne', flipX: false });
   await page.waitForTimeout(300);
   await shotAround(page, { col: 2, row: 1 }, 'test-results/worker-sprite-walk-ne.png');
 });
