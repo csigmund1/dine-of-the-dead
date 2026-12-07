@@ -65,4 +65,9 @@ describe('indexEntry speeds', () => {
       ['walk-se', 8],
     ]);
   });
+
+  it('marks a draft sprite, so the game skips it', () => {
+    expect(indexEntry('worker', CHARACTER, ['idle-se-0']).draft).toBeUndefined();
+    expect(indexEntry('drafts', { ...CHARACTER, draft: true }, ['idle-se-0']).draft).toBe(true);
+  });
 });

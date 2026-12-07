@@ -29,7 +29,11 @@ const error = (frame: string | null, message: string): Problem => ({
   frame,
   message,
 });
-const warning = (frame: string, message: string): Problem => ({ level: 'warning', frame, message });
+const warning = (frame: string | null, message: string): Problem => ({
+  level: 'warning',
+  frame,
+  message,
+});
 
 /** Checks one sprite's frames, keyed by file name without .png. */
 export function checkSprite(
@@ -80,7 +84,13 @@ export function checkSprite(
       );
     }
   }
-  if (spec.directions) problems.push(...checkDirections(spec.directions, groups));
+  if (spec.directions) {
+    const found = checkDirections(spec.directions, groups);
+    // A draft may hold one direction of a candidate while the other waits for review.
+    problems.push(
+      ...(spec.draft ? found.map((p) => ({ ...p, level: 'warning' as const })) : found),
+    );
+  }
   return problems;
 }
 

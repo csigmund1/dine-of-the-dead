@@ -26,6 +26,11 @@ export interface SpriteSpec {
   directions?: string[];
   /** Playback speed per animation (without direction), where it differs from the default. */
   fps?: Record<string, number>;
+  /**
+   * Candidates for review: packed and shown on /sprites.html, never loaded by the game, and an
+   * animation drawn in only some directions only warns.
+   */
+  draft?: boolean;
 }
 
 export type Manifest = Record<string, SpriteSpec>;

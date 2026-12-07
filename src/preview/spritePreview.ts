@@ -70,7 +70,8 @@ async function load(): Promise<void> {
       fetch(`${SPRITES_URL}/${entry.atlas}${bust}`).then((r) => r.json() as Promise<AtlasJson>),
     ]);
     const heading = document.createElement('h2');
-    heading.textContent = `${name} — ${entry.frame.w}×${entry.frame.h}`;
+    const draft = entry.draft ? ' (drafts for review, not in the game)' : '';
+    heading.textContent = `${name} — ${entry.frame.w}×${entry.frame.h}${draft}`;
     root.append(heading);
     for (const row of previewRows(entry)) {
       const line = document.createElement('div');

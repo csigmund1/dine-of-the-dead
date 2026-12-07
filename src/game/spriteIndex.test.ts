@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   animationMs,
   findAnimation,
+  gameSprites,
   playsOnce,
   phaserAnimKey,
   type SpriteAnimation,
@@ -44,5 +45,12 @@ describe('sprite index helpers', () => {
 
   it('names Phaser animations per sprite', () => {
     expect(phaserAnimKey('worker', anim('walk', 'se', 8, 8))).toBe('worker:walk-se');
+  });
+});
+
+describe('gameSprites', () => {
+  it('leaves out drafts', () => {
+    const index = { sprites: { worker: entry, 'worker-drafts': { ...entry, draft: true } } };
+    expect(gameSprites(index).map(([name]) => name)).toEqual(['worker']);
   });
 });

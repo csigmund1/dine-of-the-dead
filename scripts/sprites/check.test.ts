@@ -68,6 +68,14 @@ describe('checkSprite', () => {
     ]);
   });
 
+  it('only warns about missing directions in a draft sprite', () => {
+    const frames = frameSet(GOOD);
+    frames.delete('idle-ne-0');
+    const problems = checkSprite({ ...CHARACTER, draft: true }, frames, PALETTE);
+    expect(errors(problems)).toEqual([]);
+    expect(problems.map((p) => p.message)).toContain('idle: missing direction ne');
+  });
+
   it('fails a file whose name does not fit, such as a missing direction', () => {
     const frames = frameSet(GOOD);
     frames.set('idle-0', figure());

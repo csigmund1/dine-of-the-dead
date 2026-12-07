@@ -64,6 +64,7 @@ export function indexEntry(name: string, spec: SpriteSpec, stems: Iterable<strin
     atlas: `${name}.json`,
     frame: spec.frame,
     anchor: spec.anchor,
+    ...(spec.draft ? { draft: true } : {}),
     animations: groups.map(({ animation, base, direction, stems: frames }) => ({
       key: animation,
       base,

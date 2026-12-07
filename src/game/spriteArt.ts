@@ -1,5 +1,11 @@
 import type Phaser from 'phaser';
-import { phaserAnimKey, playsOnce, SPRITES_URL, type SpriteIndex } from './spriteIndex';
+import {
+  gameSprites,
+  phaserAnimKey,
+  playsOnce,
+  SPRITES_URL,
+  type SpriteIndex,
+} from './spriteIndex';
 
 /** Cache key of the packed sprite index (public/assets/sprites/index.json). */
 const INDEX_KEY = 'sprite-index';
@@ -13,7 +19,7 @@ export function loadSprites(scene: Phaser.Scene): void {
   scene.load.once(
     `filecomplete-json-${INDEX_KEY}`,
     (_key: string, _type: string, index: SpriteIndex) => {
-      for (const [name, entry] of Object.entries(index.sprites)) {
+      for (const [name, entry] of gameSprites(index)) {
         scene.load.atlas(name, `${SPRITES_URL}/${entry.image}`, `${SPRITES_URL}/${entry.atlas}`);
       }
     },
@@ -26,7 +32,7 @@ export function loadSprites(scene: Phaser.Scene): void {
  */
 export function createSpriteAnimations(scene: Phaser.Scene): SpriteIndex {
   const index = scene.cache.json.get(INDEX_KEY) as SpriteIndex;
-  for (const [name, entry] of Object.entries(index.sprites)) {
+  for (const [name, entry] of gameSprites(index)) {
     for (const anim of entry.animations) {
       const key = phaserAnimKey(name, anim);
       if (scene.anims.exists(key)) continue; // animations are global: made once per game
