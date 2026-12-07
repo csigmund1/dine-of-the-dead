@@ -40,8 +40,8 @@ draws the worker with its real sprite (walk while moving, still idle with a
 random fidget every 3–8 s); everything else is still placeholder. Next: the
 worker's `walk-carry`, `cook` and `place` (PixelLab, ask before spending
 generations), then **12c**, the zombie (see the step-12 notes below).
-**In progress:** `walk-carry`: SE draft `walk-carry-comp2` (template arms
-composited onto the `pixen1` legs, `art/tools/composite-carry.cjs`); NE still
+**In progress:** `walk-carry`: SE draft `walk-carry-comp3` (template arms
+composited onto the approved walk's legs, `art/tools/composite-carry.cjs`); NE still
 needs a template frame. `cook` is shelved (user, 2026-12-07): a cooking worker
 stands idle at the stove for now; every try so far is in
 `docs/handoff-worker-animations.md`. After walk-carry: `place`, and the ~1 s pause at

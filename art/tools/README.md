@@ -12,12 +12,17 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
 - `crop-to-window.cjs ref.png matchIndex outPrefix in0.png...`: finds the 48×48
   window of a generated canvas (64×64 or 48×64) that best matches a reference
   frame's silhouette, then crops every frame there. Reports pixels lost outside.
-- `composite-carry.cjs se|ne outDir template.png cut outName legsPrefix`: builds
-  walk-carry. The template's rows above `cut` (arms held in front, empty hands),
-  shifted by each frame's bob, go over each leg frame's rows below it; hands left
-  below the cut are erased. The arms are the same pixels in every frame, so they
-  never swing. Inputs live in `templates/`: `walk-carry-se.png` (PixelLab
-  `edit_image_pixen` frame, hands redrawn 1 px smaller) and
-  `walk-carry-legs-se-{0..7}.png` (the legs of the `walk-carry-pixen1` edit,
-  which the user preferred to the approved walk's). SE draft:
-  `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 32 walk-carry-comp2 art/tools/templates/walk-carry-legs`.
+- `composite-carry.cjs se|ne outDir template.png belt outName legsPrefix`: builds
+  walk-carry. The template's rows above its belt row `belt` (arms held in front,
+  empty hands), shifted by each frame's bob, go over each leg frame's rows from
+  its belt down, which stay pixel-identical except within 2 px of the leg
+  frame's swinging hands: those are erased (apron where they covered it, else
+  transparent) along with their own outline. The arms are the same pixels in
+  every frame, so they never swing. Inputs live in `templates/`:
+  `walk-carry-se.png` (PixelLab `edit_image_pixen` frame, hands redrawn 1 px
+  smaller; belt row 30). The legs are the approved walk's. SE draft:
+  `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 30 walk-carry-comp3 art/sprites/worker/walk`.
+- `diff-frames.cjs sourcePrefix draftPrefix se|ne [fromBelowTop] [-v]`: per frame,
+  how many pixels of a derived draft differ from the frames it reuses, and on
+  which rows (`-v` lists them). Run it on the draft itself before saying it
+  matches (e.g. walk-carry vs the walk, from the belt: `fromBelowTop` 27).

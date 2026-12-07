@@ -1,6 +1,6 @@
 {
   "frames": {
-    "walk-carry-comp2-se-0": {
+    "walk-carry-comp3-se-0": {
       "frame": {
         "x": 0,
         "y": 0,
@@ -24,7 +24,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-1": {
+    "walk-carry-comp3-se-1": {
       "frame": {
         "x": 48,
         "y": 0,
@@ -48,7 +48,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-2": {
+    "walk-carry-comp3-se-2": {
       "frame": {
         "x": 96,
         "y": 0,
@@ -72,7 +72,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-3": {
+    "walk-carry-comp3-se-3": {
       "frame": {
         "x": 144,
         "y": 0,
@@ -96,7 +96,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-4": {
+    "walk-carry-comp3-se-4": {
       "frame": {
         "x": 192,
         "y": 0,
@@ -120,7 +120,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-5": {
+    "walk-carry-comp3-se-5": {
       "frame": {
         "x": 240,
         "y": 0,
@@ -144,7 +144,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-6": {
+    "walk-carry-comp3-se-6": {
       "frame": {
         "x": 288,
         "y": 0,
@@ -168,7 +168,7 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-carry-comp2-se-7": {
+    "walk-carry-comp3-se-7": {
       "frame": {
         "x": 336,
         "y": 0,

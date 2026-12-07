@@ -15,6 +15,13 @@ Read this file, `docs/build-plan.md` (Progress and "Notes for later steps"),
 and `docs/design.md`. For art work, also read `docs/art-style.md`. The
 Progress section says which step is next.
 
+Derived art (a draft that reuses frames, e.g. "legs from the approved walk"):
+before claiming it matches, diff the draft itself against the frames it reuses,
+every frame (`node art/tools/diff-frames.cjs <source> <draft> se|ne [rows]`),
+and report the counts. Never infer a match from comparing two drafts or from
+intermediate files. Scripts that build derived frames must leave the reused
+pixels alone outside the area they are meant to change.
+
 PixelLab: never call its tools from the main session. Show the user the exact
 call and its cost, get an OK, then hand the approved calls to the `pixellab`
 subagent (`.claude/agents/pixellab.md`, recipes in `docs/pixellab-notes.md`)
