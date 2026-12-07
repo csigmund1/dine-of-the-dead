@@ -1,4 +1,21 @@
 {
   "$comment": "Sprites checked and packed by scripts/sprites (see docs/art-style.md). Frames: art/sprites/<sprite>/<animation>-<direction>-<n>.png",
-  "sprites": {}
+  "sprites": {
+    "worker": {
+      "kind": "character",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "figure": {
+        "w": [16, 22],
+        "h": [40, 44]
+      },
+      "directions": ["se", "ne"]
+    }
+  }
 }

@@ -1,0 +1,67 @@
+{
+  "fps": 8,
+  "sprites": {
+    "worker": {
+      "image": "worker.png",
+      "atlas": "worker.json",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "animations": [
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0",
+            "idle-ne-1",
+            "idle-ne-2",
+            "idle-ne-3"
+          ]
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0",
+            "idle-se-1",
+            "idle-se-2",
+            "idle-se-3"
+          ]
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5"
+          ]
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5"
+          ]
+        }
+      ]
+    }
+  }
+}

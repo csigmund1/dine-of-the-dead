@@ -87,9 +87,10 @@ Notes for later steps:
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
   `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
   `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.
-  Deferred from the 12a review: (1) have `sprites:pack` also write each
-  sprite's animations (row → frame names, fps) so `src/game` never parses
-  frame names; do it in 12b with the first animated sprite. (2) Once
+  `sprites:pack` writes `public/assets/sprites/index.json` (types in
+  `src/game/spriteIndex.ts`): load animations from it. The dev page
+  `/sprites.html` (`src/preview/`) plays every packed animation for review.
+  Deferred from the 12a review: once
   furniture, tiles and props arrive (12d/12e), consider packing all sprites
   into one atlas (frame names `<sprite>/<frame>`) instead of a sheet each.
   Sub-steps: 12a palette and scripts (done), 12b

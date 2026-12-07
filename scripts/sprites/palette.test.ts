@@ -24,12 +24,12 @@ describe('parsePalette', () => {
     expect(() => parsePalette('140f1a\nnope')).toThrow('nope');
   });
 
-  it('the game palette has 24–32 distinct colours (docs/art-style.md)', () => {
+  it('the game palette has 32–40 distinct colours (docs/art-style.md)', () => {
     const palette = parsePalette(
       readFileSync(join(import.meta.dirname, '../../art/palette.hex'), 'utf8'),
     );
-    expect(palette.length).toBeGreaterThanOrEqual(24);
-    expect(palette.length).toBeLessThanOrEqual(32);
+    expect(palette.length).toBeGreaterThanOrEqual(32);
+    expect(palette.length).toBeLessThanOrEqual(40);
     expect(new Set(palette.map(colorKey)).size).toBe(palette.length);
   });
 });

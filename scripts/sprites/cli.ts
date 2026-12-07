@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { checkSprite, type Problem } from './check.ts';
 import { readPng, writePng, type Image } from './image.ts';
 import { parseManifest, type SpriteSpec } from './manifest.ts';
-import { packSprite } from './pack.ts';
+import type { SpriteIndex } from '../../src/game/spriteIndex.ts';
+import { FPS, indexEntry, packSprite } from './pack.ts';
 import { paletteSwatch, parsePalette, snapToPalette } from './palette.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -86,12 +87,19 @@ switch (command) {
     const sprites = loadAll();
     if (!check(sprites)) process.exit(1);
     mkdirSync(OUT, { recursive: true });
+    const indexFile = join(OUT, 'index.json');
+    const index: SpriteIndex = existsSync(indexFile)
+      ? (JSON.parse(readFileSync(indexFile, 'utf8')) as SpriteIndex)
+      : { fps: FPS, sprites: {} };
+    index.fps = FPS;
     for (const [name, frames] of sprites) {
+      index.sprites[name] = indexEntry(name, specFor(name), frames.keys());
       const { sheet, atlas } = packSprite(`${name}.png`, specFor(name), frames);
       writePng(join(OUT, `${name}.png`), sheet);
       writeFileSync(join(OUT, `${name}.json`), JSON.stringify(atlas, null, 2) + '\n');
       console.log(`${name}: packed ${Object.keys(atlas.frames).length} frames`);
     }
+    writeFileSync(indexFile, JSON.stringify(index, null, 2) + '\n');
     break;
   }
   case 'swatch':

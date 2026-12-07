@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getPixel } from './image.ts';
-import { packSprite } from './pack.ts';
+import { indexEntry, packSprite } from './pack.ts';
 import { CHARACTER, figure, frameSet, PALETTE } from './testFrames.ts';
 
 describe('packSprite', () => {
@@ -29,5 +29,21 @@ describe('packSprite', () => {
 
   it('names the sheet image and its size', () => {
     expect(atlas.meta).toEqual({ image: 'worker.png', size: { w: 128, h: 128 }, scale: '1' });
+  });
+});
+
+describe('indexEntry', () => {
+  it('lists the files, geometry and each animation with its frames in play order', () => {
+    const entry = indexEntry('worker', CHARACTER, ['walk-se-1', 'idle-ne-0', 'walk-se-0']);
+    expect(entry).toEqual({
+      image: 'worker.png',
+      atlas: 'worker.json',
+      frame: { w: 32, h: 32 },
+      anchor: { x: 16, y: 30 },
+      animations: [
+        { key: 'idle-ne', base: 'idle', direction: 'ne', frames: ['idle-ne-0'] },
+        { key: 'walk-se', base: 'walk', direction: 'se', frames: ['walk-se-0', 'walk-se-1'] },
+      ],
+    });
   });
 });

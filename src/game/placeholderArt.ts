@@ -229,21 +229,33 @@ function newCanvas(scene: Phaser.Scene, key: string, w: number, h: number) {
   return texture;
 }
 
-/** Draws a pixel-exact floor diamond: optional fill plus a 2-pixel edge on each row. */
 function makeDiamond(scene: Phaser.Scene, key: string, fill: string | null, edge: string): void {
   if (scene.textures.exists(key)) return;
   const texture = newCanvas(scene, key, TILE_W, TILE_H);
-  const ctx = texture.getContext();
+  drawDiamond(texture.getContext(), 0, 0, fill, edge);
+  texture.refresh();
+}
+
+/**
+ * Draws a pixel-exact floor-tile diamond with its top-left corner at (left, top): optional fill
+ * plus a 2-pixel edge on each row.
+ */
+export function drawDiamond(
+  ctx: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  fill: string | null,
+  edge: string,
+): void {
   diamondRows(TILE_W, TILE_H).forEach(([start, end], y) => {
     if (fill) {
       ctx.fillStyle = fill;
-      ctx.fillRect(start, y, end - start, 1);
+      ctx.fillRect(left + start, top + y, end - start, 1);
     }
     ctx.fillStyle = edge;
-    ctx.fillRect(start, y, 2, 1);
-    ctx.fillRect(end - 2, y, 2, 1);
+    ctx.fillRect(left + start, top + y, 2, 1);
+    ctx.fillRect(left + end - 2, top + y, 2, 1);
   });
-  texture.refresh();
 }
 
 /** Draws a pixel-exact isometric block: lit top face, shaded left and right faces. */

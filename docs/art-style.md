@@ -22,15 +22,14 @@ given to AI tools.
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 32 colours in `art/palette.hex`, shown in
-  `art/palette.png` (`npm run sprites:swatch`). Ramps, dark to light: outline
-  black and bruised purples (5), sickly greens (5), rust to candlelight oranges
-  (5), skin (3), wood (4), cold greys to white (6), blood reds (3), one teal.
-  Every sprite uses only these colours, fully opaque or fully transparent.
-  **To be revised in 12b:** it was chosen for 32 px sprites, and the 48 px
-  worker's skin and apron snap badly onto it (faces go orange and red, the
-  apron red). It needs more skin and warm mid-tones, probably about 40
-  colours; the user approves the new palette before sprites are snapped.
+- **Palette:** a fixed palette of 35 colours (room to grow to 40) in
+  `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
+  Ramps, dark to light: outline black and bruised purples (5), sickly greens
+  (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
+  cool blue-greys from navy to white (7), blood reds (3), one teal. Revised for
+  48 px on 2026-12-06 from the approved worker's own colours (skin, apron,
+  jacket shading). Every sprite uses only these colours, fully opaque or fully
+  transparent.
 
 ## Generation settings
 
@@ -95,3 +94,19 @@ pixels just above it.
    (one row per animation and direction, sorted by name) and a Phaser JSON-hash
    atlas `<sprite>.json`. Frame names are the file names; each frame's `anchor`
    becomes its origin in Phaser.
+   It also writes `index.json`: every packed sprite's files, frame size,
+   anchor and animations (frame names in play order) plus the fps, so the
+   game and the preview never parse frame names.
+5. **Judge it moving:** `npm run dev`, then open
+   http://localhost:5173/sprites.html. Every packed animation plays in all
+   four facings (SE, NE and their SW, NW mirrors) on a floor tile, with fps,
+   zoom, pause/step, anchor guides and background controls. After packing
+   again, press "Reload sprites".
+
+PixelLab notes: the trial plan runs one generation at a time, so animate one
+direction per call (add the second with `animation_group_id`). Template
+animations (`breathing-idle`, `walking`) redraw the figure and drift toward a
+side view; custom `v3` animations (`action_description`, `frame_count`,
+`keep_first_frame: false`) start from the approved rotation and keep its look,
+at the same 1 generation per direction. They come on a 64×64 canvas with the
+48 px figure offset by (8, 8): crop that 48×48 window.
