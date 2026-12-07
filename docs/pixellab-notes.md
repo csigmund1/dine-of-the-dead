@@ -19,6 +19,8 @@ session.
 - **Costs:** `create_character` v3 = 2 generations (all 8 directions).
   `animate_character` v3 at 48/64 px = 1 per direction. `edit_image_pixen` = 1
   per image (at most 256×256 area, sides multiples of 4).
+- `animate_with_skeleton_v3`: 1–3 frames = 2, 4–14 = 3, 15 = 4.
+  `estimate_skeleton` = 0.1.
 - `edit_animation` and `edit_image` need a paid tier (refused, nothing spent).
 - Free: `get_character`, `get_balance`, `wait_for_jobs`, `get_upload_url`,
   `search_help`, `list_*`.
@@ -108,6 +110,36 @@ worker-drafts` and `npm run sprites:pack`.
 
   `art/review/` is git-ignored. Look at this one image rather than each frame.
 
+**Posed frames from a skeleton** (`place`; 0.1 + 3 per direction, up to 14
+frames): keeps the look of the image you give it and puts the joints exactly
+where you say.
+
+1. Upload the start frame (e.g. `idle-se-0.png`, 48×48 as-is; the `upload:` ref
+   lasts 3 days).
+2. `estimate_skeleton(image="upload:<id>")`, then
+   `estimate_skeleton(job_id=…)`: 18 COCO joints, `{label, x, y, z_index}`
+   with x, y as fractions of the image. `ARM` is the wrist, `LEG` the ankle;
+   LEFT/RIGHT are the character's own sides.
+3. Copy that skeleton once per output frame and move only the joints that
+   should move (keep hips, knees, ankles for planted feet). Plot them on the
+   frame before spending (the script used for `place` drew joints over the
+   sprite at 8×).
+4. ```
+   animate_with_skeleton_v3(first_frame_url="upload:<id>",
+     first_frame_keypoints=<step 2>, keypoints=[<one skeleton per frame>],
+     description="chef in a white jacket, … empty open hands",
+     action="leans forward, reaching out with open empty hands, holding nothing",
+     direction="south-east", view="high top-down", no_background=true)
+   ```
+   Returns one 48×48 frame per skeleton (the first frame is not returned).
+   In a back view, `z_index` -5 on the wrists hides the hands behind the body
+   (mostly: one still showed through and was painted out).
+
+Results (2026-12-07): legs untouched below the belt, no props, heads moved
+with the lean; frames still need a clean-up pass (stray pixels at the hands,
+a hand showing through the back in NE). Two neighbouring skeletons less than
+~1 px apart came back as identical frames.
+
 ## What works and what doesn't
 
 - **Walks:** v3 `template_action: "walking"` gives an 8-frame loop that keeps
@@ -127,6 +159,14 @@ worker-drafts` and `npm run sprites:pack`.
   differently per frame, which reads as swinging.
 - **Back views (NE) are hard to describe:** "hands in front, hidden by the body"
   still left the arms visible and moving.
+- **Object words make objects, even in an `action`:** "set something down on
+  a counter" drew a plate of food in the hands. Say "open empty hands, holding
+  nothing".
+- **`edit_image_pixen` on one frame for a new pose** ("reach forward and
+  down", `place` first try): redrew the whole figure, bigger and shifted, and
+  turned the NE back view to the side. Use the skeleton recipe for poses.
+- **Start poses must have planted feet:** a mid-stride walk frame as the
+  standing base left one foot in the air.
 - **What worked for walk-carry:** one good edited frame per direction as a
   template, composited onto every walk frame (`art/tools/composite-carry.cjs`,
   see `art/tools/README.md`). For cook (shelved), still untried: edit a same-direction sheet

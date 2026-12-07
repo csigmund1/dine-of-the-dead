@@ -54,6 +54,54 @@
           "fps": 8
         },
         {
+          "key": "place-ne",
+          "base": "place",
+          "direction": "ne",
+          "frames": [
+            "place-ne-0",
+            "place-ne-1",
+            "place-ne-2",
+            "place-ne-3",
+            "place-ne-4",
+            "place-ne-5",
+            "place-ne-6"
+          ],
+          "fps": 8
+        },
+        {
+          "key": "place-se",
+          "base": "place",
+          "direction": "se",
+          "frames": [
+            "place-se-0",
+            "place-se-1",
+            "place-se-2",
+            "place-se-3",
+            "place-se-4",
+            "place-se-5",
+            "place-se-6"
+          ],
+          "fps": 8
+        },
+        {
+          "key": "stand-carry-ne",
+          "base": "stand-carry",
+          "direction": "ne",
+          "frames": [
+            "stand-carry-ne-0"
+          ],
+          "fps": 8
+        },
+        {
+          "key": "stand-carry-se",
+          "base": "stand-carry",
+          "direction": "se",
+          "frames": [
+            "stand-carry-se-0"
+          ],
+          "fps": 8
+        },
+        {
           "key": "walk-carry-ne",
           "base": "walk-carry",
           "direction": "ne",

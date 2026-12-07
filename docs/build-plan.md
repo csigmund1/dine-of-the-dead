@@ -44,9 +44,16 @@ edits of one frame per direction composited onto the walk,
 `art/tools/composite-carry.cjs`); a worker walks with it while carrying, and the
 carried prop sits at its hands. `cook` is shelved (user, 2026-12-07): a
 cooking worker stands idle at the stove for now; every try so far is in
-`docs/handoff-worker-animations.md`. Next: `place` (PixelLab, ask before
-spending generations; start from `docs/handoff-place-and-pause.md`) and the ~1 s pause at every pick-up and drop-off (user's
-request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
+`docs/handoff-worker-animations.md`. `place` and `stand-carry` are
+**approved (2026-12-07)**, art only, not yet wired: `place` is 7 frames per
+direction from `stand-carry` (feet planted, hands held in front) bending to set
+the load down and back up to idle; pick-up plays it backwards and ends on
+`stand-carry`, then walk-carry. `stand-carry` is walk-carry's torso and arms on
+idle's head and legs (`art/tools/make-stand-carry.cjs`); the frames between are
+PixelLab `animate_with_skeleton_v3` poses from idle, cleaned by
+`art/tools/fix-pickup.cjs`. Next: wire `place` (play once, forwards and
+backwards; the prop follows the hands) and the ~1 s pause at every pick-up and
+drop-off (user's request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 

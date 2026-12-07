@@ -55,17 +55,18 @@ that one rather than generating a new worker.
 Each animation is drawn for SE and NE (SW and NW are mirrors). File names
 use the animation key.
 
-| Sprite                    | Animation (key)                                                |
-| ------------------------- | -------------------------------------------------------------- |
-| Worker (cooks and serves) | standing still (`idle`, 1 frame)                               |
-|                           | occasional subtle fidget (`fidget`)                            |
-|                           | walking without a dish (`walk`)                                |
-|                           | walking with a dish, pot or plates (`walk-carry`)              |
-|                           | cooking at a stove or oven (`cook`; for now `idle`, see below) |
-|                           | placing a dish or plates on a counter, table or sink (`place`) |
-| Zombie (customer)         | walking (`walk`)                                               |
-|                           | seated, waiting for food (`wait`)                              |
-|                           | seated, eating (`eat`)                                         |
+| Sprite                    | Animation (key)                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Worker (cooks and serves) | standing still (`idle`, 1 frame)                                                                                 |
+|                           | occasional subtle fidget (`fidget`)                                                                              |
+|                           | walking without a dish (`walk`)                                                                                  |
+|                           | walking with a dish, pot or plates (`walk-carry`)                                                                |
+|                           | cooking at a stove or oven (`cook`; for now `idle`, see below)                                                   |
+|                           | placing a dish or plates on a counter, table or sink (`place`, 7 frames, plays once; pick-up plays it backwards) |
+|                           | standing still while carrying (`stand-carry`, 1 frame)                                                           |
+| Zombie (customer)         | walking (`walk`)                                                                                                 |
+|                           | seated, waiting for food (`wait`)                                                                                |
+|                           | seated, eating (`eat`)                                                                                           |
 
 ## Tools
 

@@ -26,6 +26,17 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   walk-ne-1), belt row 28. After building NE, two pixels were fixed by hand (lone
   outline dots left inside a leg): frame 0 (28, 33) and frame 1 (26, 33), both
   `0` → `p`. Redo them if NE is rebuilt.
+- `make-stand-carry.cjs [outDir]`: builds `stand-carry-{se,ne}-0` in the drafts:
+  walk-carry's torso and arms (walk-carry-se-6 up 1 row, walk-carry-ne-4 down 1
+  row) between idle's head (rows 0–18 SE, 0–17 NE) and idle's legs (from row
+  29); idle's hanging hands below the belt are erased and the seam closed.
+- `fix-pickup.cjs [outDir] [se|ne ...]`: cleans the PixelLab skeleton frames of
+  the pick-up (frames 1–5, read from `worker-drafts/raw/pickup-<dir>-v1/`, which
+  is local and not in git): idle's head shifted by each frame's lean, listed
+  pixel patches, hidden hands in NE, legs from row 37 copied from idle. Frame 0
+  is idle, frame 6 `stand-carry`. Its output is in pick-up order; the packed
+  `place` frames are the same seven in reverse (`place-<dir>-n` =
+  `pickup-<dir>-(6-n)`).
 - `diff-frames.cjs sourcePrefix draftPrefix se|ne [fromBelowTop] [-v]`: per frame,
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it

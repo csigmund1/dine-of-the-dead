@@ -2,6 +2,11 @@
 
 Written 2026-12-07, after `walk-carry` was approved and wired in (`19ba213`).
 
+**Status (2026-12-07):** the `place` and `stand-carry` art is approved and
+packed (see build-plan Progress and `docs/pixellab-notes.md`, "Posed frames
+from a skeleton"). Left: wiring `place` and `stand-carry` into the game, then
+the handling pause. 2.7 PixelLab generations remain.
+
 ## Prompt for the next session
 
 > Continue Dine of the Dead in ~/Desktop/projects/dine-of-the-dead on branch
