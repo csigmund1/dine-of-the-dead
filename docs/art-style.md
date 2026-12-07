@@ -18,14 +18,16 @@ given to AI tools.
   tile wide has a 48 px wide base.
 - **Furniture frames:** 48×64 px, one sprite (`furniture`) with one frame per
   kind and view: `<kind>-se-0` (front toward screen down-right) and
-  `<kind>-sw-0` (front toward down-left). Both views are drawn (PixelLab
-  rotations), not mirrored. The anchor `{ "x": 24, "y": 52 }` is the centre of
+  `<kind>-sw-0` (front toward down-left). Both views are packed (PixelLab
+  rotations at first; since the redo, SW is the SE art mirrored). The anchor `{ "x": 24, "y": 52 }` is the centre of
   the object's base, which the game puts on the tile's centre (foot point).
   Each kind's top-surface height (a chair's seat) is `ITEM_TOP` in
   `src/game/furnitureArt.ts`, measured on the art.
-- **Furniture light (exception, 2026-12-07):** the rotated PixelLab views keep
-  the light on the object's front, so the lit side face is the front (right
-  face in SE, left in SW), not always the left. Accepted for now.
+- **Furniture light (exception, 2026-12-07):** SW is SE mirrored, so the lit
+  side flips with it. Accepted by the user for now.
+- **Furniture boxes:** each piece fills an exact 2:1 box, base 44 px (2 px
+  clear of the tile edge); the sizes and top heights are in the `make-object`
+  skill's table (`.claude/skills/make-object/SKILL.md`).
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
 - **Animation:** 8 fps unless an animation sets its own (`fps` in

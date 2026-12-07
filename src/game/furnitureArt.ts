@@ -12,16 +12,17 @@ export const furnitureFrame = (kind: ItemKind, facing: ItemFacing): string =>
 
 /**
  * How far (world px) each item's top surface sits above its foot point: a chair's seat, the top
- * face of the rest. Props, labels and a seated customer go here. Measured on the art (the same in
- * both views) by art/tools/normalize-objects.cjs; measure again if the art changes.
+ * face of the rest. Props, labels and a seated customer go here. A box-shaped item's top is its
+ * box's wall height; the chair's is its seat. The make-object skill's box table
+ * (.claude/skills/make-object/SKILL.md) records both: change them together.
  */
 const ITEM_TOP: Record<ItemKind, number> = {
-  stove: 28,
-  oven: 37,
-  counter: 23,
-  sink: 27,
-  table: 21,
-  chair: 13,
+  stove: 20,
+  oven: 28,
+  counter: 18,
+  sink: 20,
+  table: 18,
+  chair: 17,
 };
 
 export const itemTopY = (kind: ItemKind): number => ITEM_TOP[kind];

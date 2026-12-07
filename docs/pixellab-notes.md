@@ -221,7 +221,7 @@ ignore them. So the working recipe is:
 direction="south", description="<short name>")` (1 at 48×64, all 8 views in
    one job; fetch with `get_image`). Use frame 1 (`south-east`: front toward
    screen down-right) and frame 7 (`south-west`: front toward down-left).
-3. `node art/tools/normalize-objects.cjs`, then `sprites:snap`.
+3. Placed each view on the anchor by whole-pixel shifts (script since removed), then `sprites:snap`.
 
 Approved set: stove B (object `de5528ff-2d2e-4f9f-bf13-8fb21a2a8041`), oven
 `fd646080-…`, counter `d76542bb-…`, sink `875a20b1-…`, table `87ba00fc-…`,

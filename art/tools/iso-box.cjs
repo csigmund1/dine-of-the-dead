@@ -1,18 +1,17 @@
-// Usage: node art/tools/iso-box.cjs out.png baseWidth wallHeight [mask.png]
+// Usage: node art/tools/iso-box.cjs out.png baseWidth wallHeight
 // Draws an exact 2:1 isometric box in a 48×64 frame, the shape a furniture item should have: its
 // base is a floor diamond `baseWidth` px wide (a multiple of 4; the floor tile is 48) centred on
 // the furniture anchor (24, 52), and it rises `wallHeight` px. Flat tones, lit from the top left:
 // light top, mid left face, dark right face, black silhouette outline. Used as the starting image
-// for PixelLab redraws (inpaint/edit), so every object shares the floor's angle. With mask.png it
-// also writes the box's silhouette in white on black (what an inpaint may repaint).
+// for the PixelLab redraw (make-object skill), so every object shares the floor's angle.
 const { PNG } = require(process.cwd() + '/node_modules/pngjs');
 const fs = require('fs');
 
-const [out, wS, hS, maskOut] = process.argv.slice(2);
+const [out, wS, hS] = process.argv.slice(2);
 const W = Number(wS);
 const WALL = Number(hS);
 if (!out || W % 4 || W > 48 || !(WALL >= 0)) {
-  console.error('usage: iso-box.cjs out.png baseWidth(multiple of 4, ≤48) wallHeight [mask.png]');
+  console.error('usage: iso-box.cjs out.png baseWidth(multiple of 4, ≤48) wallHeight');
   process.exit(1);
 }
 const FRAME = { w: 48, h: 64 };
@@ -48,12 +47,10 @@ const inside = (x, y) => {
 };
 
 const png = new PNG({ width: FRAME.w, height: FRAME.h });
-const mask = new PNG({ width: FRAME.w, height: FRAME.h });
 const set = (img, x, y, [r, g, b], a = 255) => img.data.set([r, g, b, a], (y * FRAME.w + x) * 4);
 const filled = (x, y) => x >= 0 && y >= 0 && x < FRAME.w && y < FRAME.h && inside(x, y);
 for (let y = 0; y < FRAME.h; y++) {
   for (let x = 0; x < FRAME.w; x++) {
-    set(mask, x, y, filled(x, y) ? [255, 255, 255] : [0, 0, 0]);
     if (!filled(x, y)) continue;
     const edge = !filled(x - 1, y) || !filled(x + 1, y) || !filled(x, y - 1) || !filled(x, y + 1);
     const face = inTop(x, y) ? COLORS.top : x < ANCHOR.x ? COLORS.left : COLORS.right;
@@ -61,5 +58,4 @@ for (let y = 0; y < FRAME.h; y++) {
   }
 }
 fs.writeFileSync(out, PNG.sync.write(png));
-if (maskOut) fs.writeFileSync(maskOut, PNG.sync.write(mask));
 console.log(`${out}: base ${W}×${D}, wall ${WALL}, height ${D + WALL} px`);

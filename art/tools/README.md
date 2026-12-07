@@ -41,21 +41,15 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it
   matches (e.g. walk-carry vs the walk, from the belt: `fromBelowTop` 27).
-- `normalize-objects.cjs [--review-only]` (superseded by the box redraw; kept
-  for the first set's rotations): places each furniture view
-  (`object-drafts/raw/<kind>-rot/{1-south-east,7-south-west}.png`, stove from
-  `stove-b-rot/`) in a 48×64 frame with its base centre on the anchor (24, 52),
-  by whole-pixel shifts only, writing `object-drafts/<kind>-<se|sw>-0.png`, and
-  draws `art/review/furniture-norm.png` (anchor, floor diamond, top height). It
-  also reports each kind's top height (for `ITEM_TOP` in
-  `src/game/furnitureArt.ts`). The approved frames were then moved to
-  `art/sprites/furniture/`.
-- `iso-box.cjs out.png baseWidth wallHeight [mask.png]`: an exact 2:1 box in
+- `iso-box.cjs out.png baseWidth wallHeight`: an exact 2:1 box in
   the 48×64 furniture frame, base centred on the anchor (24, 52), flat tones
   lit from the top left: the starting image for the `make-object` redraw.
-- `iso-angles.cjs object.png... [--sheet out.png]`: measures the back edges of
-  an object's top against the floor's 26.6° and whether its top corner is
-  centred (box-topped objects only); the sheet draws 2:1 guide lines from the
-  highest and lowest points at 6×.
+- `iso-angles.cjs object.png...`: measures the back edges of an object's top
+  against the floor's 26.6° and whether its top corner is centred (box-topped
+  objects only; a tap or backrest reads OFF).
+- `contact-sheet.cjs … --iso-guides`: adds 2:1 guide lines through each
+  frame's highest (red) and lowest (cyan) point.
 - `finish-object.cjs kind se.png [outDir]`: writes `<kind>-se-0` and its
-  mirror `<kind>-sw-0` into the object drafts.
+  mirror `<kind>-sw-0` (into the object drafts by default). The approved set:
+  `stove:probe-2 oven:oven-iso counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
+  (raw names in `object-drafts/raw/`), written to `art/sprites/furniture/`.

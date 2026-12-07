@@ -70,12 +70,12 @@ now have a `facing` (`colPlus` = SE view, `rowPlus` = SW view; save version
 13); the user wants both views usable. Every item faces `rowPlus` for now:
 **next, 12d-turn**: a way for the player to turn an item in Edit mode (ask
 how). Then 12e props (pot, bowl, dirty plate). 46 of 2000 generations spent.
-**Redo under way (user, 2026-12-07):** the rotated set is not at the floor's
-angle. New recipe: exact 2:1 box (`art/tools/iso-box.cjs`) redrawn by
-`edit_image_pro_flash` with the stove as reference; stove, table and chair
-are made this way (drafts in `art/sprites/object-drafts/raw/`), oven, counter
-and sink still to do. The `make-object` and `make-sprite` skills
-(`.claude/skills/`) hold the processes. 67 of 2000 generations spent. The next whole-codebase review is due after step 13.
+**Redone and wired in (user, 2026-12-07):** the rotated set was not at the
+floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
+redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW
+mirrored (`art/tools/finish-object.cjs`); `ITEM_TOP` is each box's wall height
+(chair: its seat). The `make-object` and `make-sprite` skills (`.claude/skills/`)
+hold the processes. 82 of 2000 generations spent. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 

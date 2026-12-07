@@ -56,14 +56,19 @@ box sits in the 48×64 furniture frame with its base centre on the anchor
 (24, 52), lit from the top left. Draw the box for the object's bounding volume;
 a chair's backrest or a sink's tap rises above it, and that is fine.
 
-| Kind    | Box (W×H) | Notes                                                  |
-| ------- | --------- | ------------------------------------------------------ |
-| stove   | 44×20     | approved (`raw/probe-2.png`)                           |
-| oven    | 44×28     | taller than the stove                                  |
-| counter | 44×18     | flat empty top; food is a prop                         |
-| sink    | 44×20     | the tap rises above the box                            |
-| table   | 44×18     | approved (`raw/probe2-table.png`)                      |
-| chair   | 24×24     | approved (`raw/probe2-chair.png`); 28 for a bigger one |
+The current set (all approved 2026-12-07; raw redraws in
+`art/sprites/object-drafts/raw/`). This table is the one record of the boxes;
+the top height (`ITEM_TOP` in `src/game/furnitureArt.ts`) is the wall height H,
+except where the surface things sit on isn't the box top.
+
+| Kind    | Box (W×H) | Top | Raw redraw         | Notes                               |
+| ------- | --------- | --- | ------------------ | ----------------------------------- |
+| stove   | 44×20     | 20  | `probe-2.png`      |                                     |
+| oven    | 44×28     | 28  | `oven-iso.png`     | taller than the stove               |
+| counter | 44×18     | 18  | `counter-iso.png`  | flat empty top; food is a prop      |
+| sink    | 44×20     | 20  | `sink-iso.png`     | the tap rises above the box         |
+| table   | 44×18     | 18  | `probe2-table.png` |                                     |
+| chair   | 24×24     | 17  | `probe2-chair.png` | top = the seat, measured on the art |
 
 Props (pot, bowl, plate) use the same idea on a smaller canvas; the frame size
 and anchor for props are decided with the user the first time (record them in
@@ -96,7 +101,8 @@ edit_image_pro_flash(image=upload:<box>, method="reference",
 ## 4. Check (free)
 
 ```
-node art/tools/iso-angles.cjs <box.png> <result.png> --sheet art/review/<kind>-iso.png
+node art/tools/iso-angles.cjs <result.png>
+node art/tools/contact-sheet.cjs art/review/<kind>-iso.png 6 0 0 48 64 --iso-guides <box.png> <result.png>
 ```
 
 For box-topped objects (stove, oven, counter, sink, table) both back edges
@@ -116,8 +122,9 @@ npm run sprites:pack
 
 `finish-object` writes `<kind>-se-0` and its mirror `<kind>-sw-0` (the user
 accepted mirrors, 2026-12-07; the lit side flips). The drafts show on
-`/sprites.html`. Measure the top-surface height (props, labels and a seated
-zombie sit there) as `52 − y` of the top face's centre (a chair: the seat).
+`/sprites.html`. The top height (where props, labels and a seated zombie sit)
+is the box's H; measure it only when the surface isn't the box top (a seat:
+`52 − y` of its centre), and add the row to the table above.
 Show the user one sheet of everything made, with the costs and generations
 left, and get an OK before anything leaves the drafts.
 
