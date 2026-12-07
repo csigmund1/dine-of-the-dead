@@ -69,7 +69,9 @@ use the animation key.
 
 ## Tools
 
-- **PixelLab** (MCP server) generates characters and animations.
+- **PixelLab** (MCP server) generates characters and animations, through the
+  `pixellab` subagent (`.claude/agents/pixellab.md`); see
+  `docs/pixellab-notes.md`.
 - **The user designs the look.** Show each generated sprite (or a contact
   sheet) and get the user's OK before wiring it into the game. Ask before
   spending PixelLab generations in bulk.
@@ -114,18 +116,5 @@ pixels just above it.
    zoom, pause/step, anchor guides and background controls. After packing
    again, press "Reload sprites".
 
-PixelLab notes (what worked and what didn't, 2026-12-07):
-
-- The trial plan runs one generation at a time: animate one direction per
-  call and add the second with `animation_group_id`.
-- **Walks:** `animate_character` with `mode: "v3"` and
-  `template_action: "walking"` gives an 8-frame cycle that loops seamlessly and
-  keeps the character's look (1 generation per direction). Template clips
-  (`template_animation_id: "walking"`) drift toward a side view; a custom v3
-  `action_description` walk is one step that doesn't loop.
-- **Idle:** generated idles were too bouncy (`breathing-idle`) or far too big
-  (a v3 "subtle fidget" turned, looked down and stepped). Make subtle motion
-  by hand from the standing pose instead.
-- v3 frames come on a 64×64 canvas with the 48 px figure at (8, 8): crop that
-  48×48 window. Custom animations with an end frame may come on another
-  canvas: find the window by matching a frame to the standing pose.
+PixelLab recipes, costs and lessons (what worked and what didn't) are in
+`docs/pixellab-notes.md`.

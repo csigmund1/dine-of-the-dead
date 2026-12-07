@@ -5,6 +5,8 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
 
 - `contact-sheet.cjs out.png scale x0 y0 w h frame.png...`: crops each frame and
   enlarges it side by side with a pixel grid (bright line every 4 px), to look at.
+  A lone `/` starts a new row (SE row, then NE row). The standard review image:
+  see `docs/pixellab-notes.md`.
 - `dump-indices.cjs x0 x1 y0 y1 frame.png...`: prints frames as palette indices
   (0–9, a–z from `art/palette.hex`; `.` transparent), side by side.
 - `crop-to-window.cjs ref.png matchIndex outPrefix in0.png...`: finds the 48×48

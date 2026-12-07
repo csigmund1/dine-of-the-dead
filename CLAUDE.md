@@ -15,6 +15,11 @@ Read this file, `docs/build-plan.md` (Progress and "Notes for later steps"),
 and `docs/design.md`. For art work, also read `docs/art-style.md`. The
 Progress section says which step is next.
 
+PixelLab: never call its tools from the main session. Show the user the exact
+call and its cost, get an OK, then hand the approved calls to the `pixellab`
+subagent (`.claude/agents/pixellab.md`, recipes in `docs/pixellab-notes.md`)
+and review its one contact sheet.
+
 ## Development process (required)
 
 Build one step of `docs/build-plan.md` at a time: build → test → refactor →

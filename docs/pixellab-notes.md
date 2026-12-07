@@ -1,0 +1,132 @@
+# PixelLab notes
+
+How to use the PixelLab MCP server for this project: what works, what doesn't,
+and the exact steps. Read this instead of calling `search_help`; call
+`search_help` only for a tool or option not covered here, then add what you
+learn. Art rules (sizes, palette, anchor) are in `docs/art-style.md`. The full
+log of the step-12b worker tries is in `docs/handoff-worker-animations.md`
+Part 2.
+
+PixelLab work runs in the `pixellab` subagent (`.claude/agents/pixellab.md`),
+so its tool definitions, help text and long URL lists stay out of the main
+session.
+
+## Account and costs (trial plan, 2026-12-07)
+
+- **One job at a time.** Asking for 2 directions in one call fails with "needs
+  2 parallel generations … your plan allows 1 at a time". Animate one direction
+  per call, then add the other with `animation_group_id`.
+- **Costs:** `create_character` v3 = 2 generations (all 8 directions).
+  `animate_character` v3 at 48/64 px = 1 per direction. `edit_image_pixen` = 1
+  per image (at most 256×256 area, sides multiples of 4).
+- `edit_animation` and `edit_image` need a paid tier (refused, nothing spent).
+- Free: `get_character`, `get_balance`, `wait_for_jobs`, `get_upload_url`,
+  `search_help`, `list_*`.
+- The user approves every call that spends generations: the exact parameters
+  and the cost, before it runs.
+
+## Characters
+
+| Character      | PixelLab id                            | Notes                                  |
+| -------------- | -------------------------------------- | -------------------------------------- |
+| Worker cook 48 | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one. |
+
+Approved animations on it: `walk-loop` (group
+`46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
+and NE, 8 frames). Our packed copy: `art/sprites/worker/walk-{se,ne}-{0..7}.png`.
+
+Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
+mirrors in the game; never generate them.
+
+## Recipes
+
+**New character** (2 generations):
+
+```
+create_character(name, description, mode="v3", size=48, view="high top-down",
+  outline="single color black outline", detail="medium detail")
+```
+
+Describe looks only ("standing relaxed with arms at sides"); no props.
+
+**Walk cycle** (1 per direction; loops seamlessly, keeps the look):
+
+```
+animate_character(character_id, mode="v3", template_action="walking",
+  directions=["south-east"], animation_name="walk-loop")
+# then the second direction into the same group:
+animate_character(..., directions=["north-east"], animation_group_id=<group>)
+```
+
+**Custom motion** (1 per direction):
+
+```
+animate_character(character_id, mode="v3", directions=["south-east"],
+  action_description="...", frame_count=8, keep_first_frame=false,
+  animation_name="...", end_frame_url=<standing pose or last frame>,
+  custom_start_frame_url=<optional first frame>)
+```
+
+`end_frame_url` = the SE rotation (standing pose) makes a loop that starts and
+ends near the standing pose. Start/end frames must be PixelLab URLs or
+`upload:<id>` refs; our 48×48 frames go in padded to 64×64 at (8, 8).
+
+**Edit one image or a sheet** (1 per image), with an upload:
+
+1. `get_upload_url()` gives a URL (valid 15 min, reusable).
+2. `curl -sS -F "file=@sheet.png" "<upload url>"` returns JSON whose `ref`
+   (`upload:<id>`) goes wherever a tool takes an image URL.
+3. `edit_image_pixen(image_url="upload:<id>", description="...")`, then
+   download the result URL with `curl`.
+
+Sheets: keep one direction per sheet (a mixed SE+NE sheet lost track of which
+way half the figures face).
+
+## Getting frames onto disk
+
+- `wait_for_jobs` until the job is done, then `get_character(character_id,
+include_preview=false)`. Each animation lists one URL template per direction,
+  `…/<direction>/<i>.png?t=…` with `(i=0..N)`; fetch each frame with
+  `curl -sf -o <i>.png "<url>"`. The `download:` line is a zip of the whole
+  character (`<state>/animations/<name>/<direction>/frame_000.png`, …).
+- **Canvas:** v3 frames come on a 64×64 canvas with the 48 px figure at (8, 8).
+  Custom animations may come on another canvas (cook came on 48×64 at (0, 8)).
+  `node art/tools/crop-to-window.cjs <ref.png> <matchIndex> <outPrefix> <frames…>`
+  finds the 48×48 window by matching a frame to a reference pose (e.g.
+  `art/sprites/worker/idle-se-0.png`) and crops every frame there, writing
+  `<outPrefix>-<n>.png` (e.g. outPrefix `art/sprites/worker-drafts/cook-ai3-se`).
+- Drafts go in `art/sprites/worker-drafts/` as `<name>-<se|ne>-<n>.png` (shown
+  on /sprites.html, never loaded by the game). Then `npm run sprites:snap --
+worker-drafts` and `npm run sprites:pack`.
+- **Review image:** one contact sheet per animation, SE on one row, NE on the
+  next, each row ending with frame 0 again so the loop seam is visible:
+
+  ```
+  node art/tools/contact-sheet.cjs art/review/<name>.png 4 0 0 48 48 \
+    <se-0..7> <se-0> / <ne-0..7> <ne-0>
+  ```
+
+  `art/review/` is git-ignored. Look at this one image rather than each frame.
+
+## What works and what doesn't
+
+- **Walks:** v3 `template_action: "walking"` gives an 8-frame loop that keeps
+  the look. Template clips (`template_animation_id: "walking"`) drift toward a
+  side view. A custom v3 `action_description` walk is one step that doesn't loop.
+- **Idle:** generated idles were too bouncy (`breathing-idle`) or far too big (a
+  v3 "subtle fidget" turned, looked down and stepped). Make subtle motion by
+  hand from the standing pose.
+- **Object words make objects.** "carrying something", "pot", "spoon", "stove"
+  produced drawn props (a ladle, a brown lump between the hands). The game draws
+  props itself: say **empty hands, holding nothing** and describe only where the
+  hands are.
+- **v3 follows its own idea of a motion.** "walking" and "stirring" pull toward a
+  normal arm swing or a big gesture; arm constraints in the text and start/end
+  frames mostly set the look, not the arms.
+- **edit_image_pixen edits each frame on its own:** arms land a little
+  differently per frame, which reads as swinging.
+- **Back views (NE) are hard to describe:** "hands in front, hidden by the body"
+  still left the arms visible and moving.
+- **Untried ideas:** get one good frame per direction and composite it onto the
+  walk (`art/tools/composite-carry.cjs`); for cook, edit a same-direction sheet
+  of 3–4 standing poses into stir key poses and loop them A-B-C-B.
