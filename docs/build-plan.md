@@ -29,10 +29,14 @@ catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
 `art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
 done. The art scale is now **48 px** (48×24 floor tiles, 48×48 character
 frames; chosen 2026-12-06, see `docs/art-style.md`), and the worker's look is
-approved. 12b is under way (the first idle and walk animations were rejected
-on 2026-12-07 for jerky walk loops and a bouncy idle, and redone): the game now runs at the 48 px scale (tiles
-48×24; placeholder figures and props drawn with 2 px pixels, blocks and the
-door redrawn larger). Next in 12b: the palette, then the worker. The next whole-codebase review is due after step 13.
+approved. 12b is under way: the game runs at the 48 px scale (tiles 48×24;
+placeholder figures and props drawn with 2 px pixels, blocks and the door
+redrawn larger); the palette is revised to 35 colours; and the worker's still
+idle, 1 px breath fidget and 8-frame looping walk are packed and **approved
+by the user (2026-12-07)**, after a first idle and walk were rejected for
+jerky walk loops and a bouncy idle. The dev page `/sprites.html` previews
+packed animations. Next: **12b part 3**, wiring the worker's sprite sheet
+into the game (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
