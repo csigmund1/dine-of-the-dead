@@ -138,6 +138,7 @@ export class StatusOverlay {
   /** Floats "+N" over each zombie that paid during the ticks this frame ran. */
   private showPayments(state: GameState, events: readonly SimEvent[]): void {
     for (const event of events) {
+      if (event.kind !== 'paid') continue;
       const customer = state.customers.find((c) => c.id === event.customerId);
       if (!customer) continue; // already out of the door
       const foot = walkerFoot(state, customer);

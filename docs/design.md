@@ -33,9 +33,9 @@ All numbers in this document are starting points for tuning, not final values.
 - All workers are identical humans. Sprites may vary, but skills do not.
 - The only worker upgrade is hiring more of them. The number of hiring slots
   depends on level.
-- Hiring costs rise with each worker: 50, 150, then 400 coins (v1 starts with
-  4 slots in total; step 9 ties slots to level). A new worker walks in through
-  the door.
+- Hiring costs rise with each worker: 50, 150, then 400 coins. The 2nd worker
+  can be hired from level 2, the 3rd from level 3 and the 4th from level 5
+  (4 workers at most in v1). A new worker walks in through the door.
 - Players never give workers orders directly. Each free worker takes the most
   urgent job, in this order:
   1. Take food to a seated zombie that is waiting for it.
@@ -99,6 +99,10 @@ Starting recipe table (tunable):
 - XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
 - Each level unlocks content (recipes, equipment, expansions, hiring slots) and
   grants **1 brain**.
+- Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
+  totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
+  Level 2 comes after about one pot of Brain Bites cooked and served.
+- Zombies arrive 10% more often for each level above 1.
 - **Brains** (placeholder name) are spent on a passive skill tree, for example
   faster workers, more patient customers, or offline tips. The tree's contents
   come after v1. In v1, brains are only earned and saved.
@@ -122,7 +126,7 @@ recipes show as locked with how to unlock them.
 
 - A time-scale setting, for example 1 real hour = 2 seconds, so the whole
   loop can be tested quickly.
-- Cheat buttons: add coins, XP, brains.
+- Cheat buttons: add coins, XP (to the next level). Brains come with levels.
 
 ## Out of scope for v1
 

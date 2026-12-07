@@ -66,12 +66,17 @@ test('furniture cannot be dropped on the worker', async ({ page }) => {
 
 test('hiring adds a worker at the door, and the next one costs more', async ({ page }) => {
   const errors = await startGame(page, '?dev');
-  const hire = page.getByRole('button', { name: /Hire worker/ });
+  const hire = page.getByRole('button', { name: /^Hire/ });
+  await expect(hire).toHaveText('Hire at level 2');
+  await expect(hire).toBeDisabled();
+  await page.getByRole('button', { name: 'Level up' }).click();
   await expect(hire).toHaveText('Hire worker — 50 coins');
 
   await hire.click();
   expect(await workers(page)).toHaveLength(2);
   expect(await coins(page)).toBe(50);
+  await expect(hire).toHaveText('Hire at level 3');
+  await page.getByRole('button', { name: 'Level up' }).click();
   await expect(hire).toHaveText('Hire worker — 150 coins');
   await expect(hire).toBeDisabled(); // only 50 coins left
   expect(errors).toEqual([]);

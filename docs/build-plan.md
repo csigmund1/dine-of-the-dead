@@ -18,18 +18,21 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–8 are done on branch `v1-build` (2026-12-06): the full loop runs
+Steps 0–9 are done on branch `v1-build` (2026-12-06): the full loop runs
 (cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
-and up to 4 workers can be hired. Next: **step 9**. The last whole-codebase
+up to 4 workers can be hired, and XP raises the level, which grants brains,
+recipes and worker slots. Next: **step 10**. The last whole-codebase
 review was after step 7; the next is due after step 10.
 
-Notes for later steps (from the step 7 review):
+Notes for later steps:
 
 - Busy workers can still share a tile (e.g. two neighbouring stoves with one
   tile between them); only idle workers spread out (`isRoomFor` in
   `src/sim/occupancy.ts`). If it shows, prefer free tiles in `goBeside`.
-- Step 9 (levels): XP only changes in `gainXp` (`src/sim/ledger.ts`); add level-up
-  there and report it as a `SimEvent`, as `earn` does for payments.
+- Levels are granted at the end of each tick (`reachLevels` in
+  `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
+  `gainXp`. Step 10's equipment and expansion unlocks go in `unlocksAt`
+  (`src/sim/levels.ts`).
 - Step 10 (shop): cooking is tied to the `stove` kind (`Stove`, `StoveJob`,
   `stoveId`, `canTakeOrder`). Before adding the oven, generalise to "stations"
   that share a cooking job. New item kinds add their starting state to

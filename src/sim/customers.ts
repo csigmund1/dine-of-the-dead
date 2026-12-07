@@ -13,8 +13,10 @@ import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking
 export const CUSTOMER_SPEED = 1;
 /** How long a seated zombie waits for food before leaving without paying. */
 export const PATIENCE_MS = 60_000;
-/** Time from one arrival to the next is picked at random in this range. Later: shrinks with level. */
+/** At level 1, time from one arrival to the next is picked at random in this range. */
 export const ARRIVAL_GAP_MS = { min: 8_000, max: 16_000 } as const;
+/** Each level above 1 makes zombies come this much more often (0.1 = 10% more arrivals). */
+export const ARRIVAL_SPEEDUP_PER_LEVEL = 0.1;
 /** When no one can come in yet (no food or seat), check again after this long. */
 const ADMIT_RETRY_MS = 1_000;
 /** How long a served zombie takes to eat before paying and leaving. */
@@ -174,7 +176,8 @@ function admitCustomer(state: GameState): void {
   const order = seat && pickRandom(state, dishes);
   if (!seat || !order) return;
   state.customers.push(createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path));
-  const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max);
+  const speedup = 1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1);
+  const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / speedup;
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }
 

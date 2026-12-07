@@ -1,6 +1,7 @@
 import { TICK_MS } from './clock';
 import { ofKind, type ItemKind, type ItemOf } from './items';
 import { stockCounter } from './kitchen';
+import { xpForLevel } from './levels';
 import type { StoveJob } from './kitchen';
 import { tick, type GameState } from './state';
 import type { Worker } from './workers';
@@ -54,5 +55,12 @@ export function oneSeat(state: GameState): GameState {
 /** Stops zombies coming in on their own, for tests about workers alone. */
 export function noArrivals(state: GameState): GameState {
   state.nextArrivalMs = Number.MAX_SAFE_INTEGER;
+  return state;
+}
+
+/** Puts the game at `level` with exactly the XP it needs (without the brains and recipes). */
+export function atLevel(state: GameState, level: number): GameState {
+  state.xp = xpForLevel(level);
+  state.level = level;
   return state;
 }

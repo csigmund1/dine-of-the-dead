@@ -6,7 +6,7 @@ import type { Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -53,6 +53,7 @@ function isGameState(value: unknown): value is GameState {
     (['simTimeMs', 'coins', 'xp', 'brains', 'nextArrivalMs'] as const).every((key) =>
       isNonNegativeNumber(value[key]),
     ) &&
+    isPositiveInteger(value.level) &&
     isPositiveInteger(value.floorSize) &&
     isPositiveInteger(value.nextItemId) &&
     Array.isArray(value.items) &&

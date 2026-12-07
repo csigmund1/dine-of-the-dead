@@ -70,3 +70,36 @@
   font-size: 12px;
   color: #b8b0c4;
 }
+.hud-cheats {
+  position: absolute;
+  top: 52px;
+  right: 8px;
+  display: flex;
+  gap: 8px;
+}
+.level-banner {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 18px;
+  background: #1a1420ee;
+  border: 2px solid #f2d060;
+  animation: banner-fade 4s ease-in forwards;
+}
+.level-banner strong {
+  font-size: 20px;
+  color: #f2d060;
+}
+@keyframes banner-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { DOOR_TILE, sameTile, type Direction, type Tile } from '../../sim/grid';
 import type { PlacedItem } from '../../sim/items';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
+import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
+import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import type { Walker } from '../../sim/walking';
-import { hireCheck, hireCost, hireWorker, sendWorker } from '../../sim/workers';
+import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
@@ -13,12 +15,14 @@ import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { setTextureIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
-import { Hud } from '../ui/hud';
+import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { walkerFoot, WORKER_FACING, ZOMBIE_FACING, type FacingSprite } from '../walkerView';
 
 /** A pointer that moves further than this (screen px) is a drag, not a tap. */
 const DRAG_THRESHOLD = 6;
+/** Dev mode: what the "+coins" cheat gives. */
+const CHEAT_COINS = 100;
 
 export class RestaurantScene extends Phaser.Scene {
   private session!: Session;
@@ -52,6 +56,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
+      ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
     if (this.settings.dev) {
@@ -71,10 +76,33 @@ export class RestaurantScene extends Phaser.Scene {
     this.syncWalkers(this.customerSprites, state.customers, ZOMBIE_FACING);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
-    this.hud.setStats(state.coins, state.xp);
-    const hire = hireCheck(state);
-    this.hud.setHire(hire === 'staffFull' ? null : hireCost(state), hire === 'ok');
+    this.updateHud(events);
     this.updateDebugText();
+  }
+
+  private updateHud(events: readonly SimEvent[]): void {
+    const state = this.session.state;
+    const level = state.level;
+    this.hud.setStats({
+      coins: state.coins,
+      level,
+      xp: state.xp,
+      nextLevelXp: xpForLevel(level + 1),
+      brains: state.brains,
+    });
+    this.hud.setHire(hireCheck(state), hireCost(state), nextSlotLevel(state));
+    for (const event of events) {
+      if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
+    }
+  }
+
+  /** The level-up cheat only adds XP; the next tick grants the level like any other. */
+  private devCheats(): DevActions {
+    const state = this.session.state;
+    return {
+      onAddCoins: () => grantCoins(state, CHEAT_COINS),
+      onLevelUp: () => gainXp(state, xpToNextLevel(state)),
+    };
   }
 
   // --- Used by browser tests ---
@@ -164,7 +192,7 @@ export class RestaurantScene extends Phaser.Scene {
 
   private updateDebugText(): void {
     if (!this.debugText) return;
-    const { simTimeMs, coins, xp, brains, customers, nextArrivalMs } = this.session.state;
+    const { simTimeMs, customers, nextArrivalMs } = this.session.state;
     const nextIn = Math.max(0, (nextArrivalMs - simTimeMs) / 1000).toFixed(0);
     const { selectedTile, selectedItemId } = this.editor;
     const tile = selectedTile ? `${selectedTile.col},${selectedTile.row}` : '-';
@@ -173,7 +201,6 @@ export class RestaurantScene extends Phaser.Scene {
       [
         `sim time  ${(simTimeMs / 1000).toFixed(1)}s`,
         `speed     ${this.session.clock.timeScale}x`,
-        `coins ${coins}  xp ${xp}  brains ${brains}`,
         `zombies   ${customers.length}  next in ${nextIn}s`,
         `tile      ${tile}   item ${item}`,
       ].join('\n'),

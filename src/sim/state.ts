@@ -2,7 +2,7 @@ import { TICK_MS } from './clock';
 import { updateCustomers, type Customer } from './customers';
 import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
-import type { SimEvent } from './ledger';
+import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
 import { STARTING_RECIPES, type RecipeId } from './recipes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
@@ -13,6 +13,8 @@ export interface GameState {
   simTimeMs: number;
   coins: number;
   xp: number;
+  /** The level reached and granted so far (see reachLevels; it follows xp at the end of a tick). */
+  level: number;
   brains: number;
   /** The floor is floorSize × floorSize tiles. */
   floorSize: number;
@@ -36,6 +38,7 @@ export function createInitialState(seed = 1): GameState {
     simTimeMs: 0,
     coins: STARTING_COINS,
     xp: 0,
+    level: 1,
     brains: 0,
     floorSize: STARTING_FLOOR_SIZE,
     items: [],
@@ -60,6 +63,7 @@ export function tick(state: GameState): SimEvent[] {
   stepWorkers(state);
   updateJobs(state);
   updateCustomers(state, events);
+  reachLevels(state, events);
   return events;
 }
 

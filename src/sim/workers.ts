@@ -1,5 +1,6 @@
 import { DOOR_TILE, type Tile } from './grid';
 import { spend } from './ledger';
+import { STAFF_SLOT_LEVELS } from './levels';
 import { atTile, route } from './occupancy';
 import type { Dish, RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -35,14 +36,14 @@ export const STARTING_WORKER_TILE: Tile = { col: 2, row: 2 };
 
 /** What each extra worker costs: the 2nd, 3rd, 4th; later ones cost the same as the last. */
 export const HIRE_COSTS = [50, 150, 400] as const;
-/** How many workers the restaurant can have. Step 9 makes this depend on the level. */
-export const MAX_WORKERS = 4;
+/** The most workers a restaurant can ever have. */
+export const MAX_WORKERS = STAFF_SLOT_LEVELS.length;
 
-export type HireResult = 'ok' | 'staffFull' | 'notEnoughCoins';
+export type HireResult = 'ok' | 'staffFull' | 'needsLevel' | 'notEnoughCoins';
 
-/** How many workers can be on staff. (Step 9: from the level, so it will take the state.) */
-export function staffSlots(): number {
-  return MAX_WORKERS;
+/** The level at which the next worker can be hired, or null once the staff is as big as it gets. */
+export function nextSlotLevel(state: GameState): number | null {
+  return STAFF_SLOT_LEVELS[state.workers.length] ?? null;
 }
 
 /** What the next worker costs. */
@@ -53,7 +54,9 @@ export function hireCost(state: GameState): number {
 
 /** Whether a worker can be hired now, and if not, why. Changes nothing. */
 export function hireCheck(state: GameState): HireResult {
-  if (state.workers.length >= staffSlots()) return 'staffFull';
+  const slotLevel = nextSlotLevel(state);
+  if (slotLevel === null) return 'staffFull';
+  if (slotLevel > state.level) return 'needsLevel';
   return state.coins < hireCost(state) ? 'notEnoughCoins' : 'ok';
 }
 

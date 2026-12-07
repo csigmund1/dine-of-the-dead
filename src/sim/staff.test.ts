@@ -5,6 +5,7 @@ import { startCooking } from './kitchen';
 import { besideTile } from './occupancy';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
 import {
+  atLevel,
   firstWorker,
   hasStarted,
   noArrivals,
@@ -13,11 +14,23 @@ import {
   stoveOf,
   ticksFor,
 } from './testUtils';
-import { createWorker, HIRE_COSTS, hireCheck, hireCost, hireWorker, MAX_WORKERS } from './workers';
+import { STAFF_SLOT_LEVELS } from './levels';
+import {
+  createWorker,
+  HIRE_COSTS,
+  hireCheck,
+  hireCost,
+  hireWorker,
+  MAX_WORKERS,
+  nextSlotLevel,
+} from './workers';
+
+/** A new game at the level where every worker slot is open. */
+const fullyOpen = (): GameState => atLevel(createInitialState(), Math.max(...STAFF_SLOT_LEVELS));
 
 describe('hiring', () => {
   it('a new worker costs coins and walks in at the door', () => {
-    const state = createInitialState();
+    const state = atLevel(createInitialState(), 2);
     expect(hireCost(state)).toBe(HIRE_COSTS[0]);
     expect(hireWorker(state)).toBe('ok');
     expect(state.coins).toBe(STARTING_COINS - HIRE_COSTS[0]);
@@ -26,7 +39,7 @@ describe('hiring', () => {
   });
 
   it('each hire costs more, up to a full staff', () => {
-    const state = createInitialState();
+    const state = fullyOpen();
     state.coins = 10_000;
     for (const cost of HIRE_COSTS) {
       expect(hireCost(state)).toBe(cost);
@@ -39,7 +52,7 @@ describe('hiring', () => {
   });
 
   it('new hires walk in off the door and never stand on top of each other', () => {
-    const state = createInitialState();
+    const state = fullyOpen();
     noArrivals(state);
     state.coins = 10_000;
     while (hireWorker(state) === 'ok');
@@ -51,12 +64,33 @@ describe('hiring', () => {
   });
 
   it('refuses without enough coins and changes nothing', () => {
-    const state = createInitialState();
+    const state = atLevel(createInitialState(), 2);
     state.coins = HIRE_COSTS[0] - 1;
     expect(hireCheck(state)).toBe('notEnoughCoins');
     const before = structuredClone(state);
     expect(hireWorker(state)).toBe('notEnoughCoins');
     expect(state).toEqual(before);
+  });
+
+  it('worker slots open with the level', () => {
+    const state = createInitialState();
+    state.coins = 10_000;
+    expect(nextSlotLevel(state)).toBe(2);
+    expect(hireWorker(state)).toBe('needsLevel');
+    expect(state.workers).toHaveLength(1);
+
+    atLevel(state, 2);
+    expect(hireWorker(state)).toBe('ok');
+    expect(hireCheck(state)).toBe('needsLevel'); // the 3rd waits for level 3
+    expect(nextSlotLevel(state)).toBe(3);
+    atLevel(state, 3);
+    expect(hireWorker(state)).toBe('ok');
+    atLevel(state, 4);
+    expect(hireCheck(state)).toBe('needsLevel'); // the 4th waits for level 5
+    atLevel(state, 5);
+    expect(hireWorker(state)).toBe('ok');
+    expect(nextSlotLevel(state)).toBeNull();
+    expect(hireCheck(state)).toBe('staffFull');
   });
 });
 
