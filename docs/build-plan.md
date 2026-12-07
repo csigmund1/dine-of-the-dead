@@ -59,7 +59,7 @@ the hands reach the counter (`HANDOVER_MS`); `worker.handling` says which
 and how far (save version 12). The game shows the frame of `place` the
 handling has reached (forwards to put down, backwards to pick up), and the
 carried prop follows the hands. The pause is frame-based for now (the user may
-switch to a set time later). Next: **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
+switch to a set time later). Next (user, 2026-12-07): the objects first, **12d** furniture then **12e** props, before 12c the zombie; see `docs/handoff-objects.md`. PixelLab is now on a paid plan (2000 generations). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
