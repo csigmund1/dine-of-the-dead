@@ -27,7 +27,9 @@ known ones with their stats, locked ones with their level. The whole-codebase
 review after step 10 is done. Step 12 (real art; swapped with offline
 catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
 `art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
-done. Next: **12b**, the worker sprite. The next whole-codebase review is due after step 13.
+done. The art scale is now **48 px** (48×24 floor tiles, 48×48 character
+frames; chosen 2026-12-06, see `docs/art-style.md`), and the worker's look is
+approved. Next: **12b**, the worker sprite. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -62,8 +64,22 @@ Notes for later steps:
   plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
   sink; and a picture per recipe for the cookbook (silhouette when locked).
   The palette and the snap/check/pack scripts exist (12a; how to use them is
-  in `docs/art-style.md`, "Sprite pipeline"). Nothing loads packed sheets yet:
-  12b adds the atlas loading (`public/assets/sprites/<sprite>.json`, whose
+  in `docs/art-style.md`, "Sprite pipeline").
+  The game still runs at the old 32 px scale (`TILE_W = 32`, `TILE_H = 16` in
+  `src/game/iso.ts`; placeholders drawn for it). 12b starts by moving it to
+  48 px: tile size 48×24, placeholder art redrawn or scaled to match, and
+  `fitZoom` (`src/game/camera.ts`) rechecked, since the floor is 1.5× wider
+  (10×10 is about 480 px: on a phone it no longer fits at 1×, and the player
+  pans, as `view.pan` already allows). Browser tests click by screen
+  position, so expect to update their coordinates. Then the palette: the
+  32-colour one doesn't hold the 48 px worker's skin and apron (see
+  `docs/art-style.md`); propose about 40 colours and get the user's OK. The
+  approved worker is PixelLab character
+  `c57af13b-408d-480f-8681-850819d2c1c8`; animate it (template `breathing-idle`
+  4 frames, `walking` 6 frames, 1 generation per direction each) rather than
+  generating a new one. 6 of the 40 trial generations are spent (three test
+  workers at 32, 48 and 64 px).
+  Nothing loads packed sheets yet: 12b adds the atlas loading (`public/assets/sprites/<sprite>.json`, whose
   frame `anchor` becomes the origin) and fixes the anchor point in
   `art/sprites.json`. PixelLab is on a trial plan (40 generations, plus a
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
@@ -75,7 +91,7 @@ Notes for later steps:
   furniture, tiles and props arrive (12d/12e), consider packing all sprites
   into one atlas (frame names `<sprite>/<frame>`) instead of a sheet each.
   Sub-steps: 12a palette and scripts (done), 12b
-  worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
+  48 px scale, palette and worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
   cookbook pictures. Keep placeholders for anything not yet replaced. Browser
   tests click by screen position, so watch anchors and origins.
 

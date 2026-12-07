@@ -1,16 +1,21 @@
 # Art Style
 
-Target look: chunky isometric pixel art in the spirit of Gridwright's
-_Isometric Zombies & Survivors_ pack, but simpler and smaller. Gridwright's
+Target look: isometric pixel art in the spirit of Gridwright's _Isometric
+Zombies & Survivors_ pack. The scale is **48 px** for the time being: chosen on
+2026-12-06 after comparing the same PixelLab worker at 32, 48 and 64 px (32 was
+too coarse, 64 too large for the floor to fit a screen). Gridwright's
 assets are a visual reference only: they are not used in the game and are never
 given to AI tools.
 
 ## Rules
 
-- **Projection:** 2:1 pixel isometric. Floor tiles are 32×16 px.
-- **Character frames:** 32×32 px. Figures are about 14–16 px wide and
-  24–28 px tall. Each figure's feet sit at the same anchor point in every frame
-  (exact point fixed with the first sprites).
+- **Projection:** 2:1 pixel isometric. Floor tiles are 48×24 px.
+- **Character frames:** 48×48 px. Figures are about 16–22 px wide and
+  40–44 px tall (the first worker: 16–21 × 44). Each figure's feet sit at the
+  same anchor point in every frame: `{ "x": 24, "y": 46 }`, so the feet end on
+  pixel row 45, centred between columns 23 and 24.
+- **Furniture and props** are drawn to the same 48 px scale: an object one
+  tile wide has a 48 px wide base.
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
 - **Animation:** idle 2–4 frames, walk 4–6 frames, at 8–10 fps.
@@ -22,6 +27,19 @@ given to AI tools.
   black and bruised purples (5), sickly greens (5), rust to candlelight oranges
   (5), skin (3), wood (4), cold greys to white (6), blood reds (3), one teal.
   Every sprite uses only these colours, fully opaque or fully transparent.
+  **To be revised in 12b:** it was chosen for 32 px sprites, and the 48 px
+  worker's skin and apron snap badly onto it (faces go orange and red, the
+  apron red). It needs more skin and warm mid-tones, probably about 40
+  colours; the user approves the new palette before sprites are snapped.
+
+## Generation settings
+
+PixelLab `create_character`, mode `v3`, size 48, view `high top-down` (closest
+to 2:1 isometric), outline `single color black outline`, detail
+`medium detail`: 2 generations for all 8 directions. SE and NE are the
+`south-east` and `north-east` rotations. The approved worker is PixelLab
+character `c57af13b-408d-480f-8681-850819d2c1c8` ("Worker cook 48"); animate
+that one rather than generating a new worker.
 
 ## First sprites
 
@@ -45,12 +63,12 @@ given to AI tools.
 
 Each sprite is listed in `art/sprites.json` with its kind (`character` or
 `object`), frame size, anchor and, for characters, drawn directions
-(`["se", "ne"]`). Its frames are PNGs in `art/sprites/<sprite>/`, named
+(`["se", "ne"]`) and the expected figure size (`figure`). Its frames are PNGs in `art/sprites/<sprite>/`, named
 `<animation>-<direction>-<n>.png` (`<animation>-<n>.png` without directions),
 numbered from 0.
 
-The anchor is a point on pixel edges: `{ "x": 16, "y": 30 }` is the bottom
-edge of pixel row 29, between columns 15 and 16. A character's feet are the
+The anchor is a point on pixel edges: `{ "x": 24, "y": 46 }` is the bottom
+edge of pixel row 45, between columns 23 and 24. A character's feet are the
 pixels just above it.
 
 1. Save the generated frames into the sprite's folder.
@@ -62,8 +80,8 @@ pixels just above it.
    walk/walk-carry not 4–6 frames (characters), an animation missing a drawn
    direction or with different counts per direction, and feet more than 1 px
    off the anchor line or the feet (bottom 3 rows) centred more than 3 px off
-   it sideways. A figure
-   outside about 14–16 × 24–28 px only warns. `npm run check` runs it too.
+   it sideways. A figure outside its manifest `figure` size range (for
+   characters at this scale `{ "w": [16, 22], "h": [40, 44] }`) only warns. `npm run check` runs it too.
 4. `npm run sprites:pack`: checks, then writes `public/assets/sprites/<sprite>.png`
    (one row per animation and direction, sorted by name) and a Phaser JSON-hash
    atlas `<sprite>.json`. Frame names are the file names; each frame's `anchor`

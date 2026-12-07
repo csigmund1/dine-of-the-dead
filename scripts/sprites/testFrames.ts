@@ -12,6 +12,7 @@ export const CHARACTER: SpriteSpec = {
   kind: 'character',
   frame: { w: 32, h: 32 },
   anchor: { x: 16, y: 30 },
+  figure: { w: [14, 16], h: [24, 28] },
   directions: ['se', 'ne'],
 };
 

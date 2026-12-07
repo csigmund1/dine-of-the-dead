@@ -122,6 +122,13 @@ describe('checkSprite', () => {
     });
   });
 
+  it('does not check the figure size without a range in the manifest', () => {
+    const noRange: SpriteSpec = { ...CHARACTER };
+    delete noRange.figure;
+    const frames = frameSet({ idle: 2 }, ['se', 'ne'], () => figure(20, 20));
+    expect(checkSprite(noRange, frames, PALETTE)).toEqual([]);
+  });
+
   it('checks only size and palette for an object, which needs no directions', () => {
     const stove: SpriteSpec = { kind: 'object', frame: { w: 32, h: 32 }, anchor: { x: 16, y: 24 } };
     const frames = new Map([['idle-0', figure(30, 10, 12)]]);

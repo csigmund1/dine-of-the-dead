@@ -20,6 +20,8 @@ export interface SpriteSpec {
    * between columns 15 and 16. A character's feet are the pixels just above it.
    */
   anchor: Point;
+  /** A character figure's expected size in px, [min, max]; outside it only warns. */
+  figure?: { w: [number, number]; h: [number, number] };
   /** Directions that are drawn (others are mirrors). Omit for a sprite without facings. */
   directions?: string[];
 }

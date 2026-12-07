@@ -10,10 +10,6 @@ const FRAME_COUNTS: Record<string, [min: number, max: number]> = {
   'walk-carry': [4, 6],
 };
 
-/** A character figure's size in px, from docs/art-style.md ("about": outside it only warns). */
-const FIGURE_WIDTH: [number, number] = [14, 16];
-const FIGURE_HEIGHT: [number, number] = [24, 28];
-
 /** How far the feet's middle may sit from the anchor, sideways, in px. */
 const ANCHOR_SLACK_X = 3;
 /** How far feet may lift off the anchor line (a walk's bob), in px. */
@@ -126,8 +122,9 @@ function checkFigure(stem: string, img: Image, spec: SpriteSpec): Problem[] {
   }
   const w = box.x1 - box.x0 + 1;
   const h = box.y1 - box.y0 + 1;
-  if (w < FIGURE_WIDTH[0] || w > FIGURE_WIDTH[1] || h < FIGURE_HEIGHT[0] || h > FIGURE_HEIGHT[1]) {
-    const expected = `${FIGURE_WIDTH.join('–')} × ${FIGURE_HEIGHT.join('–')}`;
+  const size = spec.figure;
+  if (size && (w < size.w[0] || w > size.w[1] || h < size.h[0] || h > size.h[1])) {
+    const expected = `${size.w.join('–')} × ${size.h.join('–')}`;
     problems.push(warning(stem, `figure is ${w}×${h}, about ${expected} expected`));
   }
   return problems;
