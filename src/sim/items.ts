@@ -138,3 +138,15 @@ export function moveItem(state: GameState, id: number, tile: Tile): boolean {
   item.tile = { ...tile };
   return true;
 }
+
+/**
+ * Turns an item to its next drawn facing (front down-right ↔ down-left). Facing is only how
+ * it looks, so any item may turn at any time. Returns false for an unknown id.
+ */
+export function turnItem(state: GameState, id: number): boolean {
+  const item = itemById(state, id);
+  if (!item) return false;
+  const next = (ITEM_FACINGS.indexOf(item.facing) + 1) % ITEM_FACINGS.length;
+  item.facing = ITEM_FACINGS[next] ?? DEFAULT_FACING;
+  return true;
+}

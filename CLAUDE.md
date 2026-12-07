@@ -91,7 +91,8 @@ Ask the user before pushing, and before starting each next step or sub-step.
 
 ## Standing UI rules
 
-- Furniture moves only with the arrows or by dragging, and only in Edit mode.
+- Furniture moves only with the arrows or by dragging, and turns only with the
+  Turn button, all only in Edit mode.
 - Tapping empty floor sends a worker there only with `?dev`.
 - Plates from departing zombies go to the sink.
 - Locked cookbook recipes show as "???" (with real art: a silhouette of the

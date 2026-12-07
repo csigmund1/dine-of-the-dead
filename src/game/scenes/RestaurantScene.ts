@@ -17,7 +17,12 @@ import { createPlaceholderArt, DOOR, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
-import { setDepthIfChanged, setTextureIfChanged, syncSprites } from '../spriteSync';
+import {
+  setDepthIfChanged,
+  setFrameIfChanged,
+  setTextureIfChanged,
+  syncSprites,
+} from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -69,6 +74,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.overlay = new StatusOverlay(this, this.view, this.motion, (id) => this.workers.hands(id));
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
+      onTurn: () => this.editor.turnSelected(),
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
       onCookbook: () => this.hud.openCookbook(cookbook(this.session.state, this.settings.cookMs)),
@@ -114,6 +120,7 @@ export class RestaurantScene extends Phaser.Scene {
       brains: state.brains,
     });
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
+    this.hud.setTurnable(this.editor.canTurn); // the editor only selects in edit mode
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
@@ -210,6 +217,7 @@ export class RestaurantScene extends Phaser.Scene {
           this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item.kind, item.facing)),
         ),
       (sprite, item) => {
+        setFrameIfChanged(sprite, furnitureFrame(item.kind, item.facing));
         const foot = this.itemFoot(item);
         const dragging = this.editor.isDragging(item);
         // A dragged item floats above everything so it is never hidden by what it passes over.

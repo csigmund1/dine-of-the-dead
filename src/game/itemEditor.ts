@@ -7,7 +7,7 @@ import {
   type Direction,
   type Tile,
 } from '../sim/grid';
-import { canMoveItem, moveItem, type PlacedItem } from '../sim/items';
+import { canMoveItem, moveItem, turnItem, type PlacedItem } from '../sim/items';
 import { itemAt, itemById } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
 import { FLOOR_DEPTH, TILE_H, TILE_W, tileToWorld, worldToTile, type Point } from './iso';
@@ -32,8 +32,8 @@ const ARROW_FLIP: Record<Direction, { x: boolean; y: boolean }> = {
 };
 
 /**
- * Selecting and moving furniture. Tap an item to select it; tap an arrow to nudge it one tile;
- * drag it to slide it, snapping to the grid. Arrows and dragging are the only ways to move an item;
+ * Selecting, moving and turning furniture. Tap an item to select it; tap an arrow to nudge it one
+ * tile; drag it to slide it, snapping to the grid; Turn (in the HUD) turns the selected item. Arrows and dragging are the only ways to move an item;
  * tapping anywhere else just changes or clears the selection.
  */
 export class ItemEditor {
@@ -116,6 +116,17 @@ export class ItemEditor {
     moveItem(this.state, itemId, tile);
     const item = this.selectedItem();
     if (item) this.select(item.tile, item.id);
+  }
+
+  /** Whether an item is selected for the Turn button to act on. */
+  get canTurn(): boolean {
+    return this.selectedItem() !== undefined;
+  }
+
+  /** Turns the selected item to its other facing. */
+  turnSelected(): void {
+    const item = this.selectedItem();
+    if (item) turnItem(this.state, item.id);
   }
 
   /** Where an item should be drawn right now (its drag position while being dragged). */

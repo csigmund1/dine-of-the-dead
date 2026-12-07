@@ -41,3 +41,11 @@ export function setTextureIfChanged(
 ): void {
   if (sprite.texture.key !== texture) sprite.setTexture(texture);
 }
+
+/** Swaps a sprite's atlas frame only when it differs (setFrame also resets size and origin). */
+export function setFrameIfChanged(
+  sprite: { frame: { name: string }; setFrame(frame: string): unknown },
+  frame: string,
+): void {
+  if (sprite.frame.name !== frame) sprite.setFrame(frame);
+}

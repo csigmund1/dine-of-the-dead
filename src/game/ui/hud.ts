@@ -12,6 +12,8 @@ import { formatDuration } from '../format';
 /** Callbacks for the HUD's buttons. */
 export interface HudActions {
   onToggleEdit: () => void;
+  /** Turns the item selected in edit mode. */
+  onTurn: () => void;
   onHire: () => void;
   onShop: () => void;
   onCookbook: () => void;
@@ -62,6 +64,7 @@ export class Hud {
   private readonly root: HTMLElement;
   private readonly stats: HTMLElement;
   private readonly editButton: HTMLButtonElement;
+  private readonly turnButton: HTMLButtonElement;
   private readonly hireButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
@@ -76,7 +79,16 @@ export class Hud {
     this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
     this.editButton = button('Edit', actions.onToggleEdit);
     this.editButton.setAttribute('aria-pressed', 'false');
-    bar.append(shopButton, cookbookButton, this.hireButton, this.stats, this.editButton);
+    this.turnButton = button('Turn', actions.onTurn);
+    this.turnButton.hidden = true;
+    bar.append(
+      shopButton,
+      cookbookButton,
+      this.hireButton,
+      this.stats,
+      this.turnButton,
+      this.editButton,
+    );
     this.banners = el('div', { className: 'banners' });
     this.root.append(bar, this.banners);
     if (actions.dev) {
@@ -127,6 +139,11 @@ export class Hud {
   setEditMode(on: boolean): void {
     this.editButton.textContent = on ? 'Done' : 'Edit';
     this.editButton.setAttribute('aria-pressed', String(on));
+  }
+
+  /** Shows the Turn button (in edit mode, while an item is selected). */
+  setTurnable(on: boolean): void {
+    if (this.turnButton.hidden === on) this.turnButton.hidden = !on;
   }
 
   /** Shows the recipes a station offers; those that can't be cooked now are disabled. */

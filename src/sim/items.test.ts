@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveItem, placeItem, STARTING_LAYOUT } from './items';
+import { moveItem, placeItem, STARTING_LAYOUT, turnItem } from './items';
 import { createCustomer } from './customers';
 import { DOOR_TILE } from './grid';
 import { isTileFree, itemAt } from './occupancy';
@@ -101,6 +101,22 @@ describe('moving items', () => {
     const a = placeItem(state, 'table', { col: 0, row: 0 })!;
     expect(isTileFree(state, { col: 0, row: 0 })).toBe(false);
     expect(isTileFree(state, { col: 0, row: 0 }, a.id)).toBe(true);
+  });
+});
+
+describe('turning items', () => {
+  it('switches between the two drawn facings and back', () => {
+    const state = createInitialState();
+    const chair = state.items.find((i) => i.kind === 'chair')!;
+    expect(chair.facing).toBe('rowPlus');
+    expect(turnItem(state, chair.id)).toBe(true);
+    expect(chair.facing).toBe('colPlus');
+    turnItem(state, chair.id);
+    expect(chair.facing).toBe('rowPlus');
+  });
+
+  it('ignores unknown ids', () => {
+    expect(turnItem(createInitialState(), 999)).toBe(false);
   });
 });
 
