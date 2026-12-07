@@ -48,7 +48,8 @@ Notes for later steps:
   should follow the same shape.
 - The cookbook (`cookbook` in `src/sim/cookbook.ts`) reads
   `state.knownRecipes`, not the level, so recipes taught another way later
-  (rare customers) show up without changes.
+  (rare customers) show up without changes. Locked recipes show as "???";
+  with real art (step 13) their picture should be a silhouette of the dish.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

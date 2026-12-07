@@ -180,7 +180,10 @@ export class Hud {
     ]);
   }
 
-  /** Lists every recipe: known ones with their stats, locked ones with the level that teaches them. */
+  /**
+   * Lists every recipe: known ones with their name and stats, locked ones as "???" (their art will
+   * be a silhouette) with the level that teaches them.
+   */
   openCookbook(entries: CookbookEntry[]): void {
     const list = el('ul', {});
     for (const { id, known, cookMs } of entries) {
@@ -193,7 +196,7 @@ export class Hud {
           ]
         : [unlocksAtText(recipe.level)];
       item.append(
-        el('strong', { textContent: known ? recipe.name : `🔒 ${recipe.name}` }),
+        el('strong', { textContent: known ? recipe.name : '🔒 ???' }),
         ...lines.map((text) => el('span', { className: 'option-detail', textContent: text })),
       );
       list.append(item);
