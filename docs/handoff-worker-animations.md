@@ -1,5 +1,9 @@
 # Handoff: the worker's walk-carry and cook animations (step 12b)
 
+**Historical (2026-12-07):** walk-carry is done and wired in, and cook is
+shelved. The next session starts from `docs/handoff-place-and-pause.md`. This
+file stays as the log of the PixelLab calls tried.
+
 Written 2026-12-07 at the end of a long session, to retry these animations in a
 fresh context. Part 1 is the prompt to start the new session with. Part 2 lists
 every PixelLab call made so far, word for word, with what came back, and where

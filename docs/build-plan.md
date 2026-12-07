@@ -45,7 +45,7 @@ edits of one frame per direction composited onto the walk,
 carried prop sits at its hands. `cook` is shelved (user, 2026-12-07): a
 cooking worker stands idle at the stove for now; every try so far is in
 `docs/handoff-worker-animations.md`. Next: `place` (PixelLab, ask before
-spending generations) and the ~1 s pause at every pick-up and drop-off (user's
+spending generations; start from `docs/handoff-place-and-pause.md`) and the ~1 s pause at every pick-up and drop-off (user's
 request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
