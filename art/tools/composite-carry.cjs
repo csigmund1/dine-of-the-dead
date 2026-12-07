@@ -57,6 +57,10 @@ const write = (g, f) => {
 const top = (g) => g.findIndex((row) => row.some((c) => c !== '.'));
 const SKIN = new Set(['i', 'j', 'x', 'd']);
 const APRON = new Set(['c', 'w', 'b', 'v']);
+// What a hand can hide: the apron or the trousers. Hand pixels over these get their colour.
+const COVER = new Set([...APRON, 'o', 'p', '1']);
+// The jacket and sleeves (light blue-greys).
+const JACKET = new Set(['q', 'r', 's', 't', 'u']);
 const coloured = (c) => c !== undefined && c !== '.' && c !== '0';
 const SIDES = [
   [1, 0],
@@ -94,6 +98,8 @@ for (let n = 0; n < 8; n++) {
     row.map((c, x) => {
       if (y < b) return (T[y - bob] || [])[x] ?? '.';
       if (beltOutline(x, y) && (!coloured(c) || hand[y][x])) return '0';
+      // The legs frame's swinging sleeve reaching the belt row: the still template's pixel instead.
+      if (y === b && JACKET.has(c)) return (T[y - bob] || [])[x] ?? '.';
       return c;
     }),
   );
@@ -101,41 +107,47 @@ for (let n = 0; n < 8; n++) {
     for (let y = b; y < 48; y++)
       for (let x = 0; x < W; x++) if (zone(x, y) && !beltOutline(x, y)) fn(x, y);
   };
-  // The apron colour of this column below (past outline and hands), if the apron is what's there.
-  const apronBelow = (x, y) => {
+  // The apron or trouser colour of this column below (past outline and hands), if that is what's there.
+  const coverBelow = (x, y) => {
     for (let k = 1; k <= 4; k++) {
       const v = (F[y + k] || [])[x];
       if (v === '0' || (hand[y + k] || [])[x]) continue;
-      return APRON.has(v) ? v : null;
+      return COVER.has(v) ? v : null;
     }
     return null;
   };
-  const apronBeside = (x, y, dx) => {
+  const coverBeside = (x, y, dx) => {
     for (let k = 1; k <= 6; k++) {
       const v = F[y][x + dx * k];
       if (v === undefined || v === '.') return false;
-      if (APRON.has(v) && !hand[y][x + dx * k]) return true;
+      if (COVER.has(v) && !hand[y][x + dx * k]) return true;
     }
     return false;
   };
-  // A hand over the apron (apron beside it in the row and below it in the column) becomes that
-  // apron colour; any other hand pixel is cleared.
+  // A hand over the apron or a leg (apron or trousers beside it in the row and below it in the
+  // column) becomes that colour; any other hand pixel is cleared.
   const filled = new Set();
   const cleared = new Set();
   fix((x, y) => {
     if (!hand[y][x]) return;
-    const v = (apronBeside(x, y, -1) || apronBeside(x, y, 1)) && apronBelow(x, y);
+    const v = (coverBeside(x, y, -1) || coverBeside(x, y, 1)) && coverBelow(x, y);
     G[y][x] = v || '.';
     (v ? filled : cleared).add(y * W + x);
   });
-  // The hand's outline left inside the apron: up to 2 outline pixels with apron on both sides.
+  // The hand's outline left inside the apron or a leg: up to 2 outline pixels with apron or
+  // trousers on both sides, touching the hand (not, e.g., the gap between the NE apron strings).
+  const touchesHand = (x, y) =>
+    near(F, x, y).some((v, k) => {
+      const [dx, dy] = SIDES[k];
+      return v !== undefined && (hand[y + dy] || [])[x + dx];
+    });
   fix((x, y) => {
-    if (G[y][x] !== '0' || !APRON.has(G[y][x - 1])) return;
+    if (G[y][x] !== '0' || !COVER.has(G[y][x - 1]) || !touchesHand(x, y)) return;
     let r = x + 1;
     while (G[y][r] === '0' && r - x < 2) r++;
-    if (!APRON.has(G[y][r])) return;
+    if (!COVER.has(G[y][r])) return;
     for (let k = x; k < r; k++) {
-      G[y][k] = apronBelow(k, y) || 'c';
+      G[y][k] = coverBelow(k, y) || G[y][x - 1];
       filled.add(y * W + k);
     }
   });
@@ -148,6 +160,20 @@ for (let n = 0; n < 8; n++) {
       if (cleared.has(y * W + x + dx)) G[y][x + dx] = '0';
       else G[y][x] = '0';
     }
+  });
+  // The hand's bottom outline across a leg: outline touching the hand, with apron or trousers
+  // above and below it.
+  fix((x, y) => {
+    const below = (G[y + 1] || [])[x];
+    if (G[y][x] === '0' && touchesHand(x, y) && COVER.has(G[y - 1][x]) && COVER.has(below)) {
+      G[y][x] = below;
+      filled.add(y * W + x);
+    }
+  });
+  // A cleared hand pixel beside the apron or a leg is that edge's outline.
+  fix((x, y) => {
+    if (cleared.has(y * W + x) && G[y][x] === '.')
+      if (COVER.has(G[y][x - 1]) || COVER.has(G[y][x + 1])) G[y][x] = '0';
   });
   // A cleared hand pixel with figure on its left, right and below is a hole: outline it.
   fix((x, y) => {
@@ -168,6 +194,14 @@ for (let n = 0; n < 8; n++) {
   for (const [x, y] of loose)
     for (const dx of [-1, 1])
       if (zone(x + dx, y) && !beltOutline(x + dx, y) && bare(x + dx, y)) G[y][x + dx] = '.';
+  // Under the swinging sleeve that reached the belt row, its bottom outline (or a cleared hand)
+  // covered the top of a leg: carry the leg up to the belt.
+  const sleeve = (x) => [-1, 0, 1].some((dx) => JACKET.has(F[b][x + dx]));
+  for (let x = 0; x < W; x++) {
+    const under = (G[b + 2] || [])[x];
+    if (sleeve(x) && (G[b + 1][x] === '0' || G[b + 1][x] === '.') && COVER.has(under))
+      G[b + 1][x] = under;
+  }
   write(G, `${outDir}/${outName}-${dir}-${n}.png`);
 }
 console.log('built', dir);

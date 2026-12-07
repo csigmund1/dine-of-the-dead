@@ -101,6 +101,22 @@
       "draft": true,
       "animations": [
         {
+          "key": "walk-carry-comp3-ne",
+          "base": "walk-carry-comp3",
+          "direction": "ne",
+          "frames": [
+            "walk-carry-comp3-ne-0",
+            "walk-carry-comp3-ne-1",
+            "walk-carry-comp3-ne-2",
+            "walk-carry-comp3-ne-3",
+            "walk-carry-comp3-ne-4",
+            "walk-carry-comp3-ne-5",
+            "walk-carry-comp3-ne-6",
+            "walk-carry-comp3-ne-7"
+          ],
+          "fps": 8
+        },
+        {
           "key": "walk-carry-comp3-se",
           "base": "walk-carry-comp3",
           "direction": "se",

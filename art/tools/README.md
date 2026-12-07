@@ -22,6 +22,10 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   `walk-carry-se.png` (PixelLab `edit_image_pixen` frame, hands redrawn 1 px
   smaller; belt row 30). The legs are the approved walk's. SE draft:
   `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 30 walk-carry-comp3 art/sprites/worker/walk`.
+  NE: template `templates/walk-carry-ne.png` (PixelLab `edit_image_pixen` of
+  walk-ne-1), belt row 28. After building NE, two pixels were fixed by hand (lone
+  outline dots left inside a leg): frame 0 (28, 33) and frame 1 (26, 33), both
+  `0` → `p`. Redo them if NE is rebuilt.
 - `diff-frames.cjs sourcePrefix draftPrefix se|ne [fromBelowTop] [-v]`: per frame,
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it
