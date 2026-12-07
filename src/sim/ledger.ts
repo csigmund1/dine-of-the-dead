@@ -1,4 +1,5 @@
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
+import type { AwaySummary } from './offline';
 import type { GameState } from './state';
 
 /**
@@ -9,7 +10,9 @@ import type { GameState } from './state';
 
 export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
-  | { kind: 'levelUp'; level: number; unlocks: Unlocks };
+  | { kind: 'levelUp'; level: number; unlocks: Unlocks }
+  /** The game caught up on a long time away (see catchUp); the summary is shown on return. */
+  | { kind: 'away'; summary: AwaySummary };
 
 /** The player pays for something (a dish, a hire). Callers check there are enough coins. */
 export function spend(state: GameState, amount: number): void {
@@ -47,6 +50,11 @@ export function earn(
 ): void {
   state.coins += amount;
   events.push({ kind: 'paid', customerId, amount });
+}
+
+/** Zombies served while the player was away pay without a tip, and no one sees it happen. */
+export function earnAway(state: GameState, amount: number): void {
+  state.coins += amount;
 }
 
 /** Dev mode only: free coins for testing. */

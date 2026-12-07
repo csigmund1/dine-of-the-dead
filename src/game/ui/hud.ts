@@ -4,10 +4,11 @@ import type { CookbookEntry } from '../../sim/cookbook';
 import type { CookOption } from '../../sim/kitchen';
 import type { ItemKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
+import type { AwaySummary } from '../../sim/offline';
 import { RECIPES, type RecipeId } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
-import { formatDuration } from '../format';
+import { awayLines, formatDuration } from '../format';
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions {
@@ -122,6 +123,13 @@ export class Hud {
     );
     this.banners.append(banner);
     setTimeout(() => banner.remove(), BANNER_MS);
+  }
+
+  /** The summary on return from a long time away: what the restaurant did meanwhile. */
+  showAway(summary: AwaySummary): void {
+    const list = el('ul', {});
+    for (const text of awayLines(summary)) list.append(el('li', { textContent: text }));
+    this.openPanel('Welcome back', 'Welcome back!', list);
   }
 
   setEditMode(on: boolean): void {

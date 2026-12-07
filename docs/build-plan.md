@@ -48,6 +48,13 @@ cooking worker stands idle at the stove for now; every try so far is in
 spending generations; start from `docs/handoff-place-and-pause.md`) and the ~1 s pause at every pick-up and drop-off (user's
 request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
+Step 13 (offline catch-up and the return summary) was built on its own branch
+while step 12 continued (2026-12-07), to be merged after it. Time now comes
+from the wall clock (`Session.update(Date.now())`), so a background tab or a
+closed page is caught up by `catchUp` (`src/sim/offline.ts`) and a "Welcome
+back" panel shows the summary; route searches use a furniture grid cached per
+layout (`layoutGrid` in `src/sim/occupancy.ts`).
+
 Notes for later steps:
 
 - From the walk-carry review (2026-12-07): a worker standing still while
@@ -58,6 +65,17 @@ Notes for later steps:
   `index.json`, so a sprite removed from `art/sprites.json` leaves its files
   and entry behind (an empty draft is already left out); derive the index from
   the manifest if that ever bites.
+
+- Offline (step 13): `catchUp` is the only way the game skips time. A gap of
+  up to `EXACT_CATCH_UP_MS` runs every tick; a longer one winds down with the
+  door closed, then sells counter food at `offlineServingsPerMs` and cooks
+  every queued dish (finished pots stay on their stations). Its result ends
+  with an `away` SimEvent carrying the summary; payments during the wind-down
+  are not passed on (the zombies are gone). The level used for the arrival
+  rate is the one at the start of the absence. Anything that changes what a
+  restaurant can serve (new monster types, decor) should feed
+  `offlineServingsPerMs`. The level-up banners shown on return sit on top of
+  the summary panel until they fade.
 
 - Workers on a job head for a tile beside it that no other worker is on or
   heading for (`goBeside` in `src/sim/tasks.ts`); they share a tile only when

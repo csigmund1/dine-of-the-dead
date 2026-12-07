@@ -145,6 +145,15 @@ silhouette of the dish.
     based on tables and workers, paying the base price only (no tips).
   - Once the counters run out, the restaurant closes. Nothing is lost.
 - A summary on return shows earnings, servings and dishes finished.
+- The same happens when a tab comes back from the background.
+- How it works (tunable, `src/sim/offline.ts`): up to 2 minutes away are
+  simulated exactly. A longer absence starts with up to 2 minutes simulated
+  exactly with the door closed (zombies inside finish and pay with tips,
+  workers put down what they carry); the rest uses the model above. The
+  serving rate is the slowest of: 1 per seat per 30 s, 1 per worker per 15 s,
+  and the level's arrival rate (one per 12 s at level 1, +10% per level).
+  Cooking XP and 1 XP per serving count as usual, so levels can be reached
+  while away. The dev time scale applies to the time away too.
 
 ## Dev mode
 

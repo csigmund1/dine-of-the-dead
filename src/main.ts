@@ -5,7 +5,7 @@ import { readSettings } from './game/settings';
 import { localSaveStore } from './game/storage';
 
 const settings = readSettings(window.location.search);
-const session = new Session(localSaveStore, settings.timeScale);
+const session = new Session(localSaveStore, Date.now(), settings.timeScale);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

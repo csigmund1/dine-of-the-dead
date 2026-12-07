@@ -8,7 +8,7 @@ import {
   type Tile,
 } from './grid';
 import { ofKind, type ItemKind, type ItemOf, type PlacedItem } from './items';
-import { findPath } from './pathfinding';
+import { findPath, tileIndex } from './pathfinding';
 import type { GameState } from './state';
 import type { Walker } from './walking';
 
@@ -35,9 +35,42 @@ export function itemOfKindById<K extends ItemKind>(
   return ofKind(kind)(item) ? item : undefined;
 }
 
-/** Workers can walk on any floor tile without furniture. */
-function isWalkable(state: GameState, tile: Tile): boolean {
-  return itemAt(state, tile) === undefined;
+/**
+ * Which floor tiles hold furniture, by tileIndex (1 = an item stands there). Route searches run many
+ * times a tick, so the grid is kept per game and rebuilt only when the layout changes (an item
+ * placed, moved or removed, or the floor grown) rather than scanning every item for every tile.
+ */
+interface LayoutGrid {
+  floorSize: number;
+  /** The tile of each item, in `state.items` order, when the grid was built. */
+  itemTiles: number[];
+  blocked: Uint8Array;
+}
+
+const layoutGrids = new WeakMap<GameState, LayoutGrid>();
+
+function layoutGrid(state: GameState): LayoutGrid {
+  const { floorSize, items } = state;
+  const cached = layoutGrids.get(state);
+  if (
+    cached?.floorSize === floorSize &&
+    cached.itemTiles.length === items.length &&
+    items.every((item, i) => cached.itemTiles[i] === tileIndex(item.tile, floorSize))
+  ) {
+    return cached;
+  }
+  const itemTiles = items.map((item) => tileIndex(item.tile, floorSize));
+  const blocked = new Uint8Array(floorSize * floorSize);
+  for (const index of itemTiles) blocked[index] = 1;
+  const grid = { floorSize, itemTiles, blocked };
+  layoutGrids.set(state, grid);
+  return grid;
+}
+
+/** A test for "may step onto this floor tile": no furniture, or it is `seat` (see canEnter). */
+function enterable(state: GameState, seat?: Tile): (tile: Tile) => boolean {
+  const { blocked, floorSize } = layoutGrid(state);
+  return (t) => blocked[tileIndex(t, floorSize)] === 0 || (!!seat && sameTile(t, seat));
 }
 
 /**
@@ -94,7 +127,7 @@ export const besideTile =
 
 /** Whether a walker may step onto `tile`: any walkable tile, plus its own `seat` (a chair). */
 export function canEnter(state: GameState, tile: Tile, seat?: Tile): boolean {
-  return isWalkable(state, tile) || (!!seat && sameTile(tile, seat));
+  return isOnFloor(tile, state.floorSize) && enterable(state, seat)(tile);
 }
 
 /**
@@ -107,5 +140,5 @@ export function route(
   isGoal: (t: Tile) => boolean,
   seat?: Tile,
 ): Tile[] | null {
-  return findPath(state.floorSize, from, isGoal, (t) => canEnter(state, t, seat));
+  return findPath(state.floorSize, from, isGoal, enterable(state, seat));
 }

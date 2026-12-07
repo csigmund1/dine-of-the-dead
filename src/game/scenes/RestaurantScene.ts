@@ -83,9 +83,10 @@ export class RestaurantScene extends Phaser.Scene {
     startAutosave(this, this.session);
   }
 
-  update(time: number, delta: number): void {
+  update(time: number): void {
     const state = this.session.state;
-    const events = this.session.update(delta, () => {
+    // Wall-clock time, not the frame delta: Phaser leaves out the time a background tab was hidden.
+    const events = this.session.update(Date.now(), () => {
       this.motion.remember(state.workers);
       this.motion.remember(state.customers);
     });
@@ -115,6 +116,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
+      if (event.kind === 'away') this.hud.showAway(event.summary);
     }
   }
 

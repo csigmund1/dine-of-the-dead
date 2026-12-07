@@ -112,11 +112,18 @@ export function stockCounter(counter: Counter, dish: Dish): void {
 
 /** Takes one serving off a counter (clearing it when the last one goes); returns its dish. */
 export function takeServing(counter: Counter): RecipeId | null {
+  const recipeId = counter.dish?.recipeId ?? null;
+  return takeServings(counter, 1) > 0 ? recipeId : null;
+}
+
+/** Takes up to `count` servings off a counter (clearing it when the last go); returns how many. */
+export function takeServings(counter: Counter, count: number): number {
   const dish = counter.dish;
-  if (!dish) return null;
-  dish.servings -= 1;
+  if (!dish) return 0;
+  const taken = Math.min(count, dish.servings);
+  dish.servings -= taken;
   if (dish.servings <= 0) delete counter.dish;
-  return dish.recipeId;
+  return taken;
 }
 
 /** A counter with food on it. */

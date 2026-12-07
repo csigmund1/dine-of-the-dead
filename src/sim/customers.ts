@@ -176,23 +176,30 @@ function admitCustomer(state: GameState): void {
   const order = seat && pickRandom(state, dishes);
   if (!seat || !order) return;
   state.customers.push(createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path));
-  const speedup = 1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1);
-  const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / speedup;
+  const gap =
+    randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalSpeedup(state.level);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }
 
+/** How many times more often zombies come at `level` than at level 1. */
+export const arrivalSpeedup = (level: number): number =>
+  1 + ARRIVAL_SPEEDUP_PER_LEVEL * (level - 1);
+
+/** Chairs with a table beside them: the places a zombie can eat. */
+export function seats(state: GameState): Chair[] {
+  return state.items.filter(ofKind('chair')).filter((c) => tableBeside(state, c.tile));
+}
+
 /**
- * A seat is a chair beside a clean table (no dirty plates). It is free if no customer is coming
- * to or sitting on it.
+ * A seat is free if its table is clean (no dirty plates) and no customer is coming to or sitting
+ * on it.
  */
 function freeSeats(state: GameState): Chair[] {
-  return state.items
-    .filter(ofKind('chair'))
-    .filter(
-      (chair) =>
-        tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
-        !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
-    );
+  return seats(state).filter(
+    (chair) =>
+      tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
+      !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
+  );
 }
 
 function tableBeside(state: GameState, tile: Tile): Table | undefined {
