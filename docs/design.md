@@ -33,6 +33,9 @@ All numbers in this document are starting points for tuning, not final values.
 - All workers are identical humans. Sprites may vary, but skills do not.
 - The only worker upgrade is hiring more of them. The number of hiring slots
   depends on level.
+- Hiring costs rise with each worker: 50, 150, then 400 coins (v1 starts with
+  4 slots in total; step 9 ties slots to level). A new worker walks in through
+  the door.
 - Players never give workers orders directly. Each free worker takes the most
   urgent job, in this order:
   1. Take food to a seated zombie that is waiting for it.

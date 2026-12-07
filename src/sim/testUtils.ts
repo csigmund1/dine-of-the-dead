@@ -50,3 +50,9 @@ export function oneSeat(state: GameState): GameState {
   state.items = state.items.filter((i) => i !== secondTable && i !== secondChair);
   return state;
 }
+
+/** Stops zombies coming in on their own, for tests about workers alone. */
+export function noArrivals(state: GameState): GameState {
+  state.nextArrivalMs = Number.MAX_SAFE_INTEGER;
+  return state;
+}

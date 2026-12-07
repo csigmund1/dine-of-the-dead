@@ -18,17 +18,16 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–7 are done on branch `v1-build` (2026-12-06): the full loop runs
-(cook, stock, zombies arrive, are served, pay, leave; plates are cleared). Next:
-**step 8**. The last whole-codebase review was after step 7; the next is due
-after step 10.
+Steps 0–8 are done on branch `v1-build` (2026-12-06): the full loop runs
+(cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
+and up to 4 workers can be hired. Next: **step 9**. The last whole-codebase
+review was after step 7; the next is due after step 10.
 
 Notes for later steps (from the step 7 review):
 
-- Step 8 (several workers): `assignNearest` in `src/sim/jobs.ts` runs one route
-  search per free worker per job. With several workers, search outward once
-  from each job to the nearest free worker, and keep the found path rather than
-  searching again in `goBeside`.
+- Busy workers can still share a tile (e.g. two neighbouring stoves with one
+  tile between them); only idle workers spread out (`isRoomFor` in
+  `src/sim/occupancy.ts`). If it shows, prefer free tiles in `goBeside`.
 - Step 9 (levels): XP only changes in `gainXp` (`src/sim/ledger.ts`); add level-up
   there and report it as a `SimEvent`, as `earn` does for payments.
 - Step 10 (shop): cooking is tied to the `stove` kind (`Stove`, `StoveJob`,

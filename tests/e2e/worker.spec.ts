@@ -1,7 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nearestTile } from '../../src/sim/grid';
 import type { Worker } from '../../src/sim/workers';
-import { clickTile, dragBetweenTiles, enterEditMode, itemOfKind, startGame } from './helpers';
+import {
+  clickTile,
+  coins,
+  dragBetweenTiles,
+  enterEditMode,
+  itemOfKind,
+  startGame,
+  workers,
+} from './helpers';
 
 const worker = (page: Page): Promise<Worker> =>
   page.evaluate(() => window.__session!.state.workers[0]!);
@@ -54,4 +62,17 @@ test('furniture cannot be dropped on the worker', async ({ page }) => {
   await enterEditMode(page);
   await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 2, row: 2 });
   expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 0 });
+});
+
+test('hiring adds a worker at the door, and the next one costs more', async ({ page }) => {
+  const errors = await startGame(page, '?dev');
+  const hire = page.getByRole('button', { name: /Hire worker/ });
+  await expect(hire).toHaveText('Hire worker — 50 coins');
+
+  await hire.click();
+  expect(await workers(page)).toHaveLength(2);
+  expect(await coins(page)).toBe(50);
+  await expect(hire).toHaveText('Hire worker — 150 coins');
+  await expect(hire).toBeDisabled(); // only 50 coins left
+  expect(errors).toEqual([]);
 });

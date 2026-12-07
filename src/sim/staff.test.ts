@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { DOOR_TILE } from './grid';
+import { placeItem } from './items';
+import { startCooking } from './kitchen';
+import { besideTile } from './occupancy';
+import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
+import {
+  firstWorker,
+  hasStarted,
+  noArrivals,
+  runUntil,
+  stockBrainBites,
+  stoveOf,
+  ticksFor,
+} from './testUtils';
+import { createWorker, HIRE_COSTS, hireCheck, hireCost, hireWorker, MAX_WORKERS } from './workers';
+
+describe('hiring', () => {
+  it('a new worker costs coins and walks in at the door', () => {
+    const state = createInitialState();
+    expect(hireCost(state)).toBe(HIRE_COSTS[0]);
+    expect(hireWorker(state)).toBe('ok');
+    expect(state.coins).toBe(STARTING_COINS - HIRE_COSTS[0]);
+    expect(state.workers).toHaveLength(2);
+    expect(state.workers[1]).toMatchObject({ id: 2, pos: DOOR_TILE, task: null });
+  });
+
+  it('each hire costs more, up to a full staff', () => {
+    const state = createInitialState();
+    state.coins = 10_000;
+    for (const cost of HIRE_COSTS) {
+      expect(hireCost(state)).toBe(cost);
+      expect(hireWorker(state)).toBe('ok');
+    }
+    expect(state.workers).toHaveLength(MAX_WORKERS);
+    const before = structuredClone(state);
+    expect(hireWorker(state)).toBe('staffFull');
+    expect(state).toEqual(before);
+  });
+
+  it('new hires walk in off the door and never stand on top of each other', () => {
+    const state = createInitialState();
+    noArrivals(state);
+    state.coins = 10_000;
+    while (hireWorker(state) === 'ok');
+    runTicks(state, ticksFor(5_000));
+    const tiles = state.workers.map((w) => `${w.pos.col},${w.pos.row}`);
+    expect(new Set(tiles).size).toBe(MAX_WORKERS);
+    expect(tiles).not.toContain(`${DOOR_TILE.col},${DOOR_TILE.row}`);
+    expect(state.workers.every((w) => w.path.length === 0)).toBe(true);
+  });
+
+  it('refuses without enough coins and changes nothing', () => {
+    const state = createInitialState();
+    state.coins = HIRE_COSTS[0] - 1;
+    expect(hireCheck(state)).toBe('notEnoughCoins');
+    const before = structuredClone(state);
+    expect(hireWorker(state)).toBe('notEnoughCoins');
+    expect(state).toEqual(before);
+  });
+});
+
+/** The starting restaurant, no zombies, with a second worker standing at (col, row). */
+function twoWorkers(col: number, row: number): GameState {
+  const state = createInitialState();
+  noArrivals(state);
+  state.workers.push(createWorker(2, { col, row }));
+  return state;
+}
+
+describe('several workers', () => {
+  it('the worker nearest a job takes it', () => {
+    const state = twoWorkers(0, 1); // right beside the stove at (1,0)
+    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    tick(state);
+    expect(state.workers[1]!.task).toEqual({ kind: 'cook', stoveId: stoveOf(state).id });
+    expect(firstWorker(state).task).toBeNull();
+  });
+
+  it('a worker starts out on the route it was picked by', () => {
+    const state = twoWorkers(5, 5);
+    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    tick(state);
+    const cook = firstWorker(state);
+    expect(cook.task?.kind).toBe('cook');
+    const end = cook.path.at(-1);
+    expect(end && besideTile(stoveOf(state).tile)(end)).toBe(true);
+  });
+
+  it('two stoves are cooked at the same time by two workers', () => {
+    const state = twoWorkers(4, 1);
+    const second = placeItem(state, 'stove', { col: 5, row: 2 })!;
+    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    startCooking(state, second.id, 'brainBites', 3000);
+    runUntil(state, () => hasStarted(stoveOf(state).job) && hasStarted(second.job));
+    const tasks = state.workers.map((w) => w.task?.kind);
+    expect(tasks).toEqual(['cook', 'cook']);
+  });
+
+  it('while one worker cooks, another serves', () => {
+    const state = twoWorkers(4, 1);
+    startCooking(state, stoveOf(state).id, 'brainBites', 60_000);
+    runUntil(state, () => hasStarted(stoveOf(state).job));
+    const cook = state.workers.find((w) => w.task?.kind === 'cook')!;
+    const other = state.workers.find((w) => w !== cook)!;
+
+    stockBrainBites(state, 8);
+    state.nextArrivalMs = 0;
+    runUntil(state, () => other.task?.kind === 'serve');
+    expect(cook.task?.kind).toBe('cook'); // still at the stove
+  });
+});

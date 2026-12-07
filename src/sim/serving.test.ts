@@ -6,14 +6,20 @@ import { besideTile } from './occupancy';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
-import { firstWorker, itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor } from './testUtils';
-
-const NO_ARRIVALS = 1e12;
+import {
+  firstWorker,
+  itemOfKind,
+  noArrivals,
+  oneSeat,
+  runUntil,
+  stockBrainBites,
+  ticksFor,
+} from './testUtils';
 
 /** The starting restaurant with servings on the counter and no zombies coming in on their own. */
 function restaurant(servings = 8): GameState {
   const state = createInitialState();
-  state.nextArrivalMs = NO_ARRIVALS;
+  noArrivals(state);
   if (servings > 0) stockBrainBites(state, servings);
   return state;
 }

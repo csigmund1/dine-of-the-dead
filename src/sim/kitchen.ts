@@ -1,4 +1,5 @@
 import { ofKind, type Counter, type PlacedItem } from './items';
+import { spend } from './ledger';
 import { itemOfKindById } from './occupancy';
 import { RECIPES, type Dish, type RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -76,7 +77,7 @@ export function startCooking(
   const station = itemOfKindById(state, stationId, 'stove');
   if (result !== 'ok' || !station) return result;
   const recipe = RECIPES[recipeId];
-  state.coins -= recipe.cost;
+  spend(state, recipe.cost);
   const totalMs = cookMs ?? recipe.cookMs;
   station.job = { recipeId, remainingMs: totalMs, totalMs };
   return 'ok';

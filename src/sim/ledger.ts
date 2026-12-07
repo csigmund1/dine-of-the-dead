@@ -8,6 +8,11 @@ import type { GameState } from './state';
 
 export type SimEvent = { kind: 'paid'; customerId: number; amount: number };
 
+/** The player pays for something (a dish, a hire). Callers check there are enough coins. */
+export function spend(state: GameState, amount: number): void {
+  state.coins -= amount;
+}
+
 export function gainXp(state: GameState, xp: number): void {
   state.xp += xp;
 }

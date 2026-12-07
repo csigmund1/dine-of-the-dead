@@ -1,4 +1,5 @@
-import type { Tile } from './grid';
+import { DOOR_TILE, type Tile } from './grid';
+import { spend } from './ledger';
 import { atTile, route } from './occupancy';
 import type { Dish, RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -31,6 +32,40 @@ export interface Worker extends Walker {
 }
 
 export const STARTING_WORKER_TILE: Tile = { col: 2, row: 2 };
+
+/** What each extra worker costs: the 2nd, 3rd, 4th; later ones cost the same as the last. */
+export const HIRE_COSTS = [50, 150, 400] as const;
+/** How many workers the restaurant can have. Step 9 makes this depend on the level. */
+export const MAX_WORKERS = 4;
+
+export type HireResult = 'ok' | 'staffFull' | 'notEnoughCoins';
+
+/** How many workers can be on staff. (Step 9: from the level, so it will take the state.) */
+export function staffSlots(): number {
+  return MAX_WORKERS;
+}
+
+/** What the next worker costs. */
+export function hireCost(state: GameState): number {
+  const index = Math.min(state.workers.length - 1, HIRE_COSTS.length - 1);
+  return HIRE_COSTS[Math.max(0, index)] ?? HIRE_COSTS[0];
+}
+
+/** Whether a worker can be hired now, and if not, why. Changes nothing. */
+export function hireCheck(state: GameState): HireResult {
+  if (state.workers.length >= staffSlots()) return 'staffFull';
+  return state.coins < hireCost(state) ? 'notEnoughCoins' : 'ok';
+}
+
+/** Pays for a new worker, who walks in through the door. See hireCheck for why it may refuse. */
+export function hireWorker(state: GameState): HireResult {
+  const result = hireCheck(state);
+  if (result !== 'ok') return result;
+  spend(state, hireCost(state));
+  const id = Math.max(0, ...state.workers.map((w) => w.id)) + 1;
+  state.workers.push(createWorker(id, DOOR_TILE));
+  return 'ok';
+}
 
 export function createWorker(id: number, tile: Tile): Worker {
   return { id, pos: { ...tile }, path: [], facing: 'colPlus', task: null, carrying: null };

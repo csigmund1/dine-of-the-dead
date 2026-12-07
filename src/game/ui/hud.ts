@@ -3,24 +3,42 @@ import type { CookOption } from '../../sim/kitchen';
 import { RECIPES, type RecipeId } from '../../sim/recipes';
 import { formatDuration } from '../format';
 
+/** Callbacks for the HUD's buttons. */
+export interface HudActions {
+  onToggleEdit: () => void;
+  onHire: () => void;
+}
+
 /**
- * The HTML layer over the game: stats, the Edit button and the cook menu. Holds no game rules;
+ * The HTML layer over the game: the top bar (hire, stats, edit) and the cook menu. Holds no game rules;
  * it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
   private readonly stats: HTMLElement;
   private readonly editButton: HTMLButtonElement;
+  private readonly hireButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
 
-  constructor(parent: HTMLElement, onToggleEdit: () => void) {
+  constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
+    const bar = el('div', { className: 'hud-bar' });
+    this.hireButton = el('button', { textContent: 'Hire' });
+    this.hireButton.addEventListener('click', actions.onHire);
     this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
-    this.editButton = el('button', { className: 'hud-edit', textContent: 'Edit' });
+    this.editButton = el('button', { textContent: 'Edit' });
     this.editButton.setAttribute('aria-pressed', 'false');
-    this.editButton.addEventListener('click', onToggleEdit);
-    this.root.append(this.stats, this.editButton);
+    this.editButton.addEventListener('click', actions.onToggleEdit);
+    bar.append(this.hireButton, this.stats, this.editButton);
+    this.root.append(bar);
     parent.append(this.root);
+  }
+
+  /** `cost` is what the next worker costs, or null when the staff is full. */
+  setHire(cost: number | null, canHire: boolean): void {
+    const text = cost === null ? 'Staff full' : `Hire worker — ${cost} coins`;
+    if (this.hireButton.textContent !== text) this.hireButton.textContent = text;
+    if (this.hireButton.disabled === canHire) this.hireButton.disabled = !canHire;
   }
 
   setStats(coins: number, xp: number): void {

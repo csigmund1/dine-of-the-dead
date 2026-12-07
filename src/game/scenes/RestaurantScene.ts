@@ -4,7 +4,7 @@ import type { PlacedItem } from '../../sim/items';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
 import { itemAt } from '../../sim/occupancy';
 import type { Walker } from '../../sim/walking';
-import { sendWorker } from '../../sim/workers';
+import { hireCheck, hireCost, hireWorker, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
@@ -49,7 +49,10 @@ export class RestaurantScene extends Phaser.Scene {
     this.drawFloor();
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(this, this.view);
-    this.hud = new Hud(document.body, () => this.setEditMode(!this.editMode));
+    this.hud = new Hud(document.body, {
+      onToggleEdit: () => this.setEditMode(!this.editMode),
+      onHire: () => hireWorker(this.session.state),
+    });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
     if (this.settings.dev) {
       this.debugText = this.view.screen(
@@ -69,6 +72,8 @@ export class RestaurantScene extends Phaser.Scene {
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.hud.setStats(state.coins, state.xp);
+    const hire = hireCheck(state);
+    this.hud.setHire(hire === 'staffFull' ? null : hireCost(state), hire === 'ok');
     this.updateDebugText();
   }
 

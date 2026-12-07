@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import type { Direction, Tile } from '../../src/sim/grid';
+import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
 
 /** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
@@ -99,6 +100,10 @@ export async function itemOnTile(
 
 export function coins(page: Page): Promise<number> {
   return page.evaluate(() => window.__session!.state.coins);
+}
+
+export function workers(page: Page): Promise<Worker[]> {
+  return page.evaluate(() => window.__session!.state.workers);
 }
 
 export function customers(page: Page): Promise<Customer[]> {

@@ -1,10 +1,10 @@
 import { TICK_MS } from './clock';
 import { gainXp } from './ledger';
 import { serveCustomer } from './customers';
-import type { Tile } from './grid';
+import { sameTile, type Tile } from './grid';
 import { ofKind, type Counter, type Sink } from './items';
 import { counterAccepts, isDone, stockCounter, takeServing } from './kitchen';
-import { besideTile, itemOfKindById, route } from './occupancy';
+import { besideTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
@@ -21,6 +21,18 @@ export function updateJobs(state: GameState): void {
     for (const { task, at } of openJobs(state)) assignNearest(state, at, task);
   }
   for (const worker of state.workers) if (worker.task) advanceTask(state, worker, worker.task);
+  spreadOut(state);
+}
+
+/**
+ * An idle worker standing in the doorway or on another worker's tile steps to the nearest tile
+ * that is clear, so new hires come in and no two workers stand on top of each other.
+ */
+function spreadOut(state: GameState): void {
+  for (const worker of state.workers) {
+    if (!isFree(worker) || isRoomFor(state, worker, worker.pos)) continue;
+    planRoute(worker, (from) => route(state, from, (t) => isRoomFor(state, worker, t)));
+  }
 }
 
 /** A job no worker has taken yet: the task, and where the worker must go first. */
@@ -72,15 +84,21 @@ function jobKey(task: Task): string {
 
 const isFree = (w: Worker): boolean => !w.task && !w.carrying && w.path.length === 0;
 
-/** Gives the task to the free worker with the shortest walk to `target` (ties: lowest id). */
+/**
+ * Gives the task to the free worker with the shortest walk to beside `target`, found with one
+ * search outward from the target (ties: the search's fixed order, then lowest id). The worker
+ * also gets the route it was found by, so it need not search again.
+ */
 function assignNearest(state: GameState, target: Tile, task: Task): void {
-  let best: { worker: Worker; steps: number } | null = null;
-  for (const worker of state.workers) {
-    if (!isFree(worker)) continue;
-    const path = route(state, worker.pos, besideTile(target));
-    if (path && (!best || path.length < best.steps)) best = { worker, steps: path.length };
-  }
-  if (best) best.worker.task = task;
+  const free = state.workers.filter(isFree); // standing still, so on whole tiles
+  const freeAt = (t: Tile): Worker | undefined => free.find((w) => sameTile(w.pos, t));
+  const path = route(state, target, (t) => freeAt(t) !== undefined);
+  const end = path?.at(-1); // never the target itself: no one stands on an item
+  const worker = end && freeAt(end);
+  if (!path || !worker) return;
+  worker.task = task;
+  // The search ran target → worker; walk it back, leaving out the worker's own tile.
+  worker.path = path.reverse().slice(1);
 }
 
 /** A place to walk up to, and what to do there. */
