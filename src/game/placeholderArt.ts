@@ -19,10 +19,6 @@ export const TEX = {
   tileBlocked: 'ph-tile-blocked',
   /** Points along +col (down-right). Flip for the other directions. */
   arrow: 'ph-arrow',
-  /** Worker facing down-right (+col). Mirrored for down-left. */
-  workerFront: 'ph-worker-front',
-  /** Worker facing up-right (-row). Mirrored for up-left. */
-  workerBack: 'ph-worker-back',
   /** A cooking pot: finished on a stove, or carried by a worker. */
   pot: 'ph-pot',
   /** Food: on a counter, carried to a zombie, or in front of one eating. */
@@ -51,55 +47,6 @@ const PROP_COLORS: Record<number, string> = {
   5: '#8fd16a',
   6: '#d8d2c8',
   7: '#6a4a2a',
-};
-
-/** Placeholder chef. H hat, S skin, E eye, R hair, W whites, A apron, P trousers, O shoes. */
-const WORKER_FRONT = [
-  '..HHHHH...',
-  '.HHHHHHH..',
-  '.HHHHHHH..',
-  '..SSSSS...',
-  '.SSSSESE..',
-  '.SSSSSSS..',
-  '..SSSSS...',
-  '.WWWWWWW..',
-  'WWWWWWWWW.',
-  'SWAAAAAWS.',
-  'SWAAAAAWS.',
-  '.WAAAAAW..',
-  '.WAAAAAW..',
-  '.PPP.PPP..',
-  '.PPP.PPP..',
-  '.OOO.OOOO.',
-];
-const WORKER_BACK = [
-  '...HHHHH..',
-  '..HHHHHHH.',
-  '..HHHHHHH.',
-  '...RRRRR..',
-  '..RRRRRRR.',
-  '..RRRRRRR.',
-  '...RRRRR..',
-  '..WWWWWWW.',
-  '.WWWWWWWWW',
-  '.SWWWWWWWS',
-  '.SWWWWWWWS',
-  '..WWWWWWW.',
-  '..WWWWWWW.',
-  '..PPP.PPP.',
-  '..PPP.PPP.',
-  '.OOOO.OOO.',
-];
-const WORKER_KEY: Record<string, number> = { H: 3, S: 4, E: 2, R: 5, W: 6, A: 7, P: 8, O: 2 };
-const WORKER_COLORS: Record<number, string> = {
-  1: '#1a1420',
-  2: '#241a2a',
-  3: '#f2eee6',
-  4: '#e0b48a',
-  5: '#5a3a26',
-  6: '#d8d2c8',
-  7: '#7a9a5a',
-  8: '#3a3550',
 };
 
 /** Placeholder zombie. R hair, S skin, D skin shadow, E eye, M mouth, T torn shirt, P trousers. */
@@ -207,8 +154,6 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     GRID_SCALE,
   );
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
-    [TEX.workerFront, WORKER_FRONT, WORKER_KEY, WORKER_COLORS],
-    [TEX.workerBack, WORKER_BACK, WORKER_KEY, WORKER_COLORS],
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],
     [TEX.dirtyPlate, DIRTY_PLATE, PROP_KEY, PROP_COLORS],

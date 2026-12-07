@@ -1,5 +1,5 @@
 /** What the sprite preview page shows, worked out from the sprite index (no DOM here). */
-import type { SpriteAnimation, SpriteEntry } from '../game/spriteIndex';
+import { findAnimation, type SpriteAnimation, type SpriteEntry } from '../game/spriteIndex';
 
 /** One animated view: a drawn animation, or its mirror for the opposite facing. */
 export interface PreviewView {
@@ -12,7 +12,10 @@ export interface PreviewView {
 /** Rows in the order docs/art-style.md lists the animations; others follow by name. */
 const ROW_ORDER = ['idle', 'fidget', 'walk', 'walk-carry', 'cook', 'place', 'wait', 'eat'];
 
-/** How long (s) a fidget's preview stands still before playing, as the game would between fidgets. */
+/**
+ * How long (s) a fidget's preview stands still before playing. Preview only: shorter than the
+ * game's random gap (FIDGET_GAP_MS in src/game/pose.ts) so the fidget comes round quickly.
+ */
 export const FIDGET_PAUSE_S = 2;
 
 export interface PreviewRow {
@@ -32,7 +35,7 @@ const MIRRORS: Record<string, string> = { se: 'sw', ne: 'nw' };
 export function previewRows(entry: SpriteEntry): PreviewRow[] {
   const rows = new Map<string, PreviewView[]>();
   const idleFrame = (direction: string | null) =>
-    entry.animations.find((a) => a.base === 'idle' && a.direction === direction)?.frames[0];
+    findAnimation(entry, 'idle', direction)?.frames[0];
   /** A fidget plays from the standing pose and back to it, so it's shown after a still pause. */
   const playFrames = (anim: SpriteAnimation): string[] => {
     const still = anim.base === 'fidget' ? idleFrame(anim.direction) : undefined;

@@ -7,7 +7,6 @@ import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
-import type { Walker } from '../../sim/walking';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
@@ -16,11 +15,13 @@ import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { createPlaceholderArt, DOOR, itemOriginY, itemTexture, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
-import { setTextureIfChanged, syncSprites } from '../spriteSync';
+import { createSpriteAnimations, loadSprites } from '../spriteArt';
+import { setDepthIfChanged, setTextureIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
-import { walkerFoot, WORKER_FACING, ZOMBIE_FACING, type FacingSprite } from '../walkerView';
+import { isWalking, walkBob, walkerDepth, walkerFoot, ZOMBIE_FACING } from '../walkerView';
+import { WorkerFigures } from '../workerFigures';
 
 /** Dev mode: what the "+coins" cheat gives. */
 const CHEAT_COINS = 100;
@@ -36,7 +37,7 @@ export class RestaurantScene extends Phaser.Scene {
   /** The floor size the floor layer was drawn for; it is redrawn when the floor grows. */
   private drawnFloorSize = 0;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
-  private readonly workerSprites = new Map<number, Phaser.GameObjects.Image>();
+  private workers!: WorkerFigures;
   private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
   /** Play mode: tapping a station opens the cook menu. Edit mode: tapping/dragging moves furniture. */
   private editMode = false;
@@ -51,9 +52,15 @@ export class RestaurantScene extends Phaser.Scene {
     this.settings = data.settings;
   }
 
+  preload(): void {
+    loadSprites(this);
+  }
+
   create(): void {
     createPlaceholderArt(this);
+    const sprites = createSpriteAnimations(this);
     this.view = new View(this, () => this.session.state.floorSize);
+    this.workers = new WorkerFigures(this, this.view, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(this, this.view);
     this.hud = new Hud(document.body, {
@@ -73,7 +80,7 @@ export class RestaurantScene extends Phaser.Scene {
     startAutosave(this, this.session);
   }
 
-  update(_time: number, delta: number): void {
+  update(time: number, delta: number): void {
     const state = this.session.state;
     const events = this.session.update(delta);
     if (state.floorSize !== this.drawnFloorSize) {
@@ -81,8 +88,8 @@ export class RestaurantScene extends Phaser.Scene {
       this.view.fit(); // the floor grew: zoom out to show all of it
     }
     this.syncItems();
-    this.syncWalkers(this.workerSprites, state.workers, WORKER_FACING);
-    this.syncWalkers(this.customerSprites, state.customers, ZOMBIE_FACING);
+    this.workers.update(state, time);
+    this.syncCustomers();
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.updateHud(events);
@@ -130,6 +137,22 @@ export class RestaurantScene extends Phaser.Scene {
     return this.itemSprites.get(id)?.depth;
   }
 
+  /** What a worker's sprite shows: its animation, mirroring, depth and screen bounds. */
+  workerLook(id: number) {
+    const sprite = this.workers.sprite(id);
+    if (!sprite) return undefined;
+    const bounds = sprite.getBounds();
+    const top = this.view.worldToScreen({ x: bounds.centerX, y: bounds.top });
+    const bottom = this.view.worldToScreen({ x: bounds.centerX, y: bounds.bottom });
+    return {
+      anim: sprite.anims.currentAnim?.key ?? null,
+      flipX: sprite.flipX,
+      depth: sprite.depth,
+      top,
+      bottom,
+    };
+  }
+
   // --- Drawing ---
 
   private drawFloor(): void {
@@ -169,35 +192,29 @@ export class RestaurantScene extends Phaser.Scene {
         const foot = this.itemFoot(item);
         const dragging = this.editor.isDragging(item);
         // A dragged item floats above everything so it is never hidden by what it passes over.
-        sprite
-          .setPosition(foot.x, foot.y)
-          .setDepth(dragging ? OVERLAY_DEPTH - 1 : depthAt(foot))
-          .setAlpha(dragging ? 0.8 : 1);
+        sprite.setPosition(foot.x, foot.y).setAlpha(dragging ? 0.8 : 1);
+        setDepthIfChanged(sprite, dragging ? OVERLAY_DEPTH - 1 : depthAt(foot));
         if (this.editor.isBlocked(item)) sprite.setTint(BLOCKED_TINT);
         else sprite.clearTint();
       },
     );
   }
 
-  /** Workers and customers: turned to face where they walk, drawn in front of what they stand on. */
-  private syncWalkers<W extends Walker & { id: number }>(
-    sprites: Map<number, Phaser.GameObjects.Image>,
-    walkers: readonly W[],
-    facings: Record<Direction, FacingSprite>,
-  ): void {
+  /** Customers (placeholders): turned to face where they walk, bobbing while walking. */
+  private syncCustomers(): void {
+    const state = this.session.state;
     syncSprites(
-      sprites,
-      walkers,
-      (w) => this.view.world(this.add.image(0, 0, facings[w.facing].texture)).setOrigin(0.5, 1),
-      (sprite, walker) => {
-        const foot = walkerFoot(this.session.state, walker);
-        const facing = facings[walker.facing];
-        setTextureIfChanged(sprite, facing.texture);
+      this.customerSprites,
+      state.customers,
+      (c) => this.view.world(this.add.image(0, 0, ZOMBIE_FACING[c.facing].view)).setOrigin(0.5, 1),
+      (sprite, customer) => {
+        const foot = walkerFoot(state, customer);
+        const facing = ZOMBIE_FACING[customer.facing];
+        setTextureIfChanged(sprite, facing.view);
         sprite
           .setFlipX(facing.flipX)
-          .setPosition(foot.x, foot.y)
-          // Just in front of the tile's own depth, so anyone on an item (a chair) draws over it.
-          .setDepth(depthAt(tileToWorld(walker.pos)) + 0.25);
+          .setPosition(foot.x, foot.y - walkBob(customer.pos, isWalking(customer)));
+        setDepthIfChanged(sprite, walkerDepth(customer));
       },
     );
   }

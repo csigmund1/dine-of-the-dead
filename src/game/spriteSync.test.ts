@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { syncSprites } from './spriteSync';
+import { setDepthIfChanged, syncSprites } from './spriteSync';
 
 const fakeSprite = () => ({ destroy: vi.fn(), value: 0 });
 
@@ -29,5 +29,15 @@ describe('syncSprites', () => {
     expect(sprites.get(1)?.value).toBe(11);
     expect(two.destroy).toHaveBeenCalled();
     expect(sprites.has(2)).toBe(false);
+  });
+});
+
+describe('setDepthIfChanged', () => {
+  it('calls setDepth (which re-sorts the display list) only for a new depth', () => {
+    const sprite = { depth: 5, setDepth: vi.fn() };
+    setDepthIfChanged(sprite, 5);
+    expect(sprite.setDepth).not.toHaveBeenCalled();
+    setDepthIfChanged(sprite, 6);
+    expect(sprite.setDepth).toHaveBeenCalledWith(6);
   });
 });

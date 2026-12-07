@@ -44,6 +44,18 @@ export function selectedItemId(page: Page): Promise<number | null> {
   );
 }
 
+/** What a worker's sprite shows: animation key, mirroring, depth and screen bounds. */
+export function workerLook(page: Page, index = 0) {
+  return page.evaluate((i) => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    return scene.workerLook(window.__session!.state.workers[i]!.id)!;
+  }, index);
+}
+
+export function cameraZoom(page: Page): Promise<number> {
+  return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
+}
+
 export function itemDepth(page: Page, id: number): Promise<number | undefined> {
   return page.evaluate(
     (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),

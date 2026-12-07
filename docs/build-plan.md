@@ -35,8 +35,11 @@ redrawn larger); the palette is revised to 35 colours; and the worker's still
 idle, 1 px breath fidget and 8-frame looping walk are packed and **approved
 by the user (2026-12-07)**, after a first idle and walk were rejected for
 jerky walk loops and a bouncy idle. The dev page `/sprites.html` previews
-packed animations. Next: **12b part 3**, wiring the worker's sprite sheet
-into the game (see the step-12 notes below). The next whole-codebase review is due after step 13.
+packed animations. 12b part 3 is done: the game loads the packed sheets and
+draws the worker with its real sprite (walk while moving, still idle with a
+random fidget every 3–8 s); everything else is still placeholder. Next: the
+worker's `walk-carry`, `cook` and `place` (PixelLab, ask before spending
+generations), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -66,7 +69,7 @@ Notes for later steps:
   `src/game/placeholderArt.ts` (`TEX` keys, `itemTexture`, `itemOriginY`,
   `itemTopY`, `DOOR`) from pixel grids in `src/game/pixels.ts`. Needing art:
   floor tiles, door mat, door; tile select/blocked overlays and the move
-  arrow; worker and zombie (front/back, mirrored for the other facings in
+  arrow; zombie (front/back, mirrored for the other facings in
   `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
   plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
   sink; and a picture per recipe for the cookbook (silhouette when locked).
@@ -75,8 +78,11 @@ Notes for later steps:
   The game runs at the 48 px scale (`TILE_W = 48`, `TILE_H = 24` in
   `src/game/iso.ts`). The world-px offsets for props, bars and seats
   (`statusOverlay.ts`, `walkerView.ts`, `itemEditor.ts`) were scaled by eye for
-  the placeholders; recheck them against the real sprites (`HEAD_HEIGHT`
-  should match the real figures, about 44). The 10×10 floor is about 480 px
+  the placeholders. Rechecked against the real worker in 12b part 3:
+  `HEAD_HEIGHT` is 44 and `CARRY_HEIGHT` 12 (the worker's hands hang 13–16 px
+  above its feet); `SEAT_SINK` and the bar gaps only concern zombies and
+  furniture, so recheck them in 12c/12d. `itemEditor.ts` offsets are per tile,
+  not per figure. The 10×10 floor is about 480 px
   wide: on a phone it no longer fits at 1×, and the player pans (`view.pan`).
   The palette: the
   32-colour one doesn't hold the 48 px worker's skin and apron (see
@@ -86,12 +92,23 @@ Notes for later steps:
   4 frames, `walking` 6 frames, 1 generation per direction each) rather than
   generating a new one. 6 of the 40 trial generations are spent (three test
   workers at 32, 48 and 64 px).
-  The worker's still idle, fidget (1 px breath) and 8-frame looping walk are
-  packed. Wiring (12b part 3): stand still, and every few seconds (random,
-  game side only) play `fidget` once and return to `idle`.
-  Nothing loads packed sheets yet: 12b adds the atlas loading (`public/assets/sprites/<sprite>.json`, whose
-  frame `anchor` becomes the origin) and fixes the anchor point in
-  `art/sprites.json`. PixelLab is on a trial plan (40 generations, plus a
+  Wiring (12b part 3, done): `RestaurantScene.preload` calls `loadSprites`
+  (`src/game/spriteArt.ts`: index.json, then one atlas per sprite; Phaser
+  reads each frame's `anchor` as its origin), and `createSpriteAnimations`
+  makes a Phaser animation per index entry (key `<sprite>:<key>`, e.g.
+  `worker:walk-se`; `fidget` plays once, the rest loop). `WorkerFigures`
+  (`src/game/workerFigures.ts`) draws the workers; `choosePose`
+  (`src/game/pose.ts`) picks walk/idle/fidget, with the fidget's randomness in
+  the game only. While carrying, the worker still uses `walk` until
+  `walk-carry` exists; the zombie will reuse `choosePose` in 12c. Animations
+  play at real speed, not the dev time scale. For 12c (from the 12b review):
+  generalise `WorkerFigures` into a figures class taking the sprite name,
+  facing table and walkers, rather than copying it for the zombie; have the
+  packer write a `loop` flag per animation (from `art/sprites.json`) instead
+  of the `PLAY_ONCE` name set in `spriteIndex.ts` (the zombie's `eat`, the
+  worker's `place`); and retune `HEAD_HEIGHT` for the real zombie (it is set
+  to the worker's 44). The carried pot follows the feet, not the hands of the
+  walk frames; revisit with `walk-carry`. PixelLab is on a trial plan (40 generations, plus a
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
   `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
   `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.

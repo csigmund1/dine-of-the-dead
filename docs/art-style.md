@@ -23,7 +23,8 @@ given to AI tools.
   the first (a walk ends on the pose just before frame 0); check the
   last → first change against the others before review.
   - **Idle** is 1 frame: the approved standing pose, still. Every few seconds
-    (randomly) the game plays a **fidget** from it and back: very subtle and
+    (randomly, 3–8 s: `FIDGET_GAP_MS` in `src/game/pose.ts`) the game plays
+    a **fidget** from it and back: very subtle and
     slow. The worker's fidget is a hand-made 1 px breath (head, shoulders and
     jacket sink 1 px for 3 frames at 3 fps), not a generated animation.
   - **Walk** is 4–8 frames (the worker's: 8), the head facing the direction

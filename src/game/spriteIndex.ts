@@ -32,3 +32,25 @@ export interface SpriteEntry {
 export interface SpriteIndex {
   sprites: Record<string, SpriteEntry>;
 }
+
+/** Animations that play once and stop (the game returns to idle); all others loop. */
+const PLAY_ONCE = new Set(['fidget']);
+
+export const playsOnce = (anim: SpriteAnimation): boolean => PLAY_ONCE.has(anim.base);
+
+/** How long (ms) one run through an animation lasts. */
+export const animationMs = (anim: SpriteAnimation): number =>
+  (anim.frames.length * 1000) / anim.fps;
+
+/** The Phaser animation key for one of a sprite's animations, e.g. "worker:walk-se". */
+export const phaserAnimKey = (sprite: string, anim: SpriteAnimation): string =>
+  `${sprite}:${anim.key}`;
+
+/** A sprite's animation by name and drawn direction. */
+export function findAnimation(
+  entry: SpriteEntry,
+  base: string,
+  direction: string | null,
+): SpriteAnimation | undefined {
+  return entry.animations.find((a) => a.base === base && a.direction === direction);
+}

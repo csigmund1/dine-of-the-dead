@@ -26,6 +26,14 @@ export function syncSprites<E extends { id: number }, S extends { destroy(): voi
   }
 }
 
+/** Sets depth only when it changed: setDepth re-sorts the whole display list even when it didn't. */
+export function setDepthIfChanged(
+  sprite: { depth: number; setDepth(depth: number): unknown },
+  depth: number,
+): void {
+  if (sprite.depth !== depth) sprite.setDepth(depth);
+}
+
 /** Swaps a sprite's texture only when it differs (setTexture also resets the frame and size). */
 export function setTextureIfChanged(
   sprite: { texture: { key: string }; setTexture(key: string): unknown },
