@@ -14,7 +14,7 @@ describe('placing items', () => {
     const state = emptyState();
     const a = placeItem(state, 'stove', { col: 0, row: 0 });
     const b = placeItem(state, 'table', { col: 1, row: 0 });
-    expect(a).toEqual({ id: 1, kind: 'stove', tile: { col: 0, row: 0 } });
+    expect(a).toEqual({ id: 1, kind: 'stove', tile: { col: 0, row: 0 }, facing: 'rowPlus' });
     expect(b?.id).toBe(2);
     expect(itemAt(state, { col: 1, row: 0 })?.kind).toBe('table');
   });

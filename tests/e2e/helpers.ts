@@ -82,6 +82,14 @@ export function itemDepth(page: Page, id: number): Promise<number | undefined> {
   );
 }
 
+/** What an item's sprite shows: texture and frame. */
+export function itemLook(page: Page, id: number) {
+  return page.evaluate(
+    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemLook(i),
+    id,
+  );
+}
+
 export function arrowScreenPos(
   page: Page,
   dir: Direction,

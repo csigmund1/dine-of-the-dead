@@ -1,12 +1,12 @@
 import { DIRECTION_NAMES } from './grid';
-import { STATION_KINDS, type PlacedItem } from './items';
+import { ITEM_FACINGS, STATION_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -167,7 +167,14 @@ function isTile(value: unknown): boolean {
 }
 
 function isPlacedItem(value: unknown): value is PlacedItem {
-  if (!isRecord(value) || !isPositiveInteger(value.id) || !isTile(value.tile)) return false;
+  if (
+    !isRecord(value) ||
+    !isPositiveInteger(value.id) ||
+    !isTile(value.tile) ||
+    !isOneOf(ITEM_FACINGS, value.facing)
+  ) {
+    return false;
+  }
   if (isOneOf(STATION_KINDS, value.kind)) return value.job === undefined || isCookJob(value.job);
   switch (value.kind) {
     case 'counter':

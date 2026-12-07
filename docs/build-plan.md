@@ -59,7 +59,17 @@ the hands reach the counter (`HANDOVER_MS`); `worker.handling` says which
 and how far (save version 12). The game shows the frame of `place` the
 handling has reached (forwards to put down, backwards to pick up), and the
 carried prop follows the hands. The pause is frame-based for now (the user may
-switch to a set time later). Next (user, 2026-12-07): the objects first, **12d** furniture then **12e** props, before 12c the zombie; see `docs/handoff-objects.md`. PixelLab is now on a paid plan (2000 generations). The next whole-codebase review is due after step 13.
+switch to a set time later). Next (user, 2026-12-07): the objects first, **12d** furniture then **12e** props, before 12c the zombie; see `docs/handoff-objects.md`. PixelLab is now on a paid plan (2000 generations).
+**12d furniture art is wired in (2026-12-07):** the user chose the steel
+stove (B of three tries); the oven, counter, sink, table and chair were made
+in its style (PixelLab front view, then `rotate_image` for two isometric
+views; recipe in `docs/pixellab-notes.md`). The game draws them from the packed
+`furniture` sprite (`src/game/furnitureArt.ts`: frame per kind and facing, and
+`ITEM_TOP`, each item's top height); the placeholder blocks are gone. Items
+now have a `facing` (`colPlus` = SE view, `rowPlus` = SW view; save version
+13); the user wants both views usable. Every item faces `rowPlus` for now:
+**next, 12d-turn**: a way for the player to turn an item in Edit mode (ask
+how). Then 12e props (pot, bowl, dirty plate). 46 of 2000 generations spent. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 

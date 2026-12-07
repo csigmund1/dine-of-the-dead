@@ -92,6 +92,17 @@ describe('save data', () => {
       }),
     ],
     [
+      'item facing a way that is not drawn',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          items: [{ ...createInitialState().items[0], facing: 'rowMinus' }],
+        },
+      }),
+    ],
+    [
       'unknown item kind',
       JSON.stringify({
         version: SAVE_VERSION,

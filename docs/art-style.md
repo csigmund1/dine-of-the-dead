@@ -16,6 +16,16 @@ given to AI tools.
   pixel row 45, centred between columns 23 and 24.
 - **Furniture and props** are drawn to the same 48 px scale: an object one
   tile wide has a 48 px wide base.
+- **Furniture frames:** 48×64 px, one sprite (`furniture`) with one frame per
+  kind and view: `<kind>-se-0` (front toward screen down-right) and
+  `<kind>-sw-0` (front toward down-left). Both views are drawn (PixelLab
+  rotations), not mirrored. The anchor `{ "x": 24, "y": 52 }` is the centre of
+  the object's base, which the game puts on the tile's centre (foot point).
+  Each kind's top-surface height (a chair's seat) is `ITEM_TOP` in
+  `src/game/furnitureArt.ts`, measured on the art.
+- **Furniture light (exception, 2026-12-07):** the rotated PixelLab views keep
+  the light on the object's front, so the lit side face is the front (right
+  face in SE, left in SW), not always the left. Accepted for now.
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
 - **Animation:** 8 fps unless an animation sets its own (`fps` in
@@ -46,7 +56,12 @@ given to AI tools.
 
 ## Generation settings
 
-PixelLab `create_character`, mode `v3`, size 48, view `high top-down` (closest
+Furniture: `create_object_pro_flash` front view in the approved stove's style,
+then `rotate_image` for the SE and SW views (6 generations per object; see
+`docs/pixellab-notes.md`), then `art/tools/normalize-objects.cjs` to put each
+view on the anchor and `sprites:snap`.
+
+Characters: PixelLab `create_character`, mode `v3`, size 48, view `high top-down` (closest
 to 2:1 isometric), outline `single color black outline`, detail
 `medium detail`: 2 generations for all 8 directions. SE and NE are the
 `south-east` and `north-east` rotations. The approved worker is PixelLab

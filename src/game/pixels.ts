@@ -12,16 +12,6 @@ export function diamondRows(width: number, height: number): Array<[number, numbe
   return rows;
 }
 
-/**
- * Layout of an isometric block texture whose base diamond is `width` px wide and which rises
- * `height` px. originY places the image's origin at the centre of the base diamond (the foot point).
- */
-export function blockLayout(width: number, height: number) {
-  const diamondH = width / 2;
-  const textureH = diamondH + height;
-  return { textureW: width, textureH, originY: (height + diamondH / 2) / textureH };
-}
-
 /** A pixel grid: 0 = empty, other numbers index a colour. */
 export type PixelGrid = number[][];
 

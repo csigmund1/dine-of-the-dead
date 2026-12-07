@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrowPixels, blockLayout, diamondRows, doorPixels, outlined, parsePixels } from './pixels';
+import { arrowPixels, diamondRows, doorPixels, outlined, parsePixels } from './pixels';
 
 describe('diamondRows', () => {
   const rows = diamondRows(32, 16);
@@ -17,18 +17,6 @@ describe('diamondRows', () => {
 
   it('is symmetric top to bottom', () => {
     for (let y = 0; y < 16; y++) expect(rows[y]).toEqual(rows[15 - y]);
-  });
-});
-
-describe('blockLayout', () => {
-  it('sizes the texture to the base diamond plus the block height', () => {
-    expect(blockLayout(32, 10)).toMatchObject({ textureW: 32, textureH: 26 });
-  });
-
-  it('puts the origin at the centre of the base diamond', () => {
-    const { textureH, originY } = blockLayout(32, 10);
-    // Base diamond spans y = 10..26, centre at 18.
-    expect(originY * textureH).toBe(18);
   });
 });
 

@@ -15,8 +15,7 @@ session.
 
 - Tier 1 "Pixel Apprentice": **2000 generations**, renewed on the 7th of each
   month (next 2027-01-07). There are no credits as a fallback.
-- The help says Tier 1 runs up to **8 background jobs at once**. This is not
-  tested yet: if a 2-direction call still fails, keep one direction per call.
+- Up to **8 background jobs at once** (help); 5 ran in parallel fine.
 - `edit_image` should now be allowed (10 per call, or 16 frames at ≤64 px for
   the same price). Not tested yet.
 
@@ -191,6 +190,30 @@ create_object_pro_flash(
   image-to-pixel-art step.
 - Fetch with `get_object(object_id)` once the job is done, then `curl` the PNG.
   Drafts go in `art/sprites/object-drafts/`.
+
+**What happened (2026-12-07):** `pro_flash` with `high top-down` gave straight
+**front views** for all three stove tries, whatever the prompt said about
+isometric corners. `rotate_image` on the front view fixes that: its
+`south-east` and `south-west` frames are proper isometric corner views (diamond
+top, two sides) that keep the look. Its other six views are flat or warped;
+ignore them. So the working recipe is:
+
+1. `create_object_pro_flash` front view (5): `description` as above but
+   "front view" instead of the corner words, `style_image` = the approved stove
+   front (`object-drafts/raw/stove-b.png`, 48×64; for a 48×48 canvas a copy
+   trimmed to 34×41, since the style image must fit).
+2. Upload the PNG, then `rotate_image(image_url="upload:<id>",
+direction="south", description="<short name>")` (1 at 48×64, all 8 views in
+   one job; fetch with `get_image`). Use frame 1 (`south-east`: front toward
+   screen down-right) and frame 7 (`south-west`: front toward down-left).
+3. `node art/tools/normalize-objects.cjs`, then `sprites:snap`.
+
+Approved set: stove B (object `de5528ff-2d2e-4f9f-bf13-8fb21a2a8041`), oven
+`fd646080-…`, counter `d76542bb-…`, sink `875a20b1-…`, table `87ba00fc-…`,
+chair `05d535ee-…`. Every raw output and all 8 rotations are kept in
+`art/sprites/object-drafts/raw/` (stoves A and C too). Parallel jobs work on
+the paid plan (5 at once tested). The steel objects' footprints come out
+31–36 px wide on the 48 px tile; their light sits on the front face.
 
 ## What works and what doesn't
 

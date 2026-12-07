@@ -11,9 +11,19 @@ export type ItemKind = 'stove' | 'oven' | 'counter' | 'table' | 'chair' | 'sink'
 export const STATION_KINDS = ['stove', 'oven'] as const;
 export type StationKind = (typeof STATION_KINDS)[number];
 
+/**
+ * The two ways an item can face: its front toward screen down-right (+col) or down-left (+row).
+ * Only these two are drawn, so items always show their front to the player.
+ */
+export const ITEM_FACINGS = ['colPlus', 'rowPlus'] as const;
+export type ItemFacing = (typeof ITEM_FACINGS)[number];
+/** New items face down-left: away from the back-right wall, where the kitchen starts. */
+export const DEFAULT_FACING: ItemFacing = 'rowPlus';
+
 interface ItemBase {
   id: number;
   tile: Tile;
+  facing: ItemFacing;
 }
 
 /** Equipment a dish is cooked on. All stations work alike; recipes say which kind they need. */
@@ -67,7 +77,7 @@ export const isStation = (item: PlacedItem | undefined): item is Station =>
   (STATION_KINDS as readonly string[]).includes(item?.kind ?? '');
 
 /** The state each kind of item starts with (beyond id, kind and tile). */
-const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile'> } = {
+const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' | 'facing'> } = {
   stove: {},
   oven: {},
   counter: {},
@@ -103,7 +113,13 @@ export function placeItem<K extends ItemKind>(
 
 /** A new item of this kind, with a fresh id and its starting state. Does not place it. */
 export function newItem<K extends ItemKind>(state: GameState, kind: K, tile: Tile): ItemOf<K> {
-  return { id: state.nextItemId++, kind, tile: { ...tile }, ...ITEM_DEFAULTS[kind] } as ItemOf<K>;
+  return {
+    id: state.nextItemId++,
+    kind,
+    tile: { ...tile },
+    facing: DEFAULT_FACING,
+    ...ITEM_DEFAULTS[kind],
+  } as ItemOf<K>;
 }
 
 /**

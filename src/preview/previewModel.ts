@@ -28,7 +28,8 @@ export interface PreviewRow {
 
 /**
  * The game draws SE and NE and mirrors them for SW and NW (src/game/walkerView.ts), so each
- * animation is shown in all four facings in that order. A sprite without facings shows one view.
+ * animation is shown in all four facings in that order, unless a direction is drawn rather than
+ * mirrored (furniture draws SW). A sprite without facings shows one view.
  */
 const MIRRORS: Record<string, string> = { se: 'sw', ne: 'nw' };
 
@@ -44,7 +45,7 @@ export function previewRows(entry: SpriteEntry): PreviewRow[] {
   };
   const add = (anim: SpriteAnimation, view: PreviewView) =>
     rows.set(anim.base, [...(rows.get(anim.base) ?? []), view]);
-  const order = (a: SpriteAnimation) => ['se', 'ne'].indexOf(a.direction ?? '');
+  const order = (a: SpriteAnimation) => ['se', 'sw', 'ne', 'nw'].indexOf(a.direction ?? '');
   const sorted = [...entry.animations].sort((a, b) => order(a) - order(b));
   for (const anim of sorted) {
     if (anim.direction === null) {
@@ -54,7 +55,8 @@ export function previewRows(entry: SpriteEntry): PreviewRow[] {
     const frames = playFrames(anim);
     add(anim, { label: anim.direction.toUpperCase(), frames, fps: anim.fps, flip: false });
     const mirror = MIRRORS[anim.direction];
-    if (mirror) {
+    // Some sprites (furniture) draw the mirrored direction too: show only the drawn one.
+    if (mirror && !findAnimation(entry, anim.base, mirror)) {
       add(anim, { label: `${mirror.toUpperCase()} (mirror)`, frames, fps: anim.fps, flip: true });
     }
   }

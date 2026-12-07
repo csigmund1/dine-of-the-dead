@@ -154,8 +154,8 @@ test('an item cannot be moved where it would cut another off from the door', asy
   await page.evaluate(() => {
     const state = window.__session!.state;
     state.items.push(
-      { id: 90, kind: 'counter', tile: { col: 4, row: 0 } },
-      { id: 91, kind: 'table', tile: { col: 5, row: 2 }, dirtyPlates: 0 },
+      { id: 90, kind: 'counter', tile: { col: 4, row: 0 }, facing: 'rowPlus' },
+      { id: 91, kind: 'table', tile: { col: 5, row: 2 }, facing: 'rowPlus', dirtyPlates: 0 },
     );
   });
   await enterEditMode(page);

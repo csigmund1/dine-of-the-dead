@@ -12,7 +12,8 @@ import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
-import { createPlaceholderArt, DOOR, itemOriginY, itemTexture, TEX } from '../placeholderArt';
+import { FURNITURE_SPRITE, furnitureFrame } from '../furnitureArt';
+import { createPlaceholderArt, DOOR, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
@@ -143,6 +144,12 @@ export class RestaurantScene extends Phaser.Scene {
     return this.itemSprites.get(id)?.depth;
   }
 
+  /** What an item's sprite shows: its texture and frame. */
+  itemLook(id: number) {
+    const sprite = this.itemSprites.get(id);
+    return sprite && { texture: sprite.texture.key, frame: sprite.frame.name };
+  }
+
   /** What a worker's sprite shows: its animation, mirroring, depth and screen bounds. */
   workerLook(id: number) {
     const sprite = this.workers.sprite(id);
@@ -199,9 +206,9 @@ export class RestaurantScene extends Phaser.Scene {
       this.itemSprites,
       this.session.state.items,
       (item) =>
-        this.view
-          .world(this.add.image(0, 0, itemTexture(item.kind)))
-          .setOrigin(0.5, itemOriginY(item.kind)),
+        this.view.world(
+          this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item.kind, item.facing)),
+        ),
       (sprite, item) => {
         const foot = this.itemFoot(item);
         const dragging = this.editor.isDragging(item);

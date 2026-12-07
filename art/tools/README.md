@@ -41,3 +41,11 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it
   matches (e.g. walk-carry vs the walk, from the belt: `fromBelowTop` 27).
+- `normalize-objects.cjs [--review-only]`: places each furniture view
+  (`object-drafts/raw/<kind>-rot/{1-south-east,7-south-west}.png`, stove from
+  `stove-b-rot/`) in a 48×64 frame with its base centre on the anchor (24, 52),
+  by whole-pixel shifts only, writing `object-drafts/<kind>-<se|sw>-0.png`, and
+  draws `art/review/furniture-norm.png` (anchor, floor diamond, top height). It
+  also reports each kind's top height (for `ITEM_TOP` in
+  `src/game/furnitureArt.ts`). The approved frames were then moved to
+  `art/sprites/furniture/`.

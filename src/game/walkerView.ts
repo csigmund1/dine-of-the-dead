@@ -2,7 +2,8 @@ import { nearestTile, type Direction, type Tile } from '../sim/grid';
 import { itemAt } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
 import { depthAt, tileToWorld, type Point } from './iso';
-import { itemTopY, TEX } from './placeholderArt';
+import { itemTopY } from './furnitureArt';
+import { TEX } from './placeholderArt';
 
 /** One of a figure's two drawn views (a placeholder texture or a sprite direction), maybe mirrored. */
 export interface Facing<V extends string = string> {

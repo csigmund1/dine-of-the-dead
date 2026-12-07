@@ -1,0 +1,27 @@
+import type { ItemFacing, ItemKind } from '../sim/items';
+
+/** The packed sprite (art/sprites/furniture/) holding one frame per item kind and drawn view. */
+export const FURNITURE_SPRITE = 'furniture';
+
+/** The drawn view for each facing: `se` shows the front toward down-right, `sw` down-left. */
+const FACING_VIEW: Record<ItemFacing, 'se' | 'sw'> = { colPlus: 'se', rowPlus: 'sw' };
+
+/** The atlas frame for an item; its anchor (the origin) is the tile's foot point. */
+export const furnitureFrame = (kind: ItemKind, facing: ItemFacing): string =>
+  `${kind}-${FACING_VIEW[facing]}-0`;
+
+/**
+ * How far (world px) each item's top surface sits above its foot point: a chair's seat, the top
+ * face of the rest. Props, labels and a seated customer go here. Measured on the art (the same in
+ * both views) by art/tools/normalize-objects.cjs; measure again if the art changes.
+ */
+const ITEM_TOP: Record<ItemKind, number> = {
+  stove: 28,
+  oven: 37,
+  counter: 23,
+  sink: 27,
+  table: 21,
+  chair: 13,
+};
+
+export const itemTopY = (kind: ItemKind): number => ITEM_TOP[kind];

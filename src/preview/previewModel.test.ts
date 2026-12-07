@@ -47,6 +47,16 @@ describe('previewRows', () => {
     ]);
   });
 
+  it('shows a drawn SW instead of mirroring SE', () => {
+    const rows = previewRows(
+      entry([anim('stove', 'sw', ['stove-sw-0']), anim('stove', 'se', ['stove-se-0'])]),
+    );
+    expect(rows[0]!.views).toEqual([
+      { label: 'SE', frames: ['stove-se-0'], fps: 8, flip: false },
+      { label: 'SW', frames: ['stove-sw-0'], fps: 8, flip: false },
+    ]);
+  });
+
   it('shows a sprite without facings once', () => {
     const rows = previewRows(entry([anim('idle', null, ['idle-0'])]));
     expect(rows).toEqual([

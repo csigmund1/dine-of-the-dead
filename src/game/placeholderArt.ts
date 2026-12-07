@@ -1,9 +1,7 @@
 import type Phaser from 'phaser';
-import type { ItemKind } from '../sim/items';
 import { TILE_H, TILE_W } from './iso';
 import {
   arrowPixels,
-  blockLayout,
   diamondRows,
   doorPixels,
   outlined,
@@ -107,34 +105,6 @@ export const DOOR = { width: 18, height: 36 } as const;
  */
 const GRID_SCALE = 2;
 
-export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
-
-/** Placeholder block shape for each item: base diamond width (px), height (px) and colours. */
-const ITEM_BLOCKS: Record<ItemKind, { width: number; height: number; colors: BlockColors }> = {
-  stove: { width: 44, height: 20, colors: { top: '#c4553a', left: '#7a2f22', right: '#5a2018' } },
-  oven: { width: 40, height: 28, colors: { top: '#8a8a94', left: '#55555e', right: '#3e3e46' } },
-  counter: { width: 44, height: 16, colors: { top: '#b08a5a', left: '#6d5234', right: '#4f3a24' } },
-  table: { width: 36, height: 12, colors: { top: '#6b4a7a', left: '#45304f', right: '#33233b' } },
-  chair: { width: 20, height: 10, colors: { top: '#8a6a3f', left: '#5a4428', right: '#43321d' } },
-  sink: { width: 36, height: 18, colors: { top: '#7a9ab0', left: '#4a5a68', right: '#36424c' } },
-};
-
-interface BlockColors {
-  top: string;
-  left: string;
-  right: string;
-}
-
-/** How far (world px) an item's top face sits above its foot point; things placed on it go here. */
-export function itemTopY(kind: ItemKind): number {
-  return ITEM_BLOCKS[kind].height;
-}
-
-export function itemOriginY(kind: ItemKind): number {
-  const { width, height } = ITEM_BLOCKS[kind];
-  return blockLayout(width, height).originY;
-}
-
 export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.floorA, '#3a2f45', '#2a2133');
   makeDiamond(scene, TEX.floorB, '#433650', '#2a2133');
@@ -162,9 +132,6 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   ];
   for (const [key, rows, charKey, colors] of drawn) {
     makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors, GRID_SCALE);
-  }
-  for (const [kind, block] of Object.entries(ITEM_BLOCKS)) {
-    makeBlock(scene, itemTexture(kind as ItemKind), block.width, block.height, block.colors);
   }
 }
 
@@ -201,34 +168,6 @@ export function drawDiamond(
     ctx.fillRect(left + start, top + y, 2, 1);
     ctx.fillRect(left + end - 2, top + y, 2, 1);
   });
-}
-
-/** Draws a pixel-exact isometric block: lit top face, shaded left and right faces. */
-function makeBlock(
-  scene: Phaser.Scene,
-  key: string,
-  width: number,
-  height: number,
-  colors: BlockColors,
-): void {
-  if (scene.textures.exists(key)) return;
-  const { textureW, textureH } = blockLayout(width, height);
-  const texture = newCanvas(scene, key, textureW, textureH);
-  const ctx = texture.getContext();
-  const rows = diamondRows(width, width / 2);
-  const mid = width / 2;
-  const sides = (y: number, start: number, end: number): void => {
-    ctx.fillStyle = colors.left;
-    ctx.fillRect(start, y, Math.max(0, mid - start), 1);
-    ctx.fillStyle = colors.right;
-    ctx.fillRect(mid, y, Math.max(0, end - mid), 1);
-  };
-  // Base diamond (shifted down by the block height), then the side walls, then the top face.
-  rows.forEach(([start, end], y) => sides(y + height, start, end));
-  for (let y = width / 4; y < width / 4 + height; y++) sides(y, 0, width);
-  ctx.fillStyle = colors.top;
-  rows.forEach(([start, end], y) => ctx.fillRect(start, y, end - start, 1));
-  texture.refresh();
 }
 
 function makePixels(

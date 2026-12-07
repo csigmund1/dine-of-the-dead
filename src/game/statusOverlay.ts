@@ -6,7 +6,8 @@ import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen'
 import type { GameState } from '../sim/state';
 import type { Cargo, Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
-import { itemTopY, TEX } from './placeholderArt';
+import { itemTopY } from './furnitureArt';
+import { TEX } from './placeholderArt';
 import { setDepthIfChanged, setTextureIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';

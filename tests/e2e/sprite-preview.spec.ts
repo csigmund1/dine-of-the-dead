@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { SpriteIndex } from '../../src/game/spriteIndex';
+import { previewRows } from '../../src/preview/previewModel';
 
 test('the sprite preview plays every packed animation in all four facings', async ({ page }) => {
   const errors: string[] = [];
@@ -7,11 +8,13 @@ test('the sprite preview plays every packed animation in all four facings', asyn
   await page.goto('/sprites.html');
   await expect(page.locator('#status')).toHaveText(/views, loaded/);
   await expect(page.getByRole('heading', { name: /^worker — / })).toBeVisible();
-  // Every packed animation, drafts included: each drawn direction plus its mirror.
+  // Every packed animation, drafts included, in each view the preview model gives it.
   const index = (await (
     await page.request.get('/assets/sprites/index.json')
   ).json()) as SpriteIndex;
-  const views = Object.values(index.sprites).flatMap((s) => s.animations).length * 2;
+  const views = Object.values(index.sprites)
+    .flatMap((entry) => previewRows(entry))
+    .reduce((n, row) => n + row.views.length, 0);
   await expect(page.locator('figure')).toHaveCount(views);
   await expect(page.locator('figcaption').first()).toHaveText('SE');
 

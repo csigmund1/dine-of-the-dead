@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SHOP_KINDS } from '../sim/catalog';
+import { ITEM_FACINGS } from '../sim/items';
 import { PLACE_ANIMATION } from '../sim/workers';
+import { FURNITURE_SPRITE, furnitureFrame } from './furnitureArt';
 import {
   animationMs,
   findAnimation,
@@ -52,8 +55,19 @@ describe('gameSprites', () => {
   });
 });
 
+const packed = JSON.parse(readFileSync('public/assets/sprites/index.json', 'utf8')) as SpriteIndex;
+
+describe('the packed furniture sprite', () => {
+  it('has a frame for every item kind in both facings', () => {
+    const frames = packed.sprites[FURNITURE_SPRITE]?.animations.flatMap((a) => a.frames) ?? [];
+    for (const kind of SHOP_KINDS) {
+      for (const facing of ITEM_FACINGS) expect(frames).toContain(furnitureFrame(kind, facing));
+    }
+  });
+});
+
 describe('the packed worker sprite', () => {
-  const index = JSON.parse(readFileSync('public/assets/sprites/index.json', 'utf8')) as SpriteIndex;
+  const index = packed;
 
   it.each(['se', 'ne'])('has the place-%s the sim times the handling by', (direction) => {
     const place = findAnimation(index.sprites.worker!, 'place', direction);

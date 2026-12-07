@@ -38,6 +38,31 @@
       "directions": ["se", "ne"],
       "fps": {},
       "draft": true
+    },
+    "furniture": {
+      "kind": "object",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "directions": ["se", "sw"]
+    },
+    "object-drafts": {
+      "kind": "object",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "directions": ["se", "sw"],
+      "draft": true
     }
   }
 }

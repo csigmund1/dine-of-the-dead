@@ -178,6 +178,140 @@
           "loop": true
         }
       ]
+    },
+    "furniture": {
+      "image": "furniture.png",
+      "atlas": "furniture.json",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "animations": [
+        {
+          "key": "chair-se",
+          "base": "chair",
+          "direction": "se",
+          "frames": [
+            "chair-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-sw",
+          "base": "chair",
+          "direction": "sw",
+          "frames": [
+            "chair-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-se",
+          "base": "counter",
+          "direction": "se",
+          "frames": [
+            "counter-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-sw",
+          "base": "counter",
+          "direction": "sw",
+          "frames": [
+            "counter-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "oven-se",
+          "base": "oven",
+          "direction": "se",
+          "frames": [
+            "oven-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "oven-sw",
+          "base": "oven",
+          "direction": "sw",
+          "frames": [
+            "oven-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-se",
+          "base": "sink",
+          "direction": "se",
+          "frames": [
+            "sink-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-sw",
+          "base": "sink",
+          "direction": "sw",
+          "frames": [
+            "sink-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-se",
+          "base": "stove",
+          "direction": "se",
+          "frames": [
+            "stove-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-sw",
+          "base": "stove",
+          "direction": "sw",
+          "frames": [
+            "stove-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-se",
+          "base": "table",
+          "direction": "se",
+          "frames": [
+            "table-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-sw",
+          "base": "table",
+          "direction": "sw",
+          "frames": [
+            "table-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
     }
   }
 }
