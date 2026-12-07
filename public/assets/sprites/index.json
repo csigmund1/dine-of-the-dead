@@ -101,110 +101,18 @@
       "draft": true,
       "animations": [
         {
-          "key": "hold-pose-se",
-          "base": "hold-pose",
+          "key": "walk-carry-comp2-se",
+          "base": "walk-carry-comp2",
           "direction": "se",
           "frames": [
-            "hold-pose-se-0",
-            "hold-pose-se-1",
-            "hold-pose-se-2",
-            "hold-pose-se-3"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-ai1-se",
-          "base": "walk-carry-ai1",
-          "direction": "se",
-          "frames": [
-            "walk-carry-ai1-se-0",
-            "walk-carry-ai1-se-1",
-            "walk-carry-ai1-se-2",
-            "walk-carry-ai1-se-3",
-            "walk-carry-ai1-se-4",
-            "walk-carry-ai1-se-5",
-            "walk-carry-ai1-se-6",
-            "walk-carry-ai1-se-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-ai2-se",
-          "base": "walk-carry-ai2",
-          "direction": "se",
-          "frames": [
-            "walk-carry-ai2-se-0",
-            "walk-carry-ai2-se-1",
-            "walk-carry-ai2-se-2",
-            "walk-carry-ai2-se-3",
-            "walk-carry-ai2-se-4",
-            "walk-carry-ai2-se-5",
-            "walk-carry-ai2-se-6",
-            "walk-carry-ai2-se-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-hand-ne",
-          "base": "walk-carry-hand",
-          "direction": "ne",
-          "frames": [
-            "walk-carry-hand-ne-0",
-            "walk-carry-hand-ne-1",
-            "walk-carry-hand-ne-2",
-            "walk-carry-hand-ne-3",
-            "walk-carry-hand-ne-4",
-            "walk-carry-hand-ne-5",
-            "walk-carry-hand-ne-6",
-            "walk-carry-hand-ne-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-hand-se",
-          "base": "walk-carry-hand",
-          "direction": "se",
-          "frames": [
-            "walk-carry-hand-se-0",
-            "walk-carry-hand-se-1",
-            "walk-carry-hand-se-2",
-            "walk-carry-hand-se-3",
-            "walk-carry-hand-se-4",
-            "walk-carry-hand-se-5",
-            "walk-carry-hand-se-6",
-            "walk-carry-hand-se-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-pixen1-ne",
-          "base": "walk-carry-pixen1",
-          "direction": "ne",
-          "frames": [
-            "walk-carry-pixen1-ne-0",
-            "walk-carry-pixen1-ne-1",
-            "walk-carry-pixen1-ne-2",
-            "walk-carry-pixen1-ne-3",
-            "walk-carry-pixen1-ne-4",
-            "walk-carry-pixen1-ne-5",
-            "walk-carry-pixen1-ne-6",
-            "walk-carry-pixen1-ne-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-pixen1-se",
-          "base": "walk-carry-pixen1",
-          "direction": "se",
-          "frames": [
-            "walk-carry-pixen1-se-0",
-            "walk-carry-pixen1-se-1",
-            "walk-carry-pixen1-se-2",
-            "walk-carry-pixen1-se-3",
-            "walk-carry-pixen1-se-4",
-            "walk-carry-pixen1-se-5",
-            "walk-carry-pixen1-se-6",
-            "walk-carry-pixen1-se-7"
+            "walk-carry-comp2-se-0",
+            "walk-carry-comp2-se-1",
+            "walk-carry-comp2-se-2",
+            "walk-carry-comp2-se-3",
+            "walk-carry-comp2-se-4",
+            "walk-carry-comp2-se-5",
+            "walk-carry-comp2-se-6",
+            "walk-carry-comp2-se-7"
           ],
           "fps": 8
         }

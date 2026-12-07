@@ -12,7 +12,12 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
 - `crop-to-window.cjs ref.png matchIndex outPrefix in0.png...`: finds the 48×48
   window of a generated canvas (64×64 or 48×64) that best matches a reference
   frame's silhouette, then crops every frame there. Reports pixels lost outside.
-- `composite-carry.cjs se|ne outDir`: builds walk-carry from the approved walk:
-  the upper body of one template frame (arms against the body), shifted by each
-  frame's bob, over each frame's own legs; hands below the belt removed; for SE,
-  two hands drawn together over the belt. The user found the result stiff.
+- `composite-carry.cjs se|ne outDir template.png cut outName legsPrefix`: builds
+  walk-carry. The template's rows above `cut` (arms held in front, empty hands),
+  shifted by each frame's bob, go over each leg frame's rows below it; hands left
+  below the cut are erased. The arms are the same pixels in every frame, so they
+  never swing. Inputs live in `templates/`: `walk-carry-se.png` (PixelLab
+  `edit_image_pixen` frame, hands redrawn 1 px smaller) and
+  `walk-carry-legs-se-{0..7}.png` (the legs of the `walk-carry-pixen1` edit,
+  which the user preferred to the approved walk's). SE draft:
+  `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 32 walk-carry-comp2 art/tools/templates/walk-carry-legs`.

@@ -1,8 +1,13 @@
-// Builds walk-carry frames from the approved walk: still upper body from a template frame (shifted by
-// each frame's bob), each frame's own legs, swinging hands removed. Usage: node build.cjs <dir> <outDir>
+// Builds walk-carry frames: the upper body of one template frame (arms held in front), shifted by
+// each frame's bob, over each walk frame's own legs, with any hands below the cut removed. The arms
+// are the same pixels in every frame, so they never swing.
+// Usage: node art/tools/composite-carry.cjs se|ne <outDir> <template.png> <cut> <outName> <legsPrefix>
+// e.g. se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 32 walk-carry-comp2
+//      art/tools/templates/walk-carry-legs
+// Reads <legsPrefix>-<dir>-<n>.png (n = 0..7), writes <outDir>/<outName>-<dir>-<n>.png.
 const { PNG } = require(process.cwd() + '/node_modules/pngjs');
 const fs = require('fs');
-const [dir, outDir] = process.argv.slice(2);
+const [dir, outDir, templateFile, cutArg, outName, legsPrefix] = process.argv.slice(2);
 const pal = fs
   .readFileSync('art/palette.hex', 'utf8')
   .split(/\s+/)
@@ -51,54 +56,11 @@ const SKIN = new Set(['i', 'j', 'x', 'd']);
 const APRON = new Set(['c', 'w', 'b', 'v']);
 const coloured = (c) => c !== '.' && c !== '0';
 
-// dir: se or ne. template frame, the row the lower body starts (in template coords), hands to draw.
-const CFG = {
-  se: {
-    template: 3,
-    cut: 30,
-    hands: [
-      // [x, y, colour] in template coords: near hand left of centre, far hand right, both over the belt.
-      ...[
-        [20, 28],
-        [21, 28],
-        [20, 29],
-        [21, 29],
-        [22, 29],
-      ].map(([x, y]) => [x, y, 'j']),
-      [22, 28, 'i'],
-      [19, 28, '0'],
-      [19, 29, '0'],
-      [20, 30, '0'],
-      [21, 30, '0'],
-      [22, 30, '0'],
-      [23, 29, '0'],
-      [23, 28, '0'],
-      ...[
-        [27, 27],
-        [28, 27],
-        [27, 28],
-        [28, 28],
-      ].map(([x, y]) => [x, y, 'j']),
-      [26, 27, '0'],
-      [26, 28, '0'],
-      [27, 29, '0'],
-      [28, 29, '0'],
-      [29, 28, 'i'],
-      [29, 27, '0'],
-      [27, 26, '0'],
-      [28, 26, '0'],
-      [30, 29, '0'], // the far arm's hanging hand
-    ],
-  },
-  ne: { template: 1, cut: 28, hands: [] },
-};
-
-const { template, cut, hands } = CFG[dir];
-const T = read(`art/sprites/worker/walk-${dir}-${template}.png`);
+const cut = Number(cutArg);
+const T = read(templateFile);
 const tTop = top(T);
-for (const [x, y, c] of hands) T[y][x] = c;
 for (let n = 0; n < 8; n++) {
-  const F = read(`art/sprites/worker/walk-${dir}-${n}.png`);
+  const F = read(`${legsPrefix}-${dir}-${n}.png`);
   const bob = top(F) - tTop;
   const G = F.map((row) => row.map(() => '.'));
   // Upper body from the template, shifted by the bob.
@@ -120,19 +82,42 @@ for (let n = 0; n < 8; n++) {
         if (G[y][x] === '.' || c !== '.') G[y][x] = c;
         continue;
       }
-      // Over the apron (apron pixels to both sides nearby): fill with apron; otherwise clear.
+      // Over the apron (apron beside it, and apron or leg just below the hand): fill with
+      // apron; otherwise clear.
       const row = F[y];
-      const near = (dx) => {
+      const apron = (dx) => {
         for (let k = 1; k <= 6; k++) {
           const v = row[x + dx * k];
+          if (v === undefined || v === '.') return false;
           if (APRON.has(v)) return true;
-          if (v === '.') return false;
         }
         return false;
       };
-      G[y][x] = near(-1) && near(1) ? 'c' : '.';
+      const under = () => {
+        for (let k = 1; k <= 4; k++) {
+          const v = (F[y + k] || [])[x];
+          if (v === undefined || v === '.') return false;
+          if (v !== '0' && !SKIN.has(v)) return true;
+        }
+        return false;
+      };
+      G[y][x] = (apron(-1) || apron(1)) && under() ? 'c' : '.';
     }
   }
+  // The hand's outline left inside the apron: outline pixels with apron on both sides.
+  for (let y = cut + bob; y < 48; y++)
+    for (let x = 1; x < W - 1; x++) {
+      if (G[y][x] !== '0') continue;
+      const l = x - 1 >= 0 && APRON.has(G[y][x - 1]);
+      let r = x + 1;
+      while (r < W && G[y][r] === '0' && r - x < 3) r++;
+      if (l && APRON.has(G[y][r])) for (let k = x; k < r; k++) G[y][k] = 'c';
+    }
+  // Apron filled up to the edge of the figure gets an outline.
+  for (let y = cut + bob; y < 48; y++)
+    for (let x = 0; x < W; x++)
+      if (G[y][x] === 'c' && [G[y][x - 1], G[y][x + 1]].some((v) => v === '.' || v === undefined))
+        G[y][x] = '0';
   // Outline left floating once the hands are gone: drop black pixels that touch no colour.
   for (let pass = 0; pass < 2; pass++) {
     for (let y = cut + bob - 1; y < 48; y++)
@@ -159,6 +144,6 @@ for (let n = 0; n < 8; n++) {
       ].map(([dx, dy]) => (G[y + dy] || [])[x + dx]);
       if (nb.every((v) => !v || v === '.')) G[y][x] = '.';
     }
-  write(G, `${outDir}/walk-carry-${dir}-${n}.png`);
+  write(G, `${outDir}/${outName}-${dir}-${n}.png`);
 }
 console.log('built', dir);

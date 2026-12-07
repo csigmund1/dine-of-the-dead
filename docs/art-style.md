@@ -61,7 +61,7 @@ use the animation key.
 |                           | occasional subtle fidget (`fidget`)                            |
 |                           | walking without a dish (`walk`)                                |
 |                           | walking with a dish, pot or plates (`walk-carry`)              |
-|                           | cooking at a stove or oven (`cook`)                            |
+|                           | cooking at a stove or oven (`cook`; for now `idle`, see below) |
 |                           | placing a dish or plates on a counter, table or sink (`place`) |
 | Zombie (customer)         | walking (`walk`)                                               |
 |                           | seated, waiting for food (`wait`)                              |

@@ -127,6 +127,7 @@ worker-drafts` and `npm run sprites:pack`.
   differently per frame, which reads as swinging.
 - **Back views (NE) are hard to describe:** "hands in front, hidden by the body"
   still left the arms visible and moving.
-- **Untried ideas:** get one good frame per direction and composite it onto the
-  walk (`art/tools/composite-carry.cjs`); for cook, edit a same-direction sheet
+- **What worked for walk-carry:** one good edited frame per direction as a
+  template, composited onto every walk frame (`art/tools/composite-carry.cjs`,
+  see `art/tools/README.md`). For cook (shelved), still untried: edit a same-direction sheet
   of 3–4 standing poses into stir key poses and loop them A-B-C-B.
