@@ -1,9 +1,10 @@
 import './hud.css';
 import type { CookOption } from '../../sim/kitchen';
+import { SHOP } from '../../sim/catalog';
 import type { ItemKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES, type RecipeId } from '../../sim/recipes';
-import type { ShopOption } from '../../sim/shop';
+import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
 import { formatDuration } from '../format';
 
@@ -38,15 +39,7 @@ interface MenuOption {
   onPick: () => void;
 }
 
-/** Display names, and a line about what each item is for, in the shop. */
-export const ITEM_NAMES: Record<ItemKind, string> = {
-  stove: 'Stove',
-  oven: 'Oven',
-  counter: 'Counter',
-  table: 'Table',
-  chair: 'Chair',
-  sink: 'Sink',
-};
+/** A line about what each item is for, in the shop. */
 const ITEM_BLURBS: Record<ItemKind, string> = {
   stove: 'Cooks most dishes',
   oven: 'Bakes pies',
@@ -69,6 +62,8 @@ export class Hud {
   private readonly editButton: HTMLButtonElement;
   private readonly hireButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
+  /** Level-up banners, stacked so quick level-ups don't cover each other. */
+  private readonly banners: HTMLElement;
 
   constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
@@ -79,7 +74,8 @@ export class Hud {
     this.editButton = button('Edit', actions.onToggleEdit);
     this.editButton.setAttribute('aria-pressed', 'false');
     bar.append(shopButton, this.hireButton, this.stats, this.editButton);
-    this.root.append(bar);
+    this.banners = el('div', { className: 'banners' });
+    this.root.append(bar, this.banners);
     if (actions.dev) {
       const cheats = el('div', { className: 'hud-cheats' });
       cheats.append(
@@ -113,14 +109,15 @@ export class Hud {
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${unlocks.brains} brain${unlocks.brains === 1 ? '' : 's'}`];
     for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
-    for (const kind of unlocks.items) gains.push(`New in the shop: ${ITEM_NAMES[kind]}`);
+    for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);
+    if (unlocks.expansion) gains.push('A bigger floor is for sale');
     if (unlocks.staffSlot) gains.push('You can hire another worker');
     const banner = el('div', { className: 'level-banner', role: 'status' });
     banner.append(
       el('strong', { textContent: `Level ${level}!` }),
       ...gains.map((text) => el('span', { textContent: text })),
     );
-    this.root.append(banner);
+    this.banners.append(banner);
     setTimeout(() => banner.remove(), BANNER_MS);
   }
 
@@ -146,23 +143,38 @@ export class Hud {
     );
   }
 
-  /** Shows what the shop sells; locked or unaffordable items are disabled. */
-  openShop(options: ShopOption[], onPick: (kind: ItemKind) => void): void {
-    this.openMenu(
-      'Shop',
-      'Shop',
-      options.map(({ kind, price, level, result }) => ({
-        label: `${ITEM_NAMES[kind]} — ${price} coins`,
-        detail:
-          result === 'needsLevel'
-            ? `Unlocks at level ${level}`
-            : result === 'noRoom'
-              ? 'No room on the floor'
-              : ITEM_BLURBS[kind],
+  /**
+   * Shows what the shop sells: a bigger floor (if there is one left) and the items. Locked or
+   * unaffordable ones are disabled.
+   */
+  openShop(
+    expansion: ExpansionOption | null,
+    options: ShopOption[],
+    onExpand: () => void,
+    onPick: (kind: ItemKind) => void,
+  ): void {
+    const bigger: MenuOption[] = expansion
+      ? [
+          {
+            label: `Bigger floor (${expansion.size}×${expansion.size}) — ${expansion.price} coins`,
+            detail:
+              expansion.result === 'needsLevel'
+                ? `Unlocks at level ${expansion.level}`
+                : 'Adds a row and a column; nothing moves',
+            enabled: expansion.result === 'ok',
+            onPick: onExpand,
+          },
+        ]
+      : [];
+    this.openMenu('Shop', 'Shop', [
+      ...bigger,
+      ...options.map(({ kind, name, price, level, result }) => ({
+        label: `${name} — ${price} coins`,
+        detail: buyDetail(kind, level, result),
         enabled: result === 'ok',
         onPick: () => onPick(kind),
       })),
-    );
+    ]);
   }
 
   /** A panel of choices; picking one closes it. `name` is its accessible name. */
@@ -196,6 +208,13 @@ export class Hud {
   destroy(): void {
     this.root.remove();
   }
+}
+
+/** The line under a shop item: why it can't be bought, or else what it is for. */
+function buyDetail(kind: ItemKind, level: number, result: BuyResult): string {
+  if (result === 'needsLevel') return `Unlocks at level ${level}`;
+  if (result === 'noRoom') return 'No room on the floor';
+  return ITEM_BLURBS[kind];
 }
 
 function button(text: string, onClick: () => void): HTMLButtonElement {

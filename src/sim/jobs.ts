@@ -246,18 +246,15 @@ function goBeside(state: GameState, worker: Worker, target: Tile): boolean {
 
 /**
  * Where dirty plates go: `preferredId` while that sink is still there (so a worker doesn't turn
- * back when sinks move), otherwise the sink nearest `from` (ties: lowest id).
+ * back when sinks move), otherwise the sink with the shortest walk from `from` (ties: lowest id).
  */
 function findSink(state: GameState, from: Tile, preferredId: number | null): Sink | undefined {
   const sinks = state.items.filter(ofKind('sink'));
   const preferred = sinks.find((s) => s.id === preferredId);
   if (preferred) return preferred;
-  const distance = (s: Sink): number =>
-    Math.abs(s.tile.col - from.col) + Math.abs(s.tile.row - from.row);
-  return sinks.reduce<Sink | undefined>(
-    (best, s) => (best && distance(best) <= distance(s) ? best : s),
-    undefined,
-  );
+  const besideSink = (t: Tile): Sink | undefined => sinks.find((s) => besideTile(s.tile)(t));
+  const end = route(state, from, (t) => besideSink(t) !== undefined)?.at(-1);
+  return end && besideSink(end);
 }
 
 /** A counter with servings of this dish (first by id). */

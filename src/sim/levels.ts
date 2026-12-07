@@ -1,4 +1,5 @@
-import { SHOP, type ItemKind } from './items';
+import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
+import type { ItemKind } from './items';
 import { RECIPE_IDS, RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
@@ -32,8 +33,9 @@ export function levelForXp(xp: number): number {
   return level;
 }
 
-/** XP still missing for the next level. */
-export const xpToNextLevel = (state: GameState): number => xpForLevel(state.level + 1) - state.xp;
+/** XP still missing for the level after the one the XP reaches (granted or not yet). */
+export const xpToNextLevel = (state: GameState): number =>
+  xpForLevel(levelForXp(state.xp) + 1) - state.xp;
 
 /** What reaching a level brings. */
 export interface Unlocks {
@@ -41,6 +43,8 @@ export interface Unlocks {
   recipes: RecipeId[];
   /** Items the shop starts selling at this level. */
   items: ItemKind[];
+  /** Whether a bigger floor goes on sale at this level. */
+  expansion: boolean;
   /** Whether one more worker can be hired from this level on. */
   staffSlot: boolean;
 }
@@ -49,7 +53,8 @@ export function unlocksAt(level: number): Unlocks {
   return {
     brains: BRAINS_PER_LEVEL,
     recipes: RECIPE_IDS.filter((id) => RECIPES[id].level === level),
-    items: (Object.keys(SHOP) as ItemKind[]).filter((kind) => SHOP[kind].level === level),
+    items: SHOP_KINDS.filter((kind) => SHOP[kind].level === level),
+    expansion: EXPANSIONS.some((e) => e.level === level),
     staffSlot: (STAFF_SLOT_LEVELS as readonly number[]).includes(level),
   };
 }

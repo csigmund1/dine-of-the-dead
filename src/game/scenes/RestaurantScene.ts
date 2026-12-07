@@ -5,7 +5,7 @@ import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
-import { buyItem, shopOptions } from '../../sim/shop';
+import { buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
 import type { Walker } from '../../sim/walking';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
@@ -32,6 +32,9 @@ export class RestaurantScene extends Phaser.Scene {
   private hud!: Hud;
   private overlay!: StatusOverlay;
   private debugText: Phaser.GameObjects.Text | undefined;
+  private floor: Phaser.GameObjects.Layer | undefined;
+  /** The floor size the floor layer was drawn for; it is redrawn when the floor grows. */
+  private drawnFloorSize = 0;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly workerSprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
@@ -51,7 +54,6 @@ export class RestaurantScene extends Phaser.Scene {
   create(): void {
     createPlaceholderArt(this);
     this.view = new View(this, () => this.session.state.floorSize);
-    this.drawFloor();
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(this, this.view);
     this.hud = new Hud(document.body, {
@@ -73,6 +75,10 @@ export class RestaurantScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const state = this.session.state;
     const events = this.session.update(delta);
+    if (state.floorSize !== this.drawnFloorSize) {
+      this.drawFloor();
+      this.view.fit(); // the floor grew: zoom out to show all of it
+    }
     this.syncItems();
     this.syncWalkers(this.workerSprites, state.workers, WORKER_FACING);
     this.syncWalkers(this.customerSprites, state.customers, ZOMBIE_FACING);
@@ -126,8 +132,11 @@ export class RestaurantScene extends Phaser.Scene {
   // --- Drawing ---
 
   private drawFloor(): void {
+    this.floor?.destroy();
     const floor = this.view.world(this.add.layer()).setDepth(FLOOR_DEPTH);
+    this.floor = floor;
     const size = this.session.state.floorSize;
+    this.drawnFloorSize = size;
     for (let row = 0; row < size; row++) {
       for (let col = 0; col < size; col++) {
         const { x, y } = tileToWorld({ col, row });
@@ -279,12 +288,17 @@ export class RestaurantScene extends Phaser.Scene {
   /** A bought item lands on a free tile, selected in edit mode so the player can move it. */
   private openShop(): void {
     const state = this.session.state;
-    this.hud.openShop(shopOptions(state), (kind) => {
-      const item = buyItem(state, kind);
-      if (typeof item === 'string') return; // the menu only offers what can be bought
-      this.setEditMode(true);
-      this.editor.selectItem(item);
-    });
+    this.hud.openShop(
+      expansionOption(state),
+      shopOptions(state),
+      () => expandFloor(state),
+      (kind) => {
+        const item = buyItem(state, kind);
+        if (typeof item === 'string') return; // the menu only offers what can be bought
+        this.setEditMode(true);
+        this.editor.selectItem(item);
+      },
+    );
   }
 
   private openCookMenu(station: PlacedItem): void {

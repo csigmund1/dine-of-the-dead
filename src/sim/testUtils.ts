@@ -3,7 +3,7 @@ import { ofKind, type ItemKind, type ItemOf } from './items';
 import { stockCounter } from './kitchen';
 import { xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
-import { tick, type GameState } from './state';
+import { createInitialState, tick, type GameState } from './state';
 import type { Worker } from './workers';
 
 /** Shared helpers for sim unit tests. */
@@ -62,5 +62,12 @@ export function noArrivals(state: GameState): GameState {
 export function atLevel(state: GameState, level: number): GameState {
   state.xp = xpForLevel(level);
   state.level = level;
+  return state;
+}
+
+/** A new game at `level` with plenty of coins, for tests about what can be bought or cooked. */
+export function rich(level = 1): GameState {
+  const state = atLevel(createInitialState(), level);
+  state.coins = 10_000;
   return state;
 }

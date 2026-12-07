@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DIRECTION_NAMES, isOnFloor, neighbor } from './grid';
-import { itemAt } from './occupancy';
-import { placeItem, SHOP, type ItemKind } from './items';
-import { buyCheck, buyItem, SHOP_KINDS, shopOptions } from './shop';
-import { createInitialState, type GameState } from './state';
-import { atLevel } from './testUtils';
-
-/** A rich restaurant at `level`. */
-function rich(level = 1): GameState {
-  const state = atLevel(createInitialState(), level);
-  state.coins = 10_000;
-  return state;
-}
+import { DOOR_TILE, STARTING_FLOOR_SIZE } from './grid';
+import { besideTile, route } from './occupancy';
+import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
+import { placeItem, type ItemKind } from './items';
+import { buyCheck, buyItem, expandCheck, expandFloor, nextExpansion, shopOptions } from './shop';
+import { createInitialState } from './state';
+import { atLevel, rich } from './testUtils';
 
 describe('the shop', () => {
   it('sells every kind of item', () => {
@@ -69,18 +63,24 @@ describe('the shop', () => {
     expect(state).toEqual(before);
   });
 
-  it('never boxes a new item in, filling the floor until no tile is left', () => {
+  it('fills the floor without ever boxing a new item in', () => {
     const state = rich(6);
     let bought = 0;
     for (let item = buyItem(state, 'counter'); typeof item !== 'string'; bought++) {
-      const { tile } = item;
-      const ways = DIRECTION_NAMES.map((d) => neighbor(tile, d)).filter(
-        (t) => isOnFloor(t, state.floorSize) && !itemAt(state, t),
-      );
-      expect(ways.length).toBeGreaterThan(0);
+      expect(route(state, DOOR_TILE, besideTile(item.tile))).not.toBeNull();
       item = buyItem(state, 'counter');
     }
     expect(bought).toBeGreaterThan(5);
+  });
+
+  it('refuses free tiles that cannot be walked to from the door', () => {
+    const state = rich();
+    state.workers = [];
+    state.items = [];
+    // Chairs around the door at (0,5) seal it off from the rest of the (empty) floor.
+    placeItem(state, 'chair', { col: 0, row: 4 });
+    placeItem(state, 'chair', { col: 1, row: 5 });
+    expect(buyItem(state, 'table')).toBe('noRoom');
   });
 
   it('lists each item with its price, level and whether it can be bought', () => {
@@ -92,5 +92,49 @@ describe('the shop', () => {
       result: 'ok',
     });
     expect(options.find((o) => o.kind === 'oven')?.result).toBe('needsLevel');
+  });
+});
+
+describe('expanding the floor', () => {
+  it('adds a row and a column and keeps every item and worker where it was', () => {
+    const state = rich(EXPANSIONS[0].level);
+    const items = structuredClone(state.items);
+    const workers = structuredClone(state.workers);
+    expect(expandFloor(state)).toBe('ok');
+    expect(state.floorSize).toBe(STARTING_FLOOR_SIZE + 1);
+    expect(state.items).toEqual(items);
+    expect(state.workers).toEqual(workers);
+    expect(state.coins).toBe(10_000 - EXPANSIONS[0].price);
+  });
+
+  it('the new edge tiles can be used', () => {
+    const state = rich(EXPANSIONS[0].level);
+    const edge = { col: STARTING_FLOOR_SIZE, row: STARTING_FLOOR_SIZE };
+    expect(placeItem(state, 'table', edge)).toBeNull();
+    expandFloor(state);
+    expect(placeItem(state, 'table', edge)).not.toBeNull();
+  });
+
+  it('each expansion needs its level and costs more than the last', () => {
+    const state = rich(1);
+    const before = structuredClone(state);
+    expect(expandFloor(state)).toBe('needsLevel');
+    expect(state).toEqual(before);
+    for (const [i, expansion] of EXPANSIONS.entries()) {
+      atLevel(state, expansion.level);
+      expect(nextExpansion(state)).toBe(expansion);
+      expect(expandFloor(state)).toBe('ok');
+      if (i > 0) expect(expansion.price).toBeGreaterThan(EXPANSIONS[i - 1]!.price);
+    }
+    expect(expandCheck(state)).toBe('maxSize');
+    expect(nextExpansion(state)).toBeUndefined();
+  });
+
+  it('refuses without enough coins and changes nothing', () => {
+    const state = atLevel(createInitialState(), EXPANSIONS[0].level);
+    state.coins = EXPANSIONS[0].price - 1;
+    const before = structuredClone(state);
+    expect(expandFloor(state)).toBe('notEnoughCoins');
+    expect(state).toEqual(before);
   });
 });

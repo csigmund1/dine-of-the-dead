@@ -92,6 +92,7 @@ describe('levelling up', () => {
       brains: BRAINS_PER_LEVEL,
       recipes: [],
       items: ['sink'],
+      expansion: true,
       staffSlot: true,
     });
     expect(unlocksAt(4).staffSlot).toBe(false);
@@ -110,6 +111,13 @@ describe('levelling up', () => {
     expect(xpToNextLevel(state)).toBe(7);
     expect(gain(state, xpToNextLevel(state))).toHaveLength(1);
     expect(state.level).toBe(2);
+  });
+
+  it('XP to the next level counts XP not yet granted in a tick', () => {
+    const state = noArrivals(createInitialState());
+    gainXp(state, xpToNextLevel(state));
+    gainXp(state, xpToNextLevel(state)); // twice before a tick: levels 2 and 3
+    expect(tick(state).map((e) => e.kind === 'levelUp' && e.level)).toEqual([2, 3]);
   });
 
   it('finishing a dish can level up during play', () => {

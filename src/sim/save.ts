@@ -1,5 +1,5 @@
 import { DIRECTION_NAMES } from './grid';
-import type { PlacedItem } from './items';
+import { STATION_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import type { Worker } from './workers';
@@ -161,10 +161,8 @@ function isTile(value: unknown): boolean {
 
 function isPlacedItem(value: unknown): value is PlacedItem {
   if (!isRecord(value) || !isPositiveInteger(value.id) || !isTile(value.tile)) return false;
+  if (isOneOf(STATION_KINDS, value.kind)) return value.job === undefined || isCookJob(value.job);
   switch (value.kind) {
-    case 'stove':
-    case 'oven':
-      return value.job === undefined || isCookJob(value.job);
     case 'counter':
       return value.dish === undefined || isDish(value.dish);
     case 'table':

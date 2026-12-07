@@ -59,8 +59,8 @@ export class View {
     this.main.setZoom(clampZoom(this.main.zoom + step));
   }
 
-  /** Zooms to fit the floor and centres it. */
-  private fit(): void {
+  /** Zooms to fit the floor and centres it (on start, on resize and when the floor grows). */
+  fit(): void {
     const { width, height } = this.scene.scale;
     this.ui.setSize(width, height);
     const bounds = floorBounds(this.floorSize());

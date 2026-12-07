@@ -11,7 +11,7 @@ import {
 } from './kitchen';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, STARTING_COINS } from './state';
-import { counterOf, noArrivals, runUntil, stoveOf } from './testUtils';
+import { counterOf, noArrivals, rich, runUntil, stoveOf } from './testUtils';
 
 describe('startCooking', () => {
   it('pays for the dish and queues it on the stove', () => {
@@ -118,9 +118,8 @@ describe('cookOptions', () => {
 describe('ovens', () => {
   /** A rich restaurant that knows every recipe, with an oven at (3,2). */
   function withOven() {
-    const state = noArrivals(createInitialState());
+    const state = noArrivals(rich());
     state.knownRecipes = [...RECIPE_IDS];
-    state.coins = 10_000;
     const oven = placeItem(state, 'oven', { col: 3, row: 2 });
     if (!oven) throw new Error('oven blocked');
     return { state, oven };

@@ -77,11 +77,15 @@
   display: flex;
   gap: 8px;
 }
-.level-banner {
+.banners {
   position: absolute;
   top: 25%;
   left: 50%;
   transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+}
+.level-banner {
   display: grid;
   gap: 4px;
   justify-items: center;

@@ -75,16 +75,6 @@ const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile'> 
   sink: {},
 };
 
-/** What each kind of item costs in the shop, and the level it can first be bought at. */
-export const SHOP: Record<ItemKind, { price: number; level: number }> = {
-  counter: { price: 80, level: 1 },
-  table: { price: 60, level: 1 },
-  chair: { price: 20, level: 1 },
-  stove: { price: 150, level: 2 },
-  sink: { price: 100, level: 3 },
-  oven: { price: 600, level: 6 },
-};
-
 export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
   { kind: 'stove', tile: { col: 1, row: 0 } },
   { kind: 'counter', tile: { col: 3, row: 0 } },

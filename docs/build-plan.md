@@ -18,11 +18,12 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–9 are done on branch `v1-build` (2026-12-06): the full loop runs
+Steps 0–10 are done on branch `v1-build` (2026-12-06): the full loop runs
 (cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
-up to 4 workers can be hired, and XP raises the level, which grants brains,
-recipes and worker slots. Next: **step 10**. The last whole-codebase
-review was after step 7; the next is due after step 10.
+up to 4 workers can be hired, XP raises the level (brains, recipes, worker
+slots, shop items, bigger floors), and the shop sells equipment, including
+the oven, and floor expansions. Next: the whole-codebase review, then
+**step 11**. The last whole-codebase review was after step 7.
 
 Notes for later steps:
 
@@ -31,8 +32,11 @@ Notes for later steps:
   `src/sim/occupancy.ts`). If it shows, prefer free tiles in `goBeside`.
 - Levels are granted at the end of each tick (`reachLevels` in
   `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
-  `gainXp`. Step 10's equipment and expansion unlocks go in `unlocksAt`
-  (`src/sim/levels.ts`).
+  `gainXp`. What each level unlocks is listed by `unlocksAt`
+  (`src/sim/levels.ts`) from the tables in `recipes.ts` and `catalog.ts`.
+- A new item goes where a worker can walk up to it from the door, but placing
+  or moving furniture can still cut off other items. If it shows, check that
+  every item stays reachable before placing or moving one.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

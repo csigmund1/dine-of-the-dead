@@ -90,6 +90,9 @@ Starting recipe table (tunable):
   and the door.
 - Expansion adds one row and one column (6×6 → 7×7 → …). Each step costs more
   and needs a minimum level. Expansion never moves placed items.
+  v1 sells four (tunable): 7×7 for 300 coins at level 3, 8×8 for 800 at
+  level 5, 9×9 for 2000 at level 7 and 10×10 for 5000 at level 9. It is
+  bought in the shop.
 - The shop sells stoves, ovens and other equipment, counters, tables and
   chairs, and sinks. A bought item appears on a free tile near the middle of
   the floor, selected in edit mode, for the player to move into place.
