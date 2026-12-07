@@ -24,7 +24,8 @@ up to 4 workers can be hired, XP raises the level (brains, recipes, worker
 slots, shop items, bigger floors), and the shop sells equipment, including
 the oven, and floor expansions. The Cookbook button lists every recipe:
 known ones with their stats, locked ones with their level. The whole-codebase
-review after step 10 is done. Next: **step 12**. The next whole-codebase review is due after step 13.
+review after step 10 is done. Next: **step 12** (real art; swapped with offline
+catch-up, now step 13, on 2026-12-06). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -49,7 +50,7 @@ Notes for later steps:
 - The cookbook (`cookbook` in `src/sim/cookbook.ts`) reads
   `state.knownRecipes`, not the level, so recipes taught another way later
   (rare customers) show up without changes. Locked recipes show as "???";
-  with real art (step 13) their picture should be a silhouette of the dish.
+  with real art (step 12) their picture should be a silhouette of the dish.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,8 +66,8 @@ Notes for later steps:
 | 9   | XP and levels: unlocks, brains awarded                                                | Level-curve tests pass                                                                                                                                                                                                                         |
 | 10  | Shop, buying equipment, expanding the floor                                           | Expansion keeps existing items in place                                                                                                                                                                                                        |
 | 11  | Cookbook screen                                                                       | Shows exactly what is unlocked                                                                                                                                                                                                                 |
-| 12  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
-| 13  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                                                                                                                                                                                   |
+| 12  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                                                                                                                                                                                   |
+| 13  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
 
 Art can be made alongside the code from step 4 onward.
 
