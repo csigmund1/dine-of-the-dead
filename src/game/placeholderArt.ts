@@ -159,6 +159,7 @@ export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
 /** Placeholder block shape for each item: base diamond width (px), height (px) and colours. */
 const ITEM_BLOCKS: Record<ItemKind, { width: number; height: number; colors: BlockColors }> = {
   stove: { width: 28, height: 14, colors: { top: '#c4553a', left: '#7a2f22', right: '#5a2018' } },
+  oven: { width: 26, height: 18, colors: { top: '#8a8a94', left: '#55555e', right: '#3e3e46' } },
   counter: { width: 28, height: 10, colors: { top: '#b08a5a', left: '#6d5234', right: '#4f3a24' } },
   table: { width: 24, height: 8, colors: { top: '#6b4a7a', left: '#45304f', right: '#33233b' } },
   chair: { width: 12, height: 6, colors: { top: '#8a6a3f', left: '#5a4428', right: '#43321d' } },

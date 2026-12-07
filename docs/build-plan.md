@@ -33,10 +33,6 @@ Notes for later steps:
   `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
   `gainXp`. Step 10's equipment and expansion unlocks go in `unlocksAt`
   (`src/sim/levels.ts`).
-- Step 10 (shop): cooking is tied to the `stove` kind (`Stove`, `StoveJob`,
-  `stoveId`, `canTakeOrder`). Before adding the oven, generalise to "stations"
-  that share a cooking job. New item kinds add their starting state to
-  `ITEM_DEFAULTS` in `src/sim/items.ts`.
 - Step 10 (more sinks): `findSink` in `src/sim/jobs.ts` takes the first sink. Pick
   the nearest and keep it on the clear task (as deliver keeps `counterId`), with
   one dropoff finder shared by offering the job and walking to it.

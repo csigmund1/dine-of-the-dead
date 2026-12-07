@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCustomer } from './customers';
+import { placeItem } from './items';
 import { deserialize, SAVE_VERSION, serialize } from './save';
 import { itemOfKind, stockBrainBites } from './testUtils';
 import { createInitialState, runTicks } from './state';
@@ -19,8 +20,10 @@ describe('save data', () => {
       totalMs: 3000,
     };
     stockBrainBites(state, 8);
+    const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
+    oven.job = { recipeId: 'eyeballPie', remainingMs: 0, totalMs: 9000 };
     itemOfKind(state, 'table').dirtyPlates = 2;
-    state.workers[0]!.task = { kind: 'deliver', stoveId: 1, counterId: 2 };
+    state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
     state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
     state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
 

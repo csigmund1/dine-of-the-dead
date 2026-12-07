@@ -3,7 +3,14 @@ import { gainXp } from './ledger';
 import { serveCustomer } from './customers';
 import { sameTile, type Tile } from './grid';
 import { ofKind, type Counter, type Sink } from './items';
-import { counterAccepts, isDone, stockCounter, takeServing } from './kitchen';
+import {
+  counterAccepts,
+  isDone,
+  stationById,
+  stations,
+  stockCounter,
+  takeServing,
+} from './kitchen';
 import { besideTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -53,18 +60,20 @@ function openJobs(state: GameState): OpenJob[] {
     const counter = counterWith(state, customer.order);
     if (counter) offer({ kind: 'serve', customerId: customer.id }, counter.tile);
   }
-  const stoves = state.items.filter(ofKind('stove'));
-  for (const stove of stoves) {
-    if (!stove.job || !isDone(stove.job)) continue;
-    if (!findCounter(state, stove.job.recipeId, null)) continue; // nowhere to put it yet
-    offer({ kind: 'deliver', stoveId: stove.id, counterId: null }, stove.tile);
+  const cooking = stations(state);
+  for (const station of cooking) {
+    if (!station.job || !isDone(station.job)) continue;
+    if (!findCounter(state, station.job.recipeId, null)) continue; // nowhere to put it yet
+    offer({ kind: 'deliver', stationId: station.id, counterId: null }, station.tile);
   }
   const hasSink = findSink(state) !== undefined; // otherwise plates stay on the tables
   for (const table of state.items.filter(ofKind('table'))) {
     if (hasSink && table.dirtyPlates > 0) offer({ kind: 'clear', tableId: table.id }, table.tile);
   }
-  for (const stove of stoves) {
-    if (stove.job && !isDone(stove.job)) offer({ kind: 'cook', stoveId: stove.id }, stove.tile);
+  for (const station of cooking) {
+    if (station.job && !isDone(station.job)) {
+      offer({ kind: 'cook', stationId: station.id }, station.tile);
+    }
   }
   return jobs;
 }
@@ -74,7 +83,7 @@ function jobKey(task: Task): string {
   switch (task.kind) {
     case 'cook':
     case 'deliver':
-      return `${task.kind}:${task.stoveId}`;
+      return `${task.kind}:${task.stationId}`;
     case 'serve':
       return `serve:${task.customerId}`;
     case 'clear':
@@ -111,10 +120,10 @@ interface Stop {
 function advanceTask(state: GameState, worker: Worker, task: Task): void {
   switch (task.kind) {
     case 'cook': {
-      const stove = itemOfKindById(state, task.stoveId, 'stove');
-      const job = stove?.job;
-      if (!stove || !job || isDone(job)) return finish(worker); // dish gone or already cooked
-      if (!goBeside(state, worker, stove.tile)) return; // walking; the timer waits for the cook
+      const station = stationById(state, task.stationId);
+      const job = station?.job;
+      if (!station || !job || isDone(job)) return finish(worker); // dish gone or already cooked
+      if (!goBeside(state, worker, station.tile)) return; // walking; the timer waits for the cook
       job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
       if (isDone(job)) {
         gainXp(state, RECIPES[job.recipeId].xp);
@@ -124,16 +133,16 @@ function advanceTask(state: GameState, worker: Worker, task: Task): void {
     }
 
     case 'deliver': {
-      const stove = itemOfKindById(state, task.stoveId, 'stove');
-      const job = stove?.job;
+      const station = stationById(state, task.stationId);
+      const job = station?.job;
       const pickup: Stop | null =
-        stove && job && isDone(job)
+        station && job && isDone(job)
           ? {
-              tile: stove.tile,
+              tile: station.tile,
               act: () => {
                 const { servings } = RECIPES[job.recipeId];
                 worker.carrying = { kind: 'pot', dish: { recipeId: job.recipeId, servings } };
-                delete stove.job;
+                delete station.job;
               },
             }
           : null;

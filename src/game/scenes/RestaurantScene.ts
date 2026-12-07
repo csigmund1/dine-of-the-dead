@@ -34,7 +34,7 @@ export class RestaurantScene extends Phaser.Scene {
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly workerSprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
-  /** Play mode: tapping a stove opens the cook menu. Edit mode: tapping/dragging moves furniture. */
+  /** Play mode: tapping a station opens the cook menu. Edit mode: tapping/dragging moves furniture. */
   private editMode = false;
   editor!: ItemEditor;
 

@@ -1,28 +1,38 @@
-import { ofKind, type Counter, type PlacedItem } from './items';
+import { isStation, ofKind, type Counter, type PlacedItem, type Station } from './items';
 import { spend } from './ledger';
-import { itemOfKindById } from './occupancy';
+import { itemById } from './occupancy';
 import { RECIPES, type Dish, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
-/** A dish being made on a stove. It is paid for when queued; a free worker comes to cook it. */
-export interface StoveJob {
+/** A dish being made on a station (stove or oven). It is paid for when queued; a free worker comes to cook it. */
+export interface CookJob {
   recipeId: RecipeId;
-  /** Cook time left. Counts down only while a worker is at the stove. 0 = pot ready to carry. */
+  /** Cook time left. Counts down only while a worker is at the station. 0 = pot ready to carry. */
   remainingMs: number;
   /** The full cook time this dish started with. */
   totalMs: number;
 }
 
-export const isDone = (job: StoveJob): boolean => job.remainingMs <= 0;
+export const isDone = (job: CookJob): boolean => job.remainingMs <= 0;
 
 /** How far along a dish is, from 0 (not started) to 1 (done). */
-export function cookProgress(job: StoveJob): number {
+export function cookProgress(job: CookJob): number {
   return Math.min(1, 1 - job.remainingMs / job.totalMs);
 }
 
-/** Whether an item can be given a dish to cook right now: equipment that is not in use. */
+/** Whether an item can be given a dish to cook right now: a station that is not in use. */
 export function canTakeOrder(item: PlacedItem): boolean {
-  return item.kind === 'stove' && !item.job;
+  return isStation(item) && !item.job;
+}
+
+/** The station with this id, if it still exists. */
+export function stationById(state: GameState, id: number): Station | undefined {
+  const item = itemById(state, id);
+  return isStation(item) ? item : undefined;
+}
+
+export function stations(state: GameState): Station[] {
+  return state.items.filter(isStation);
 }
 
 export type CookResult =
@@ -30,7 +40,7 @@ export type CookResult =
 
 /** Whether `recipeId` could be started on `stationId` now, and if not, why. Changes nothing. */
 export function cookCheck(state: GameState, stationId: number, recipeId: RecipeId): CookResult {
-  const station = itemOfKindById(state, stationId, 'stove');
+  const station = stationById(state, stationId);
   if (!station) return 'notEquipment';
   if (station.job) return 'busy';
   if (!state.knownRecipes.includes(recipeId)) return 'unknownRecipe';
@@ -74,7 +84,7 @@ export function startCooking(
   cookMs: number | null = null,
 ): CookResult {
   const result = cookCheck(state, stationId, recipeId);
-  const station = itemOfKindById(state, stationId, 'stove');
+  const station = stationById(state, stationId);
   if (result !== 'ok' || !station) return result;
   const recipe = RECIPES[recipeId];
   spend(state, recipe.cost);

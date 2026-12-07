@@ -23,7 +23,7 @@ describe('cooking', () => {
     const state = cookOne();
     runUntil(state, () => started(state));
     const worker = firstWorker(state);
-    expect(worker.task).toEqual({ kind: 'cook', stoveId: stoveOf(state).id });
+    expect(worker.task).toEqual({ kind: 'cook', stationId: stoveOf(state).id });
     expect(besideTile(stoveOf(state).tile)(worker.pos)).toBe(true);
   });
 

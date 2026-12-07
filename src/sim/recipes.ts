@@ -1,3 +1,4 @@
+import type { StationKind } from './items';
 /** Every recipe in the game. Numbers are first-pass tuning values (see docs/design.md). */
 export const RECIPES = {
   brainBites: {
@@ -47,7 +48,7 @@ export interface Recipe {
   /** Restaurant level at which it can be learned. */
   level: number;
   /** The kind of equipment it is cooked on. */
-  equipment: 'stove' | 'oven';
+  equipment: StationKind;
   cost: number;
   cookMs: number;
   servings: number;

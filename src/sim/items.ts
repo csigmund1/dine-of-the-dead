@@ -1,21 +1,35 @@
 import type { Tile } from './grid';
-import type { StoveJob } from './kitchen';
+import type { CookJob } from './kitchen';
 import { isClaimed, isTileFree, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
-export type ItemKind = 'stove' | 'counter' | 'table' | 'chair' | 'sink';
+export type ItemKind = 'stove' | 'oven' | 'counter' | 'table' | 'chair' | 'sink';
+
+/** The kinds of equipment dishes are cooked on. Each recipe names the one it needs. */
+export const STATION_KINDS = ['stove', 'oven'] as const;
+export type StationKind = (typeof STATION_KINDS)[number];
 
 interface ItemBase {
   id: number;
   tile: Tile;
 }
 
-export interface Stove extends ItemBase {
-  kind: 'stove';
+/** Equipment a dish is cooked on. All stations work alike; recipes say which kind they need. */
+interface StationBase extends ItemBase {
   /** The dish being made, if any. */
-  job?: StoveJob;
+  job?: CookJob;
 }
+
+export interface Stove extends StationBase {
+  kind: 'stove';
+}
+
+export interface Oven extends StationBase {
+  kind: 'oven';
+}
+
+export type Station = Stove | Oven;
 
 export interface Counter extends ItemBase {
   kind: 'counter';
@@ -39,7 +53,7 @@ export interface Sink extends ItemBase {
 }
 
 /** Something placed on the floor. Every item takes exactly one tile and keeps its own state. */
-export type PlacedItem = Stove | Counter | Table | Chair | Sink;
+export type PlacedItem = Stove | Oven | Counter | Table | Chair | Sink;
 export type ItemOf<K extends ItemKind> = Extract<PlacedItem, { kind: K }>;
 
 /** Narrows an item to one kind: `state.items.filter(ofKind('stove'))`. */
@@ -48,9 +62,13 @@ export const ofKind =
   (item: PlacedItem | undefined): item is ItemOf<K> =>
     item?.kind === kind;
 
+export const isStation = (item: PlacedItem | undefined): item is Station =>
+  (STATION_KINDS as readonly string[]).includes(item?.kind ?? '');
+
 /** The state each kind of item starts with (beyond id, kind and tile). */
 const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile'> } = {
   stove: {},
+  oven: {},
   counter: {},
   table: { dirtyPlates: 0 },
   chair: {},

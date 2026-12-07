@@ -25,7 +25,7 @@ export function itemById(state: GameState, id: number): PlacedItem | undefined {
   return state.items.find((item) => item.id === id);
 }
 
-/** The item with this id if it is of this kind (e.g. the stove a task refers to). */
+/** The item with this id if it is of this kind (e.g. the table a task refers to). */
 export function itemOfKindById<K extends ItemKind>(
   state: GameState,
   id: number,

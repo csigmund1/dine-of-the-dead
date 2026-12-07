@@ -17,10 +17,10 @@ export type Cargo =
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
 export type Task =
-  /** Stay at a stove until its dish is cooked. */
-  | { kind: 'cook'; stoveId: number }
-  /** Carry a finished pot from a stove to a counter (chosen on the way). */
-  | { kind: 'deliver'; stoveId: number; counterId: number | null }
+  /** Stay at a station until its dish is cooked. */
+  | { kind: 'cook'; stationId: number }
+  /** Carry a finished pot from a station to a counter (chosen on the way). */
+  | { kind: 'deliver'; stationId: number; counterId: number | null }
   /** Carry one serving from a counter to a seated zombie. */
   | { kind: 'serve'; customerId: number }
   /** Carry the dirty plates from a table to a sink. */

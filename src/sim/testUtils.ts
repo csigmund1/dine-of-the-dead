@@ -2,7 +2,7 @@ import { TICK_MS } from './clock';
 import { ofKind, type ItemKind, type ItemOf } from './items';
 import { stockCounter } from './kitchen';
 import { xpForLevel } from './levels';
-import type { StoveJob } from './kitchen';
+import type { CookJob } from './kitchen';
 import { tick, type GameState } from './state';
 import type { Worker } from './workers';
 
@@ -24,7 +24,7 @@ export function runUntil(state: GameState, done: () => boolean, max = 2000): num
 }
 
 /** Whether a cook has started working on this dish. */
-export const hasStarted = (job: StoveJob | undefined): boolean =>
+export const hasStarted = (job: CookJob | undefined): boolean =>
   !!job && job.remainingMs < job.totalMs;
 
 export const stoveOf = (state: GameState) => itemOfKind(state, 'stove');

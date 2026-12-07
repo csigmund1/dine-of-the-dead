@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { placeItem } from './items';
 import {
+  canTakeOrder,
   cookOptions,
   cookProgress,
   counterAccepts,
@@ -7,9 +9,9 @@ import {
   stockCounter,
   takeServing,
 } from './kitchen';
-import { RECIPES } from './recipes';
+import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, STARTING_COINS } from './state';
-import { counterOf, stoveOf } from './testUtils';
+import { counterOf, noArrivals, runUntil, stoveOf } from './testUtils';
 
 describe('startCooking', () => {
   it('pays for the dish and queues it on the stove', () => {
@@ -110,5 +112,36 @@ describe('cookOptions', () => {
     state.knownRecipes.push('eyeballPie');
     state.coins = 10_000;
     expect(startCooking(state, stoveOf(state).id, 'eyeballPie')).toBe('wrongEquipment');
+  });
+});
+
+describe('ovens', () => {
+  /** A rich restaurant that knows every recipe, with an oven at (3,2). */
+  function withOven() {
+    const state = noArrivals(createInitialState());
+    state.knownRecipes = [...RECIPE_IDS];
+    state.coins = 10_000;
+    const oven = placeItem(state, 'oven', { col: 3, row: 2 });
+    if (!oven) throw new Error('oven blocked');
+    return { state, oven };
+  }
+
+  it('offer only the recipes cooked in an oven', () => {
+    const { state, oven } = withOven();
+    expect(canTakeOrder(oven)).toBe(true);
+    expect(cookOptions(state, oven.id).map((o) => o.id)).toEqual(['eyeballPie']);
+    expect(startCooking(state, oven.id, 'brainBites')).toBe('wrongEquipment');
+  });
+
+  it('are worked like stoves: a worker cooks the dish and takes the pot to a counter', () => {
+    const { state, oven } = withOven();
+    expect(startCooking(state, oven.id, 'eyeballPie', 3000)).toBe('ok');
+    expect(canTakeOrder(oven)).toBe(false);
+    runUntil(state, () => counterOf(state).dish !== undefined);
+    expect(counterOf(state).dish).toEqual({
+      recipeId: 'eyeballPie',
+      servings: RECIPES.eyeballPie.servings,
+    });
+    expect(oven.job).toBeUndefined();
   });
 });

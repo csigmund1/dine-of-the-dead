@@ -1,8 +1,8 @@
 import type Phaser from 'phaser';
 import { customerTable, patienceLeft } from '../sim/customers';
-import { ofKind, type PlacedItem } from '../sim/items';
+import { isStation, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
-import { cookProgress, isDone, stockedCounters } from '../sim/kitchen';
+import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Cargo, Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
@@ -66,7 +66,6 @@ export class StatusOverlay {
     events: readonly SimEvent[],
   ): void {
     const stocked = stockedCounters(state);
-    const stoves = state.items.filter(ofKind('stove'));
     const aboveItem = (item: PlacedItem, gap: number): Point => {
       const foot = itemFoot(item);
       return { x: foot.x, y: foot.y - itemTopY(item.kind) - gap };
@@ -121,11 +120,11 @@ export class StatusOverlay {
       },
     );
 
-    // Progress bars over stoves with an unfinished dish; patience bars over waiting zombies.
+    // Progress bars over stations with an unfinished dish; patience bars over waiting zombies.
     this.bars.clear();
-    for (const stove of stoves) {
-      if (!stove.job || isDone(stove.job)) continue;
-      this.drawBar(aboveItem(stove, BAR.gap), cookProgress(stove.job), BAR_COLORS.good);
+    for (const station of stations(state)) {
+      if (!station.job || isDone(station.job)) continue;
+      this.drawBar(aboveItem(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
     }
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
@@ -187,13 +186,13 @@ export class StatusOverlay {
 
 /**
  * The texture drawn on top of each item that has something on it, by item id: food on a stocked
- * counter, a finished pot on a stove, a meal in front of an eating zombie, or dirty plates.
+ * counter, a finished pot on a station, a meal in front of an eating zombie, or dirty plates.
  */
 function propTextures(state: GameState): Map<number, string> {
   const props = new Map<number, string>();
   for (const item of state.items) {
     if (item.kind === 'counter' && item.dish) props.set(item.id, TEX.bowl);
-    if (item.kind === 'stove' && item.job && isDone(item.job)) props.set(item.id, TEX.pot);
+    if (isStation(item) && item.job && isDone(item.job)) props.set(item.id, TEX.pot);
     if (item.kind === 'table' && item.dirtyPlates > 0) props.set(item.id, TEX.dirtyPlate);
   }
   for (const customer of state.customers) {

@@ -6,7 +6,7 @@ import type { Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -121,10 +121,10 @@ function isTask(value: unknown): boolean {
   if (!isRecord(value)) return false;
   switch (value.kind) {
     case 'cook':
-      return isPositiveInteger(value.stoveId);
+      return isPositiveInteger(value.stationId);
     case 'deliver':
       return (
-        isPositiveInteger(value.stoveId) &&
+        isPositiveInteger(value.stationId) &&
         (value.counterId === null || isPositiveInteger(value.counterId))
       );
     case 'serve':
@@ -142,7 +142,7 @@ function isDish(value: unknown): boolean {
   );
 }
 
-function isStoveJob(value: unknown): boolean {
+function isCookJob(value: unknown): boolean {
   return (
     isRecord(value) &&
     isOneOf(RECIPE_IDS, value.recipeId) &&
@@ -160,7 +160,8 @@ function isPlacedItem(value: unknown): value is PlacedItem {
   if (!isRecord(value) || !isPositiveInteger(value.id) || !isTile(value.tile)) return false;
   switch (value.kind) {
     case 'stove':
-      return value.job === undefined || isStoveJob(value.job);
+    case 'oven':
+      return value.job === undefined || isCookJob(value.job);
     case 'counter':
       return value.dish === undefined || isDish(value.dish);
     case 'table':

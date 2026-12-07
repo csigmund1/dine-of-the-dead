@@ -107,7 +107,7 @@ describe('several workers', () => {
     const state = twoWorkers(0, 1); // right beside the stove at (1,0)
     startCooking(state, stoveOf(state).id, 'brainBites', 3000);
     tick(state);
-    expect(state.workers[1]!.task).toEqual({ kind: 'cook', stoveId: stoveOf(state).id });
+    expect(state.workers[1]!.task).toEqual({ kind: 'cook', stationId: stoveOf(state).id });
     expect(firstWorker(state).task).toBeNull();
   });
 
