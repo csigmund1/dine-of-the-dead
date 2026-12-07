@@ -1,7 +1,9 @@
 import './hud.css';
 import type { CookOption } from '../../sim/kitchen';
+import type { ItemKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES, type RecipeId } from '../../sim/recipes';
+import type { ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
 import { formatDuration } from '../format';
 
@@ -9,6 +11,7 @@ import { formatDuration } from '../format';
 export interface HudActions {
   onToggleEdit: () => void;
   onHire: () => void;
+  onShop: () => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -28,11 +31,36 @@ export interface HudStats {
   brains: number;
 }
 
+interface MenuOption {
+  label: string;
+  detail: string;
+  enabled: boolean;
+  onPick: () => void;
+}
+
+/** Display names, and a line about what each item is for, in the shop. */
+export const ITEM_NAMES: Record<ItemKind, string> = {
+  stove: 'Stove',
+  oven: 'Oven',
+  counter: 'Counter',
+  table: 'Table',
+  chair: 'Chair',
+  sink: 'Sink',
+};
+const ITEM_BLURBS: Record<ItemKind, string> = {
+  stove: 'Cooks most dishes',
+  oven: 'Bakes pies',
+  counter: 'Holds one dish for serving',
+  table: 'Zombies eat here (needs a chair beside it)',
+  chair: 'A seat beside a table',
+  sink: 'Where dirty plates go',
+};
+
 /** How long the level-up banner stays up (it fades out over the end of it, see hud.css). */
 const BANNER_MS = 4000;
 
 /**
- * The HTML layer over the game: the top bar (hire, stats, edit), the cook menu and the level-up
+ * The HTML layer over the game: the top bar (hire, stats, edit), the cook and shop menus and the level-up
  * banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
@@ -45,11 +73,12 @@ export class Hud {
   constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
     const bar = el('div', { className: 'hud-bar' });
+    const shopButton = button('Shop', actions.onShop);
     this.hireButton = button('Hire', actions.onHire);
     this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
     this.editButton = button('Edit', actions.onToggleEdit);
     this.editButton.setAttribute('aria-pressed', 'false');
-    bar.append(this.hireButton, this.stats, this.editButton);
+    bar.append(shopButton, this.hireButton, this.stats, this.editButton);
     this.root.append(bar);
     if (actions.dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -84,6 +113,7 @@ export class Hud {
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${unlocks.brains} brain${unlocks.brains === 1 ? '' : 's'}`];
     for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
+    for (const kind of unlocks.items) gains.push(`New in the shop: ${ITEM_NAMES[kind]}`);
     if (unlocks.staffSlot) gains.push('You can hire another worker');
     const banner = el('div', { className: 'level-banner', role: 'status' });
     banner.append(
@@ -101,29 +131,60 @@ export class Hud {
 
   /** Shows the recipes a station offers; those that can't be cooked now are disabled. */
   openCookMenu(options: CookOption[], onPick: (id: RecipeId) => void): void {
+    this.openMenu(
+      'Cook',
+      'Cook a dish',
+      options.map(({ id, result, cookMs }) => {
+        const recipe = RECIPES[id];
+        return {
+          label: `${recipe.name} — ${recipe.cost} coins`,
+          detail: `${formatDuration(cookMs)} · ${recipe.servings} servings · ${recipe.price} each`,
+          enabled: result === 'ok',
+          onPick: () => onPick(id),
+        };
+      }),
+    );
+  }
+
+  /** Shows what the shop sells; locked or unaffordable items are disabled. */
+  openShop(options: ShopOption[], onPick: (kind: ItemKind) => void): void {
+    this.openMenu(
+      'Shop',
+      'Shop',
+      options.map(({ kind, price, level, result }) => ({
+        label: `${ITEM_NAMES[kind]} — ${price} coins`,
+        detail:
+          result === 'needsLevel'
+            ? `Unlocks at level ${level}`
+            : result === 'noRoom'
+              ? 'No room on the floor'
+              : ITEM_BLURBS[kind],
+        enabled: result === 'ok',
+        onPick: () => onPick(kind),
+      })),
+    );
+  }
+
+  /** A panel of choices; picking one closes it. `name` is its accessible name. */
+  private openMenu(name: string, title: string, options: MenuOption[]): void {
     this.closeMenu();
     const list = el('ul', {});
-    for (const { id, result, cookMs } of options) {
-      const recipe = RECIPES[id];
-      const time = formatDuration(cookMs);
+    for (const option of options) {
       const pick = button('', () => {
         this.closeMenu();
-        onPick(id);
+        option.onPick();
       });
-      pick.disabled = result !== 'ok';
+      pick.disabled = !option.enabled;
       pick.append(
-        `${recipe.name} — ${recipe.cost} coins`,
-        el('span', {
-          className: 'recipe-stats',
-          textContent: `${time} · ${recipe.servings} servings · ${recipe.price} each`,
-        }),
+        option.label,
+        el('span', { className: 'option-detail', textContent: option.detail }),
       );
       const item = el('li', {});
       item.append(pick);
       list.append(item);
     }
-    this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': 'Cook' });
-    this.menu.append(el('h2', { textContent: 'Cook a dish' }), list);
+    this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': name });
+    this.menu.append(el('h2', { textContent: title }), list);
     this.root.append(this.menu);
   }
 

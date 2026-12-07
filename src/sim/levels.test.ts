@@ -88,7 +88,12 @@ describe('levelling up', () => {
     for (const id of RECIPE_IDS) {
       expect(unlocksAt(RECIPES[id].level).recipes).toContain(id);
     }
-    expect(unlocksAt(3)).toEqual({ brains: BRAINS_PER_LEVEL, recipes: [], staffSlot: true });
+    expect(unlocksAt(3)).toEqual({
+      brains: BRAINS_PER_LEVEL,
+      recipes: [],
+      items: ['sink'],
+      staffSlot: true,
+    });
     expect(unlocksAt(4).staffSlot).toBe(false);
   });
 

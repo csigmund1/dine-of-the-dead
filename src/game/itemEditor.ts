@@ -167,6 +167,11 @@ export class ItemEditor {
     });
   }
 
+  /** Selects an item, showing its move arrows (e.g. one just bought). */
+  selectItem(item: PlacedItem): void {
+    this.select(item.tile, item.id);
+  }
+
   private selectedItem(): PlacedItem | undefined {
     return this.selectedItemId === null ? undefined : itemById(this.state, this.selectedItemId);
   }

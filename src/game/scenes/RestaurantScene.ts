@@ -5,6 +5,7 @@ import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
+import { buyItem, shopOptions } from '../../sim/shop';
 import type { Walker } from '../../sim/walking';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
@@ -56,6 +57,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
+      onShop: () => this.openShop(),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -272,6 +274,17 @@ export class RestaurantScene extends Phaser.Scene {
     // Dev only: tapping empty floor sends an idle worker there (handy for testing paths).
     const worker = state.workers.find((w) => !w.task);
     if (worker) sendWorker(state, worker.id, tile);
+  }
+
+  /** A bought item lands on a free tile, selected in edit mode so the player can move it. */
+  private openShop(): void {
+    const state = this.session.state;
+    this.hud.openShop(shopOptions(state), (kind) => {
+      const item = buyItem(state, kind);
+      if (typeof item === 'string') return; // the menu only offers what can be bought
+      this.setEditMode(true);
+      this.editor.selectItem(item);
+    });
   }
 
   private openCookMenu(station: PlacedItem): void {

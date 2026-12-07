@@ -1,3 +1,4 @@
+import { SHOP, type ItemKind } from './items';
 import { RECIPE_IDS, RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
@@ -38,6 +39,8 @@ export const xpToNextLevel = (state: GameState): number => xpForLevel(state.leve
 export interface Unlocks {
   brains: number;
   recipes: RecipeId[];
+  /** Items the shop starts selling at this level. */
+  items: ItemKind[];
   /** Whether one more worker can be hired from this level on. */
   staffSlot: boolean;
 }
@@ -46,6 +49,7 @@ export function unlocksAt(level: number): Unlocks {
   return {
     brains: BRAINS_PER_LEVEL,
     recipes: RECIPE_IDS.filter((id) => RECIPES[id].level === level),
+    items: (Object.keys(SHOP) as ItemKind[]).filter((kind) => SHOP[kind].level === level),
     staffSlot: (STAFF_SLOT_LEVELS as readonly number[]).includes(level),
   };
 }

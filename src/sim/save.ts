@@ -130,7 +130,10 @@ function isTask(value: unknown): boolean {
     case 'serve':
       return isPositiveInteger(value.customerId);
     case 'clear':
-      return isPositiveInteger(value.tableId);
+      return (
+        isPositiveInteger(value.tableId) &&
+        (value.sinkId === null || isPositiveInteger(value.sinkId))
+      );
     default:
       return false;
   }

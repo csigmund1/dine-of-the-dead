@@ -66,9 +66,11 @@ function openJobs(state: GameState): OpenJob[] {
     if (!findCounter(state, station.job.recipeId, null)) continue; // nowhere to put it yet
     offer({ kind: 'deliver', stationId: station.id, counterId: null }, station.tile);
   }
-  const hasSink = findSink(state) !== undefined; // otherwise plates stay on the tables
+  const hasSink = state.items.some(ofKind('sink')); // otherwise plates stay on the tables
   for (const table of state.items.filter(ofKind('table'))) {
-    if (hasSink && table.dirtyPlates > 0) offer({ kind: 'clear', tableId: table.id }, table.tile);
+    if (hasSink && table.dirtyPlates > 0) {
+      offer({ kind: 'clear', tableId: table.id, sinkId: null }, table.tile);
+    }
   }
   for (const station of cooking) {
     if (station.job && !isDone(station.job)) {
@@ -185,7 +187,8 @@ function advanceTask(state: GameState, worker: Worker, task: Task): void {
               },
             }
           : null;
-      const sink = findSink(state);
+      const sink = findSink(state, table?.tile ?? worker.pos, task.sinkId);
+      if (sink) task.sinkId = sink.id;
       // The plates go in the sink and are gone. With no sink, the worker holds them and waits.
       const dropoff: Stop | null = sink ? { tile: sink.tile } : null;
       return carry(state, worker, pickup, dropoff);
@@ -241,9 +244,20 @@ function goBeside(state: GameState, worker: Worker, target: Tile): boolean {
   return false;
 }
 
-/** Where dirty plates go: the first sink. (Step 10 sells more: then pick and keep the nearest.) */
-function findSink(state: GameState): Sink | undefined {
-  return state.items.find(ofKind('sink'));
+/**
+ * Where dirty plates go: `preferredId` while that sink is still there (so a worker doesn't turn
+ * back when sinks move), otherwise the sink nearest `from` (ties: lowest id).
+ */
+function findSink(state: GameState, from: Tile, preferredId: number | null): Sink | undefined {
+  const sinks = state.items.filter(ofKind('sink'));
+  const preferred = sinks.find((s) => s.id === preferredId);
+  if (preferred) return preferred;
+  const distance = (s: Sink): number =>
+    Math.abs(s.tile.col - from.col) + Math.abs(s.tile.row - from.row);
+  return sinks.reduce<Sink | undefined>(
+    (best, s) => (best && distance(best) <= distance(s) ? best : s),
+    undefined,
+  );
 }
 
 /** A counter with servings of this dish (first by id). */

@@ -90,7 +90,22 @@ Starting recipe table (tunable):
   and the door.
 - Expansion adds one row and one column (6×6 → 7×7 → …). Each step costs more
   and needs a minimum level. Expansion never moves placed items.
-- The shop sells stoves, ovens and other equipment, counters, and tables.
+- The shop sells stoves, ovens and other equipment, counters, tables and
+  chairs, and sinks. A bought item appears on a free tile near the middle of
+  the floor, selected in edit mode, for the player to move into place.
+
+Shop table (tunable):
+
+| Item    | Price | Level |
+| ------- | ----: | ----: |
+| Counter |    80 |     1 |
+| Table   |    60 |     1 |
+| Chair   |    20 |     1 |
+| Stove   |   150 |     2 |
+| Sink    |   100 |     3 |
+| Oven    |   600 |     6 |
+
+- With several sinks, a worker takes plates to the sink nearest the table.
 - v1 has no decor. In later versions, decor raises ambience and attracts
   particular monsters.
 

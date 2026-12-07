@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { createCustomer, EAT_MS, PATIENCE_MS, payment, SERVE_XP, type Customer } from './customers';
-import type { Chair } from './items';
+import { placeItem, type Chair } from './items';
 import { besideTile } from './occupancy';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
@@ -97,7 +97,7 @@ describe('serving', () => {
     const table = itemOfKind(state, 'table');
     table.dirtyPlates = 2;
     tick(state);
-    expect(worker(state).task).toEqual({ kind: 'clear', tableId: table.id });
+    expect(worker(state).task).toMatchObject({ kind: 'clear', tableId: table.id });
 
     runUntil(state, () => table.dirtyPlates === 0);
     expect(worker(state).carrying).toEqual({ kind: 'plates', count: 2 });
@@ -115,6 +115,20 @@ describe('serving', () => {
     state.nextArrivalMs = 0;
     tick(state);
     expect(state.customers).toHaveLength(1);
+  });
+
+  it('plates go to the sink nearest their table, and it stays chosen', () => {
+    const state = restaurant(8);
+    const table = itemOfKind(state, 'table'); // (1,3); the first sink is at (5,0)
+    const near = placeItem(state, 'sink', { col: 0, row: 2 })!;
+    table.dirtyPlates = 1;
+    tick(state);
+    expect(worker(state).task).toMatchObject({ kind: 'clear', sinkId: near.id });
+
+    runUntil(state, () => worker(state).carrying !== null);
+    placeItem(state, 'sink', { col: 2, row: 3 }); // nearer now, but the worker keeps its choice
+    runUntil(state, () => worker(state).task === null);
+    expect(besideTile(near.tile)(worker(state).pos)).toBe(true);
   });
 
   it('with no sink, dirty plates stay on the table', () => {

@@ -33,9 +33,6 @@ Notes for later steps:
   `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
   `gainXp`. Step 10's equipment and expansion unlocks go in `unlocksAt`
   (`src/sim/levels.ts`).
-- Step 10 (more sinks): `findSink` in `src/sim/jobs.ts` takes the first sink. Pick
-  the nearest and keep it on the clear task (as deliver keeps `counterId`), with
-  one dropoff finder shared by offering the job and walking to it.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

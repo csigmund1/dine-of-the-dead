@@ -23,8 +23,8 @@ export type Task =
   | { kind: 'deliver'; stationId: number; counterId: number | null }
   /** Carry one serving from a counter to a seated zombie. */
   | { kind: 'serve'; customerId: number }
-  /** Carry the dirty plates from a table to a sink. */
-  | { kind: 'clear'; tableId: number };
+  /** Carry the dirty plates from a table to a sink (the nearest, chosen on the way). */
+  | { kind: 'clear'; tableId: number; sinkId: number | null };
 
 export interface Worker extends Walker {
   id: number;
