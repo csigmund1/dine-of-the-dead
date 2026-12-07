@@ -14,26 +14,44 @@
       },
       "animations": [
         {
+          "key": "fidget-ne",
+          "base": "fidget",
+          "direction": "ne",
+          "frames": [
+            "fidget-ne-0",
+            "fidget-ne-1",
+            "fidget-ne-2"
+          ],
+          "fps": 3
+        },
+        {
+          "key": "fidget-se",
+          "base": "fidget",
+          "direction": "se",
+          "frames": [
+            "fidget-se-0",
+            "fidget-se-1",
+            "fidget-se-2"
+          ],
+          "fps": 3
+        },
+        {
           "key": "idle-ne",
           "base": "idle",
           "direction": "ne",
           "frames": [
-            "idle-ne-0",
-            "idle-ne-1",
-            "idle-ne-2",
-            "idle-ne-3"
-          ]
+            "idle-ne-0"
+          ],
+          "fps": 8
         },
         {
           "key": "idle-se",
           "base": "idle",
           "direction": "se",
           "frames": [
-            "idle-se-0",
-            "idle-se-1",
-            "idle-se-2",
-            "idle-se-3"
-          ]
+            "idle-se-0"
+          ],
+          "fps": 8
         },
         {
           "key": "walk-ne",
@@ -45,8 +63,11 @@
             "walk-ne-2",
             "walk-ne-3",
             "walk-ne-4",
-            "walk-ne-5"
-          ]
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7"
+          ],
+          "fps": 8
         },
         {
           "key": "walk-se",
@@ -58,8 +79,11 @@
             "walk-se-2",
             "walk-se-3",
             "walk-se-4",
-            "walk-se-5"
-          ]
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7"
+          ],
+          "fps": 8
         }
       ]
     }

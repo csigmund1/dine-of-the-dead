@@ -5,9 +5,9 @@ import { colorKey, toHex } from './palette.ts';
 
 /** A character's frames per animation, from docs/art-style.md. Others may have any number. */
 const FRAME_COUNTS: Record<string, [min: number, max: number]> = {
-  idle: [2, 4],
-  walk: [4, 6],
-  'walk-carry': [4, 6],
+  idle: [1, 1], // standing still; movement comes from occasional fidgets
+  walk: [4, 8],
+  'walk-carry': [4, 8],
 };
 
 /** How far the feet's middle may sit from the anchor, sideways, in px. */

@@ -43,8 +43,9 @@ let paused = false;
 let clock = 0;
 let last = performance.now();
 
-function fps(): number {
-  return Math.max(1, Number(controls.fps.value) || 8);
+/** Playback speed multiplier, 1 = the game's speed. */
+function speed(): number {
+  return Math.max(0.1, Number(controls.fps.value) || 1);
 }
 
 function zoom(): number {
@@ -60,7 +61,6 @@ async function load(): Promise<void> {
     return;
   }
   const index = (await res.json()) as SpriteIndex;
-  controls.fps.value = String(index.fps);
   const root = el<HTMLDivElement>('sprites');
   root.replaceChildren();
   cells = [];
@@ -77,7 +77,7 @@ async function load(): Promise<void> {
       line.className = 'row';
       const label = document.createElement('div');
       label.className = 'name';
-      label.textContent = `${row.base} (${row.views[0]?.frames.length ?? 0} fr)`;
+      label.textContent = `${row.base} (${row.frameCount} fr)`;
       line.append(label);
       for (const view of row.views) {
         const figure = document.createElement('figure');
@@ -127,7 +127,7 @@ function draw(): void {
         FLOOR.edge,
       );
 
-    const name = view.frames[frameAt(clock, fps(), view.frames.length)];
+    const name = view.frames[frameAt(clock * speed(), view.fps, view.frames.length)];
     const src = name ? atlas.frames[name]?.frame : undefined;
     if (src) {
       ctx.save();
@@ -159,8 +159,9 @@ controls.pause.addEventListener('click', () => {
   controls.step.disabled = !paused;
 });
 controls.step.addEventListener('click', () => {
-  // Into the middle of the next frame, so rounding never lands back on the current one.
-  clock = (Math.floor((clock / 1000) * fps()) + 1.5) * (1000 / fps());
+  // One frame of the fastest view on screen, so every view moves on at most one frame per Step.
+  const fastest = Math.max(...cells.map((c) => c.view.fps)) * speed();
+  clock += 1000 / fastest;
 });
 controls.reload.addEventListener('click', () => void load());
 

@@ -29,7 +29,8 @@ catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
 `art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
 done. The art scale is now **48 px** (48×24 floor tiles, 48×48 character
 frames; chosen 2026-12-06, see `docs/art-style.md`), and the worker's look is
-approved. 12b is under way: the game now runs at the 48 px scale (tiles
+approved. 12b is under way (the first idle and walk animations were rejected
+on 2026-12-07 for jerky walk loops and a bouncy idle, and redone): the game now runs at the 48 px scale (tiles
 48×24; placeholder figures and props drawn with 2 px pixels, blocks and the
 door redrawn larger). Next in 12b: the palette, then the worker. The next whole-codebase review is due after step 13.
 
@@ -81,6 +82,9 @@ Notes for later steps:
   4 frames, `walking` 6 frames, 1 generation per direction each) rather than
   generating a new one. 6 of the 40 trial generations are spent (three test
   workers at 32, 48 and 64 px).
+  The worker's still idle, fidget (1 px breath) and 8-frame looping walk are
+  packed. Wiring (12b part 3): stand still, and every few seconds (random,
+  game side only) play `fidget` once and return to `idle`.
   Nothing loads packed sheets yet: 12b adds the atlas loading (`public/assets/sprites/<sprite>.json`, whose
   frame `anchor` becomes the origin) and fixes the anchor point in
   `art/sprites.json`. PixelLab is on a trial plan (40 generations, plus a

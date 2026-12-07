@@ -5,12 +5,21 @@ import type { SpriteAnimation, SpriteEntry } from '../game/spriteIndex';
 export interface PreviewView {
   label: string;
   frames: string[];
+  fps: number;
   flip: boolean;
 }
+
+/** Rows in the order docs/art-style.md lists the animations; others follow by name. */
+const ROW_ORDER = ['idle', 'fidget', 'walk', 'walk-carry', 'cook', 'place', 'wait', 'eat'];
+
+/** How long (s) a fidget's preview stands still before playing, as the game would between fidgets. */
+export const FIDGET_PAUSE_S = 2;
 
 export interface PreviewRow {
   /** The animation without direction, e.g. "walk". */
   base: string;
+  /** Frames in the animation itself (a fidget's still pause not counted). */
+  frameCount: number;
   views: PreviewView[];
 }
 
@@ -22,21 +31,38 @@ const MIRRORS: Record<string, string> = { se: 'sw', ne: 'nw' };
 
 export function previewRows(entry: SpriteEntry): PreviewRow[] {
   const rows = new Map<string, PreviewView[]>();
+  const idleFrame = (direction: string | null) =>
+    entry.animations.find((a) => a.base === 'idle' && a.direction === direction)?.frames[0];
+  /** A fidget plays from the standing pose and back to it, so it's shown after a still pause. */
+  const playFrames = (anim: SpriteAnimation): string[] => {
+    const still = anim.base === 'fidget' ? idleFrame(anim.direction) : undefined;
+    if (!still) return anim.frames;
+    return [...Array<string>(Math.round(FIDGET_PAUSE_S * anim.fps)).fill(still), ...anim.frames];
+  };
   const add = (anim: SpriteAnimation, view: PreviewView) =>
     rows.set(anim.base, [...(rows.get(anim.base) ?? []), view]);
   const order = (a: SpriteAnimation) => ['se', 'ne'].indexOf(a.direction ?? '');
   const sorted = [...entry.animations].sort((a, b) => order(a) - order(b));
   for (const anim of sorted) {
     if (anim.direction === null) {
-      add(anim, { label: anim.base, frames: anim.frames, flip: false });
+      add(anim, { label: anim.base, frames: playFrames(anim), fps: anim.fps, flip: false });
       continue;
     }
-    add(anim, { label: anim.direction.toUpperCase(), frames: anim.frames, flip: false });
+    const frames = playFrames(anim);
+    add(anim, { label: anim.direction.toUpperCase(), frames, fps: anim.fps, flip: false });
     const mirror = MIRRORS[anim.direction];
-    if (mirror)
-      add(anim, { label: `${mirror.toUpperCase()} (mirror)`, frames: anim.frames, flip: true });
+    if (mirror) {
+      add(anim, { label: `${mirror.toUpperCase()} (mirror)`, frames, fps: anim.fps, flip: true });
+    }
   }
-  return [...rows].map(([base, views]) => ({ base, views }));
+  const counts = new Map(entry.animations.map((a) => [a.base, a.frames.length]));
+  const rank = (base: string) => {
+    const i = ROW_ORDER.indexOf(base);
+    return i < 0 ? ROW_ORDER.length : i;
+  };
+  return [...rows]
+    .map(([base, views]) => ({ base, frameCount: counts.get(base) ?? 0, views }))
+    .sort((a, b) => rank(a.base) - rank(b.base) || a.base.localeCompare(b.base));
 }
 
 /** Which frame of an `count`-frame loop shows after `ms` at `fps`. */

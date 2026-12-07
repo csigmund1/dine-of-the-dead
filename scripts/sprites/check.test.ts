@@ -4,7 +4,7 @@ import { createImage, fillRect, setPixel } from './image.ts';
 import type { SpriteSpec } from './manifest.ts';
 import { CHARACTER, figure, frameSet, PALETTE } from './testFrames.ts';
 
-const GOOD = { idle: 2, walk: 4 };
+const GOOD = { idle: 1, walk: 4 };
 
 function errors(problems: Problem[]): string[] {
   return problems.filter((p) => p.level === 'error').map((p) => `${p.frame ?? '*'}: ${p.message}`);
@@ -21,9 +21,9 @@ describe('checkSprite', () => {
 
   it('fails a frame of the wrong size', () => {
     const frames = frameSet(GOOD);
-    frames.set('idle-se-1', createImage(32, 48));
+    frames.set('walk-se-1', createImage(32, 48));
     expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
-      'idle-se-1: is 32×48, should be 32×32',
+      'walk-se-1: is 32×48, should be 32×32',
     ]);
   });
 
@@ -40,12 +40,12 @@ describe('checkSprite', () => {
   });
 
   it('enforces the frame counts for idle and walk, and not for other animations', () => {
-    const frames = frameSet({ idle: 5, walk: 3, cook: 1 });
+    const frames = frameSet({ idle: 2, walk: 9, cook: 1 });
     expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
-      '*: idle-ne: 5 frames, idle needs 2–4',
-      '*: idle-se: 5 frames, idle needs 2–4',
-      '*: walk-ne: 3 frames, walk needs 4–6',
-      '*: walk-se: 3 frames, walk needs 4–6',
+      '*: idle-ne: 2 frames, idle needs 1–1',
+      '*: idle-se: 2 frames, idle needs 1–1',
+      '*: walk-ne: 9 frames, walk needs 4–8',
+      '*: walk-se: 9 frames, walk needs 4–8',
     ]);
   });
 
@@ -60,11 +60,11 @@ describe('checkSprite', () => {
 
   it('needs every animation in every drawn direction, with matching frame counts', () => {
     const frames = frameSet(GOOD);
-    for (let i = 0; i < 4; i++) frames.delete(`walk-ne-${i}`);
-    frames.set('idle-ne-2', figure());
+    frames.delete('idle-ne-0');
+    frames.set('walk-ne-4', figure());
     expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
-      '*: idle: directions have different frame counts (ne 3, se 2)',
-      '*: walk: missing direction ne',
+      '*: idle: missing direction ne',
+      '*: walk: directions have different frame counts (ne 5, se 4)',
     ]);
   });
 
@@ -112,7 +112,7 @@ describe('checkSprite', () => {
   });
 
   it('only warns about a figure outside the usual size', () => {
-    const frames = frameSet({ idle: 2 }, ['se', 'ne'], () => figure(20, 20));
+    const frames = frameSet({ idle: 1 }, ['se', 'ne'], () => figure(20, 20));
     const problems = checkSprite(CHARACTER, frames, PALETTE);
     expect(errors(problems)).toEqual([]);
     expect(problems[0]).toEqual({
@@ -125,7 +125,7 @@ describe('checkSprite', () => {
   it('does not check the figure size without a range in the manifest', () => {
     const noRange: SpriteSpec = { ...CHARACTER };
     delete noRange.figure;
-    const frames = frameSet({ idle: 2 }, ['se', 'ne'], () => figure(20, 20));
+    const frames = frameSet({ idle: 1 }, ['se', 'ne'], () => figure(20, 20));
     expect(checkSprite(noRange, frames, PALETTE)).toEqual([]);
   });
 

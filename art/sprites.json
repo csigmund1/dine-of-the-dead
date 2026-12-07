@@ -15,7 +15,10 @@
         "w": [16, 22],
         "h": [40, 44]
       },
-      "directions": ["se", "ne"]
+      "directions": ["se", "ne"],
+      "fps": {
+        "fidget": 3
+      }
     }
   }
 }

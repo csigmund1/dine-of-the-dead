@@ -15,6 +15,8 @@ export interface SpriteAnimation {
   direction: string | null;
   /** Atlas frame names, in play order. */
   frames: string[];
+  /** Playback speed in frames per second. */
+  fps: number;
 }
 
 export interface SpriteEntry {
@@ -28,7 +30,5 @@ export interface SpriteEntry {
 }
 
 export interface SpriteIndex {
-  /** Frames per second for every animation (docs/art-style.md: 8–10). */
-  fps: number;
   sprites: Record<string, SpriteEntry>;
 }

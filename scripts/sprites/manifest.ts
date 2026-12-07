@@ -24,6 +24,8 @@ export interface SpriteSpec {
   figure?: { w: [number, number]; h: [number, number] };
   /** Directions that are drawn (others are mirrors). Omit for a sprite without facings. */
   directions?: string[];
+  /** Playback speed per animation (without direction), where it differs from the default. */
+  fps?: Record<string, number>;
 }
 
 export type Manifest = Record<string, SpriteSpec>;

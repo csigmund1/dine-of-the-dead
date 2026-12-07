@@ -18,7 +18,16 @@ given to AI tools.
   tile wide has a 48 px wide base.
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
-- **Animation:** idle 2–4 frames, walk 4–6 frames, at 8–10 fps.
+- **Animation:** 8 fps unless an animation sets its own (`fps` in
+  `art/sprites.json`). Every loop must be seamless: the last frame flows into
+  the first (a walk ends on the pose just before frame 0); check the
+  last → first change against the others before review.
+  - **Idle** is 1 frame: the approved standing pose, still. Every few seconds
+    (randomly) the game plays a **fidget** from it and back: very subtle and
+    slow. The worker's fidget is a hand-made 1 px breath (head, shoulders and
+    jacket sink 1 px for 3 frames at 3 fps), not a generated animation.
+  - **Walk** is 4–8 frames (the worker's: 8), the head facing the direction
+    of travel.
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
@@ -47,7 +56,8 @@ use the animation key.
 
 | Sprite                    | Animation (key)                                                |
 | ------------------------- | -------------------------------------------------------------- |
-| Worker (cooks and serves) | standing idle (`idle`)                                         |
+| Worker (cooks and serves) | standing still (`idle`, 1 frame)                               |
+|                           | occasional subtle fidget (`fidget`)                            |
 |                           | walking without a dish (`walk`)                                |
 |                           | walking with a dish, pot or plates (`walk-carry`)              |
 |                           | cooking at a stove or oven (`cook`)                            |
@@ -103,10 +113,18 @@ pixels just above it.
    zoom, pause/step, anchor guides and background controls. After packing
    again, press "Reload sprites".
 
-PixelLab notes: the trial plan runs one generation at a time, so animate one
-direction per call (add the second with `animation_group_id`). Template
-animations (`breathing-idle`, `walking`) redraw the figure and drift toward a
-side view; custom `v3` animations (`action_description`, `frame_count`,
-`keep_first_frame: false`) start from the approved rotation and keep its look,
-at the same 1 generation per direction. They come on a 64×64 canvas with the
-48 px figure offset by (8, 8): crop that 48×48 window.
+PixelLab notes (what worked and what didn't, 2026-12-07):
+
+- The trial plan runs one generation at a time: animate one direction per
+  call and add the second with `animation_group_id`.
+- **Walks:** `animate_character` with `mode: "v3"` and
+  `template_action: "walking"` gives an 8-frame cycle that loops seamlessly and
+  keeps the character's look (1 generation per direction). Template clips
+  (`template_animation_id: "walking"`) drift toward a side view; a custom v3
+  `action_description` walk is one step that doesn't loop.
+- **Idle:** generated idles were too bouncy (`breathing-idle`) or far too big
+  (a v3 "subtle fidget" turned, looked down and stepped). Make subtle motion
+  by hand from the standing pose instead.
+- v3 frames come on a 64×64 canvas with the 48 px figure at (8, 8): crop that
+  48×48 window. Custom animations with an end frame may come on another
+  canvas: find the window by matching a frame to the standing pose.
