@@ -1,11 +1,5 @@
 import type Phaser from 'phaser';
-import {
-  gameSprites,
-  phaserAnimKey,
-  playsOnce,
-  SPRITES_URL,
-  type SpriteIndex,
-} from './spriteIndex';
+import { gameSprites, phaserAnimKey, SPRITES_URL, type SpriteIndex } from './spriteIndex';
 
 /** Cache key of the packed sprite index (public/assets/sprites/index.json). */
 const INDEX_KEY = 'sprite-index';
@@ -40,7 +34,7 @@ export function createSpriteAnimations(scene: Phaser.Scene): SpriteIndex {
         key,
         frames: anim.frames.map((frame) => ({ key: name, frame })),
         frameRate: anim.fps,
-        repeat: playsOnce(anim) ? 0 : -1,
+        repeat: anim.loop ? -1 : 0,
       });
     }
   }

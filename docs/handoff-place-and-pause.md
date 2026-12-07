@@ -2,10 +2,10 @@
 
 Written 2026-12-07, after `walk-carry` was approved and wired in (`19ba213`).
 
-**Status (2026-12-07):** the `place` and `stand-carry` art is approved and
-packed (see build-plan Progress and `docs/pixellab-notes.md`, "Posed frames
-from a skeleton"). Left: wiring `place` and `stand-carry` into the game, then
-the handling pause. 2.7 PixelLab generations remain.
+**Status (2026-12-07): done.** The `place` and `stand-carry` art is approved
+and wired in with the handling pause (see build-plan Progress and Notes, and
+`docs/pixellab-notes.md`, "Posed frames from a skeleton"). 2.7 PixelLab
+generations remain. Kept for the history of how it was made.
 
 ## Prompt for the next session
 

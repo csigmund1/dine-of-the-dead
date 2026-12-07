@@ -4,6 +4,7 @@ import {
   coins,
   enterEditMode,
   itemOfKind as item,
+  noArrivals,
   selectedItemId,
   startGame,
 } from './helpers';
@@ -13,7 +14,7 @@ const STOVE = { col: 1, row: 0 };
 test('cook a dish from the stove menu and see it reach the counter', async ({ page }) => {
   const errors = await startGame(page, '?dev&speed=4');
   // No zombies, so every serving stays on the counter.
-  await page.evaluate(() => (window.__session!.state.nextArrivalMs = 1e12));
+  await noArrivals(page);
   await expect(page.getByTestId('stats')).toHaveText(/Coins 100/);
 
   await clickTile(page, STOVE);

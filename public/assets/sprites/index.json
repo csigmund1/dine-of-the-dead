@@ -22,7 +22,8 @@
             "fidget-ne-1",
             "fidget-ne-2"
           ],
-          "fps": 3
+          "fps": 3,
+          "loop": false
         },
         {
           "key": "fidget-se",
@@ -33,7 +34,8 @@
             "fidget-se-1",
             "fidget-se-2"
           ],
-          "fps": 3
+          "fps": 3,
+          "loop": false
         },
         {
           "key": "idle-ne",
@@ -42,7 +44,8 @@
           "frames": [
             "idle-ne-0"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "idle-se",
@@ -51,7 +54,8 @@
           "frames": [
             "idle-se-0"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "place-ne",
@@ -66,7 +70,8 @@
             "place-ne-5",
             "place-ne-6"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "place-se",
@@ -81,7 +86,8 @@
             "place-se-5",
             "place-se-6"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "stand-carry-ne",
@@ -90,7 +96,8 @@
           "frames": [
             "stand-carry-ne-0"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "stand-carry-se",
@@ -99,7 +106,8 @@
           "frames": [
             "stand-carry-se-0"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "walk-carry-ne",
@@ -115,7 +123,8 @@
             "walk-carry-ne-6",
             "walk-carry-ne-7"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "walk-carry-se",
@@ -131,7 +140,8 @@
             "walk-carry-se-6",
             "walk-carry-se-7"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "walk-ne",
@@ -147,7 +157,8 @@
             "walk-ne-6",
             "walk-ne-7"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         },
         {
           "key": "walk-se",
@@ -163,7 +174,8 @@
             "walk-se-6",
             "walk-se-7"
           ],
-          "fps": 8
+          "fps": 8,
+          "loop": true
         }
       ]
     }

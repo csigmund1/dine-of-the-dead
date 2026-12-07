@@ -71,6 +71,7 @@ export function indexEntry(name: string, spec: SpriteSpec, stems: Iterable<strin
       direction,
       frames,
       fps: spec.fps?.[base] ?? FPS,
+      loop: !spec.playOnce?.includes(base),
     })),
   };
 }

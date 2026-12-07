@@ -41,13 +41,21 @@ describe('indexEntry', () => {
       frame: { w: 32, h: 32 },
       anchor: { x: 16, y: 30 },
       animations: [
-        { key: 'idle-ne', base: 'idle', direction: 'ne', frames: ['idle-ne-0'], fps: 8 },
+        {
+          key: 'idle-ne',
+          base: 'idle',
+          direction: 'ne',
+          frames: ['idle-ne-0'],
+          fps: 8,
+          loop: true,
+        },
         {
           key: 'walk-se',
           base: 'walk',
           direction: 'se',
           frames: ['walk-se-0', 'walk-se-1'],
           fps: 8,
+          loop: true,
         },
       ],
     });
@@ -63,6 +71,17 @@ describe('indexEntry speeds', () => {
     expect(entry.animations.map((a) => [a.key, a.fps])).toEqual([
       ['fidget-se', 5],
       ['walk-se', 8],
+    ]);
+  });
+
+  it('marks the animations listed in playOnce as not looping', () => {
+    const entry = indexEntry('worker', { ...CHARACTER, playOnce: ['fidget'] }, [
+      'fidget-se-0',
+      'walk-se-0',
+    ]);
+    expect(entry.animations.map((a) => [a.key, a.loop])).toEqual([
+      ['fidget-se', false],
+      ['walk-se', true],
     ]);
   });
 

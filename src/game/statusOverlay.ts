@@ -12,11 +12,6 @@ import type { View } from './view';
 import type { Motion } from './motion';
 import { carriedDepth } from './walkerView';
 
-/**
- * Height (world px) of a carried pot's bottom above the feet: in the worker's hands, which
- * walk-carry holds in front of the belly, 16–19 px above the feet.
- */
-const CARRY_HEIGHT = 16;
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
 const BAR = { width: 40, height: 7, gap: 15 };
 /** Gap (world px) between a counter's top and its servings label. */
@@ -57,6 +52,8 @@ export class StatusOverlay {
     private readonly scene: Phaser.Scene,
     private readonly view: View,
     private readonly motion: Motion,
+    /** Where a worker's hands hold its load this frame, from its feet (WorkerFigures.hands). */
+    private readonly hands: (workerId: number) => Point,
   ) {
     this.bars = view.screen(scene.add.graphics());
   }
@@ -98,8 +95,9 @@ export class StatusOverlay {
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
         const { foot, depth } = this.motion.drawn(state, worker);
+        const hands = this.hands(worker.id);
         setTextureIfChanged(sprite, CARGO_TEXTURE[worker.carrying.kind]);
-        sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT);
+        sprite.setPosition(foot.x + hands.x, foot.y + hands.y);
         setDepthIfChanged(sprite, carriedDepth(depth, worker.facing));
       },
     );
@@ -139,6 +137,11 @@ export class StatusOverlay {
       const left = patienceLeft(customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
+  }
+
+  /** The load a worker carries, by worker id (for browser tests). */
+  carried(workerId: number): Phaser.GameObjects.Image | undefined {
+    return this.carrySprites.get(workerId);
   }
 
   /** Floats "+N" over each zombie that paid during the ticks this frame ran. */

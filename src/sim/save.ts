@@ -2,11 +2,11 @@ import { DIRECTION_NAMES } from './grid';
 import { STATION_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
-import type { Worker } from './workers';
+import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -87,7 +87,14 @@ function isWorker(value: unknown): value is Worker {
   return (
     isWalker(value) &&
     (value.task === null || isTask(value.task)) &&
-    (value.carrying === null || isCargo(value.carrying))
+    (value.carrying === null || isCargo(value.carrying)) &&
+    (value.handling === null || isHandling(value.handling))
+  );
+}
+
+function isHandling(value: unknown): boolean {
+  return (
+    isRecord(value) && isOneOf(HANDLING_KINDS, value.kind) && isNonNegativeNumber(value.elapsedMs)
   );
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { createCustomer, EAT_MS, PATIENCE_MS, payment, SERVE_XP, type Customer } from './customers';
-import { placeItem, type Chair } from './items';
+import { EAT_MS, PATIENCE_MS, payment, SERVE_XP } from './customers';
+import { placeItem } from './items';
 import { besideTile } from './occupancy';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
@@ -12,6 +12,7 @@ import {
   noArrivals,
   oneSeat,
   runUntil,
+  seatZombie,
   stockBrainBites,
   ticksFor,
 } from './testUtils';
@@ -22,19 +23,6 @@ function restaurant(servings = 8): GameState {
   noArrivals(state);
   if (servings > 0) stockBrainBites(state, servings);
   return state;
-}
-
-/** Puts a zombie in the first chair, already waiting for `waitedMs`. */
-function seatZombie(state: GameState, waitedMs = 0): Customer {
-  const chair: Chair = itemOfKind(state, 'chair');
-  const zombie: Customer = {
-    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBites'),
-    pos: { ...chair.tile },
-    stage: 'waiting',
-    waitedMs,
-  };
-  state.customers.push(zombie);
-  return zombie;
 }
 
 describe('payment', () => {
@@ -68,8 +56,10 @@ describe('serving', () => {
 
     runUntil(state, () => zombie.stage === 'eating');
     expect(firstWorker(state).carrying).toBeNull();
-    expect(firstWorker(state).task).toBeNull();
     expect(state.xp).toBe(SERVE_XP);
+    // The worker finishes setting the bowl down, then is free.
+    runUntil(state, () => firstWorker(state).handling === null);
+    expect(firstWorker(state).task).toBeNull();
   });
 
   it('the zombie eats, pays the price plus its tip, leaves and leaves a dirty plate', () => {

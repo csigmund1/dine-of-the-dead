@@ -5,6 +5,8 @@ import {
   dragBetweenTiles,
   enterEditMode,
   itemOfKind,
+  noArrivals,
+  shotAround,
   startGame,
   tileScreenPos,
   workerFootPerFrame,
@@ -12,12 +14,6 @@ import {
 } from './helpers';
 
 const look = (page: Page) => workerLook(page);
-
-/** A screenshot of the area around a tile, big enough for a standing figure. */
-async function shotAround(page: Page, tile: { col: number; row: number }, path: string) {
-  const p = await tileScreenPos(page, tile);
-  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
-}
 
 test('the worker is drawn with its real sprite: standing, walking and fidgeting', async ({
   page,
@@ -74,17 +70,18 @@ test('the worker glides every frame between sim ticks instead of jumping', async
   await startGame(page, '?dev');
   await clickTile(page, { col: 2, row: 5 }); // 3 tiles: 1.5 s of walking
   await expect.poll(async () => (await workerLook(page)).anim).toBe('worker:walk-se');
-  // The walk animation starts a frame or two before the first move: sample once it is under way.
-  await page.waitForTimeout(200);
-  const ys = await workerFootPerFrame(page, 20);
+  const ys = await workerFootPerFrame(page, 24);
   const steps = ys.slice(1).map((y, i) => y - ys[i]!);
+  // The walk can start a frame or two before the first move: judge from the first step on.
+  const moving = steps.slice(steps.findIndex((step) => step > 0));
+  expect(moving.length).toBeGreaterThan(18);
   // Sim ticks come every 100 ms (6 frames); drawn straight from the sim, 5 of 6 steps would be 0.
-  expect(steps.every((step) => step > 0)).toBe(true);
+  expect(moving.every((step) => step > 0)).toBe(true);
 });
 
 test('a worker carrying a pot walks with its hands held in front', async ({ page }) => {
   const errors = await startGame(page, '?dev&speed=4');
-  await page.evaluate(() => (window.__session!.state.nextArrivalMs = 1e12)); // no zombies
+  await noArrivals(page);
   // The counter starts beside the stove, where the pot is handed over without a step: move it
   // across the floor so the pot is carried there (down-left: SE mirrored).
   await enterEditMode(page);

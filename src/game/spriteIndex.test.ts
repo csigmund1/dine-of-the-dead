@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PLACE_ANIMATION } from '../sim/workers';
 import {
   animationMs,
   findAnimation,
   gameSprites,
-  playsOnce,
   phaserAnimKey,
   type SpriteAnimation,
   type SpriteEntry,
+  type SpriteIndex,
 } from './spriteIndex';
 
 const anim = (base: string, direction: string | null, count: number, fps: number) =>
@@ -16,6 +18,7 @@ const anim = (base: string, direction: string | null, count: number, fps: number
     direction,
     frames: Array.from({ length: count }, (_, i) => `f${i}`),
     fps,
+    loop: true,
   }) satisfies SpriteAnimation;
 
 const entry: SpriteEntry = {
@@ -37,12 +40,6 @@ describe('sprite index helpers', () => {
     expect(animationMs(anim('walk', 'se', 8, 8))).toBe(1000);
   });
 
-  it('plays the fidget once and loops the rest', () => {
-    expect(playsOnce(anim('fidget', 'se', 3, 3))).toBe(true);
-    expect(playsOnce(anim('walk', 'se', 8, 8))).toBe(false);
-    expect(playsOnce(anim('idle', 'se', 1, 8))).toBe(false);
-  });
-
   it('names Phaser animations per sprite', () => {
     expect(phaserAnimKey('worker', anim('walk', 'se', 8, 8))).toBe('worker:walk-se');
   });
@@ -52,5 +49,15 @@ describe('gameSprites', () => {
   it('leaves out drafts', () => {
     const index = { sprites: { worker: entry, 'worker-drafts': { ...entry, draft: true } } };
     expect(gameSprites(index).map(([name]) => name)).toEqual(['worker']);
+  });
+});
+
+describe('the packed worker sprite', () => {
+  const index = JSON.parse(readFileSync('public/assets/sprites/index.json', 'utf8')) as SpriteIndex;
+
+  it.each(['se', 'ne'])('has the place-%s the sim times the handling by', (direction) => {
+    const place = findAnimation(index.sprites.worker!, 'place', direction);
+    expect(place?.frames).toHaveLength(PLACE_ANIMATION.frames);
+    expect(place?.fps).toBe(PLACE_ANIMATION.fps);
   });
 });

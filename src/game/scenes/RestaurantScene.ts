@@ -65,7 +65,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.view = new View(this, () => this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
-    this.overlay = new StatusOverlay(this, this.view, this.motion);
+    this.overlay = new StatusOverlay(this, this.view, this.motion, (id) => this.workers.hands(id));
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
@@ -152,11 +152,19 @@ export class RestaurantScene extends Phaser.Scene {
     const bottom = this.view.worldToScreen({ x: bounds.centerX, y: bounds.bottom });
     return {
       anim: sprite.anims.currentAnim?.key ?? null,
+      /** The frame shown: an animation's, or one of `place` while handling a load. */
+      frame: sprite.frame.name,
       flipX: sprite.flipX,
       depth: sprite.depth,
       top,
       bottom,
     };
+  }
+
+  /** Where the load a worker carries is drawn (its bottom centre, screen px), if any. */
+  carriedLook(workerId: number) {
+    const sprite = this.overlay.carried(workerId);
+    return sprite && this.view.worldToScreen({ x: sprite.x, y: sprite.y });
   }
 
   // --- Drawing ---

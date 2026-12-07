@@ -27,6 +27,11 @@ export interface SpriteSpec {
   /** Playback speed per animation (without direction), where it differs from the default. */
   fps?: Record<string, number>;
   /**
+   * Animations (without direction) that play once and stop; all others loop. (The worker's `place`
+   * is neither: the game shows its frames one by one, timed by the sim's handling.)
+   */
+  playOnce?: string[];
+  /**
    * Candidates for review: packed and shown on /sprites.html, never loaded by the game, and an
    * animation drawn in only some directions only warns.
    */

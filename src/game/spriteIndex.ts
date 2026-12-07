@@ -17,6 +17,8 @@ export interface SpriteAnimation {
   frames: string[];
   /** Playback speed in frames per second. */
   fps: number;
+  /** False for an animation that plays once and stops (`playOnce` in art/sprites.json). */
+  loop: boolean;
 }
 
 export interface SpriteEntry {
@@ -39,11 +41,6 @@ export interface SpriteIndex {
 export function gameSprites(index: SpriteIndex): Array<[name: string, entry: SpriteEntry]> {
   return Object.entries(index.sprites).filter(([, entry]) => !entry.draft);
 }
-
-/** Animations that play once and stop (the game returns to idle); all others loop. */
-const PLAY_ONCE = new Set(['fidget']);
-
-export const playsOnce = (anim: SpriteAnimation): boolean => PLAY_ONCE.has(anim.base);
 
 /** How long (ms) one run through an animation lasts. */
 export const animationMs = (anim: SpriteAnimation): number =>

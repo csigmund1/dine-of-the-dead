@@ -1,6 +1,8 @@
+import { TICK_MS } from '../sim/clock';
 import { sameTile, tileDistance, type Tile } from '../sim/grid';
 import type { GameState } from '../sim/state';
 import type { Walker } from '../sim/walking';
+import type { Handling } from '../sim/workers';
 import type { Point } from './iso';
 import { walkerDepth, walkerFoot } from './walkerView';
 
@@ -49,6 +51,11 @@ export class Motion {
       depth: walkerDepth(pos),
       moving: walker.path.length > 0 || !sameTile(pos, walker.pos),
     };
+  }
+
+  /** How far (ms) into handling a load a worker is drawn: one tick behind the sim, like walking. */
+  handlingMs(handling: Handling): number {
+    return handling.elapsedMs - TICK_MS * (1 - this.tickProgress());
   }
 
   private pos(walker: Walker): Tile {

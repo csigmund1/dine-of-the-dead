@@ -18,7 +18,8 @@
       "directions": ["se", "ne"],
       "fps": {
         "fidget": 3
-      }
+      },
+      "playOnce": ["fidget"]
     },
     "worker-drafts": {
       "kind": "character",

@@ -25,6 +25,7 @@ describe('save data', () => {
     itemOfKind(state, 'table').dirtyPlates = 2;
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
     state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
+    state.workers[0]!.handling = { kind: 'dropoff', elapsedMs: 300 };
     state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
@@ -49,6 +50,23 @@ describe('save data', () => {
     ['not an object', '42'],
     ['wrong version', JSON.stringify({ version: 999, savedAtMs: 0, state: createInitialState() })],
     ['missing state', JSON.stringify({ version: SAVE_VERSION, savedAtMs: 0 })],
+    [
+      'a save from before workers paused to handle loads',
+      JSON.stringify({ version: 11, savedAtMs: 0, state: createInitialState() }),
+    ],
+    [
+      'bad handling',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          workers: [
+            { ...createInitialState().workers[0], handling: { kind: 'juggle', elapsedMs: 0 } },
+          ],
+        },
+      }),
+    ],
     [
       'bad field',
       JSON.stringify({

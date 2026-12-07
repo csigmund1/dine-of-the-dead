@@ -140,3 +140,14 @@ export function workers(page: Page): Promise<Worker[]> {
 export function customers(page: Page): Promise<Customer[]> {
   return page.evaluate(() => window.__session!.state.customers);
 }
+
+/** A screenshot of the area around a tile, big enough for a standing figure. */
+export async function shotAround(page: Page, tile: Tile, path: string): Promise<void> {
+  const p = await tileScreenPos(page, tile);
+  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
+}
+
+/** Stops zombies coming in on their own, for tests about workers alone. */
+export async function noArrivals(page: Page): Promise<void> {
+  await page.evaluate(() => (window.__session!.state.nextArrivalMs = Number.MAX_SAFE_INTEGER));
+}

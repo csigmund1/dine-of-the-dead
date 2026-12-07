@@ -4,6 +4,7 @@ import { newItem, ofKind, type ItemKind, type ItemOf } from './items';
 import { stockCounter } from './kitchen';
 import { xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
+import { createCustomer, type Customer } from './customers';
 import { createInitialState, tick, type GameState } from './state';
 import type { Worker } from './workers';
 
@@ -39,6 +40,9 @@ export function firstWorker(state: GameState): Worker {
 
 /** Ticks in `ms` of sim time. */
 export const ticksFor = (ms: number): number => ms / TICK_MS;
+
+/** Whole ticks it takes for something lasting `ms` (counting the tick it starts on). */
+export const ticksSpanning = (ms: number): number => Math.ceil(ticksFor(ms));
 
 /** Puts servings of Brain Bites on the first counter, the way a worker would. */
 export function stockBrainBites(state: GameState, servings: number): void {
@@ -81,4 +85,17 @@ export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile:
   const item = newItem(state, kind, tile);
   state.items.push(item);
   return item;
+}
+
+/** Puts a zombie in the first chair, already waiting for `waitedMs`. */
+export function seatZombie(state: GameState, waitedMs = 0): Customer {
+  const chair = itemOfKind(state, 'chair');
+  const zombie: Customer = {
+    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBites'),
+    pos: { ...chair.tile },
+    stage: 'waiting',
+    waitedMs,
+  };
+  state.customers.push(zombie);
+  return zombie;
 }

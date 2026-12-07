@@ -19,7 +19,10 @@ given to AI tools.
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
 - **Animation:** 8 fps unless an animation sets its own (`fps` in
-  `art/sprites.json`). Every loop must be seamless: the last frame flows into
+  `art/sprites.json`). Animations loop unless listed in `playOnce` there (the
+  worker's `fidget`). The worker's `place` is stepped frame by frame by the
+  game, timed by the sim's handling pause (`PLACE_ANIMATION` in
+  `src/sim/workers.ts`). Every loop must be seamless: the last frame flows into
   the first (a walk ends on the pose just before frame 0); check the
   last → first change against the others before review.
   - **Idle** is 1 frame: the approved standing pose, still. Every few seconds

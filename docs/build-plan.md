@@ -45,23 +45,31 @@ edits of one frame per direction composited onto the walk,
 carried prop sits at its hands. `cook` is shelved (user, 2026-12-07): a
 cooking worker stands idle at the stove for now; every try so far is in
 `docs/handoff-worker-animations.md`. `place` and `stand-carry` are
-**approved (2026-12-07)**, art only, not yet wired: `place` is 7 frames per
+**approved (2026-12-07)** and wired in with the handling pause (12b-place,
+2026-12-07): `place` is 7 frames per
 direction from `stand-carry` (feet planted, hands held in front) bending to set
 the load down and back up to idle; pick-up plays it backwards and ends on
 `stand-carry`, then walk-carry. `stand-carry` is walk-carry's torso and arms on
 idle's head and legs (`art/tools/make-stand-carry.cjs`); the frames between are
 PixelLab `animate_with_skeleton_v3` poses from idle, cleaned by
-`art/tools/fix-pickup.cjs`. Next: wire `place` (play once, forwards and
-backwards; the prop follows the hands) and the ~1 s pause at every pick-up and
-drop-off (user's request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
+`art/tools/fix-pickup.cjs`. The handling pause (user's request, 2026-12-07):
+at every pick-up and drop-off the worker stands for one run of `place`
+(`HANDLING_MS`, 875 ms of sim time, 9 ticks) and the load changes hands when
+the hands reach the counter (`HANDOVER_MS`); `worker.handling` says which
+and how far (save version 12). The game shows the frame of `place` the
+handling has reached (forwards to put down, backwards to pick up), and the
+carried prop follows the hands. The pause is frame-based for now (the user may
+switch to a set time later). Next: **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
-- From the walk-carry review (2026-12-07): a worker standing still while
-  carrying shows `idle` (hands at its sides) with the load still at walk-carry
-  hand height (`CARRY_HEIGHT`); settle that with `place` and the handling
-  pause, ideally by giving each pose its own hand position read by both
-  `WorkerFigures` and `StatusOverlay`. `sprites:pack` merges into the old
+- The handling pause is timed by the art: `PLACE_ANIMATION` in
+  `src/sim/workers.ts` (frames, fps, hands-down frame) sets `HANDLING_MS` and
+  `HANDOVER_MS`, and a unit test (`spriteIndex.test.ts`) fails if the packed
+  `place` differs. Redrawing `place` with another frame count means changing that
+  constant too (and `PLACE_HANDS` in `src/game/pose.ts`, the hand heights per
+  held frame). A standing worker holding a load shows `stand-carry`.
+- `sprites:pack` merges into the old
   `index.json`, so a sprite removed from `art/sprites.json` leaves its files
   and entry behind (an empty draft is already left out); derive the index from
   the manifest if that ever bites.
@@ -119,7 +127,8 @@ Notes for later steps:
   (`src/game/spriteArt.ts`: index.json, then one atlas per sprite; Phaser
   reads each frame's `anchor` as its origin), and `createSpriteAnimations`
   makes a Phaser animation per index entry (key `<sprite>:<key>`, e.g.
-  `worker:walk-se`; `fidget` plays once, the rest loop). `WorkerFigures`
+  `worker:walk-se`; animations listed in `playOnce` in `art/sprites.json`
+  play once, the rest loop). `WorkerFigures`
   (`src/game/workerFigures.ts`) draws the workers; `choosePose`
   (`src/game/pose.ts`) picks walk/walk-carry/idle/fidget, with the fidget's
   randomness in the game only; the zombie will reuse `choosePose` in 12c. Animations
@@ -130,10 +139,8 @@ Notes for later steps:
   `motion.drawn(state, walker)` (position, feet, depth, moving), not
   `walker.pos`. For 12c (from the 12b review):
   generalise `WorkerFigures` into a figures class taking the sprite name,
-  facing table and walkers, rather than copying it for the zombie; have the
-  packer write a `loop` flag per animation (from `art/sprites.json`) instead
-  of the `PLAY_ONCE` name set in `spriteIndex.ts` (the zombie's `eat`, the
-  worker's `place`); and retune `HEAD_HEIGHT` for the real zombie (it is set
+  facing table and walkers, rather than copying it for the zombie (list the
+  zombie's `eat` in `playOnce` if it should not loop); and retune `HEAD_HEIGHT` for the real zombie (it is set
   to the worker's 44). PixelLab is on a trial plan (40 generations, plus a
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
   `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.

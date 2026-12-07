@@ -63,6 +63,7 @@ describe('cooking', () => {
     runUntil(state, () => counterOf(state).dish !== undefined);
     expect(counterOf(state).dish).toEqual({ recipeId: 'brainBites', servings: 8 });
     expect(firstWorker(state).carrying).toBeNull();
+    runUntil(state, () => firstWorker(state).handling === null);
     expect(firstWorker(state).task).toBeNull();
   });
 

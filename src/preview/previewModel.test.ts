@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import type { SpriteEntry } from '../game/spriteIndex';
+import type { SpriteAnimation, SpriteEntry } from '../game/spriteIndex';
 import { FIDGET_PAUSE_S, frameAt, previewRows } from './previewModel';
+
+/** An animation of `base` facing `direction`; loops unless `loop` says otherwise. */
+const anim = (
+  base: string,
+  direction: string | null,
+  frames: string[],
+  fps = 8,
+  loop = true,
+): SpriteAnimation => ({
+  key: direction ? `${base}-${direction}` : base,
+  base,
+  direction,
+  frames,
+  fps,
+  loop,
+});
 
 const entry = (animations: SpriteEntry['animations']): SpriteEntry => ({
   image: 'x.png',
@@ -14,9 +30,9 @@ describe('previewRows', () => {
   it('shows each animation as SE, SW (mirrored SE), NE, NW (mirrored NE)', () => {
     const rows = previewRows(
       entry([
-        { key: 'walk-ne', base: 'walk', direction: 'ne', frames: ['walk-ne-0'], fps: 8 },
-        { key: 'walk-se', base: 'walk', direction: 'se', frames: ['walk-se-0'], fps: 8 },
-        { key: 'idle-se', base: 'idle', direction: 'se', frames: ['idle-se-0'], fps: 8 },
+        anim('walk', 'ne', ['walk-ne-0']),
+        anim('walk', 'se', ['walk-se-0']),
+        anim('idle', 'se', ['idle-se-0']),
       ]),
     );
     expect(rows.map((r) => [r.base, r.frameCount])).toEqual([
@@ -32,9 +48,7 @@ describe('previewRows', () => {
   });
 
   it('shows a sprite without facings once', () => {
-    const rows = previewRows(
-      entry([{ key: 'idle', base: 'idle', direction: null, frames: ['idle-0'], fps: 8 }]),
-    );
+    const rows = previewRows(entry([anim('idle', null, ['idle-0'])]));
     expect(rows).toEqual([
       {
         base: 'idle',
@@ -45,10 +59,7 @@ describe('previewRows', () => {
   });
   it('plays a fidget from the standing pose after a still pause, at its own speed', () => {
     const rows = previewRows(
-      entry([
-        { key: 'fidget-se', base: 'fidget', direction: 'se', frames: ['f0', 'f1'], fps: 4 },
-        { key: 'idle-se', base: 'idle', direction: 'se', frames: ['still'], fps: 8 },
-      ]),
+      entry([anim('fidget', 'se', ['f0', 'f1'], 4, false), anim('idle', 'se', ['still'])]),
     );
     const fidget = rows.find((r) => r.base === 'fidget')!.views[0]!;
     expect(fidget.fps).toBe(4);

@@ -8,7 +8,7 @@ import { besideTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
-import type { Task, Worker } from './workers';
+import { HANDLING_MS, HANDOVER_MS, type HandlingKind, type Task, type Worker } from './workers';
 
 /** How a worker carries out the task it took (see jobs.ts for how tasks are handed out). */
 
@@ -100,25 +100,46 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
 /**
  * Fetch something from `pickup` and bring it to `dropoff`. A null pickup means there is nothing
  * to fetch any more (the task ends unless already carrying); a null dropoff means nowhere to take
- * it yet (the worker holds it and waits). Arriving at the dropoff hands over what is carried.
+ * it yet (the worker holds it and waits). At each end the worker stands handling the load for
+ * HANDLING_MS; the load changes hands partway (HANDOVER_MS), and the worker goes once it is over.
  */
 function carry(state: GameState, worker: Worker, pickup: Stop | null, dropoff: Stop | null): void {
+  const handling = worker.handling;
+  if (handling && handling.elapsedMs >= HANDOVER_MS[handling.kind]) {
+    // The load has changed hands (the stop may be gone): finish the motion where it stands.
+    handling.elapsedMs += TICK_MS;
+    if (handling.elapsedMs < HANDLING_MS) return;
+    worker.handling = null;
+    if (handling.kind === 'dropoff') return finish(worker);
+  }
   if (!worker.carrying) {
     if (!pickup) return finish(worker);
-    if (!visit(state, worker, pickup)) return;
+    return visit(state, worker, pickup, 'pickup');
   }
-  if (dropoff && visit(state, worker, dropoff)) dropAndFinish(worker);
+  if (dropoff) visit(state, worker, dropoff, 'dropoff');
 }
 
-/** Walks beside the stop and acts there. True once done. */
-function visit(state: GameState, worker: Worker, stop: Stop): boolean {
-  if (!goBeside(state, worker, stop.tile)) return false;
+/**
+ * Walks beside the stop and handles the load there, acting (`stop.act`, and for a drop-off letting
+ * go of the load) at the handover. The handling starts again if the worker has to move on first.
+ * The handover always comes before the end of the handling, which `carry` sees to.
+ */
+function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind): void {
+  if (!goBeside(state, worker, stop.tile)) {
+    worker.handling = null;
+    return;
+  }
+  const handling =
+    worker.handling?.kind === kind ? worker.handling : (worker.handling = { kind, elapsedMs: 0 });
+  handling.elapsedMs += TICK_MS;
+  if (handling.elapsedMs < HANDOVER_MS[kind]) return;
   stop.act?.();
-  return true;
+  if (kind === 'dropoff') worker.carrying = null;
 }
 
 function finish(worker: Worker): void {
   worker.task = null;
+  worker.handling = null;
 }
 
 function dropAndFinish(worker: Worker): void {

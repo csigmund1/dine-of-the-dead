@@ -27,10 +27,50 @@ export type Task =
   /** Carry the dirty plates from a table to a sink (the nearest, chosen on the way). */
   | { kind: 'clear'; tableId: number; sinkId: number | null };
 
+/** Taking a load (`pickup`) or leaving it (`dropoff`). */
+export const HANDLING_KINDS = ['pickup', 'dropoff'] as const;
+export type HandlingKind = (typeof HANDLING_KINDS)[number];
+
+/**
+ * A worker standing beside a pick-up or drop-off, handling the load before taking or leaving it.
+ * `elapsedMs` counts the sim time spent so far, including the tick it arrived on.
+ */
+export interface Handling {
+  kind: HandlingKind;
+  elapsedMs: number;
+}
+
+/**
+ * The worker's `place` animation, which the handling is timed by: 7 frames at 8 fps, from holding
+ * the load in front to standing empty-handed, with the hands at the counter on frame 2. A drop-off
+ * plays it forwards, a pick-up backwards. The game checks that the packed animation matches.
+ */
+export const PLACE_ANIMATION = { frames: 7, fps: 8, handsDownFrame: 2 } as const;
+
+/** How long one frame of `place` shows. */
+export const PLACE_FRAME_MS = 1000 / PLACE_ANIMATION.fps;
+
+/**
+ * How long (ms of sim time) a worker stands handling a load: one run of `place`, so it plays out in
+ * full before the worker goes.
+ */
+export const HANDLING_MS = PLACE_ANIMATION.frames * PLACE_FRAME_MS;
+
+/**
+ * When, into the handling, the load changes hands: once the frame with the hands at the counter
+ * has played (frames 0–2 for a drop-off, 6 down to 2 for a pick-up).
+ */
+export const HANDOVER_MS: Record<HandlingKind, number> = {
+  dropoff: (PLACE_ANIMATION.handsDownFrame + 1) * PLACE_FRAME_MS,
+  pickup: (PLACE_ANIMATION.frames - PLACE_ANIMATION.handsDownFrame) * PLACE_FRAME_MS,
+};
+
 export interface Worker extends Walker {
   id: number;
   task: Task | null;
   carrying: Cargo | null;
+  /** Set while standing at a pick-up or drop-off (see HANDLING_MS); null otherwise. */
+  handling: Handling | null;
 }
 
 export const STARTING_WORKER_TILE: Tile = { col: 2, row: 2 };
@@ -73,7 +113,15 @@ export function hireWorker(state: GameState): HireResult {
 }
 
 export function createWorker(id: number, tile: Tile): Worker {
-  return { id, pos: { ...tile }, path: [], facing: 'colPlus', task: null, carrying: null };
+  return {
+    id,
+    pos: { ...tile },
+    path: [],
+    facing: 'colPlus',
+    task: null,
+    carrying: null,
+    handling: null,
+  };
 }
 
 /** Sends a worker to a tile. Returns false if there is no such worker or no route. */

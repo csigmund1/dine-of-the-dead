@@ -36,6 +36,8 @@ All numbers in this document are starting points for tuning, not final values.
 - Hiring costs rise with each worker: 50, 150, then 400 coins. The 2nd worker
   can be hired from level 2, the 3rd from level 3 and the 4th from level 5
   (4 workers at most in v1). A new worker walks in through the door.
+- At every pick-up and drop-off a worker stops for a moment, about a second
+  (one run of its `place` animation), before moving on.
 - Players never give workers orders directly. Each free worker takes the most
   urgent job, in this order:
   1. Take food to a seated zombie that is waiting for it.
