@@ -41,7 +41,7 @@ describe('isometric conversion', () => {
   it('computes floor bounds that contain every tile corner', () => {
     const size = 6;
     const b = floorBounds(size);
-    expect(b).toEqual({ x: -96, y: -8, width: 192, height: 96 });
+    expect(b).toEqual({ x: -144, y: -12, width: 288, height: 144 });
     for (const tile of [
       { col: 0, row: 0 },
       { col: size - 1, row: 0 },

@@ -32,7 +32,7 @@ export function walkBob(pos: Tile, walking: boolean): number {
 }
 
 /** How far (px) a figure on an item sinks below the item's top: sitting in a chair, not on it. */
-const SEAT_SINK = 2;
+const SEAT_SINK = 3;
 
 /**
  * Where a walker's feet are drawn: on its tile, bobbing while walking, and raised onto the top of

@@ -152,18 +152,24 @@ const ZOMBIE_COLORS: Record<number, string> = {
 };
 
 /** Door size in px: width along the wall and height of the opening. */
-export const DOOR = { width: 12, height: 24 } as const;
+export const DOOR = { width: 18, height: 36 } as const;
+
+/**
+ * The figure and prop grids above were drawn for the old 32 px scale; each of their pixels is
+ * drawn this many px wide to stand at roughly the 48 px scale until real art replaces them.
+ */
+const GRID_SCALE = 2;
 
 export const itemTexture = (kind: ItemKind): string => `ph-item-${kind}`;
 
 /** Placeholder block shape for each item: base diamond width (px), height (px) and colours. */
 const ITEM_BLOCKS: Record<ItemKind, { width: number; height: number; colors: BlockColors }> = {
-  stove: { width: 28, height: 14, colors: { top: '#c4553a', left: '#7a2f22', right: '#5a2018' } },
-  oven: { width: 26, height: 18, colors: { top: '#8a8a94', left: '#55555e', right: '#3e3e46' } },
-  counter: { width: 28, height: 10, colors: { top: '#b08a5a', left: '#6d5234', right: '#4f3a24' } },
-  table: { width: 24, height: 8, colors: { top: '#6b4a7a', left: '#45304f', right: '#33233b' } },
-  chair: { width: 12, height: 6, colors: { top: '#8a6a3f', left: '#5a4428', right: '#43321d' } },
-  sink: { width: 24, height: 12, colors: { top: '#7a9ab0', left: '#4a5a68', right: '#36424c' } },
+  stove: { width: 44, height: 20, colors: { top: '#c4553a', left: '#7a2f22', right: '#5a2018' } },
+  oven: { width: 40, height: 28, colors: { top: '#8a8a94', left: '#55555e', right: '#3e3e46' } },
+  counter: { width: 44, height: 16, colors: { top: '#b08a5a', left: '#6d5234', right: '#4f3a24' } },
+  table: { width: 36, height: 12, colors: { top: '#6b4a7a', left: '#45304f', right: '#33233b' } },
+  chair: { width: 20, height: 10, colors: { top: '#8a6a3f', left: '#5a4428', right: '#43321d' } },
+  sink: { width: 36, height: 18, colors: { top: '#7a9ab0', left: '#4a5a68', right: '#36424c' } },
 };
 
 interface BlockColors {
@@ -193,7 +199,13 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     2: '#0c0810',
     3: '#2a3a22',
   });
-  makePixels(scene, TEX.arrow, outlined(arrowPixels(), 2), { 1: '#8fd16a', 2: '#16210f' });
+  makePixels(
+    scene,
+    TEX.arrow,
+    outlined(arrowPixels(), 2),
+    { 1: '#8fd16a', 2: '#16210f' },
+    GRID_SCALE,
+  );
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.workerFront, WORKER_FRONT, WORKER_KEY, WORKER_COLORS],
     [TEX.workerBack, WORKER_BACK, WORKER_KEY, WORKER_COLORS],
@@ -204,7 +216,7 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     [TEX.zombieBack, ZOMBIE_BACK, ZOMBIE_KEY, ZOMBIE_COLORS],
   ];
   for (const [key, rows, charKey, colors] of drawn) {
-    makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors);
+    makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors, GRID_SCALE);
   }
   for (const [kind, block] of Object.entries(ITEM_BLOCKS)) {
     makeBlock(scene, itemTexture(kind as ItemKind), block.width, block.height, block.colors);
@@ -267,16 +279,17 @@ function makePixels(
   key: string,
   grid: PixelGrid,
   colors: Record<number, string>,
+  scale = 1,
 ): void {
   if (scene.textures.exists(key)) return;
-  const texture = newCanvas(scene, key, grid[0]?.length ?? 1, grid.length);
+  const texture = newCanvas(scene, key, (grid[0]?.length ?? 1) * scale, grid.length * scale);
   const ctx = texture.getContext();
   grid.forEach((row, y) =>
     row.forEach((value, x) => {
       const color = colors[value];
       if (!color) return;
       ctx.fillStyle = color;
-      ctx.fillRect(x, y, 1, 1);
+      ctx.fillRect(x * scale, y * scale, scale, scale);
     }),
   );
   texture.refresh();

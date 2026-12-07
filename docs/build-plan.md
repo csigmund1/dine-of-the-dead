@@ -29,7 +29,9 @@ catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
 `art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
 done. The art scale is now **48 px** (48×24 floor tiles, 48×48 character
 frames; chosen 2026-12-06, see `docs/art-style.md`), and the worker's look is
-approved. Next: **12b**, the worker sprite. The next whole-codebase review is due after step 13.
+approved. 12b is under way: the game now runs at the 48 px scale (tiles
+48×24; placeholder figures and props drawn with 2 px pixels, blocks and the
+door redrawn larger). Next in 12b: the palette, then the worker. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -65,13 +67,13 @@ Notes for later steps:
   sink; and a picture per recipe for the cookbook (silhouette when locked).
   The palette and the snap/check/pack scripts exist (12a; how to use them is
   in `docs/art-style.md`, "Sprite pipeline").
-  The game still runs at the old 32 px scale (`TILE_W = 32`, `TILE_H = 16` in
-  `src/game/iso.ts`; placeholders drawn for it). 12b starts by moving it to
-  48 px: tile size 48×24, placeholder art redrawn or scaled to match, and
-  `fitZoom` (`src/game/camera.ts`) rechecked, since the floor is 1.5× wider
-  (10×10 is about 480 px: on a phone it no longer fits at 1×, and the player
-  pans, as `view.pan` already allows). Browser tests click by screen
-  position, so expect to update their coordinates. Then the palette: the
+  The game runs at the 48 px scale (`TILE_W = 48`, `TILE_H = 24` in
+  `src/game/iso.ts`). The world-px offsets for props, bars and seats
+  (`statusOverlay.ts`, `walkerView.ts`, `itemEditor.ts`) were scaled by eye for
+  the placeholders; recheck them against the real sprites (`HEAD_HEIGHT`
+  should match the real figures, about 44). The 10×10 floor is about 480 px
+  wide: on a phone it no longer fits at 1×, and the player pans (`view.pan`).
+  The palette: the
   32-colour one doesn't hold the 48 px worker's skin and apron (see
   `docs/art-style.md`); propose about 40 colours and get the user's OK. The
   approved worker is PixelLab character

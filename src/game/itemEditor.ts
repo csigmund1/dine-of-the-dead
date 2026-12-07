@@ -17,7 +17,7 @@ import type { View } from './view';
 /** Arrows sit this fraction of the way from the item's tile centre toward the neighbour's. */
 const ARROW_REACH = 1;
 /** Half-size (world px) of an arrow's tap area. */
-const ARROW_HIT = { x: 8, y: 6 };
+const ARROW_HIT = { x: 12, y: 9 };
 /** Drawn above every item. */
 export const OVERLAY_DEPTH = 1_000_000;
 /** Tint for an item dragged over a tile it can't go on. */

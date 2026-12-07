@@ -12,11 +12,11 @@ import type { View } from './view';
 import { walkerFoot } from './walkerView';
 
 /** Height (world px) at which a carried pot is held: in the worker's hands, in front of the body. */
-const CARRY_HEIGHT = 5;
+const CARRY_HEIGHT = 8;
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
-const BAR = { width: 40, height: 7, gap: 10 };
+const BAR = { width: 40, height: 7, gap: 15 };
 /** Gap (world px) between a counter's top and its servings label. */
-const LABEL_GAP = 8;
+const LABEL_GAP = 12;
 const CARGO_TEXTURE: Record<Cargo['kind'], string> = {
   pot: TEX.pot,
   serving: TEX.bowl,
@@ -27,7 +27,7 @@ const CARGO_TEXTURE: Record<Cargo['kind'], string> = {
 const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
 /** Height (world px) of a figure's head above its feet, for the patience bar. */
-const HEAD_HEIGHT = 18;
+const HEAD_HEIGHT = 40;
 const BAR_COLORS = {
   frame: 0x1a1420,
   empty: 0x433650,
@@ -78,7 +78,7 @@ export class StatusOverlay {
       state.items.filter((item) => props.has(item.id)),
       () => this.worldImage(TEX.bowl),
       (sprite, item) => {
-        const p = aboveItem(item, -3);
+        const p = aboveItem(item, -4);
         const texture = props.get(item.id);
         if (texture) setTextureIfChanged(sprite, texture);
         sprite.setPosition(p.x, p.y).setDepth(depthAt(itemFoot(item)) + 0.5);

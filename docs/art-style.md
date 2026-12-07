@@ -43,10 +43,19 @@ that one rather than generating a new worker.
 
 ## First sprites
 
-| Sprite                    | Animations                         |
-| ------------------------- | ---------------------------------- |
-| Worker (cooks and serves) | idle, walk, walk carrying, cooking |
-| Zombie                    | idle, walk, sit, eat               |
+Each animation is drawn for SE and NE (SW and NW are mirrors). File names
+use the animation key.
+
+| Sprite                    | Animation (key)                                                |
+| ------------------------- | -------------------------------------------------------------- |
+| Worker (cooks and serves) | standing idle (`idle`)                                         |
+|                           | walking without a dish (`walk`)                                |
+|                           | walking with a dish, pot or plates (`walk-carry`)              |
+|                           | cooking at a stove or oven (`cook`)                            |
+|                           | placing a dish or plates on a counter, table or sink (`place`) |
+| Zombie (customer)         | walking (`walk`)                                               |
+|                           | seated, waiting for food (`wait`)                              |
+|                           | seated, eating (`eat`)                                         |
 
 ## Tools
 

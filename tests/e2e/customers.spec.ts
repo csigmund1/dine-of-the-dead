@@ -27,6 +27,7 @@ test('with no one to serve it, a zombie sits, runs out of patience and leaves', 
   await stockCounter(page, 1);
 
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('waiting');
+  await page.screenshot({ path: 'test-results/zombie-waiting.png' });
   const [zombie] = await customers(page);
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId);
   expect(chair?.kind).toBe('chair');
@@ -53,6 +54,7 @@ test('the full loop: cook, a zombie is served, pays and leaves; its plate is cle
   await expect
     .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
     .toBe('eating');
+  await page.screenshot({ path: 'test-results/full-loop-eating.png' });
   // Paid: back above what was spent on the dish.
   await expect.poll(() => coins(page), { timeout: 15_000 }).toBeGreaterThan(90);
   await expect(page.getByTestId('stats')).toHaveText(/Coins 9[2-9]|Coins 1\d\d/);

@@ -1,8 +1,8 @@
 import type { Tile } from '../sim/grid';
 
-/** Floor tile size in pixels at 1x: 2:1 pixel isometric. */
-export const TILE_W = 32;
-export const TILE_H = 16;
+/** Floor tile size in pixels at 1x: 2:1 pixel isometric, at the 48 px art scale. */
+export const TILE_W = 48;
+export const TILE_H = 24;
 
 export interface Point {
   x: number;
