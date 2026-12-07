@@ -207,6 +207,38 @@
             "walk-carry-hand-se-7"
           ],
           "fps": 8
+        },
+        {
+          "key": "walk-carry-pixen1-ne",
+          "base": "walk-carry-pixen1",
+          "direction": "ne",
+          "frames": [
+            "walk-carry-pixen1-ne-0",
+            "walk-carry-pixen1-ne-1",
+            "walk-carry-pixen1-ne-2",
+            "walk-carry-pixen1-ne-3",
+            "walk-carry-pixen1-ne-4",
+            "walk-carry-pixen1-ne-5",
+            "walk-carry-pixen1-ne-6",
+            "walk-carry-pixen1-ne-7"
+          ],
+          "fps": 8
+        },
+        {
+          "key": "walk-carry-pixen1-se",
+          "base": "walk-carry-pixen1",
+          "direction": "se",
+          "frames": [
+            "walk-carry-pixen1-se-0",
+            "walk-carry-pixen1-se-1",
+            "walk-carry-pixen1-se-2",
+            "walk-carry-pixen1-se-3",
+            "walk-carry-pixen1-se-4",
+            "walk-carry-pixen1-se-5",
+            "walk-carry-pixen1-se-6",
+            "walk-carry-pixen1-se-7"
+          ],
+          "fps": 8
         }
       ]
     }

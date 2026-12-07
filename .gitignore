@@ -3,3 +3,6 @@ dist
 playwright-report
 test-results
 .DS_Store
+
+# Claude Code personal settings
+.claude/settings.local.json
