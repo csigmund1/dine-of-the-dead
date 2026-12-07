@@ -54,6 +54,38 @@
           "fps": 8
         },
         {
+          "key": "walk-carry-ne",
+          "base": "walk-carry",
+          "direction": "ne",
+          "frames": [
+            "walk-carry-ne-0",
+            "walk-carry-ne-1",
+            "walk-carry-ne-2",
+            "walk-carry-ne-3",
+            "walk-carry-ne-4",
+            "walk-carry-ne-5",
+            "walk-carry-ne-6",
+            "walk-carry-ne-7"
+          ],
+          "fps": 8
+        },
+        {
+          "key": "walk-carry-se",
+          "base": "walk-carry",
+          "direction": "se",
+          "frames": [
+            "walk-carry-se-0",
+            "walk-carry-se-1",
+            "walk-carry-se-2",
+            "walk-carry-se-3",
+            "walk-carry-se-4",
+            "walk-carry-se-5",
+            "walk-carry-se-6",
+            "walk-carry-se-7"
+          ],
+          "fps": 8
+        },
+        {
           "key": "walk-ne",
           "base": "walk",
           "direction": "ne",
@@ -82,53 +114,6 @@
             "walk-se-5",
             "walk-se-6",
             "walk-se-7"
-          ],
-          "fps": 8
-        }
-      ]
-    },
-    "worker-drafts": {
-      "image": "worker-drafts.png",
-      "atlas": "worker-drafts.json",
-      "frame": {
-        "w": 48,
-        "h": 48
-      },
-      "anchor": {
-        "x": 24,
-        "y": 46
-      },
-      "draft": true,
-      "animations": [
-        {
-          "key": "walk-carry-comp3-ne",
-          "base": "walk-carry-comp3",
-          "direction": "ne",
-          "frames": [
-            "walk-carry-comp3-ne-0",
-            "walk-carry-comp3-ne-1",
-            "walk-carry-comp3-ne-2",
-            "walk-carry-comp3-ne-3",
-            "walk-carry-comp3-ne-4",
-            "walk-carry-comp3-ne-5",
-            "walk-carry-comp3-ne-6",
-            "walk-carry-comp3-ne-7"
-          ],
-          "fps": 8
-        },
-        {
-          "key": "walk-carry-comp3-se",
-          "base": "walk-carry-comp3",
-          "direction": "se",
-          "frames": [
-            "walk-carry-comp3-se-0",
-            "walk-carry-comp3-se-1",
-            "walk-carry-comp3-se-2",
-            "walk-carry-comp3-se-3",
-            "walk-carry-comp3-se-4",
-            "walk-carry-comp3-se-5",
-            "walk-carry-comp3-se-6",
-            "walk-carry-comp3-se-7"
           ],
           "fps": 8
         }

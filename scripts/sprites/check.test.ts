@@ -19,6 +19,10 @@ describe('checkSprite', () => {
     expect(errors(checkSprite(CHARACTER, new Map(), PALETTE))).toEqual(['*: no frames']);
   });
 
+  it('accepts an empty draft sprite', () => {
+    expect(checkSprite({ ...CHARACTER, draft: true }, new Map(), PALETTE)).toEqual([]);
+  });
+
   it('fails a frame of the wrong size', () => {
     const frames = frameSet(GOOD);
     frames.set('walk-se-1', createImage(32, 48));

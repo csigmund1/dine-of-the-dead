@@ -8,7 +8,7 @@
  *
  * With no sprite names, check and pack cover every sprite in art/sprites.json.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkSprite, type Problem } from './check.ts';
 import { readPng, writePng, type Image } from './image.ts';
@@ -92,6 +92,15 @@ switch (command) {
       ? (JSON.parse(readFileSync(indexFile, 'utf8')) as SpriteIndex)
       : { sprites: {} };
     for (const [name, frames] of sprites) {
+      if (frames.size === 0) {
+        // An empty draft: nothing to preview.
+        index.sprites = Object.fromEntries(
+          Object.entries(index.sprites).filter(([k]) => k !== name),
+        );
+        for (const ext of ['png', 'json']) rmSync(join(OUT, `${name}.${ext}`), { force: true });
+        console.log(`${name}: no frames, left out`);
+        continue;
+      }
       index.sprites[name] = indexEntry(name, specFor(name), frames.keys());
       const { sheet, atlas } = packSprite(`${name}.png`, specFor(name), frames);
       writePng(join(OUT, `${name}.png`), sheet);

@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   cameraZoom,
   clickTile,
+  dragBetweenTiles,
+  enterEditMode,
+  itemOfKind,
   startGame,
   tileScreenPos,
   workerFootPerFrame,
@@ -75,4 +78,35 @@ test('the worker glides every frame between sim ticks instead of jumping', async
   const steps = ys.slice(1).map((y, i) => y - ys[i]!);
   // Sim ticks come every 100 ms (6 frames); drawn straight from the sim, 5 of 6 steps would be 0.
   expect(steps.every((step) => step > 0)).toBe(true);
+});
+
+test('a worker carrying a pot walks with its hands held in front', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  await page.evaluate(() => (window.__session!.state.nextArrivalMs = 1e12)); // no zombies
+  // The counter starts beside the stove, where the pot is handed over without a step: move it
+  // across the floor so the pot is carried there (down-left: SE mirrored).
+  await enterEditMode(page);
+  await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 3, row: 5 });
+  expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 5 });
+  await page.getByRole('button', { name: 'Done' }).click();
+  await clickTile(page, { col: 1, row: 0 }); // the stove
+  await page.getByRole('button', { name: /Brain Bites/ }).click();
+
+  // Cooking: standing idle at the stove. Then the pot goes to the counter in the carrying walk.
+  await expect
+    .poll(async () => (await look(page)).anim, { timeout: 15_000, intervals: [50] })
+    .toMatch(/^worker:walk-carry-(se|ne)$/);
+  expect(await page.evaluate(() => window.__session!.state.workers[0]!.carrying?.kind)).toBe('pot');
+  const pos = await page.evaluate(() => window.__session!.state.workers[0]!.pos);
+  await shotAround(
+    page,
+    { col: Math.round(pos.col), row: Math.round(pos.row) },
+    'test-results/worker-sprite-walk-carry.png',
+  );
+
+  // Put down: the plain walk or idle again.
+  await expect
+    .poll(async () => (await look(page)).anim, { timeout: 10_000 })
+    .toMatch(/^worker:(idle|fidget|walk)-(se|ne)$/);
+  expect(errors).toEqual([]);
 });

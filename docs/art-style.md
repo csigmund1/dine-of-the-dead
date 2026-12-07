@@ -98,7 +98,7 @@ pixels just above it.
    colours moved.
 3. `npm run sprites:check`: errors for a wrong frame size, colours outside the
    palette, half-transparent pixels, gaps in frame numbers, idle not 2–4 or
-   walk/walk-carry not 4–6 frames (characters), an animation missing a drawn
+   walk/walk-carry not 4–8 frames (characters), an animation missing a drawn
    direction or with different counts per direction, and feet more than 1 px
    off the anchor line or the feet (bottom 3 rows) centred more than 3 px off
    it sideways. A figure outside its manifest `figure` size range (for

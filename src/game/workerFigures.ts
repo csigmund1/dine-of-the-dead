@@ -9,7 +9,7 @@ import type { Motion } from './motion';
 import { WORKER_FACING, WORKER_VIEWS, type WorkerView } from './walkerView';
 
 const SPRITE = 'worker';
-const POSES: readonly Pose[] = ['idle', 'fidget', 'walk'];
+const POSES: readonly Pose[] = ['idle', 'fidget', 'walk', 'walk-carry'];
 
 /** A worker's sprite and when it next fidgets. */
 interface Figure {
@@ -19,8 +19,8 @@ interface Figure {
 }
 
 /**
- * Draws the workers with their packed sprite: walking while they walk; standing, a still idle with
- * a fidget every few seconds. Carrying still uses the walk until walk-carry is drawn.
+ * Draws the workers with their packed sprite: walking while they walk (hands held in front while
+ * carrying); standing, a still idle with a fidget every few seconds.
  */
 export class WorkerFigures {
   private readonly figures = new Map<number, Figure>();
@@ -70,7 +70,8 @@ export class WorkerFigures {
   private place(state: GameState, figure: Figure, worker: Worker, nowMs: number): void {
     const { view, flipX } = WORKER_FACING[worker.facing];
     const drawn = this.motion.drawn(state, worker);
-    const pose = choosePose(figure.timer, drawn.moving, nowMs, this.fidgetMs[view], this.random);
+    const walking = drawn.moving ? (worker.carrying ? 'walk-carry' : 'walk') : null;
+    const pose = choosePose(figure.timer, walking, nowMs, this.fidgetMs[view], this.random);
     const key = this.keys[pose][view];
     const { sprite } = figure;
     if (sprite.anims.currentAnim?.key !== key) sprite.play(key);

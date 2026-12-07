@@ -4,7 +4,10 @@
  */
 
 /** The animations a figure is drawn with (keys from docs/art-style.md). */
-export type Pose = 'idle' | 'fidget' | 'walk';
+export type Pose = 'idle' | 'fidget' | WalkPose;
+
+/** How a moving figure walks: `walk-carry` holds the hands in front for a pot, bowl or plates. */
+export type WalkPose = 'walk' | 'walk-carry';
 
 /** How long (ms) a figure stands still between fidgets: random within this range. */
 export const FIDGET_GAP_MS = { min: 3000, max: 8000 } as const;
@@ -25,20 +28,20 @@ export function fidgetGap(random: () => number): number {
 }
 
 /**
- * The pose for this frame: `walk` while walking; standing, `idle` with a `fidget` (lasting
- * `fidgetMs`) played once every few seconds. Updates the timer.
+ * The pose for this frame: `walk` while moving; standing (`walk` null), `idle` with a `fidget`
+ * (lasting `fidgetMs`) played once every few seconds. Updates the timer.
  */
 export function choosePose(
   timer: FidgetTimer,
-  walking: boolean,
+  walk: WalkPose | null,
   nowMs: number,
   fidgetMs: number,
   random: () => number,
 ): Pose {
-  if (walking) {
+  if (walk) {
     timer.nextAtMs = null;
     timer.untilMs = 0;
-    return 'walk';
+    return walk;
   }
   if (nowMs < timer.untilMs) return 'fidget';
   timer.nextAtMs ??= nowMs + fidgetGap(random);

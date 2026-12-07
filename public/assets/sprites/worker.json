@@ -192,10 +192,394 @@
         "y": 0.9583333333333334
       }
     },
-    "walk-ne-0": {
+    "walk-carry-ne-0": {
       "frame": {
         "x": 0,
         "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-1": {
+      "frame": {
+        "x": 48,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-2": {
+      "frame": {
+        "x": 96,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-3": {
+      "frame": {
+        "x": 144,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-4": {
+      "frame": {
+        "x": 192,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-5": {
+      "frame": {
+        "x": 240,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-6": {
+      "frame": {
+        "x": 288,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-ne-7": {
+      "frame": {
+        "x": 336,
+        "y": 192,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-0": {
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-1": {
+      "frame": {
+        "x": 48,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-2": {
+      "frame": {
+        "x": 96,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-3": {
+      "frame": {
+        "x": 144,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-4": {
+      "frame": {
+        "x": 192,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-5": {
+      "frame": {
+        "x": 240,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-6": {
+      "frame": {
+        "x": 288,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-carry-se-7": {
+      "frame": {
+        "x": 336,
+        "y": 240,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
+    "walk-ne-0": {
+      "frame": {
+        "x": 0,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -219,7 +603,7 @@
     "walk-ne-1": {
       "frame": {
         "x": 48,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -243,7 +627,7 @@
     "walk-ne-2": {
       "frame": {
         "x": 96,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -267,7 +651,7 @@
     "walk-ne-3": {
       "frame": {
         "x": 144,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -291,7 +675,7 @@
     "walk-ne-4": {
       "frame": {
         "x": 192,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -315,7 +699,7 @@
     "walk-ne-5": {
       "frame": {
         "x": 240,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -339,7 +723,7 @@
     "walk-ne-6": {
       "frame": {
         "x": 288,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -363,7 +747,7 @@
     "walk-ne-7": {
       "frame": {
         "x": 336,
-        "y": 192,
+        "y": 288,
         "w": 48,
         "h": 48
       },
@@ -387,7 +771,7 @@
     "walk-se-0": {
       "frame": {
         "x": 0,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -411,7 +795,7 @@
     "walk-se-1": {
       "frame": {
         "x": 48,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -435,7 +819,7 @@
     "walk-se-2": {
       "frame": {
         "x": 96,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -459,7 +843,7 @@
     "walk-se-3": {
       "frame": {
         "x": 144,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -483,7 +867,7 @@
     "walk-se-4": {
       "frame": {
         "x": 192,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -507,7 +891,7 @@
     "walk-se-5": {
       "frame": {
         "x": 240,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -531,7 +915,7 @@
     "walk-se-6": {
       "frame": {
         "x": 288,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -555,7 +939,7 @@
     "walk-se-7": {
       "frame": {
         "x": 336,
-        "y": 240,
+        "y": 336,
         "w": 48,
         "h": 48
       },
@@ -581,7 +965,7 @@
     "image": "worker.png",
     "size": {
       "w": 384,
-      "h": 288
+      "h": 384
     },
     "scale": "1"
   }

@@ -3,7 +3,23 @@ import { DIRECTION_NAMES, type Direction } from '../sim/grid';
 import { createInitialState } from '../sim/state';
 import { tileToWorld } from './iso';
 import { TEX } from './placeholderArt';
-import { walkBob, walkerFoot, WORKER_FACING, ZOMBIE_FACING, type Facing } from './walkerView';
+import {
+  carriedDepth,
+  walkBob,
+  walkerFoot,
+  WORKER_FACING,
+  ZOMBIE_FACING,
+  type Facing,
+} from './walkerView';
+
+describe('carriedDepth', () => {
+  it('draws a carried load over a worker facing the viewer and behind one walking away', () => {
+    expect(carriedDepth(10, 'colPlus')).toBeGreaterThan(10);
+    expect(carriedDepth(10, 'rowPlus')).toBeGreaterThan(10);
+    expect(carriedDepth(10, 'rowMinus')).toBeLessThan(10);
+    expect(carriedDepth(10, 'colMinus')).toBeLessThan(10);
+  });
+});
 
 describe.each([
   ['worker', WORKER_FACING, ['se', 'ne']],

@@ -37,17 +37,27 @@ by the user (2026-12-07)**, after a first idle and walk were rejected for
 jerky walk loops and a bouncy idle. The dev page `/sprites.html` previews
 packed animations. 12b part 3 is done: the game loads the packed sheets and
 draws the worker with its real sprite (walk while moving, still idle with a
-random fidget every 3–8 s); everything else is still placeholder. Next: the
-worker's `walk-carry`, `cook` and `place` (PixelLab, ask before spending
-generations), then **12c**, the zombie (see the step-12 notes below).
-**In progress:** `walk-carry`: SE draft `walk-carry-comp3` (template arms
-composited onto the approved walk's legs, `art/tools/composite-carry.cjs`); NE still
-needs a template frame. `cook` is shelved (user, 2026-12-07): a cooking worker
-stands idle at the stove for now; every try so far is in
-`docs/handoff-worker-animations.md`. After walk-carry: `place`, and the ~1 s pause at
-every pick-up and drop-off (user's request, 2026-12-07). The next whole-codebase review is due after step 13.
+random fidget every 3–8 s); everything else is still placeholder.
+`walk-carry` is **approved and wired in (2026-12-07)**: 8 frames per
+direction, the approved walk's legs under still arms held in front (PixelLab
+edits of one frame per direction composited onto the walk,
+`art/tools/composite-carry.cjs`); a worker walks with it while carrying, and the
+carried prop sits at its hands. `cook` is shelved (user, 2026-12-07): a
+cooking worker stands idle at the stove for now; every try so far is in
+`docs/handoff-worker-animations.md`. Next: `place` (PixelLab, ask before
+spending generations) and the ~1 s pause at every pick-up and drop-off (user's
+request, 2026-12-07), then **12c**, the zombie (see the step-12 notes below). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
+
+- From the walk-carry review (2026-12-07): a worker standing still while
+  carrying shows `idle` (hands at its sides) with the load still at walk-carry
+  hand height (`CARRY_HEIGHT`); settle that with `place` and the handling
+  pause, ideally by giving each pose its own hand position read by both
+  `WorkerFigures` and `StatusOverlay`. `sprites:pack` merges into the old
+  `index.json`, so a sprite removed from `art/sprites.json` leaves its files
+  and entry behind (an empty draft is already left out); derive the index from
+  the manifest if that ever bites.
 
 - Workers on a job head for a tile beside it that no other worker is on or
   heading for (`goBeside` in `src/sim/tasks.ts`); they share a tile only when
@@ -85,8 +95,8 @@ Notes for later steps:
   `src/game/iso.ts`). The world-px offsets for props, bars and seats
   (`statusOverlay.ts`, `walkerView.ts`, `itemEditor.ts`) were scaled by eye for
   the placeholders. Rechecked against the real worker in 12b part 3:
-  `HEAD_HEIGHT` is 44 and `CARRY_HEIGHT` 12 (the worker's hands hang 13–16 px
-  above its feet); `SEAT_SINK` and the bar gaps only concern zombies and
+  `HEAD_HEIGHT` is 44 and `CARRY_HEIGHT` 16 (walk-carry holds the hands 16–19 px
+  above the feet; the load draws behind a worker walking away, `carriedDepth`); `SEAT_SINK` and the bar gaps only concern zombies and
   furniture, so recheck them in 12c/12d. `itemEditor.ts` offsets are per tile,
   not per figure. The 10×10 floor is about 480 px
   wide: on a phone it no longer fits at 1×, and the player pans (`view.pan`).
@@ -104,9 +114,8 @@ Notes for later steps:
   makes a Phaser animation per index entry (key `<sprite>:<key>`, e.g.
   `worker:walk-se`; `fidget` plays once, the rest loop). `WorkerFigures`
   (`src/game/workerFigures.ts`) draws the workers; `choosePose`
-  (`src/game/pose.ts`) picks walk/idle/fidget, with the fidget's randomness in
-  the game only. While carrying, the worker still uses `walk` until
-  `walk-carry` exists; the zombie will reuse `choosePose` in 12c. Animations
+  (`src/game/pose.ts`) picks walk/walk-carry/idle/fidget, with the fidget's
+  randomness in the game only; the zombie will reuse `choosePose` in 12c. Animations
   play at real speed, not the dev time scale. Walkers are drawn between sim
   ticks (`Motion` in `src/game/motion.ts`): the sim moves them once per
   100 ms tick, so drawing them straight from the sim made them jump about 7 px
@@ -118,8 +127,7 @@ Notes for later steps:
   packer write a `loop` flag per animation (from `art/sprites.json`) instead
   of the `PLAY_ONCE` name set in `spriteIndex.ts` (the zombie's `eat`, the
   worker's `place`); and retune `HEAD_HEIGHT` for the real zombie (it is set
-  to the worker's 44). The carried pot follows the feet, not the hands of the
-  walk frames; revisit with `walk-carry`. PixelLab is on a trial plan (40 generations, plus a
+  to the worker's 44). PixelLab is on a trial plan (40 generations, plus a
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
   `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
   `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.

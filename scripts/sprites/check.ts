@@ -41,7 +41,8 @@ export function checkSprite(
   frames: Map<string, Image>,
   palette: Rgb[],
 ): Problem[] {
-  if (frames.size === 0) return [error(null, 'no frames')];
+  // A draft sprite is empty between review rounds.
+  if (frames.size === 0) return spec.draft ? [] : [error(null, 'no frames')];
   const problems: Problem[] = [];
   const { groups, badNames } = groupFrames(frames.keys(), spec.directions);
   const shape = spec.directions ? '<animation>-<direction>-<n>' : '<animation>-<n>';

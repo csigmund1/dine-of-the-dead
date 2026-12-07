@@ -10,12 +10,13 @@ import { itemTopY, TEX } from './placeholderArt';
 import { setDepthIfChanged, setTextureIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
+import { carriedDepth } from './walkerView';
 
 /**
- * Height (world px) of a carried pot's bottom above the feet: in the worker's hands (the real
- * worker's hands hang 13–16 px above its feet), in front of the body.
+ * Height (world px) of a carried pot's bottom above the feet: in the worker's hands, which
+ * walk-carry holds in front of the belly, 16–19 px above the feet.
  */
-const CARRY_HEIGHT = 12;
+const CARRY_HEIGHT = 16;
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
 const BAR = { width: 40, height: 7, gap: 15 };
 /** Gap (world px) between a counter's top and its servings label. */
@@ -96,10 +97,10 @@ export class StatusOverlay {
       state.workers.filter((w): w is Worker & { carrying: Cargo } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
-        const { foot } = this.motion.drawn(state, worker);
+        const { foot, depth } = this.motion.drawn(state, worker);
         setTextureIfChanged(sprite, CARGO_TEXTURE[worker.carrying.kind]);
         sprite.setPosition(foot.x, foot.y - CARRY_HEIGHT);
-        setDepthIfChanged(sprite, depthAt(foot) + 0.5);
+        setDepthIfChanged(sprite, carriedDepth(depth, worker.facing));
       },
     );
 

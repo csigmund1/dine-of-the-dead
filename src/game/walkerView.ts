@@ -50,3 +50,10 @@ export function walkerFoot(state: GameState, pos: Tile): Point {
 
 /** Just in front of the tile's own depth, so anyone on an item (a chair) draws over it. */
 export const walkerDepth = (pos: Tile): number => depthAt(tileToWorld(pos)) + 0.25;
+
+/**
+ * Depth of what a worker carries in front of its belly, from the worker's own depth: over the
+ * worker facing the viewer, hidden behind its back when it walks away.
+ */
+export const carriedDepth = (workerDepth: number, facing: Direction): number =>
+  workerDepth + (WORKER_FACING[facing].view === 'se' ? 0.1 : -0.1);
