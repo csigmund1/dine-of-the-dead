@@ -56,10 +56,12 @@ given to AI tools.
 
 ## Generation settings
 
-Furniture: `create_object_pro_flash` front view in the approved stove's style,
-then `rotate_image` for the SE and SW views (6 generations per object; see
-`docs/pixellab-notes.md`), then `art/tools/normalize-objects.cjs` to put each
-view on the anchor and `sprites:snap`.
+Furniture: every object must sit at the floor's exact 2:1 angle (user,
+2026-12-07). Draw its box with `art/tools/iso-box.cjs` (base 44 px for a full
+tile), redraw it with PixelLab `edit_image_pro_flash` using the approved stove
+as the reference (5 generations), check with `art/tools/iso-angles.cjs`, mirror
+SE to SW. Use the `make-object` skill. Characters and animations: the
+`make-sprite` skill.
 
 Characters: PixelLab `create_character`, mode `v3`, size 48, view `high top-down` (closest
 to 2:1 isometric), outline `single color black outline`, detail

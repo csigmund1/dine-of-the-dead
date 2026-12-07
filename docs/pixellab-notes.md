@@ -191,7 +191,22 @@ create_object_pro_flash(
 - Fetch with `get_object(object_id)` once the job is done, then `curl` the PNG.
   Drafts go in `art/sprites/object-drafts/`.
 
-**What happened (2026-12-07):** `pro_flash` with `high top-down` gave straight
+**Superseded (2026-12-07, later): use the box redraw.** The `pro_flash` +
+`rotate_image` views below are not at the floor's angle (measured 14°–60°
+against 26.6°; the user rejected them). What works: draw an exact 2:1 box
+(`art/tools/iso-box.cjs`) and redraw it with `edit_image_pro_flash`
+(`method="reference"`, the approved stove front as `reference_image`,
+"keep the exact box shape"), 5 generations; check with
+`art/tools/iso-angles.cjs`; SW is the mirror (`art/tools/finish-object.cjs`).
+Tried the same day on the stove box: `inpaint_image_pro_flash` with the box
+mask (5) kept the outline but drew a plain, different stove;
+`create_image_pixflux` with `isometric=true` and the box as init image at
+strength 250 (1) returned the box unchanged. The full steps are the
+`make-object` skill (`.claude/skills/make-object/SKILL.md`). Approved so far:
+stove (`raw/probe-2.png`), table (`raw/probe2-table.png`), chair
+(`raw/probe2-chair.png`).
+
+**What happened first (2026-12-07):** `pro_flash` with `high top-down` gave straight
 **front views** for all three stove tries, whatever the prompt said about
 isometric corners. `rotate_image` on the front view fixes that: its
 `south-east` and `south-west` frames are proper isometric corner views (diamond

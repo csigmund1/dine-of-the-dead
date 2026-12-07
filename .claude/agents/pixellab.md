@@ -23,7 +23,10 @@ download steps. Call `search_help` only for something it doesn't cover.
 - Load the PixelLab tools you need with **one** ToolSearch call
   (`select:mcp__pixellab__a,mcp__pixellab__b,…`).
 - Write only under `art/sprites/worker-drafts/`, `art/review/` and your
-  scratchpad, unless the brief names another path. Never touch `src/`, tests,
+  scratchpad, unless the brief names another path (objects go to
+  `art/sprites/object-drafts/`, a new character to its own drafts sprite).
+  When the brief gives its own steps (objects, research), follow those
+  instead of the crop/snap/pack steps below. Never touch `src/`, tests,
   `art/sprites/worker/` or git.
 
 ## Steps
