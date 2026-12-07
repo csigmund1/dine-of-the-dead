@@ -24,8 +24,10 @@ up to 4 workers can be hired, XP raises the level (brains, recipes, worker
 slots, shop items, bigger floors), and the shop sells equipment, including
 the oven, and floor expansions. The Cookbook button lists every recipe:
 known ones with their stats, locked ones with their level. The whole-codebase
-review after step 10 is done. Next: **step 12** (real art; swapped with offline
-catch-up, now step 13, on 2026-12-06). The next whole-codebase review is due after step 13.
+review after step 10 is done. Step 12 (real art; swapped with offline
+catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
+`art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
+done. Next: **12b**, the worker sprite. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -59,9 +61,20 @@ Notes for later steps:
   `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
   plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
   sink; and a picture per recipe for the cookbook (silhouette when locked).
-  The sprite check and pack scripts in `docs/art-style.md` don't exist yet
-  (no `scripts/`; `public/assets/` is empty): build them, with tests, before
-  generating in bulk. Suggested sub-steps: 12a palette and scripts, 12b
+  The palette and the snap/check/pack scripts exist (12a; how to use them is
+  in `docs/art-style.md`, "Sprite pipeline"). Nothing loads packed sheets yet:
+  12b adds the atlas loading (`public/assets/sprites/<sprite>.json`, whose
+  frame `anchor` becomes the origin) and fixes the anchor point in
+  `art/sprites.json`. PixelLab is on a trial plan (40 generations, plus a
+  small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
+  `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
+  `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.
+  Deferred from the 12a review: (1) have `sprites:pack` also write each
+  sprite's animations (row → frame names, fps) so `src/game` never parses
+  frame names; do it in 12b with the first animated sprite. (2) Once
+  furniture, tiles and props arrive (12d/12e), consider packing all sprites
+  into one atlas (frame names `<sprite>/<frame>`) instead of a sheet each.
+  Sub-steps: 12a palette and scripts (done), 12b
   worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
   cookbook pictures. Keep placeholders for anything not yet replaced. Browser
   tests click by screen position, so watch anchors and origins.

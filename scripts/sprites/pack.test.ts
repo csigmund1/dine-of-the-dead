@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { getPixel } from './image.ts';
+import { packSprite } from './pack.ts';
+import { CHARACTER, figure, frameSet, PALETTE } from './testFrames.ts';
+
+describe('packSprite', () => {
+  const frames = frameSet({ idle: 2, walk: 4 });
+  frames.set('walk-ne-3', figure(15, 26, 30, PALETTE[2]));
+  const { sheet, atlas } = packSprite('worker.png', CHARACTER, frames);
+
+  it('puts each animation on its own row, sorted by name, frames in index order', () => {
+    expect([sheet.width, sheet.height]).toEqual([4 * 32, 4 * 32]);
+    expect(atlas.frames['idle-ne-0']!.frame).toEqual({ x: 0, y: 0, w: 32, h: 32 });
+    expect(atlas.frames['idle-se-1']!.frame).toEqual({ x: 32, y: 32, w: 32, h: 32 });
+    expect(atlas.frames['walk-ne-3']!.frame).toEqual({ x: 96, y: 64, w: 32, h: 32 });
+    expect(atlas.frames['walk-se-0']!.frame).toEqual({ x: 0, y: 96, w: 32, h: 32 });
+    expect(Object.keys(atlas.frames)).toHaveLength(12);
+  });
+
+  it('copies each frame into its cell', () => {
+    expect(getPixel(sheet, 96 + 16, 64 + 20)).toEqual({ ...PALETTE[2], a: 255 });
+    expect(getPixel(sheet, 64 + 16, 64 + 20)).toEqual({ ...PALETTE[1], a: 255 });
+    expect(getPixel(sheet, 64 + 16, 0 + 20).a).toBe(0);
+  });
+
+  it('gives every frame the anchor as a fraction, for Phaser to use as its origin', () => {
+    expect(atlas.frames['walk-se-2']!.anchor).toEqual({ x: 0.5, y: 30 / 32 });
+  });
+
+  it('names the sheet image and its size', () => {
+    expect(atlas.meta).toEqual({ image: 'worker.png', size: { w: 128, h: 128 }, scale: '1' });
+  });
+});

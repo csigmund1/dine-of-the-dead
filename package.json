@@ -14,7 +14,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run e2e"
+    "sprites:check": "node scripts/sprites/cli.ts check",
+    "sprites:pack": "node scripts/sprites/cli.ts pack",
+    "sprites:snap": "node scripts/sprites/cli.ts snap",
+    "sprites:swatch": "node scripts/sprites/cli.ts swatch",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run sprites:check && npm run test && npm run e2e"
   },
   "dependencies": {
     "phaser": "^4.2.1"
@@ -22,8 +26,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
+    "@types/pngjs": "^6.0.5",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "pngjs": "^7.0.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

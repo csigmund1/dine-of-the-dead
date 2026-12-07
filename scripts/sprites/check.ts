@@ -1,0 +1,150 @@
+/** Checks a sprite's frames against the rules in docs/art-style.md. */
+import { getPixel, opaqueBounds, type Image, type Rgb } from './image.ts';
+import { groupFrames, type FrameGroup, type SpriteSpec } from './manifest.ts';
+import { colorKey, toHex } from './palette.ts';
+
+/** A character's frames per animation, from docs/art-style.md. Others may have any number. */
+const FRAME_COUNTS: Record<string, [min: number, max: number]> = {
+  idle: [2, 4],
+  walk: [4, 6],
+  'walk-carry': [4, 6],
+};
+
+/** A character figure's size in px, from docs/art-style.md ("about": outside it only warns). */
+const FIGURE_WIDTH: [number, number] = [14, 16];
+const FIGURE_HEIGHT: [number, number] = [24, 28];
+
+/** How far the feet's middle may sit from the anchor, sideways, in px. */
+const ANCHOR_SLACK_X = 3;
+/** How far feet may lift off the anchor line (a walk's bob), in px. */
+const ANCHOR_LIFT = 1;
+/** The bottom rows of a figure that count as its feet when centring it on the anchor. */
+const FEET_ROWS = 3;
+
+export interface Problem {
+  level: 'error' | 'warning';
+  /** The frame (file name without .png), or null for the sprite as a whole. */
+  frame: string | null;
+  message: string;
+}
+
+const error = (frame: string | null, message: string): Problem => ({
+  level: 'error',
+  frame,
+  message,
+});
+const warning = (frame: string, message: string): Problem => ({ level: 'warning', frame, message });
+
+/** Checks one sprite's frames, keyed by file name without .png. */
+export function checkSprite(
+  spec: SpriteSpec,
+  frames: Map<string, Image>,
+  palette: Rgb[],
+): Problem[] {
+  if (frames.size === 0) return [error(null, 'no frames')];
+  const problems: Problem[] = [];
+  const { groups, badNames } = groupFrames(frames.keys(), spec.directions);
+  const shape = spec.directions ? '<animation>-<direction>-<n>' : '<animation>-<n>';
+  for (const stem of badNames) {
+    problems.push(
+      error(stem, `name should be ${shape} (directions: ${spec.directions?.join(', ') ?? 'none'})`),
+    );
+  }
+
+  const allowed = new Set(palette.map(colorKey));
+  for (const stem of groups.flatMap((g) => g.stems)) {
+    const img = frames.get(stem);
+    if (!img) continue;
+    if (img.width !== spec.frame.w || img.height !== spec.frame.h) {
+      problems.push(
+        error(stem, `is ${img.width}×${img.height}, should be ${spec.frame.w}×${spec.frame.h}`),
+      );
+      continue;
+    }
+    problems.push(...checkPixels(stem, img, allowed));
+    if (spec.kind === 'character') problems.push(...checkFigure(stem, img, spec));
+  }
+
+  for (const { animation, base, indexes } of groups) {
+    if (indexes.some((n, i) => n !== i)) {
+      problems.push(
+        error(
+          null,
+          `${animation}: frames should be numbered 0–${indexes.length - 1}, got ${indexes.join(', ')}`,
+        ),
+      );
+    }
+    const range = spec.kind === 'character' ? FRAME_COUNTS[base] : undefined;
+    if (range && (indexes.length < range[0] || indexes.length > range[1])) {
+      problems.push(
+        error(
+          null,
+          `${animation}: ${indexes.length} frames, ${base} needs ${range[0]}–${range[1]}`,
+        ),
+      );
+    }
+  }
+  if (spec.directions) problems.push(...checkDirections(spec.directions, groups));
+  return problems;
+}
+
+function checkPixels(stem: string, img: Image, allowed: Set<number>): Problem[] {
+  let partial = 0;
+  const offPalette = new Set<string>();
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      const px = getPixel(img, x, y);
+      if (px.a === 0) continue;
+      if (px.a !== 255) partial++;
+      else if (!allowed.has(colorKey(px))) offPalette.add(toHex(px));
+    }
+  }
+  const problems: Problem[] = [];
+  if (partial)
+    problems.push(error(stem, `${partial} half-transparent pixels (alpha must be 0 or 255)`));
+  if (offPalette.size) {
+    const sample = [...offPalette].slice(0, 5).join(', ');
+    const more = offPalette.size > 5 ? ', …' : '';
+    problems.push(error(stem, `${offPalette.size} colours not in the palette (${sample}${more})`));
+  }
+  return problems;
+}
+
+/** Feet on the anchor (centred on the feet, so an arm or a carried plate doesn't count), and size. */
+function checkFigure(stem: string, img: Image, spec: SpriteSpec): Problem[] {
+  const box = opaqueBounds(img);
+  if (!box) return [error(stem, 'is empty')];
+  const problems: Problem[] = [];
+  const feetLine = box.y1 + 1;
+  if (feetLine > spec.anchor.y || feetLine < spec.anchor.y - ANCHOR_LIFT) {
+    problems.push(error(stem, `feet end at y=${feetLine}, anchor is y=${spec.anchor.y}`));
+  }
+  const feet = opaqueBounds(img, Math.max(box.y0, box.y1 - FEET_ROWS + 1)) ?? box;
+  const middle = (feet.x0 + feet.x1 + 1) / 2;
+  if (Math.abs(middle - spec.anchor.x) > ANCHOR_SLACK_X) {
+    problems.push(error(stem, `feet are centred at x=${middle}, anchor is x=${spec.anchor.x}`));
+  }
+  const w = box.x1 - box.x0 + 1;
+  const h = box.y1 - box.y0 + 1;
+  if (w < FIGURE_WIDTH[0] || w > FIGURE_WIDTH[1] || h < FIGURE_HEIGHT[0] || h > FIGURE_HEIGHT[1]) {
+    const expected = `${FIGURE_WIDTH.join('–')} × ${FIGURE_HEIGHT.join('–')}`;
+    problems.push(warning(stem, `figure is ${w}×${h}, about ${expected} expected`));
+  }
+  return problems;
+}
+
+/** Every animation must be drawn for every direction, with the same number of frames. */
+function checkDirections(directions: string[], groups: FrameGroup[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const base of new Set(groups.map((g) => g.base))) {
+    const own = groups.filter((g) => g.base === base);
+    const missing = directions.filter((d) => !own.some((g) => g.direction === d));
+    if (missing.length)
+      problems.push(error(null, `${base}: missing direction ${missing.join(', ')}`));
+    if (new Set(own.map((g) => g.indexes.length)).size > 1) {
+      const list = own.map((g) => `${g.direction} ${g.indexes.length}`).join(', ');
+      problems.push(error(null, `${base}: directions have different frame counts (${list})`));
+    }
+  }
+  return problems;
+}
