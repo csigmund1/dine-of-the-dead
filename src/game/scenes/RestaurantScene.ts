@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DOOR_TILE, sameTile, type Direction, type Tile } from '../../sim/grid';
 import type { PlacedItem } from '../../sim/items';
+import { cookbook } from '../../sim/cookbook';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
@@ -59,6 +60,7 @@ export class RestaurantScene extends Phaser.Scene {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
+      onCookbook: () => this.hud.openCookbook(cookbook(this.session.state, this.settings.cookMs)),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());

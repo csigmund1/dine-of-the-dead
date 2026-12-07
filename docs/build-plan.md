@@ -18,12 +18,13 @@ A step is not started until the one before it is solid.
 
 ## Progress
 
-Steps 0–10 are done on branch `v1-build` (2026-12-06): the full loop runs
+Steps 0–11 are done on branch `v1-build` (2026-12-06): the full loop runs
 (cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
 up to 4 workers can be hired, XP raises the level (brains, recipes, worker
 slots, shop items, bigger floors), and the shop sells equipment, including
-the oven, and floor expansions. The whole-codebase review after step 10 is
-done. Next: **step 11**. The next whole-codebase review is due after step 13.
+the oven, and floor expansions. The Cookbook button lists every recipe:
+known ones with their stats, locked ones with their level. The whole-codebase
+review after step 10 is done. Next: **step 12**. The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 
@@ -45,6 +46,9 @@ Notes for later steps:
   `buyCheck`/`buyItem`, `expandCheck`/`expandFloor`) share the `Check` type
   (`src/sim/check.ts`): the check returns what the action needs. New actions
   should follow the same shape.
+- The cookbook (`cookbook` in `src/sim/cookbook.ts`) reads
+  `state.knownRecipes`, not the level, so recipes taught another way later
+  (rare customers) show up without changes.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

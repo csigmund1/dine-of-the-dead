@@ -131,8 +131,10 @@ Shop table (tunable):
 
 ## Cookbook
 
-A screen that lists every recipe. Known recipes show their full stats; unknown
-recipes show as locked with how to unlock them.
+A screen that lists every recipe, opened from the Cookbook button. Known recipes
+show their full stats (equipment, cost, cook time, servings, price, XP per pot);
+unknown recipes show as locked, with only their name and the level that teaches
+them.
 
 ## Offline play
 

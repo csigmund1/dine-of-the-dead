@@ -19,7 +19,7 @@ test('cook a dish from the stove menu and see it reach the counter', async ({ pa
   await clickTile(page, STOVE);
   const menu = page.getByRole('dialog', { name: 'Cook' });
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('button')).toHaveCount(1); // only Brain Bites is known
+  await expect(menu.getByRole('listitem')).toHaveCount(1); // only Brain Bites is known
   await menu.getByRole('button', { name: /Brain Bites/ }).click();
 
   await expect(menu).toBeHidden();
