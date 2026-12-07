@@ -51,6 +51,20 @@ Notes for later steps:
   `state.knownRecipes`, not the level, so recipes taught another way later
   (rare customers) show up without changes. Locked recipes show as "???";
   with real art (step 12) their picture should be a silhouette of the dish.
+- Step 12 (real art) starts from placeholders. All art is made at runtime in
+  `src/game/placeholderArt.ts` (`TEX` keys, `itemTexture`, `itemOriginY`,
+  `itemTopY`, `DOOR`) from pixel grids in `src/game/pixels.ts`. Needing art:
+  floor tiles, door mat, door; tile select/blocked overlays and the move
+  arrow; worker and zombie (front/back, mirrored for the other facings in
+  `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
+  plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
+  sink; and a picture per recipe for the cookbook (silhouette when locked).
+  The sprite check and pack scripts in `docs/art-style.md` don't exist yet
+  (no `scripts/`; `public/assets/` is empty): build them, with tests, before
+  generating in bulk. Suggested sub-steps: 12a palette and scripts, 12b
+  worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
+  cookbook pictures. Keep placeholders for anything not yet replaced. Browser
+  tests click by screen position, so watch anchors and origins.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
