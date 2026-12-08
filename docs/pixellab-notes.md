@@ -38,13 +38,29 @@ session.
 
 ## Characters
 
-| Character      | PixelLab id                            | Notes                                  |
-| -------------- | -------------------------------------- | -------------------------------------- |
-| Worker cook 48 | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one. |
+| Character          | PixelLab id                            | Notes                                                     |
+| ------------------ | -------------------------------------- | --------------------------------------------------------- |
+| Worker cook 48     | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                    |
+| Zombie customer 48 | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one. |
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
 and NE, 8 frames). Our packed copy: `art/sprites/worker/walk-{se,ne}-{0..7}.png`.
+
+Zombie (2026-12-07, 2 generations, job `11c86e3c-98e9-4bef-a579-da835f3cb107`):
+`create_character` v3 with the usual settings and this description, text only:
+"a shambling zombie man, same height and build as an ordinary adult man,
+standing still, hunched with slumped shoulders and head tilted slightly
+forward, arms hanging loosely a little in front of the body, empty open hands,
+holding nothing. Grey-green sage skin, messy short black hair, a patch of
+exposed pink brain on top of the head, pale round staring eyes, bare teeth.
+Torn grey-blue jacket over a ripped white shirt, baggy dark brown-grey trousers
+with ragged torn hems and a torn hole at one knee showing grey skin, black
+shoes." The rotations came at 48×48, already centred between the feet. Snapping
+onto the old palette turned the sage skin lime and the brain orange, so four
+colours were added (see `docs/art-style.md`). The back foot stands 3–4 px
+higher than the front one, which is why the check now centres on the bottom
+6 rows. Raw frames: `art/sprites/zombie-drafts/raw/`.
 
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.
@@ -173,7 +189,7 @@ create_object_pro_flash(
     the front-left corner, lit from the top left, single black outline,
     empty, nothing on top",
   n_directions=1, view="high top-down", width=48, height=64,
-  palette=[<the 35 hex colours of art/palette.hex>],
+  palette=[<the hex colours of art/palette.hex>],
   style_image=<approved stove, after the stove try>)
 ```
 

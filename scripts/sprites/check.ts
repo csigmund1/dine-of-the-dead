@@ -15,7 +15,7 @@ const ANCHOR_SLACK_X = 3;
 /** How far feet may lift off the anchor line (a walk's bob), in px. */
 const ANCHOR_LIFT = 1;
 /** The bottom rows of a figure that count as its feet when centring it on the anchor. */
-const FEET_ROWS = 3;
+const FEET_ROWS = 6;
 
 export interface Problem {
   level: 'error' | 'warning';

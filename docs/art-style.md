@@ -47,11 +47,12 @@ given to AI tools.
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 35 colours (room to grow to 40) in
+- **Palette:** a fixed palette of 39 colours (room to grow to 40) in
   `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
   Ramps, dark to light: outline black and bruised purples (5), sickly greens
   (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
-  cool blue-greys from navy to white (7), blood reds (3), one teal. Revised for
+  cool blue-greys from navy to white (7), blood reds (3), one teal, then the zombie's sage skin (3: `737a5f`,
+  `9aa67b`, `b4bc8c`) and brain pink (`f09990`), added 2026-12-07. Revised for
   48 px on 2026-12-06 from the approved worker's own colours (skin, apron,
   jacket shading). Every sprite uses only these colours, fully opaque or fully
   transparent.
@@ -123,7 +124,7 @@ pixels just above it.
    palette, half-transparent pixels, gaps in frame numbers, idle not 2–4 or
    walk/walk-carry not 4–8 frames (characters), an animation missing a drawn
    direction or with different counts per direction, and feet more than 1 px
-   off the anchor line or the feet (bottom 3 rows) centred more than 3 px off
+   off the anchor line or the feet (bottom 6 rows, so a back foot planted higher counts too) centred more than 3 px off
    it sideways. A figure outside its manifest `figure` size range (for
    characters at this scale `{ "w": [16, 22], "h": [40, 44] }`) only warns. `npm run check` runs it too.
 4. `npm run sprites:pack`: checks, then writes `public/assets/sprites/<sprite>.png`

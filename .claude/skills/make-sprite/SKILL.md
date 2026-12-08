@@ -20,7 +20,7 @@ Read first: `CLAUDE.md` (PixelLab and derived-art rules), `docs/art-style.md`,
 - **Directions:** SE and NE are drawn (PixelLab `south-east`, `north-east`);
   SW and NW are mirrors in the game. Never generate SW or NW.
 - **Light** from the top left; black single-colour outline; palette
-  `art/palette.hex` (35 colours, room for 40: propose additions, get an OK).
+  `art/palette.hex` (39 colours, room for 40: propose additions, get an OK).
 - **Motion rules** (the user's standards): every loop is seamless, the last
   frame flowing into the first (a walk ends on the pose just before frame 0);
   the head faces the direction of travel; idle is a still pose with a rare,

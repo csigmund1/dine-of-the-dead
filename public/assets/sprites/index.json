@@ -332,6 +332,41 @@
           "loop": true
         }
       ]
+    },
+    "zombie-drafts": {
+      "image": "zombie-drafts.png",
+      "atlas": "zombie-drafts.json",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "draft": true,
+      "animations": [
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
     }
   }
 }
