@@ -1,0 +1,70 @@
+{
+  "$comment": "Sprites checked and packed by scripts/sprites (see docs/art-style.md). Frames: art/sprites/<sprite>/<animation>-<direction>-<n>.png",
+  "sprites": {
+    "worker": {
+      "kind": "character",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "figure": {
+        "w": [16, 22],
+        "h": [40, 44]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "fidget": 3
+      },
+      "playOnce": ["fidget"]
+    },
+    "worker-drafts": {
+      "kind": "character",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "figure": {
+        "w": [16, 22],
+        "h": [40, 44]
+      },
+      "directions": ["se", "ne"],
+      "fps": {},
+      "draft": true
+    },
+    "furniture": {
+      "kind": "object",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "directions": ["se", "sw"],
+      "optionalDirections": ["ne", "nw"]
+    },
+    "object-drafts": {
+      "kind": "object",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "directions": ["se", "sw"],
+      "optionalDirections": ["ne", "nw"],
+      "draft": true
+    }
+  }
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+playwright-report
+test-results
+.DS_Store
+art/review
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Local PixelLab results and backups of draft frames
+art/sprites/worker-drafts/raw

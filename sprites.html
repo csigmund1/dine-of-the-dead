@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprite preview — Dine of the Dead</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #120d16;
+        color: #dcd6e4;
+        font: 14px monospace;
+      }
+      #controls {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        padding: 8px 0 12px;
+        background: #120d16;
+        z-index: 1;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      h2 {
+        margin: 20px 0 4px;
+        color: #c1d26a;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 12px;
+      }
+      .row > .name {
+        width: 110px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        border: 1px solid #2a1f33;
+      }
+      #status {
+        color: #9a6a9e;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="controls">
+      <label
+        >speed
+        <input
+          id="fps"
+          type="number"
+          min="0.25"
+          max="4"
+          step="0.25"
+          value="1"
+          style="width: 4em"
+        />×</label
+      >
+      <label
+        >zoom <input id="zoom" type="range" min="1" max="8" value="4" />
+        <span id="zoomValue">4×</span></label
+      >
+      <button id="pause">Pause</button>
+      <button id="step" disabled>Step ▸</button>
+      <label><input id="guides" type="checkbox" checked /> anchor guides</label>
+      <label
+        >background
+        <select id="background">
+          <option value="floor">floor tile</option>
+          <option value="dark">dark</option>
+          <option value="light">light</option>
+        </select>
+      </label>
+      <button id="reload">Reload sprites</button>
+      <span id="status"></span>
+    </div>
+    <div id="sprites"></div>
+    <script type="module" src="/src/preview/spritePreview.ts"></script>
+  </body>
+</html>

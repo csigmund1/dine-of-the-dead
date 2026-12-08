@@ -1,0 +1,122 @@
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #e8e2d6;
+}
+#ui button,
+#ui .panel {
+  pointer-events: auto;
+}
+#ui button {
+  font: inherit;
+  color: inherit;
+  background: #2a2133;
+  border: 2px solid #8fd16a;
+  box-shadow: 0 2px 0 #16210f;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+#ui button:disabled {
+  border-color: #5a4f66;
+  color: #7a7186;
+  cursor: not-allowed;
+}
+#ui button[aria-pressed='true'] {
+  background: #3d5a2a;
+}
+.hud-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.hud-stats {
+  padding: 6px 10px;
+  background: #1a1420cc;
+  border: 2px solid #433650;
+}
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  min-width: 280px;
+  padding: 10px;
+  background: #1a1420ee;
+  border: 2px solid #8fd16a;
+}
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #8fd16a;
+}
+.panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.panel li button {
+  width: 100%;
+  text-align: left;
+}
+.panel li.recipe {
+  padding: 6px 12px;
+  border: 2px solid #433650;
+}
+.panel li.recipe strong {
+  color: #8fd16a;
+}
+.panel li.recipe.locked strong {
+  color: #7a7186;
+}
+.panel-close {
+  margin-top: 8px;
+}
+.option-detail {
+  display: block;
+  font-size: 12px;
+  color: #b8b0c4;
+}
+.hud-cheats {
+  position: absolute;
+  top: 52px;
+  right: 8px;
+  display: flex;
+  gap: 8px;
+}
+.banners {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+}
+.level-banner {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 18px;
+  background: #1a1420ee;
+  border: 2px solid #f2d060;
+  animation: banner-fade 4s ease-in forwards;
+}
+.level-banner strong {
+  font-size: 20px;
+  color: #f2d060;
+}
+@keyframes banner-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

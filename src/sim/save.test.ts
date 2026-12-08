@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { createCustomer } from './customers';
+import { placeItem } from './items';
+import { deserialize, SAVE_VERSION, serialize } from './save';
+import { itemOfKind, stockBrainBites } from './testUtils';
+import { createInitialState, runTicks } from './state';
+
+describe('save data', () => {
+  it('loads back exactly what was saved', () => {
+    const state = createInitialState();
+    runTicks(state, 50);
+    state.coins = 1234;
+    state.xp = 56;
+    state.brains = 3;
+    const stove = itemOfKind(state, 'stove');
+    stove.tile = { col: 5, row: 5 };
+    stove.job = {
+      recipeId: 'brainBites',
+      remainingMs: 1234,
+      totalMs: 3000,
+    };
+    stockBrainBites(state, 8);
+    const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
+    oven.job = { recipeId: 'eyeballPie', remainingMs: 0, totalMs: 9000 };
+    itemOfKind(state, 'table').dirtyPlates = 2;
+    itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
+    state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
+    state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
+    state.workers[0]!.handling = { kind: 'dropoff', elapsedMs: 300 };
+    state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
+
+    const loaded = deserialize(serialize(state, 1_700_000_000_000));
+
+    expect(loaded).toEqual({ version: SAVE_VERSION, savedAtMs: 1_700_000_000_000, state });
+  });
+
+  it('a loaded game continues identically to one that was never saved', () => {
+    const original = createInitialState();
+    runTicks(original, 100);
+    const loaded = deserialize(serialize(original, 0))!.state;
+
+    runTicks(original, 100);
+    runTicks(loaded, 100);
+
+    expect(loaded).toEqual(original);
+  });
+
+  it.each([
+    ['no save', null],
+    ['not JSON', '{oops'],
+    ['not an object', '42'],
+    ['wrong version', JSON.stringify({ version: 999, savedAtMs: 0, state: createInitialState() })],
+    ['missing state', JSON.stringify({ version: SAVE_VERSION, savedAtMs: 0 })],
+    [
+      'a save from before workers paused to handle loads',
+      JSON.stringify({ version: 11, savedAtMs: 0, state: createInitialState() }),
+    ],
+    [
+      'bad handling',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          workers: [
+            { ...createInitialState().workers[0], handling: { kind: 'juggle', elapsedMs: 0 } },
+          ],
+        },
+      }),
+    ],
+    [
+      'bad field',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), coins: 'lots' },
+      }),
+    ],
+    [
+      'negative field',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), coins: -5 },
+      }),
+    ],
+    [
+      'bad floor size',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), floorSize: 2.5 },
+      }),
+    ],
+    [
+      'item facing a way its kind is not drawn',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          items: [{ ...createInitialState().items[0], facing: 'rowMinus' }],
+        },
+      }),
+    ],
+    [
+      'unknown item kind',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          items: [{ id: 1, kind: 'piano', tile: { col: 0, row: 0 } }],
+        },
+      }),
+    ],
+    [
+      'unknown recipe',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), knownRecipes: ['toast'] },
+      }),
+    ],
+    [
+      'bad customer stage',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          customers: [{ ...createCustomer(1, 4, 'brainBites'), stage: 'dancing' }],
+        },
+      }),
+    ],
+    [
+      'bad random state',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), rngState: -1 },
+      }),
+    ],
+  ])('returns null for %s', (_label, raw) => {
+    expect(deserialize(raw)).toBeNull();
+  });
+});

@@ -1,0 +1,218 @@
+# Build Plan
+
+The game is built in small steps. Each step depends only on finished steps.
+
+## The cycle for every step
+
+1. **Build** the smallest version of the feature.
+2. **Test** it: unit tests for rules in `src/sim`, and a browser check
+   (Playwright smoke test or screenshot) for anything visual.
+3. **Refactor**: checklist (duplication incl. earlier steps, dead code, names,
+   file size, test gaps) plus `/simplify` on the step's changes. Every 3 steps,
+   review the whole codebase.
+4. **Retest**: the full suite (`npm run check`) must pass, so earlier features
+   still work.
+5. **Commit**, then move to the next step.
+
+A step is not started until the one before it is solid.
+
+## Progress
+
+Steps 0–11 are done on branch `v1-build` (2026-12-06): the full loop runs
+(cook, stock, zombies arrive, are served, pay, leave; plates go to the sink),
+up to 4 workers can be hired, XP raises the level (brains, recipes, worker
+slots, shop items, bigger floors), and the shop sells equipment, including
+the oven, and floor expansions. The Cookbook button lists every recipe:
+known ones with their stats, locked ones with their level. The whole-codebase
+review after step 10 is done. Step 12 (real art; swapped with offline
+catch-up, now step 13, on 2026-12-06) is under way: 12a (palette in
+`art/palette.hex`, sprite snap/check/pack scripts in `scripts/sprites/`) is
+done. The art scale is now **48 px** (48×24 floor tiles, 48×48 character
+frames; chosen 2026-12-06, see `docs/art-style.md`), and the worker's look is
+approved. 12b is under way: the game runs at the 48 px scale (tiles 48×24;
+placeholder figures and props drawn with 2 px pixels, blocks and the door
+redrawn larger); the palette is revised to 35 colours; and the worker's still
+idle, 1 px breath fidget and 8-frame looping walk are packed and **approved
+by the user (2026-12-07)**, after a first idle and walk were rejected for
+jerky walk loops and a bouncy idle. The dev page `/sprites.html` previews
+packed animations. 12b part 3 is done: the game loads the packed sheets and
+draws the worker with its real sprite (walk while moving, still idle with a
+random fidget every 3–8 s); everything else is still placeholder.
+`walk-carry` is **approved and wired in (2026-12-07)**: 8 frames per
+direction, the approved walk's legs under still arms held in front (PixelLab
+edits of one frame per direction composited onto the walk,
+`art/tools/composite-carry.cjs`); a worker walks with it while carrying, and the
+carried prop sits at its hands. `cook` is shelved (user, 2026-12-07): a
+cooking worker stands idle at the stove for now; every try so far is in
+`docs/handoff-worker-animations.md`. `place` and `stand-carry` are
+**approved (2026-12-07)** and wired in with the handling pause (12b-place,
+2026-12-07): `place` is 7 frames per
+direction from `stand-carry` (feet planted, hands held in front) bending to set
+the load down and back up to idle; pick-up plays it backwards and ends on
+`stand-carry`, then walk-carry. `stand-carry` is walk-carry's torso and arms on
+idle's head and legs (`art/tools/make-stand-carry.cjs`); the frames between are
+PixelLab `animate_with_skeleton_v3` poses from idle, cleaned by
+`art/tools/fix-pickup.cjs`. The handling pause (user's request, 2026-12-07):
+at every pick-up and drop-off the worker stands for one run of `place`
+(`HANDLING_MS`, 875 ms of sim time, 9 ticks) and the load changes hands when
+the hands reach the counter (`HANDOVER_MS`); `worker.handling` says which
+and how far (save version 12). The game shows the frame of `place` the
+handling has reached (forwards to put down, backwards to pick up), and the
+carried prop follows the hands. The pause is frame-based for now (the user may
+switch to a set time later). Next (user, 2026-12-07): the objects first, **12d** furniture then **12e** props, before 12c the zombie; see `docs/handoff-objects.md`. PixelLab is now on a paid plan (2000 generations).
+**12d furniture art is wired in (2026-12-07):** the user chose the steel
+stove (B of three tries); the oven, counter, sink, table and chair were made
+in its style (PixelLab front view, then `rotate_image` for two isometric
+views; recipe in `docs/pixellab-notes.md`). The game draws them from the packed
+`furniture` sprite (`src/game/furnitureArt.ts`: frame per kind and facing, and
+`ITEM_TOP`, each item's top height); the placeholder blocks are gone. Items
+now have a `facing` (`colPlus` = SE view, `rowPlus` = SW view; save version
+13); the user wants both views usable. Every item faces `rowPlus` for now:
+**12d-turn is done (2026-12-07):** in Edit mode a turn arrow (↻) floats
+above the selected item (user's request, replacing a top-bar Turn button);
+tapping it switches the item between its two facings
+(`turnItem` in `src/sim/items.ts`; facing is only looks, so anything may turn
+any time). **Reworked (user, 2026-12-07):** the move arrows are gone
+(furniture moves only by dragging), and the ↻ is replaced by two curved arrows
+round the item's foot, left and right, drawn like the user's sketch
+(`turnArrowPixels` in `src/game/pixels.ts`). Left turns the item clockwise as
+seen from above (`turnItem(state, id, way)`, `turnCheck`), right
+counterclockwise; an arrow shows only if that turn reaches a drawn facing, so
+a two-facing item shows one arrow. **Chairs turn all 4 ways (2026-12-07):**
+the chair's back view (PixelLab, fixed by hand; `chair-ne-0` and its mirror
+`chair-nw-0`) is approved and wired in. Facings are per kind (`facingsOf`,
+`canFace` in `src/sim/items.ts`; the save check uses `canFace`): chairs all
+four, everything else its two front views. **Seating rule (user,
+2026-12-07):** a zombie sits only on a chair that faces a table, and eats at
+that table (`tableFaced` in `src/sim/customers.ts`; it replaced "any table
+beside the chair"). The starting chairs face their tables (`STARTING_LAYOUT`
+gives a facing). A chair someone sits on can't be turned, as it can't be moved
+(`turnCheck` → `inUse`). Save version 14 (old saves had chairs facing away). Next: 12e props (pot, bowl, dirty plate) with
+`/make-object`.
+**Redone and wired in (user, 2026-12-07):** the rotated set was not at the
+floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
+redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW
+mirrored (`art/tools/finish-object.cjs`); `ITEM_TOP` is each box's wall height
+(chair: its seat). The `make-object` and `make-sprite` skills (`.claude/skills/`)
+hold the processes. 92 of 2000 generations spent (10 on the chair's back view). The next whole-codebase review is due after step 13.
+
+Notes for later steps:
+
+- The handling pause is timed by the art: `PLACE_ANIMATION` in
+  `src/sim/workers.ts` (frames, fps, hands-down frame) sets `HANDLING_MS` and
+  `HANDOVER_MS`, and a unit test (`spriteIndex.test.ts`) fails if the packed
+  `place` differs. Redrawing `place` with another frame count means changing that
+  constant too (and `PLACE_HANDS` in `src/game/pose.ts`, the hand heights per
+  held frame). A standing worker holding a load shows `stand-carry`.
+- `sprites:pack` merges into the old
+  `index.json`, so a sprite removed from `art/sprites.json` leaves its files
+  and entry behind (an empty draft is already left out); derive the index from
+  the manifest if that ever bites.
+
+- Workers on a job head for a tile beside it that no other worker is on or
+  heading for (`goBeside` in `src/sim/tasks.ts`); they share a tile only when
+  there is no other. Idle workers spread out (`spreadOut` in `jobs.ts`). Job
+  assignment (`assignNearest`) still ignores crowding, so a worker sent to a
+  taken tile re-plans on its first step; if that shows, let the task own the
+  tile it stands on (as `deliver` owns its counter).
+- Levels are granted at the end of each tick (`reachLevels` in
+  `src/sim/ledger.ts`): any XP source, offline catch-up included, only calls
+  `gainXp`. What each level unlocks is listed by `unlocksAt`
+  (`src/sim/levels.ts`) from the tables in `recipes.ts` and `catalog.ts`.
+- Placing or moving furniture may not cut anything off from the door: every
+  item keeps a reachable tile beside it and everyone on the floor a way out
+  (`canPlaceAt` in `src/sim/layout.ts`). Edit mode tints a
+  drag red where a move would do that.
+- Check/act pairs (`cookCheck`/`startCooking`, `hireCheck`/`hireWorker`,
+  `buyCheck`/`buyItem`, `expandCheck`/`expandFloor`) share the `Check` type
+  (`src/sim/check.ts`): the check returns what the action needs. New actions
+  should follow the same shape.
+- The cookbook (`cookbook` in `src/sim/cookbook.ts`) reads
+  `state.knownRecipes`, not the level, so recipes taught another way later
+  (rare customers) show up without changes. Locked recipes show as "???";
+  with real art (step 12) their picture should be a silhouette of the dish.
+- Step 12 (real art) starts from placeholders. All art is made at runtime in
+  `src/game/placeholderArt.ts` (`TEX` keys, `itemTexture`, `itemOriginY`,
+  `itemTopY`, `DOOR`) from pixel grids in `src/game/pixels.ts`. Needing art:
+  floor tiles, door mat, door; tile select/blocked overlays and the turn
+  arrows; zombie (front/back, mirrored for the other facings in
+  `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
+  plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
+  sink; and a picture per recipe for the cookbook (silhouette when locked).
+  The palette and the snap/check/pack scripts exist (12a; how to use them is
+  in `docs/art-style.md`, "Sprite pipeline").
+  The game runs at the 48 px scale (`TILE_W = 48`, `TILE_H = 24` in
+  `src/game/iso.ts`). The world-px offsets for props, bars and seats
+  (`statusOverlay.ts`, `walkerView.ts`, `itemEditor.ts`) were scaled by eye for
+  the placeholders. Rechecked against the real worker in 12b part 3:
+  `HEAD_HEIGHT` is 44 and `CARRY_HEIGHT` 16 (walk-carry holds the hands 16–19 px
+  above the feet; the load draws behind a worker walking away, `carriedDepth`); `SEAT_SINK` and the bar gaps only concern zombies and
+  furniture, so recheck them in 12c/12d. `itemEditor.ts` offsets are per tile,
+  not per figure. The 10×10 floor is about 480 px
+  wide: on a phone it no longer fits at 1×, and the player pans (`view.pan`).
+  The palette: the
+  32-colour one doesn't hold the 48 px worker's skin and apron (see
+  `docs/art-style.md`); propose about 40 colours and get the user's OK. The
+  approved worker is PixelLab character
+  `c57af13b-408d-480f-8681-850819d2c1c8`; animate it (template `breathing-idle`
+  4 frames, `walking` 6 frames, 1 generation per direction each) rather than
+  generating a new one. 6 of the 40 trial generations are spent (three test
+  workers at 32, 48 and 64 px).
+  Wiring (12b part 3, done): `RestaurantScene.preload` calls `loadSprites`
+  (`src/game/spriteArt.ts`: index.json, then one atlas per sprite; Phaser
+  reads each frame's `anchor` as its origin), and `createSpriteAnimations`
+  makes a Phaser animation per index entry (key `<sprite>:<key>`, e.g.
+  `worker:walk-se`; animations listed in `playOnce` in `art/sprites.json`
+  play once, the rest loop). `WorkerFigures`
+  (`src/game/workerFigures.ts`) draws the workers; `choosePose`
+  (`src/game/pose.ts`) picks walk/walk-carry/idle/fidget, with the fidget's
+  randomness in the game only; the zombie will reuse `choosePose` in 12c. Animations
+  play at real speed, not the dev time scale. Walkers are drawn between sim
+  ticks (`Motion` in `src/game/motion.ts`): the sim moves them once per
+  100 ms tick, so drawing them straight from the sim made them jump about 7 px
+  a few times a second. Anything drawn on or over a walker must use
+  `motion.drawn(state, walker)` (position, feet, depth, moving), not
+  `walker.pos`. For 12c: on a chair facing away from the viewer (`ne`, `nw`),
+  the backrest must draw over the seated zombie (the placeholder draws on top
+  of it). From the 12b review:
+  generalise `WorkerFigures` into a figures class taking the sprite name,
+  facing table and walkers, rather than copying it for the zombie (list the
+  zombie's `eat` in `playOnce` if it should not loop); and retune `HEAD_HEIGHT` for the real zombie (it is set
+  to the worker's 44). PixelLab is on a trial plan (40 generations, plus a
+  small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
+  `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
+  `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.
+  `sprites:pack` writes `public/assets/sprites/index.json` (types in
+  `src/game/spriteIndex.ts`): load animations from it. The dev page
+  `/sprites.html` (`src/preview/`) plays every packed animation for review.
+  Deferred from the 12a review: once
+  furniture, tiles and props arrive (12d/12e), consider packing all sprites
+  into one atlas (frame names `<sprite>/<frame>`) instead of a sheet each.
+  Sub-steps: 12a palette and scripts (done), 12b
+  48 px scale, palette and worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
+  cookbook pictures. Keep placeholders for anything not yet replaced. Browser
+  tests click by screen position, so watch anchors and origins.
+
+| #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Project setup: Vite, TypeScript, Phaser 4, Vitest, Playwright, ESLint, Prettier       | Page loads in the browser; `npm run check` passes                                                                                                                                                                                              |
+| 1   | Game clock and save data: fixed time steps, dev-mode time scale, save and load        | Same inputs give the same results; a save loads back identically; time scale is correct                                                                                                                                                        |
+| 2   | Isometric 6×6 floor: grid ↔ screen conversion, camera, tile tapping                   | Conversion tests pass; screenshot looks right                                                                                                                                                                                                  |
+| 3   | Placing stove, counter and tables: tile occupancy, depth sorting                      | Placement tests pass; nearer objects draw in front                                                                                                                                                                                             |
+| 4   | One worker walking to a tile: pathfinding, 4 facings, placeholder sprite              | Path tests pass; worker walks around obstacles                                                                                                                                                                                                 |
+| 5   | Cooking: tap stove → pay → worker walks over and stays → timer → pot to counter       | Coin math correct; worker busy for the whole cook; dev-mode timing correct                                                                                                                                                                     |
+| 6   | Zombie customers: arrive, take a free table, wait until patience runs out, leave      | Arrival and patience tests pass                                                                                                                                                                                                                |
+| 7   | Serving and payment: job priorities, serve, price + tip, clear plates — **full loop** | Tip and priority tests pass; one complete loop runs. Generalise jobs first: one "carry from A to B" task (deliver/serve/clear) and one loop where each free worker takes its best job by (priority, distance); items carry kind-specific state |
+| 8   | Several workers and a hire button                                                     | Jobs split across workers correctly                                                                                                                                                                                                            |
+| 9   | XP and levels: unlocks, brains awarded                                                | Level-curve tests pass                                                                                                                                                                                                                         |
+| 10  | Shop, buying equipment, expanding the floor                                           | Expansion keeps existing items in place                                                                                                                                                                                                        |
+| 11  | Cookbook screen                                                                       | Shows exactly what is unlocked                                                                                                                                                                                                                 |
+| 12  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                                                                                                                                                                                   |
+| 13  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
+
+Art can be made alongside the code from step 4 onward.
+
+## After v1
+
+Rare customers, more monster types, the brains skill tree, decor, burning and
+the upgrade that prevents it, worker traits, iOS (Capacitor).

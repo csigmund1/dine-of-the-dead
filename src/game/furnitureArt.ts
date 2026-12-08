@@ -1,0 +1,45 @@
+import type { ItemFacing, ItemKind } from '../sim/items';
+import type { Point } from './iso';
+
+/** The packed sprite (art/sprites/furniture/) holding one frame per item kind and drawn view. */
+export const FURNITURE_SPRITE = 'furniture';
+
+/**
+ * The drawn view for each facing, named for where the front points: `se` down-right, `sw`
+ * down-left, `ne` up-right and `nw` up-left (back views; only kinds that can face that way have
+ * them, see facingsOf).
+ */
+type View = 'se' | 'sw' | 'ne' | 'nw';
+const FACING_VIEW: Record<ItemFacing, View> = {
+  colPlus: 'se',
+  rowPlus: 'sw',
+  rowMinus: 'ne',
+  colMinus: 'nw',
+};
+
+/** The atlas frame for an item; its anchor (the origin) is the tile's foot point. */
+export const furnitureFrame = (kind: ItemKind, facing: ItemFacing): string =>
+  `${kind}-${FACING_VIEW[facing]}-0`;
+
+/**
+ * How far (world px) each item's top surface sits above its foot point: a chair's seat, the top
+ * face of the rest. Props, labels and a seated customer go here. A box-shaped item's top is its
+ * box's wall height; the chair's is its seat. The make-object skill's box table
+ * (.claude/skills/make-object/SKILL.md) records both: change them together.
+ */
+const ITEM_TOP: Record<ItemKind, number> = {
+  stove: 20,
+  oven: 28,
+  counter: 18,
+  sink: 20,
+  table: 18,
+  chair: 17,
+};
+
+export const itemTopY = (kind: ItemKind): number => ITEM_TOP[kind];
+
+/** The point `gap` world px above an item's top surface, for an item standing at `foot`. */
+export const aboveItem = (foot: Point, kind: ItemKind, gap: number): Point => ({
+  x: foot.x,
+  y: foot.y - itemTopY(kind) - gap,
+});

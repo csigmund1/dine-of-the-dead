@@ -1,0 +1,82 @@
+/** RGBA images for the sprite scripts: read, write, create and inspect pixels. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+
+export interface Image {
+  width: number;
+  height: number;
+  /** RGBA, 4 bytes per pixel, row by row. */
+  data: Uint8Array;
+}
+
+export interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+
+export interface Rgba extends Rgb {
+  a: number;
+}
+
+export function createImage(width: number, height: number): Image {
+  return { width, height, data: new Uint8Array(width * height * 4) };
+}
+
+export function getPixel(img: Image, x: number, y: number): Rgba {
+  const i = (y * img.width + x) * 4;
+  const [r = 0, g = 0, b = 0, a = 0] = img.data.subarray(i, i + 4);
+  return { r, g, b, a };
+}
+
+export function setPixel(img: Image, x: number, y: number, c: Rgba): void {
+  const i = (y * img.width + x) * 4;
+  img.data.set([c.r, c.g, c.b, c.a], i);
+}
+
+export function fillRect(img: Image, x0: number, y0: number, w: number, h: number, c: Rgba): void {
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) setPixel(img, x, y, c);
+}
+
+/** Copies all of `src` into `dest` with its top-left corner at (dx, dy). */
+export function blit(src: Image, dest: Image, dx: number, dy: number): void {
+  for (let y = 0; y < src.height; y++) {
+    const from = y * src.width * 4;
+    dest.data.set(src.data.subarray(from, from + src.width * 4), ((dy + y) * dest.width + dx) * 4);
+  }
+}
+
+/**
+ * The smallest box holding every pixel that is not fully transparent, looking only at rows from
+ * `fromY` down, or null if there is none.
+ */
+export function opaqueBounds(
+  img: Image,
+  fromY = 0,
+): { x0: number; y0: number; x1: number; y1: number } | null {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = fromY; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      if (img.data[(y * img.width + x) * 4 + 3] === 0) continue;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+  }
+  return x1 < 0 ? null : { x0, y0, x1, y1 };
+}
+
+export function readPng(path: string): Image {
+  const png = PNG.sync.read(readFileSync(path));
+  return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
+}
+
+export function writePng(path: string, img: Image): void {
+  const png = new PNG({ width: img.width, height: img.height });
+  png.data = Buffer.from(img.data);
+  writeFileSync(path, PNG.sync.write(png));
+}

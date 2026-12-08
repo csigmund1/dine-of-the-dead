@@ -1,0 +1,337 @@
+{
+  "fps": 8,
+  "sprites": {
+    "worker": {
+      "image": "worker.png",
+      "atlas": "worker.json",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 46
+      },
+      "animations": [
+        {
+          "key": "fidget-ne",
+          "base": "fidget",
+          "direction": "ne",
+          "frames": [
+            "fidget-ne-0",
+            "fidget-ne-1",
+            "fidget-ne-2"
+          ],
+          "fps": 3,
+          "loop": false
+        },
+        {
+          "key": "fidget-se",
+          "base": "fidget",
+          "direction": "se",
+          "frames": [
+            "fidget-se-0",
+            "fidget-se-1",
+            "fidget-se-2"
+          ],
+          "fps": 3,
+          "loop": false
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "place-ne",
+          "base": "place",
+          "direction": "ne",
+          "frames": [
+            "place-ne-0",
+            "place-ne-1",
+            "place-ne-2",
+            "place-ne-3",
+            "place-ne-4",
+            "place-ne-5",
+            "place-ne-6"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "place-se",
+          "base": "place",
+          "direction": "se",
+          "frames": [
+            "place-se-0",
+            "place-se-1",
+            "place-se-2",
+            "place-se-3",
+            "place-se-4",
+            "place-se-5",
+            "place-se-6"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stand-carry-ne",
+          "base": "stand-carry",
+          "direction": "ne",
+          "frames": [
+            "stand-carry-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stand-carry-se",
+          "base": "stand-carry",
+          "direction": "se",
+          "frames": [
+            "stand-carry-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-carry-ne",
+          "base": "walk-carry",
+          "direction": "ne",
+          "frames": [
+            "walk-carry-ne-0",
+            "walk-carry-ne-1",
+            "walk-carry-ne-2",
+            "walk-carry-ne-3",
+            "walk-carry-ne-4",
+            "walk-carry-ne-5",
+            "walk-carry-ne-6",
+            "walk-carry-ne-7"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-carry-se",
+          "base": "walk-carry",
+          "direction": "se",
+          "frames": [
+            "walk-carry-se-0",
+            "walk-carry-se-1",
+            "walk-carry-se-2",
+            "walk-carry-se-3",
+            "walk-carry-se-4",
+            "walk-carry-se-5",
+            "walk-carry-se-6",
+            "walk-carry-se-7"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "furniture": {
+      "image": "furniture.png",
+      "atlas": "furniture.json",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "animations": [
+        {
+          "key": "chair-ne",
+          "base": "chair",
+          "direction": "ne",
+          "frames": [
+            "chair-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-nw",
+          "base": "chair",
+          "direction": "nw",
+          "frames": [
+            "chair-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-se",
+          "base": "chair",
+          "direction": "se",
+          "frames": [
+            "chair-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-sw",
+          "base": "chair",
+          "direction": "sw",
+          "frames": [
+            "chair-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-se",
+          "base": "counter",
+          "direction": "se",
+          "frames": [
+            "counter-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-sw",
+          "base": "counter",
+          "direction": "sw",
+          "frames": [
+            "counter-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "oven-se",
+          "base": "oven",
+          "direction": "se",
+          "frames": [
+            "oven-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "oven-sw",
+          "base": "oven",
+          "direction": "sw",
+          "frames": [
+            "oven-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-se",
+          "base": "sink",
+          "direction": "se",
+          "frames": [
+            "sink-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-sw",
+          "base": "sink",
+          "direction": "sw",
+          "frames": [
+            "sink-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-se",
+          "base": "stove",
+          "direction": "se",
+          "frames": [
+            "stove-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-sw",
+          "base": "stove",
+          "direction": "sw",
+          "frames": [
+            "stove-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-se",
+          "base": "table",
+          "direction": "se",
+          "frames": [
+            "table-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-sw",
+          "base": "table",
+          "direction": "sw",
+          "frames": [
+            "table-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    }
+  }
+}

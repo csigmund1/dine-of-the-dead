@@ -1,0 +1,210 @@
+import { DIRECTION_NAMES } from './grid';
+import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
+import { RECIPE_IDS } from './recipes';
+import type { GameState } from './state';
+import { HANDLING_KINDS, type Worker } from './workers';
+import { CUSTOMER_STAGES, type Customer } from './customers';
+
+/** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
+export const SAVE_VERSION = 14;
+
+/** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
+export interface SaveData {
+  version: number;
+  savedAtMs: number;
+  state: GameState;
+}
+
+/** Where saves live. The browser uses localStorage; iOS can swap in another store later. */
+export interface SaveStore {
+  read(): string | null;
+  write(data: string): void;
+}
+
+export function serialize(state: GameState, savedAtMs: number): string {
+  const data: SaveData = { version: SAVE_VERSION, savedAtMs, state };
+  return JSON.stringify(data);
+}
+
+/** Returns null for missing, corrupt or incompatible saves, so the caller starts a new game. */
+export function deserialize(raw: string | null): SaveData | null {
+  if (raw === null) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  return isSaveData(data) ? data : null;
+}
+
+function isSaveData(value: unknown): value is SaveData {
+  if (!isRecord(value)) return false;
+  return (
+    value.version === SAVE_VERSION &&
+    isNonNegativeNumber(value.savedAtMs) &&
+    isGameState(value.state)
+  );
+}
+
+function isGameState(value: unknown): value is GameState {
+  if (!isRecord(value)) return false;
+  return (
+    (['simTimeMs', 'coins', 'xp', 'brains', 'nextArrivalMs'] as const).every((key) =>
+      isNonNegativeNumber(value[key]),
+    ) &&
+    isPositiveInteger(value.level) &&
+    isPositiveInteger(value.floorSize) &&
+    isPositiveInteger(value.nextItemId) &&
+    Array.isArray(value.items) &&
+    value.items.every(isPlacedItem) &&
+    Array.isArray(value.workers) &&
+    value.workers.every(isWorker) &&
+    Array.isArray(value.knownRecipes) &&
+    value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r)) &&
+    Array.isArray(value.customers) &&
+    value.customers.every(isCustomer) &&
+    isPositiveInteger(value.nextCustomerId) &&
+    isUint32(value.rngState)
+  );
+}
+
+/** Position, path and facing: the parts every walker shares. */
+function isWalker(value: Record<string, unknown>): boolean {
+  return (
+    isPositiveInteger(value.id) &&
+    isRecord(value.pos) &&
+    Number.isFinite(value.pos.col) &&
+    Number.isFinite(value.pos.row) &&
+    Array.isArray(value.path) &&
+    value.path.every(isTile) &&
+    isOneOf(DIRECTION_NAMES, value.facing)
+  );
+}
+
+function isWorker(value: unknown): value is Worker {
+  if (!isRecord(value)) return false;
+  return (
+    isWalker(value) &&
+    (value.task === null || isTask(value.task)) &&
+    (value.carrying === null || isCargo(value.carrying)) &&
+    (value.handling === null || isHandling(value.handling))
+  );
+}
+
+function isHandling(value: unknown): boolean {
+  return (
+    isRecord(value) && isOneOf(HANDLING_KINDS, value.kind) && isNonNegativeNumber(value.elapsedMs)
+  );
+}
+
+function isCustomer(value: unknown): value is Customer {
+  if (!isRecord(value)) return false;
+  return (
+    isWalker(value) &&
+    isOneOf(CUSTOMER_STAGES, value.stage) &&
+    isPositiveInteger(value.chairId) &&
+    isOneOf(RECIPE_IDS, value.order) &&
+    isNonNegativeNumber(value.waitedMs) &&
+    isNonNegativeNumber(value.eatingMs)
+  );
+}
+
+function isCargo(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  switch (value.kind) {
+    case 'pot':
+      return isDish(value.dish);
+    case 'serving':
+      return isOneOf(RECIPE_IDS, value.recipeId);
+    case 'plates':
+      return isPositiveInteger(value.count);
+    default:
+      return false;
+  }
+}
+
+function isTask(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  switch (value.kind) {
+    case 'cook':
+      return isPositiveInteger(value.stationId);
+    case 'deliver':
+      return (
+        isPositiveInteger(value.stationId) &&
+        (value.counterId === null || isPositiveInteger(value.counterId))
+      );
+    case 'serve':
+      return isPositiveInteger(value.customerId);
+    case 'clear':
+      return (
+        isPositiveInteger(value.tableId) &&
+        (value.sinkId === null || isPositiveInteger(value.sinkId))
+      );
+    default:
+      return false;
+  }
+}
+
+function isDish(value: unknown): boolean {
+  return (
+    isRecord(value) && isOneOf(RECIPE_IDS, value.recipeId) && isPositiveInteger(value.servings)
+  );
+}
+
+function isCookJob(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isOneOf(RECIPE_IDS, value.recipeId) &&
+    isNonNegativeNumber(value.remainingMs) &&
+    isNonNegativeNumber(value.totalMs) &&
+    (value.totalMs as number) > 0
+  );
+}
+
+function isTile(value: unknown): boolean {
+  return isRecord(value) && Number.isInteger(value.col) && Number.isInteger(value.row);
+}
+
+function isPlacedItem(value: unknown): value is PlacedItem {
+  if (
+    !isRecord(value) ||
+    !isPositiveInteger(value.id) ||
+    !isTile(value.tile) ||
+    !(isOneOf(ITEM_KINDS, value.kind) && canFace(value.kind, value.facing))
+  ) {
+    return false;
+  }
+  if (isOneOf(STATION_KINDS, value.kind)) return value.job === undefined || isCookJob(value.job);
+  switch (value.kind) {
+    case 'counter':
+      return value.dish === undefined || isDish(value.dish);
+    case 'table':
+      return Number.isInteger(value.dirtyPlates) && (value.dirtyPlates as number) >= 0;
+    case 'chair':
+    case 'sink':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function isOneOf<T>(list: readonly T[], value: unknown): value is T {
+  return (list as readonly unknown[]).includes(value);
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 1;
+}
+
+function isUint32(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffffff;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isNonNegativeNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}

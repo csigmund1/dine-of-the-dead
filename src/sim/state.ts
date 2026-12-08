@@ -1,0 +1,75 @@
+import { TICK_MS } from './clock';
+import { updateCustomers, type Customer } from './customers';
+import { STARTING_FLOOR_SIZE } from './grid';
+import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
+import { reachLevels, type SimEvent } from './ledger';
+import { updateJobs } from './jobs';
+import { STARTING_RECIPES, type RecipeId } from './recipes';
+import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
+
+/** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
+export interface GameState {
+  /** Total simulated time in ms since the game was created. */
+  simTimeMs: number;
+  coins: number;
+  xp: number;
+  /** The level reached and granted so far (see reachLevels; it follows xp at the end of a tick). */
+  level: number;
+  brains: number;
+  /** The floor is floorSize × floorSize tiles. */
+  floorSize: number;
+  items: PlacedItem[];
+  nextItemId: number;
+  workers: Worker[];
+  knownRecipes: RecipeId[];
+  customers: Customer[];
+  nextCustomerId: number;
+  /** Sim time from which the next customer may come in (if there is food and a free seat). */
+  nextArrivalMs: number;
+  /** Seeded random generator state (see random.ts). */
+  rngState: number;
+}
+
+export const STARTING_COINS = 100;
+
+/** `seed` starts the random sequence; the game passes a fresh one, tests a fixed one. */
+export function createInitialState(seed = 1): GameState {
+  const state: GameState = {
+    simTimeMs: 0,
+    coins: STARTING_COINS,
+    xp: 0,
+    level: 1,
+    brains: 0,
+    floorSize: STARTING_FLOOR_SIZE,
+    items: [],
+    nextItemId: 1,
+    workers: [createWorker(1, STARTING_WORKER_TILE)],
+    knownRecipes: [...STARTING_RECIPES],
+    customers: [],
+    nextCustomerId: 1,
+    nextArrivalMs: 0,
+    rngState: seed >>> 0,
+  };
+  for (const { kind, tile, facing } of STARTING_LAYOUT) {
+    if (!placeItem(state, kind, tile, facing))
+      throw new Error(`Starting layout blocked at ${kind}`);
+  }
+  return state;
+}
+
+/** Advances the game by one fixed tick. Returns what happened that the player should see. */
+export function tick(state: GameState): SimEvent[] {
+  const events: SimEvent[] = [];
+  state.simTimeMs += TICK_MS;
+  stepWorkers(state);
+  updateJobs(state);
+  updateCustomers(state, events);
+  reachLevels(state, events);
+  return events;
+}
+
+export function runTicks(state: GameState, count: number): SimEvent[] {
+  const events: SimEvent[] = [];
+  for (let i = 0; i < count; i++) events.push(...tick(state));
+  return events;
+}

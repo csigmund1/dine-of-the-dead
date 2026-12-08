@@ -1,0 +1,282 @@
+# PixelLab notes
+
+How to use the PixelLab MCP server for this project: what works, what doesn't,
+and the exact steps. Read this instead of calling `search_help`; call
+`search_help` only for a tool or option not covered here, then add what you
+learn. Art rules (sizes, palette, anchor) are in `docs/art-style.md`. The full
+log of the step-12b worker tries is in `docs/handoff-worker-animations.md`
+Part 2.
+
+PixelLab work runs in the `pixellab` subagent (`.claude/agents/pixellab.md`),
+so its tool definitions, help text and long URL lists stay out of the main
+session.
+
+## Account (paid plan, from 2026-12-07)
+
+- Tier 1 "Pixel Apprentice": **2000 generations**, renewed on the 7th of each
+  month (next 2027-01-07). There are no credits as a fallback.
+- Up to **8 background jobs at once** (help); 5 ran in parallel fine.
+- `edit_image` should now be allowed (10 per call, or 16 frames at ≤64 px for
+  the same price). Not tested yet.
+
+## Costs and limits (trial plan, 2026-12-07)
+
+- **One job at a time** (trial only, see above). Asking for 2 directions in one
+  call failed with "needs 2 parallel generations … your plan allows 1 at a
+  time". Animate one direction per call, then add the other with
+  `animation_group_id`.
+- **Costs:** `create_character` v3 = 2 generations (all 8 directions).
+  `animate_character` v3 at 48/64 px = 1 per direction. `edit_image_pixen` = 1
+  per image (at most 256×256 area, sides multiples of 4).
+- `animate_with_skeleton_v3`: 1–3 frames = 2, 4–14 = 3, 15 = 4.
+  `estimate_skeleton` = 0.1.
+- `edit_animation` and `edit_image` need a paid tier (refused, nothing spent).
+- Free: `get_character`, `get_balance`, `wait_for_jobs`, `get_upload_url`,
+  `search_help`, `list_*`.
+- The user approves every call that spends generations: the exact parameters
+  and the cost, before it runs.
+
+## Characters
+
+| Character      | PixelLab id                            | Notes                                  |
+| -------------- | -------------------------------------- | -------------------------------------- |
+| Worker cook 48 | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one. |
+
+Approved animations on it: `walk-loop` (group
+`46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
+and NE, 8 frames). Our packed copy: `art/sprites/worker/walk-{se,ne}-{0..7}.png`.
+
+Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
+mirrors in the game; never generate them.
+
+## Recipes
+
+**New character** (2 generations):
+
+```
+create_character(name, description, mode="v3", size=48, view="high top-down",
+  outline="single color black outline", detail="medium detail")
+```
+
+Describe looks only ("standing relaxed with arms at sides"); no props.
+
+**Walk cycle** (1 per direction; loops seamlessly, keeps the look):
+
+```
+animate_character(character_id, mode="v3", template_action="walking",
+  directions=["south-east"], animation_name="walk-loop")
+# then the second direction into the same group:
+animate_character(..., directions=["north-east"], animation_group_id=<group>)
+```
+
+**Custom motion** (1 per direction):
+
+```
+animate_character(character_id, mode="v3", directions=["south-east"],
+  action_description="...", frame_count=8, keep_first_frame=false,
+  animation_name="...", end_frame_url=<standing pose or last frame>,
+  custom_start_frame_url=<optional first frame>)
+```
+
+`end_frame_url` = the SE rotation (standing pose) makes a loop that starts and
+ends near the standing pose. Start/end frames must be PixelLab URLs or
+`upload:<id>` refs; our 48×48 frames go in padded to 64×64 at (8, 8).
+
+**Edit one image or a sheet** (1 per image), with an upload:
+
+1. `get_upload_url()` gives a URL (valid 15 min, reusable).
+2. `curl -sS -F "file=@sheet.png" "<upload url>"` returns JSON whose `ref`
+   (`upload:<id>`) goes wherever a tool takes an image URL.
+3. `edit_image_pixen(image_url="upload:<id>", description="...")`, then
+   download the result URL with `curl`.
+
+Sheets: keep one direction per sheet (a mixed SE+NE sheet lost track of which
+way half the figures face).
+
+## Getting frames onto disk
+
+- `wait_for_jobs` until the job is done, then `get_character(character_id,
+include_preview=false)`. Each animation lists one URL template per direction,
+  `…/<direction>/<i>.png?t=…` with `(i=0..N)`; fetch each frame with
+  `curl -sf -o <i>.png "<url>"`. The `download:` line is a zip of the whole
+  character (`<state>/animations/<name>/<direction>/frame_000.png`, …).
+- **Canvas:** v3 frames come on a 64×64 canvas with the 48 px figure at (8, 8).
+  Custom animations may come on another canvas (cook came on 48×64 at (0, 8)).
+  `node art/tools/crop-to-window.cjs <ref.png> <matchIndex> <outPrefix> <frames…>`
+  finds the 48×48 window by matching a frame to a reference pose (e.g.
+  `art/sprites/worker/idle-se-0.png`) and crops every frame there, writing
+  `<outPrefix>-<n>.png` (e.g. outPrefix `art/sprites/worker-drafts/cook-ai3-se`).
+- Drafts go in `art/sprites/worker-drafts/` as `<name>-<se|ne>-<n>.png` (shown
+  on /sprites.html, never loaded by the game). Then `npm run sprites:snap --
+worker-drafts` and `npm run sprites:pack`.
+- **Review image:** one contact sheet per animation, SE on one row, NE on the
+  next, each row ending with frame 0 again so the loop seam is visible:
+
+  ```
+  node art/tools/contact-sheet.cjs art/review/<name>.png 4 0 0 48 48 \
+    <se-0..7> <se-0> / <ne-0..7> <ne-0>
+  ```
+
+  `art/review/` is git-ignored. Look at this one image rather than each frame.
+
+**Posed frames from a skeleton** (`place`; 0.1 + 3 per direction, up to 14
+frames): keeps the look of the image you give it and puts the joints exactly
+where you say.
+
+1. Upload the start frame (e.g. `idle-se-0.png`, 48×48 as-is; the `upload:` ref
+   lasts 3 days).
+2. `estimate_skeleton(image="upload:<id>")`, then
+   `estimate_skeleton(job_id=…)`: 18 COCO joints, `{label, x, y, z_index}`
+   with x, y as fractions of the image. `ARM` is the wrist, `LEG` the ankle;
+   LEFT/RIGHT are the character's own sides.
+3. Copy that skeleton once per output frame and move only the joints that
+   should move (keep hips, knees, ankles for planted feet). Plot them on the
+   frame before spending (the script used for `place` drew joints over the
+   sprite at 8×).
+4. ```
+   animate_with_skeleton_v3(first_frame_url="upload:<id>",
+     first_frame_keypoints=<step 2>, keypoints=[<one skeleton per frame>],
+     description="chef in a white jacket, … empty open hands",
+     action="leans forward, reaching out with open empty hands, holding nothing",
+     direction="south-east", view="high top-down", no_background=true)
+   ```
+   Returns one 48×48 frame per skeleton (the first frame is not returned).
+   In a back view, `z_index` -5 on the wrists hides the hands behind the body
+   (mostly: one still showed through and was painted out).
+
+Results (2026-12-07): legs untouched below the belt, no props, heads moved
+with the lean; frames still need a clean-up pass (stray pixels at the hands,
+a hand showing through the back in NE). Two neighbouring skeletons less than
+~1 px apart came back as identical frames.
+
+## Objects (furniture and props, 12d/12e)
+
+Compared with `search_help` on 2026-12-07 (free). None of the object tools has
+a true 2:1 isometric view; `high top-down` is the closest, and the prompt has
+to ask for the isometric look. Untested until the stove try.
+
+| Tool                        | Cost (our sizes)                                        | Takes a style image | Palette         | Notes                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------- | ------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_object_pro_flash`   | 5 (1 direction, ≤96 px)                                 | yes, one            | yes             | **Chosen.** Pass `n_directions=1` (the default is 8). Width and height 16–256 in multiples of 4. Always faces south. 1 result per call. The style image must fit inside the canvas. |
+| `create_map_object`         | 1 (said by the knowledge agent, not in the tool's help) | no                  | no              | Canvas 32–400 px. Its "style match" paints the object into a map crop, so it can't copy an approved object's style. Use it only for cheap sketches.                                 |
+| `create_1_direction_object` | 10 (43–64 px)                                           | yes, up to 8        | yes             | Square canvas only. Gives 16–64 candidates to pick from (`select_object_frames` / `dismiss_review`): good for choosing among options, wasteful for matching.                        |
+| `create_object_state`       | 10                                                      | (the source object) | yes             | The same object in another state (a lit stove), in the same group. A `pro_flash` call with the base stove as the style image costs 5 but may change the shape.                      |
+| `create_isometric_tile`     | 1                                                       | no                  | no              | Floor tiles and blocks. Not for furniture; maybe for the floor later.                                                                                                               |
+| `reduce_colors`             | 0.1                                                     | n/a                 | `palette_image` | Quantizes onto `art/palette.png`. Our `sprites:snap` does the same for free.                                                                                                        |
+| `edit_image`                | 10                                                      | reference mode      | no              | Restyles a draft toward a reference. A costly fallback when a draft drifts.                                                                                                         |
+
+**Recipe (furniture):** 5 generations per object.
+
+```
+create_object_pro_flash(
+  description="<object>, isometric 2:1 pixel art game furniture, seen from
+    the front-left corner, lit from the top left, single black outline,
+    empty, nothing on top",
+  n_directions=1, view="high top-down", width=48, height=64,
+  palette=[<the 35 hex colours of art/palette.hex>],
+  style_image=<approved stove, after the stove try>)
+```
+
+- The **stove try** has no style image: 3 calls with different looks (3 × 5 =
+  15). The approved stove then becomes the `style_image` of every later call,
+  the same file each time, so the set matches.
+- Canvas: 48×64 for every furniture item (the oven is taller, the chair and
+  table shorter; the empty space is trimmed later). Props: 32×32 (the 16×16
+  size is experimental), cropped down afterwards.
+- Keep food and dishes out of furniture prompts ("empty, nothing on top"): the
+  game draws the props.
+- Snap the results onto the palette (`sprites:snap`) even with `palette`
+  passed. Check that the output is on a 1 px grid: the tool may run an
+  image-to-pixel-art step.
+- Fetch with `get_object(object_id)` once the job is done, then `curl` the PNG.
+  Drafts go in `art/sprites/object-drafts/`.
+
+**Superseded (2026-12-07, later): use the box redraw.** The `pro_flash` +
+`rotate_image` views below are not at the floor's angle (measured 14°–60°
+against 26.6°; the user rejected them). What works: draw an exact 2:1 box
+(`art/tools/iso-box.cjs`) and redraw it with `edit_image_pro_flash`
+(`method="reference"`, the approved stove front as `reference_image`,
+"keep the exact box shape"), 5 generations; check with
+`art/tools/iso-angles.cjs`; SW is the mirror (`art/tools/finish-object.cjs`).
+Tried the same day on the stove box: `inpaint_image_pro_flash` with the box
+mask (5) kept the outline but drew a plain, different stove;
+`create_image_pixflux` with `isometric=true` and the box as init image at
+strength 250 (1) returned the box unchanged. The full steps are the
+`make-object` skill (`.claude/skills/make-object/SKILL.md`). Approved so far:
+stove (`raw/probe-2.png`), table (`raw/probe2-table.png`), chair
+(`raw/probe2-chair.png`).
+
+**What happened first (2026-12-07):** `pro_flash` with `high top-down` gave straight
+**front views** for all three stove tries, whatever the prompt said about
+isometric corners. `rotate_image` on the front view fixes that: its
+`south-east` and `south-west` frames are proper isometric corner views (diamond
+top, two sides) that keep the look. Its other six views are flat or warped;
+ignore them. So the working recipe is:
+
+1. `create_object_pro_flash` front view (5): `description` as above but
+   "front view" instead of the corner words, `style_image` = the approved stove
+   front (`object-drafts/raw/stove-b.png`, 48×64; for a 48×48 canvas a copy
+   trimmed to 34×41, since the style image must fit).
+2. Upload the PNG, then `rotate_image(image_url="upload:<id>",
+direction="south", description="<short name>")` (1 at 48×64, all 8 views in
+   one job; fetch with `get_image`). Use frame 1 (`south-east`: front toward
+   screen down-right) and frame 7 (`south-west`: front toward down-left).
+3. Placed each view on the anchor by whole-pixel shifts (script since removed), then `sprites:snap`.
+
+Approved set: stove B (object `de5528ff-2d2e-4f9f-bf13-8fb21a2a8041`), oven
+`fd646080-…`, counter `d76542bb-…`, sink `875a20b1-…`, table `87ba00fc-…`,
+chair `05d535ee-…`. Every raw output and all 8 rotations are kept in
+`art/sprites/object-drafts/raw/` (stoves A and C too). Parallel jobs work on
+the paid plan (5 at once tested). The steel objects' footprints come out
+31–36 px wide on the 48 px tile; their light sits on the front face.
+
+**Chair back view (2026-12-07, 10 generations).** `edit_image_pro_flash` on
+`raw/box-24x24.png`, `method="reference"`:
+
+1. Reference `furniture/chair-se-0.png`, "this same wooden diner chair seen
+   from behind ..." (job `5e1682cc-35a7-4dde-a3de-22af79f4cdf4`,
+   `raw/chair-back.png`): another malformed front view. Rejected.
+2. Reference `furniture/chair-sw-0.png`, "this same wooden diner chair, turned
+   around so we see it from behind: the seat faces away from the viewer toward
+   the upper right; the backrest is a plain solid wood panel standing upright
+   on the seat's lower-left edge, the edge nearest the viewer, in front of the
+   seat and hiding part of it; we see the plain back of the panel; four thin
+   legs, open empty space between the legs, stay inside the box outline,
+   single black outline, empty, nothing on the seat" (job
+   `cd494c9d-7ca9-4056-94e2-050abf596980`, `raw/chair-back-2.png`): a true
+   back view at the 2:1 angle, but a peach seat after snapping, a solid board
+   for a backrest and feet 3 px high. Fixed by hand
+   (`art/tools/fix-chair-back.cjs`: recolour, rail on two posts, down 3 px;
+   `raw/chair-back-fixed.png`) and approved.
+
+## What works and what doesn't
+
+- **Walks:** v3 `template_action: "walking"` gives an 8-frame loop that keeps
+  the look. Template clips (`template_animation_id: "walking"`) drift toward a
+  side view. A custom v3 `action_description` walk is one step that doesn't loop.
+- **Idle:** generated idles were too bouncy (`breathing-idle`) or far too big (a
+  v3 "subtle fidget" turned, looked down and stepped). Make subtle motion by
+  hand from the standing pose.
+- **Object words make objects.** "carrying something", "pot", "spoon", "stove"
+  produced drawn props (a ladle, a brown lump between the hands). The game draws
+  props itself: say **empty hands, holding nothing** and describe only where the
+  hands are.
+- **v3 follows its own idea of a motion.** "walking" and "stirring" pull toward a
+  normal arm swing or a big gesture; arm constraints in the text and start/end
+  frames mostly set the look, not the arms.
+- **edit_image_pixen edits each frame on its own:** arms land a little
+  differently per frame, which reads as swinging.
+- **Back views (NE) are hard to describe:** "hands in front, hidden by the body"
+  still left the arms visible and moving.
+- **Object words make objects, even in an `action`:** "set something down on
+  a counter" drew a plate of food in the hands. Say "open empty hands, holding
+  nothing".
+- **`edit_image_pixen` on one frame for a new pose** ("reach forward and
+  down", `place` first try): redrew the whole figure, bigger and shifted, and
+  turned the NE back view to the side. Use the skeleton recipe for poses.
+- **Start poses must have planted feet:** a mid-stride walk frame as the
+  standing base left one foot in the air.
+- **What worked for walk-carry:** one good edited frame per direction as a
+  template, composited onto every walk frame (`art/tools/composite-carry.cjs`,
+  see `art/tools/README.md`). For cook (shelved), still untried: edit a same-direction sheet
+  of 3–4 standing poses into stir key poses and loop them A-B-C-B.

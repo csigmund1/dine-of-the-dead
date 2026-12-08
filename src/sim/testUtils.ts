@@ -1,0 +1,101 @@
+import { TICK_MS } from './clock';
+import type { Tile } from './grid';
+import { newItem, ofKind, type ItemKind, type ItemOf } from './items';
+import { stockCounter } from './kitchen';
+import { xpForLevel } from './levels';
+import type { CookJob } from './kitchen';
+import { createCustomer, type Customer } from './customers';
+import { createInitialState, tick, type GameState } from './state';
+import type { Worker } from './workers';
+
+/** Shared helpers for sim unit tests. */
+
+export function itemOfKind<K extends ItemKind>(state: GameState, kind: K): ItemOf<K> {
+  const item = state.items.find(ofKind(kind));
+  if (!item) throw new Error(`no ${kind} in state`);
+  return item;
+}
+
+/** Runs ticks until `done` is true and returns how many it took; throws after `max`. */
+export function runUntil(state: GameState, done: () => boolean, max = 2000): number {
+  for (let i = 0; i < max; i++) {
+    if (done()) return i;
+    tick(state);
+  }
+  throw new Error('condition never became true');
+}
+
+/** Whether a cook has started working on this dish. */
+export const hasStarted = (job: CookJob | undefined): boolean =>
+  !!job && job.remainingMs < job.totalMs;
+
+export const stoveOf = (state: GameState) => itemOfKind(state, 'stove');
+export const counterOf = (state: GameState) => itemOfKind(state, 'counter');
+
+export function firstWorker(state: GameState): Worker {
+  const worker = state.workers[0];
+  if (!worker) throw new Error('no worker in state');
+  return worker;
+}
+
+/** Ticks in `ms` of sim time. */
+export const ticksFor = (ms: number): number => ms / TICK_MS;
+
+/** Whole ticks it takes for something lasting `ms` (counting the tick it starts on). */
+export const ticksSpanning = (ms: number): number => Math.ceil(ticksFor(ms));
+
+/** Puts servings of Brain Bites on the first counter, the way a worker would. */
+export function stockBrainBites(state: GameState, servings: number): void {
+  stockCounter(counterOf(state), { recipeId: 'brainBites', servings });
+}
+
+/** Keeps only the first table and the first chair, so there is exactly one seat. */
+export function oneSeat(state: GameState): GameState {
+  const secondTable = state.items.filter(ofKind('table'))[1];
+  const secondChair = state.items.filter(ofKind('chair'))[1];
+  state.items = state.items.filter((i) => i !== secondTable && i !== secondChair);
+  return state;
+}
+
+/** Stops zombies coming in on their own, for tests about workers alone. */
+export function noArrivals(state: GameState): GameState {
+  state.nextArrivalMs = Number.MAX_SAFE_INTEGER;
+  return state;
+}
+
+/** Puts the game at `level` with exactly the XP it needs (without the brains and recipes). */
+export function atLevel(state: GameState, level: number): GameState {
+  state.xp = xpForLevel(level);
+  state.level = level;
+  return state;
+}
+
+/** A new game at `level` with plenty of coins, for tests about what can be bought or cooked. */
+export function rich(level = 1): GameState {
+  const state = atLevel(createInitialState(), level);
+  state.coins = 10_000;
+  return state;
+}
+
+/**
+ * Puts an item on a tile with no checks at all: for layouts the game itself would refuse, such as
+ * furniture that cuts something off from the door.
+ */
+export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile: Tile): ItemOf<K> {
+  const item = newItem(state, kind, tile);
+  state.items.push(item);
+  return item;
+}
+
+/** Puts a zombie in the first chair, already waiting for `waitedMs`. */
+export function seatZombie(state: GameState, waitedMs = 0): Customer {
+  const chair = itemOfKind(state, 'chair');
+  const zombie: Customer = {
+    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBites'),
+    pos: { ...chair.tile },
+    stage: 'waiting',
+    waitedMs,
+  };
+  state.customers.push(zombie);
+  return zombie;
+}
