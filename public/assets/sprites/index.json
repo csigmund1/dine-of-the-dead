@@ -347,6 +347,30 @@
       "draft": true,
       "animations": [
         {
+          "key": "fidget-ne",
+          "base": "fidget",
+          "direction": "ne",
+          "frames": [
+            "fidget-ne-0",
+            "fidget-ne-1",
+            "fidget-ne-2"
+          ],
+          "fps": 3,
+          "loop": false
+        },
+        {
+          "key": "fidget-se",
+          "base": "fidget",
+          "direction": "se",
+          "frames": [
+            "fidget-se-0",
+            "fidget-se-1",
+            "fidget-se-2"
+          ],
+          "fps": 3,
+          "loop": false
+        },
+        {
           "key": "idle-ne",
           "base": "idle",
           "direction": "ne",

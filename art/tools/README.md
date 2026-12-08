@@ -37,6 +37,9 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   is idle, frame 6 `stand-carry`. Its output is in pick-up order; the packed
   `place` frames are the same seven in reverse (`place-<dir>-n` =
   `pickup-<dir>-(6-n)`).
+- `make-fidget.cjs idle.png seam outPrefix [count]`: the hand-made idle fidget
+  (1 px breath): rows above `seam` move down 1 px, the rest stay. Worker: seam
+  31 (rebuilds its approved fidget exactly); zombie: seam 31.
 - `diff-frames.cjs sourcePrefix draftPrefix se|ne [fromBelowTop] [-v]`: per frame,
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it
