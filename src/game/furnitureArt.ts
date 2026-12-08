@@ -1,4 +1,5 @@
 import type { ItemFacing, ItemKind } from '../sim/items';
+import type { Point } from './iso';
 
 /** The packed sprite (art/sprites/furniture/) holding one frame per item kind and drawn view. */
 export const FURNITURE_SPRITE = 'furniture';
@@ -26,3 +27,9 @@ const ITEM_TOP: Record<ItemKind, number> = {
 };
 
 export const itemTopY = (kind: ItemKind): number => ITEM_TOP[kind];
+
+/** The point `gap` world px above an item's top surface, for an item standing at `foot`. */
+export const aboveItem = (foot: Point, kind: ItemKind, gap: number): Point => ({
+  x: foot.x,
+  y: foot.y - itemTopY(kind) - gap,
+});

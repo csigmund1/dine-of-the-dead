@@ -100,6 +100,13 @@ export function arrowScreenPos(
   );
 }
 
+/** Where the turn arrow above the selected item is on screen, or null when it is hidden. */
+export function turnArrowScreenPos(page: Page): Promise<{ x: number; y: number } | null> {
+  return page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).turnArrowToScreen(),
+  );
+}
+
 /** Presses at one tile, drags through the intermediate points and releases at another. */
 export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promise<void> {
   const box = (await page.locator('#game canvas').boundingBox())!;

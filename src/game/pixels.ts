@@ -23,22 +23,47 @@ export function arrowPixels(): PixelGrid {
   const p1 = { x: 8, y: 1 };
   const p2 = { x: 0, y: 5 };
   const tip = { x: 12, y: 7 };
-  const cross = (a: Pt, b: Pt, c: Pt): number =>
-    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-  const grid: PixelGrid = [];
-  for (let y = 0; y < 9; y++) {
-    const row: number[] = [];
-    for (let x = 0; x < 13; x++) {
-      const c = { x: x + 0.5, y: y + 0.5 };
-      const d1 = cross(p1, p2, c);
-      const d2 = cross(p2, tip, c);
-      const d3 = cross(tip, p1, c);
-      const inside = (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
-      row.push(inside ? 1 : 0);
-    }
-    grid.push(row);
-  }
-  return grid;
+  return gridOf(13, 9, (c) => inTriangle(p1, p2, tip, c));
+}
+
+/**
+ * A turn arrow (↻), upright: a ring 2 px thick going clockwise from the right, round the bottom
+ * and up to the top, where an arrowhead points on to the right. The gap at the top right shows
+ * where it turns.
+ */
+export function turnArrowPixels(): PixelGrid {
+  const centre = { x: 7.5, y: 8 };
+  const outer = 6.5;
+  const inner = 4.5;
+  // Degrees, screen y down (so -90 is straight up): the ring leaves out the top-right gap.
+  const gap = { from: -78, to: -12 };
+  const headAt = (gap.from * Math.PI) / 180;
+  const mid = (outer + inner) / 2;
+  const head = { x: centre.x + mid * Math.cos(headAt), y: centre.y + mid * Math.sin(headAt) };
+  const tip = { x: head.x + 4, y: head.y + 0.5 };
+  const back1 = { x: head.x - 0.5, y: head.y - 3.5 };
+  const back2 = { x: head.x - 0.5, y: head.y + 3.5 };
+  return gridOf(16, 15, (c) => {
+    const r = Math.hypot(c.x - centre.x, c.y - centre.y);
+    const angle = (Math.atan2(c.y - centre.y, c.x - centre.x) * 180) / Math.PI;
+    const onRing = r >= inner && r <= outer && !(angle > gap.from && angle < gap.to);
+    return onRing || inTriangle(back1, back2, tip, c);
+  });
+}
+
+/** A w×h grid with 1 wherever `filled` holds for the pixel's centre. */
+function gridOf(w: number, h: number, filled: (centre: Pt) => boolean): PixelGrid {
+  return Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) => (filled({ x: x + 0.5, y: y + 0.5 }) ? 1 : 0)),
+  );
+}
+
+function inTriangle(a: Pt, b: Pt, c: Pt, p: Pt): boolean {
+  const cross = (u: Pt, v: Pt): number => (v.x - u.x) * (p.y - u.y) - (v.y - u.y) * (p.x - u.x);
+  const d1 = cross(a, b);
+  const d2 = cross(b, c);
+  const d3 = cross(c, a);
+  return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
 }
 
 /**

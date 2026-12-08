@@ -6,7 +6,7 @@ import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen'
 import type { GameState } from '../sim/state';
 import type { Cargo, Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
-import { itemTopY } from './furnitureArt';
+import { aboveItem } from './furnitureArt';
 import { TEX } from './placeholderArt';
 import { setDepthIfChanged, setTextureIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
@@ -69,10 +69,8 @@ export class StatusOverlay {
     events: readonly SimEvent[],
   ): void {
     const stocked = stockedCounters(state);
-    const aboveItem = (item: PlacedItem, gap: number): Point => {
-      const foot = itemFoot(item);
-      return { x: foot.x, y: foot.y - itemTopY(item.kind) - gap };
-    };
+    const above = (item: PlacedItem, gap: number): Point =>
+      aboveItem(itemFoot(item), item.kind, gap);
 
     // What sits on top of items: food on counters, finished pots, meals and dirty plates.
     const props = propTextures(state);
@@ -81,7 +79,7 @@ export class StatusOverlay {
       state.items.filter((item) => props.has(item.id)),
       () => this.worldImage(TEX.bowl),
       (sprite, item) => {
-        const p = aboveItem(item, -4);
+        const p = above(item, -4);
         const texture = props.get(item.id);
         if (texture) setTextureIfChanged(sprite, texture);
         sprite.setPosition(p.x, p.y);
@@ -121,7 +119,7 @@ export class StatusOverlay {
             .setOrigin(0.5, 1),
         ),
       (label, item) => {
-        const p = this.view.worldToScreen(aboveItem(item, LABEL_GAP));
+        const p = this.view.worldToScreen(above(item, LABEL_GAP));
         label.setText(`×${item.dish?.servings ?? 0}`).setPosition(p.x, p.y);
       },
     );
@@ -130,7 +128,7 @@ export class StatusOverlay {
     this.bars.clear();
     for (const station of stations(state)) {
       if (!station.job || isDone(station.job)) continue;
-      this.drawBar(aboveItem(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
+      this.drawBar(above(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
     }
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;

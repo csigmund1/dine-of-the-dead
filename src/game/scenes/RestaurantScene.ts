@@ -74,7 +74,6 @@ export class RestaurantScene extends Phaser.Scene {
     this.overlay = new StatusOverlay(this, this.view, this.motion, (id) => this.workers.hands(id));
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
-      onTurn: () => this.editor.turnSelected(),
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
       onCookbook: () => this.hud.openCookbook(cookbook(this.session.state, this.settings.cookMs)),
@@ -120,7 +119,6 @@ export class RestaurantScene extends Phaser.Scene {
       brains: state.brains,
     });
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
-    this.hud.setTurnable(this.editor.canTurn); // the editor only selects in edit mode
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
@@ -144,6 +142,11 @@ export class RestaurantScene extends Phaser.Scene {
   /** Screen position of a move arrow, or null if it is hidden. */
   arrowToScreen(dir: Direction): Point | null {
     const p = this.editor.arrowWorldPos(dir);
+    return p && this.view.worldToScreen(p);
+  }
+
+  turnArrowToScreen(): Point | null {
+    const p = this.editor.turnArrowWorldPos();
     return p && this.view.worldToScreen(p);
   }
 

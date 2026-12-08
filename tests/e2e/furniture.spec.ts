@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { clickTile, enterEditMode, itemLook, itemOnTile, items, startGame } from './helpers';
+import {
+  clickTile,
+  enterEditMode,
+  itemLook,
+  itemOnTile,
+  items,
+  selectedItemId,
+  startGame,
+  turnArrowScreenPos,
+} from './helpers';
 
 test('the starting furniture is drawn with its real art, facing down-left', async ({ page }) => {
   const errors = await startGame(page);
@@ -15,28 +24,29 @@ test('the starting furniture is drawn with its real art, facing down-left', asyn
   expect(errors).toEqual([]);
 });
 
-test('in edit mode, Turn switches the selected item between its two facings', async ({ page }) => {
+test('in edit mode, the turn arrow above the selected item turns it', async ({ page }) => {
   const errors = await startGame(page);
-  const turn = page.getByRole('button', { name: 'Turn' });
-  await expect(turn).toBeHidden();
-
+  const canvas = page.locator('#game canvas');
   await enterEditMode(page);
-  await expect(turn).toBeHidden(); // nothing selected yet
+  expect(await turnArrowScreenPos(page)).toBeNull(); // nothing selected yet
+
   const chair = (await itemOnTile(page, 1, 4))!;
   await clickTile(page, chair.tile);
-  await turn.click();
+  const arrow = (await turnArrowScreenPos(page))!;
+  await page.screenshot({ path: 'test-results/furniture-turn-arrow.png' });
+  await canvas.click({ position: arrow });
   expect((await itemOnTile(page, 1, 4))?.facing).toBe('colPlus');
+  expect(await selectedItemId(page)).toBe(chair.id); // still selected, ready to turn again
   await expect
     .poll(() => itemLook(page, chair.id))
     .toEqual({ texture: 'furniture', frame: 'chair-se-0' });
-  await page.screenshot({ path: 'test-results/furniture-turned.png' });
 
-  await turn.click();
+  await canvas.click({ position: arrow });
   await expect
     .poll(() => itemLook(page, chair.id))
     .toEqual({ texture: 'furniture', frame: 'chair-sw-0' });
 
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(turn).toBeHidden();
+  expect(await turnArrowScreenPos(page)).toBeNull();
   expect(errors).toEqual([]);
 });

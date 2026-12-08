@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { TILE_H, TILE_W } from './iso';
 import {
   arrowPixels,
+  turnArrowPixels,
   diamondRows,
   doorPixels,
   outlined,
@@ -17,6 +18,8 @@ export const TEX = {
   tileBlocked: 'ph-tile-blocked',
   /** Points along +col (down-right). Flip for the other directions. */
   arrow: 'ph-arrow',
+  /** Upright ↻ shown above a selected item in edit mode: tap to turn it. */
+  turnArrow: 'ph-turn-arrow',
   /** A cooking pot: finished on a stove, or carried by a worker. */
   pot: 'ph-pot',
   /** Food: on a counter, carried to a zombie, or in front of one eating. */
@@ -120,6 +123,13 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     scene,
     TEX.arrow,
     outlined(arrowPixels(), 2),
+    { 1: '#8fd16a', 2: '#16210f' },
+    GRID_SCALE,
+  );
+  makePixels(
+    scene,
+    TEX.turnArrow,
+    outlined(turnArrowPixels(), 2),
     { 1: '#8fd16a', 2: '#16210f' },
     GRID_SCALE,
   );

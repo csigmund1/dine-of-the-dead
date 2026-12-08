@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { arrowPixels, diamondRows, doorPixels, outlined, parsePixels } from './pixels';
+import {
+  arrowPixels,
+  diamondRows,
+  turnArrowPixels,
+  doorPixels,
+  outlined,
+  parsePixels,
+} from './pixels';
 
 describe('diamondRows', () => {
   const rows = diamondRows(32, 16);
@@ -17,6 +24,23 @@ describe('diamondRows', () => {
 
   it('is symmetric top to bottom', () => {
     for (let y = 0; y < 16; y++) expect(rows[y]).toEqual(rows[15 - y]);
+  });
+});
+
+describe('turn arrow pixels', () => {
+  const grid = turnArrowPixels();
+  const filledAt = (x: number, y: number): boolean => !!grid[y]?.[x];
+
+  it('is a ring: filled on the left, bottom and right, hollow in the middle', () => {
+    expect(filledAt(1, 8)).toBe(true);
+    expect(filledAt(7, 13)).toBe(true);
+    expect(filledAt(13, 8)).toBe(true);
+    expect(filledAt(7, 8)).toBe(false);
+  });
+
+  it('has its gap at the top right, where the arrowhead points', () => {
+    expect(filledAt(13, 4)).toBe(false);
+    expect(grid.slice(0, 4).some((row) => row.slice(9).some((v) => v))).toBe(true); // the head
   });
 });
 

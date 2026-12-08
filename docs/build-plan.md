@@ -68,10 +68,13 @@ views; recipe in `docs/pixellab-notes.md`). The game draws them from the packed
 `ITEM_TOP`, each item's top height); the placeholder blocks are gone. Items
 now have a `facing` (`colPlus` = SE view, `rowPlus` = SW view; save version
 13); the user wants both views usable. Every item faces `rowPlus` for now:
-**12d-turn is done (2026-12-07):** in Edit mode a Turn button (top bar,
-shown while an item is selected) switches it between its two facings
+**12d-turn is done (2026-12-07):** in Edit mode a turn arrow (↻) floats
+above the selected item (user's request, replacing a top-bar Turn button);
+tapping it switches the item between its two facings
 (`turnItem` in `src/sim/items.ts`; facing is only looks, so anything may turn
-any time). Next: 12e props (pot, bowl, dirty plate) with `/make-object`. 46 of 2000 generations spent.
+any time). Next (user, 2026-12-07): chairs turn all 4 ways (a back view, NE,
+mirrored for NW; facings per kind), then 12e props (pot, bowl, dirty plate)
+with `/make-object`. 46 of 2000 generations spent.
 **Redone and wired in (user, 2026-12-07):** the rotated set was not at the
 floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
 redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW
