@@ -74,7 +74,7 @@ tapping it switches the item between its two facings
 (`turnItem` in `src/sim/items.ts`; facing is only looks, so anything may turn
 any time). Next (user, 2026-12-07): chairs turn all 4 ways (a back view, NE,
 mirrored for NW; facings per kind), then 12e props (pot, bowl, dirty plate)
-with `/make-object`. 46 of 2000 generations spent.
+with `/make-object`. Start from `docs/handoff-chair-turn.md`. 46 of 2000 generations spent.
 **Redone and wired in (user, 2026-12-07):** the rotated set was not at the
 floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
 redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW

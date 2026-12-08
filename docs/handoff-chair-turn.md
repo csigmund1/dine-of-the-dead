@@ -1,0 +1,66 @@
+# Handoff: chairs turn all 4 ways, then the props (12e)
+
+Written 2026-12-07, after the turn arrow (`f2fc854`).
+
+## Where things stand
+
+- **Furniture art is done and wired in** (`5476780`): stove, oven, counter,
+  sink, table and chair, each an exact 2:1 iso box redrawn by PixelLab
+  `edit_image_pro_flash` with the approved stove as reference. Each is drawn
+  facing SE (`<kind>-se-0`) and mirrored for SW (`<kind>-sw-0`) in
+  `art/sprites/furniture/`. Recipe and box table: the `make-object` skill
+  (`.claude/skills/make-object/SKILL.md`). 82 of 2000 generations spent.
+- **Turning** (`d94f092`, `f2fc854`): items have a `facing` (`ITEM_FACINGS` =
+  `colPlus` (SE view) and `rowPlus` (SW view), `src/sim/items.ts`, save
+  version 13). In Edit mode a ↻ arrow floats above the selected item
+  (`ItemEditor.turnArrowWorldPos`, `src/game/itemEditor.ts`); tapping it calls
+  `turnItem`, which steps to the next facing in `ITEM_FACINGS`. The frame is
+  `furnitureFrame(kind, facing)` (`src/game/furnitureArt.ts`).
+
+## The open question (ask the user first)
+
+The user wants **chairs to turn all 4 ways** (so a chair can face its table).
+Both drawn views show the chair's front; the back views need new art. Proposed
+call (5 generations), to show the user and get an OK before handing it to the
+`pixellab` subagent:
+
+```
+edit_image_pro_flash(image=art/sprites/object-drafts/raw/box-24x24.png,
+  method="reference",
+  reference_image=art/sprites/furniture/chair-se-0.png,
+  description="turn this plain box into this same wooden diner chair seen from behind:
+    the backrest runs along the front-left edge nearest the viewer, the seat behind it
+    facing away up-right, four thin legs, open empty space between the legs,
+    stay inside the box outline, single black outline",
+  no_background=true)
+```
+
+Save it unmodified as `art/sprites/object-drafts/raw/chair-back.png`; check
+it on `node art/tools/contact-sheet.cjs art/review/chair-back.png 6 0 0 48 64
+--iso-guides <box> <result>` and look at it (the seat should face up-right,
+the backrest nearest the viewer, feet on the box floor).
+
+## After the art is approved
+
+1. Frames: `chair-ne-0` (the back view, front toward up-right = `rowMinus`)
+   and `chair-nw-0` (its mirror, front toward up-left = `colMinus`). A small
+   change to `art/tools/finish-object.cjs`, or call it with other names;
+   `sprites:snap -- furniture`, `sprites:pack`. The furniture manifest's
+   `directions` becomes `["se", "sw", "ne", "nw"]`; check the sprite preview
+   (`src/preview/previewModel.ts` mirrors only undrawn directions).
+2. Sim: facings per kind. Chairs take all four directions, everything else
+   keeps `colPlus`/`rowPlus`. `turnItem` cycles through the item's own list
+   (chair: colPlus → rowPlus → colMinus → rowMinus, or in turning order);
+   the save check (`isPlacedItem` in `src/sim/save.ts`) accepts a facing only
+   if that kind has it. Unit tests for both.
+3. Game: `FACING_VIEW` in `furnitureArt.ts` maps the two new facings to `ne`
+   and `nw`; the packed-frame test in `spriteIndex.test.ts` covers every kind
+   and its facings.
+4. Ask the user whether to also make the starting chairs face their tables
+   (they stand in front of their tables at (1,4) and (4,4); facing `rowMinus`
+   points them at the tables). Browser tests click those chairs.
+5. Later, in 12c: a seated zombie should face the way its chair faces.
+
+Then follow `CLAUDE.md`'s step process (tests, a screenshot you look at,
+`/simplify`, `npm run check`, commit), and ask before 12e: the props (pot,
+bowl, dirty plate) with `/make-object`.
