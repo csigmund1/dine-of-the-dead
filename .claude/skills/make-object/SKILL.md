@@ -61,14 +61,15 @@ The current set (all approved 2026-12-07; raw redraws in
 the top height (`ITEM_TOP` in `src/game/furnitureArt.ts`) is the wall height H,
 except where the surface things sit on isn't the box top.
 
-| Kind    | Box (W×H) | Top | Raw redraw         | Notes                               |
-| ------- | --------- | --- | ------------------ | ----------------------------------- |
-| stove   | 44×20     | 20  | `probe-2.png`      |                                     |
-| oven    | 44×28     | 28  | `oven-iso.png`     | taller than the stove               |
-| counter | 44×18     | 18  | `counter-iso.png`  | flat empty top; food is a prop      |
-| sink    | 44×20     | 20  | `sink-iso.png`     | the tap rises above the box         |
-| table   | 44×18     | 18  | `probe2-table.png` |                                     |
-| chair   | 24×24     | 17  | `probe2-chair.png` | top = the seat, measured on the art |
+| Kind       | Box (W×H) | Top | Raw redraw             | Notes                                                             |
+| ---------- | --------- | --- | ---------------------- | ----------------------------------------------------------------- |
+| stove      | 44×20     | 20  | `probe-2.png`          |                                                                   |
+| oven       | 44×28     | 28  | `oven-iso.png`         | taller than the stove                                             |
+| counter    | 44×18     | 18  | `counter-iso.png`      | flat empty top; food is a prop                                    |
+| sink       | 44×20     | 20  | `sink-iso.png`         | the tap rises above the box                                       |
+| table      | 44×18     | 18  | `probe2-table.png`     |                                                                   |
+| chair      | 24×24     | 17  | `probe2-chair.png`     | top = the seat, measured on the art                               |
+| chair back | 24×24     | 17  | `chair-back-fixed.png` | NE + NW mirror (`finish-object --back`); fixed by hand, see below |
 
 Props (pot, bowl, plate) use the same idea on a smaller canvas; the frame size
 and anchor for props are decided with the user the first time (record them in
@@ -127,6 +128,20 @@ is the box's H; measure it only when the surface isn't the box top (a seat:
 `52 − y` of its centre), and add the row to the table above.
 Show the user one sheet of everything made, with the costs and generations
 left, and get an OK before anything leaves the drafts.
+
+## Back views (an item that turns all 4 ways)
+
+Only the chair has one (approved 2026-12-07). The same call on the item's box,
+with the approved **SW view of the item itself** as the reference (the stove
+or the SE view gave another front view), and a prompt that says where the
+back part goes: "turned around so we see it from behind: the seat faces away
+from the viewer toward the upper right; the backrest ... on the seat's
+lower-left edge, the edge nearest the viewer, in front of the seat". Check the
+feet against the approved views (the chair's came out 3 px high) and the
+colours after `sprites:snap`. `finish-object --back` writes `<kind>-ne-0` and
+its mirror `<kind>-nw-0`; list the kind's four facings in `KIND_FACINGS`
+(`src/sim/items.ts`). The furniture sprite lists `ne`/`nw` as
+`optionalDirections` in `art/sprites.json`.
 
 ## 6. After approval
 

@@ -1,5 +1,9 @@
 # Handoff: chairs turn all 4 ways, then the props (12e)
 
+**Done (2026-12-07):** steps 1–3 below are wired in (the back view took two
+PixelLab tries and a hand fix; see `docs/pixellab-notes.md`). Step 4, the
+starting chairs' facing, waits for the user.
+
 Written 2026-12-07, after the turn arrow (`f2fc854`).
 
 ## Where things stand

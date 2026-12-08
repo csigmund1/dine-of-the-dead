@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { moveItem, placeItem, STARTING_LAYOUT, turnCheck, turnItem } from './items';
+import {
+  moveItem,
+  placeItem,
+  STARTING_LAYOUT,
+  turnCheck,
+  turnItem,
+  canFace,
+  facingsOf,
+} from './items';
 import { createCustomer } from './customers';
 import { DOOR_TILE } from './grid';
 import { isTileFree, itemAt } from './occupancy';
+import { itemOfKind } from './testUtils';
 import { createInitialState, type GameState } from './state';
 
 function emptyState(): GameState {
@@ -105,30 +114,44 @@ describe('moving items', () => {
 });
 
 describe('turning items', () => {
-  it('turns counterclockwise to down-right, and clockwise back to down-left', () => {
+  it('turns a chair all the way round either way', () => {
     const state = createInitialState();
-    const chair = state.items.find((i) => i.kind === 'chair')!;
+    const chair = itemOfKind(state, 'chair');
     expect(chair.facing).toBe('rowPlus');
+    const clockwise = ['colMinus', 'rowMinus', 'colPlus', 'rowPlus'];
+    for (const facing of clockwise) {
+      expect(turnItem(state, chair.id, 'clockwise')).toBe(true);
+      expect(chair.facing).toBe(facing);
+    }
     expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true);
     expect(chair.facing).toBe('colPlus');
-    expect(turnItem(state, chair.id, 'clockwise')).toBe(true);
-    expect(chair.facing).toBe('rowPlus');
   });
 
-  it('only turns toward a drawn facing', () => {
+  it('turns other items only between their two front views', () => {
     const state = createInitialState();
-    const chair = state.items.find((i) => i.kind === 'chair')!;
+    const table = itemOfKind(state, 'table');
+    expect(table.facing).toBe('rowPlus');
     // From down-left, clockwise would show the back (up-left), which is not drawn.
-    expect(turnCheck(state, chair.id, 'clockwise').result).toBe('notDrawn');
-    expect(turnItem(state, chair.id, 'clockwise')).toBe(false);
-    expect(chair.facing).toBe('rowPlus');
-    chair.facing = 'colPlus';
-    expect(turnCheck(state, chair.id, 'counterclockwise').result).toBe('notDrawn');
-    expect(turnCheck(state, chair.id, 'clockwise')).toEqual({
+    expect(turnCheck(state, table.id, 'clockwise').result).toBe('notDrawn');
+    expect(turnItem(state, table.id, 'clockwise')).toBe(false);
+    expect(table.facing).toBe('rowPlus');
+    expect(turnCheck(state, table.id, 'counterclockwise')).toEqual({
       result: 'ok',
-      item: chair,
-      facing: 'rowPlus',
+      item: table,
+      facing: 'colPlus',
     });
+    turnItem(state, table.id, 'counterclockwise');
+    expect(turnCheck(state, table.id, 'counterclockwise').result).toBe('notDrawn');
+    expect(turnItem(state, table.id, 'clockwise')).toBe(true);
+    expect(table.facing).toBe('rowPlus');
+  });
+
+  it('knows which way each kind can face', () => {
+    expect(facingsOf('chair')).toHaveLength(4);
+    expect(facingsOf('stove')).toEqual(['colPlus', 'rowPlus']);
+    expect(canFace('chair', 'rowMinus')).toBe(true);
+    expect(canFace('stove', 'rowMinus')).toBe(false);
+    expect(canFace('stove', 'sideways')).toBe(false);
   });
 
   it('ignores unknown ids', () => {

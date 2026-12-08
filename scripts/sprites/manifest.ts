@@ -24,6 +24,11 @@ export interface SpriteSpec {
   figure?: { w: [number, number]; h: [number, number] };
   /** Directions that are drawn (others are mirrors). Omit for a sprite without facings. */
   directions?: string[];
+  /**
+   * Further directions an animation may be drawn in but need not be (furniture: only the chair
+   * has back views, `ne` and `nw`).
+   */
+  optionalDirections?: string[];
   /** Playback speed per animation (without direction), where it differs from the default. */
   fps?: Record<string, number>;
   /**
@@ -39,6 +44,10 @@ export interface SpriteSpec {
 }
 
 export type Manifest = Record<string, SpriteSpec>;
+
+/** Every direction a sprite's frames may be named with: required and optional. */
+export const namedDirections = (spec: SpriteSpec): string[] | undefined =>
+  spec.directions && [...spec.directions, ...(spec.optionalDirections ?? [])];
 
 export function parseManifest(text: string): Manifest {
   const json = JSON.parse(text) as { sprites?: Manifest };

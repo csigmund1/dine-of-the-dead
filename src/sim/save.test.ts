@@ -23,6 +23,7 @@ describe('save data', () => {
     const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
     oven.job = { recipeId: 'eyeballPie', remainingMs: 0, totalMs: 9000 };
     itemOfKind(state, 'table').dirtyPlates = 2;
+    itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
     state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
     state.workers[0]!.handling = { kind: 'dropoff', elapsedMs: 300 };
@@ -92,7 +93,7 @@ describe('save data', () => {
       }),
     ],
     [
-      'item facing a way that is not drawn',
+      'item facing a way its kind is not drawn',
       JSON.stringify({
         version: SAVE_VERSION,
         savedAtMs: 0,

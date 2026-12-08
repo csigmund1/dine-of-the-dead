@@ -192,6 +192,26 @@
       },
       "animations": [
         {
+          "key": "chair-ne",
+          "base": "chair",
+          "direction": "ne",
+          "frames": [
+            "chair-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-nw",
+          "base": "chair",
+          "direction": "nw",
+          "frames": [
+            "chair-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
           "key": "chair-se",
           "base": "chair",
           "direction": "se",

@@ -1,5 +1,5 @@
 import { DIRECTION_NAMES } from './grid';
-import { isFacing, STATION_KINDS, type PlacedItem } from './items';
+import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
@@ -171,7 +171,7 @@ function isPlacedItem(value: unknown): value is PlacedItem {
     !isRecord(value) ||
     !isPositiveInteger(value.id) ||
     !isTile(value.tile) ||
-    !isFacing(value.facing)
+    !(isOneOf(ITEM_KINDS, value.kind) && canFace(value.kind, value.facing))
   ) {
     return false;
   }
@@ -189,8 +189,8 @@ function isPlacedItem(value: unknown): value is PlacedItem {
   }
 }
 
-function isOneOf(list: readonly unknown[], value: unknown): boolean {
-  return list.includes(value);
+function isOneOf<T>(list: readonly T[], value: unknown): value is T {
+  return (list as readonly unknown[]).includes(value);
 }
 
 function isPositiveInteger(value: unknown): value is number {

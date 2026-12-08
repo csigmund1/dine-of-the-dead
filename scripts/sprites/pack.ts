@@ -1,7 +1,7 @@
 /** Packs a sprite's frames into one sheet plus a Phaser atlas (JSON hash). */
 import { blit, createImage, type Image } from './image.ts';
 import type { SpriteEntry } from '../../src/game/spriteIndex.ts';
-import { groupFrames, type SpriteSpec } from './manifest.ts';
+import { groupFrames, namedDirections, type SpriteSpec } from './manifest.ts';
 
 /** Playback speed for every animation (docs/art-style.md: 8–10 fps). */
 export const FPS = 8;
@@ -30,7 +30,7 @@ export function packSprite(
   spec: SpriteSpec,
   frames: Map<string, Image>,
 ): { sheet: Image; atlas: Atlas } {
-  const { groups, badNames } = groupFrames(frames.keys(), spec.directions);
+  const { groups, badNames } = groupFrames(frames.keys(), namedDirections(spec));
   if (badNames.length) throw new Error(`Bad frame names: ${badNames.join(', ')}`);
   const columns = Math.max(...groups.map((g) => g.stems.length));
   const { w, h } = spec.frame;
@@ -58,7 +58,7 @@ export function packSprite(
 
 /** The sprite's entry in public/assets/sprites/index.json: its files, geometry and animations. */
 export function indexEntry(name: string, spec: SpriteSpec, stems: Iterable<string>): SpriteEntry {
-  const { groups } = groupFrames(stems, spec.directions);
+  const { groups } = groupFrames(stems, namedDirections(spec));
   return {
     image: `${name}.png`,
     atlas: `${name}.json`,

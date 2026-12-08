@@ -80,6 +80,26 @@ describe('checkSprite', () => {
     expect(problems.map((p) => p.message)).toContain('idle: missing direction ne');
   });
 
+  it('accepts optional directions where drawn, without needing them everywhere', () => {
+    const furniture: SpriteSpec = {
+      kind: 'object',
+      frame: { w: 32, h: 32 },
+      anchor: { x: 16, y: 24 },
+      directions: ['se', 'sw'],
+      optionalDirections: ['ne', 'nw'],
+    };
+    const frames = new Map(
+      ['stove-se-0', 'stove-sw-0', 'chair-se-0', 'chair-sw-0', 'chair-ne-0', 'chair-nw-0'].map(
+        (stem) => [stem, figure(30, 10, 12)],
+      ),
+    );
+    expect(checkSprite(furniture, frames, PALETTE)).toEqual([]);
+    frames.delete('chair-sw-0');
+    expect(errors(checkSprite(furniture, frames, PALETTE))).toEqual([
+      '*: chair: missing direction sw',
+    ]);
+  });
+
   it('fails a file whose name does not fit, such as a missing direction', () => {
     const frames = frameSet(GOOD);
     frames.set('idle-0', figure());

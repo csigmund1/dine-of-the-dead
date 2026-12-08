@@ -4,8 +4,18 @@ import type { Point } from './iso';
 /** The packed sprite (art/sprites/furniture/) holding one frame per item kind and drawn view. */
 export const FURNITURE_SPRITE = 'furniture';
 
-/** The drawn view for each facing: `se` shows the front toward down-right, `sw` down-left. */
-const FACING_VIEW: Record<ItemFacing, 'se' | 'sw'> = { colPlus: 'se', rowPlus: 'sw' };
+/**
+ * The drawn view for each facing, named for where the front points: `se` down-right, `sw`
+ * down-left, `ne` up-right and `nw` up-left (back views; only kinds that can face that way have
+ * them, see facingsOf).
+ */
+type View = 'se' | 'sw' | 'ne' | 'nw';
+const FACING_VIEW: Record<ItemFacing, View> = {
+  colPlus: 'se',
+  rowPlus: 'sw',
+  rowMinus: 'ne',
+  colMinus: 'nw',
+};
 
 /** The atlas frame for an item; its anchor (the origin) is the tile's foot point. */
 export const furnitureFrame = (kind: ItemKind, facing: ItemFacing): string =>

@@ -114,7 +114,8 @@ Shop table (tunable):
 | Oven    |   600 |     6 |
 
 - In edit mode the player can turn any piece to face down-left or down-right
-  (the two drawn views). Facing is only how it looks.
+  (the two front views); a chair also turns to face up-left or up-right (its
+  back views), so it can face a table on any side. Facing is only how it looks.
 - With several sinks, a worker takes plates to the sink nearest the table.
 - v1 has no decor. In later versions, decor raises ambience and attracts
   particular monsters.

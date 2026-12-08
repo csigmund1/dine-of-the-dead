@@ -78,15 +78,20 @@ round the item's foot, left and right, drawn like the user's sketch
 (`turnArrowPixels` in `src/game/pixels.ts`). Left turns the item clockwise as
 seen from above (`turnItem(state, id, way)`, `turnCheck`), right
 counterclockwise; an arrow shows only if that turn reaches a drawn facing, so
-a two-facing item shows one arrow. Next (user, 2026-12-07): chairs turn all 4 ways (a back view, NE,
-mirrored for NW; facings per kind), then 12e props (pot, bowl, dirty plate)
-with `/make-object`. Start from `docs/handoff-chair-turn.md`. 46 of 2000 generations spent.
+a two-facing item shows one arrow. **Chairs turn all 4 ways (2026-12-07):**
+the chair's back view (PixelLab, fixed by hand; `chair-ne-0` and its mirror
+`chair-nw-0`) is approved and wired in. Facings are per kind (`facingsOf`,
+`canFace` in `src/sim/items.ts`; the save check uses `canFace`): chairs all
+four, everything else its two front views. No save version change (old saves
+stay valid). The starting chairs' facing is the user's call (see
+`docs/handoff-chair-turn.md`). Next: 12e props (pot, bowl, dirty plate) with
+`/make-object`.
 **Redone and wired in (user, 2026-12-07):** the rotated set was not at the
 floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
 redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW
 mirrored (`art/tools/finish-object.cjs`); `ITEM_TOP` is each box's wall height
 (chair: its seat). The `make-object` and `make-sprite` skills (`.claude/skills/`)
-hold the processes. 82 of 2000 generations spent. The next whole-codebase review is due after step 13.
+hold the processes. 92 of 2000 generations spent (10 on the chair's back view). The next whole-codebase review is due after step 13.
 
 Notes for later steps:
 

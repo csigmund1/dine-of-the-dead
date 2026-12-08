@@ -230,6 +230,25 @@ chair `05d535ee-…`. Every raw output and all 8 rotations are kept in
 the paid plan (5 at once tested). The steel objects' footprints come out
 31–36 px wide on the 48 px tile; their light sits on the front face.
 
+**Chair back view (2026-12-07, 10 generations).** `edit_image_pro_flash` on
+`raw/box-24x24.png`, `method="reference"`:
+
+1. Reference `furniture/chair-se-0.png`, "this same wooden diner chair seen
+   from behind ..." (job `5e1682cc-35a7-4dde-a3de-22af79f4cdf4`,
+   `raw/chair-back.png`): another malformed front view. Rejected.
+2. Reference `furniture/chair-sw-0.png`, "this same wooden diner chair, turned
+   around so we see it from behind: the seat faces away from the viewer toward
+   the upper right; the backrest is a plain solid wood panel standing upright
+   on the seat's lower-left edge, the edge nearest the viewer, in front of the
+   seat and hiding part of it; we see the plain back of the panel; four thin
+   legs, open empty space between the legs, stay inside the box outline,
+   single black outline, empty, nothing on the seat" (job
+   `cd494c9d-7ca9-4056-94e2-050abf596980`, `raw/chair-back-2.png`): a true
+   back view at the 2:1 angle, but a peach seat after snapping, a solid board
+   for a backrest and feet 3 px high. Fixed by hand
+   (`art/tools/fix-chair-back.cjs`: recolour, rail on two posts, down 3 px;
+   `raw/chair-back-fixed.png`) and approved.
+
 ## What works and what doesn't
 
 - **Walks:** v3 `template_action: "walking"` gives an 8-frame loop that keeps

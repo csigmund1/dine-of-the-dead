@@ -1,6 +1,6 @@
 /** Checks a sprite's frames against the rules in docs/art-style.md. */
 import { getPixel, opaqueBounds, type Image, type Rgb } from './image.ts';
-import { groupFrames, type FrameGroup, type SpriteSpec } from './manifest.ts';
+import { groupFrames, namedDirections, type FrameGroup, type SpriteSpec } from './manifest.ts';
 import { colorKey, toHex } from './palette.ts';
 
 /** A character's frames per animation, from docs/art-style.md. Others may have any number. */
@@ -44,11 +44,12 @@ export function checkSprite(
   // A draft sprite is empty between review rounds.
   if (frames.size === 0) return spec.draft ? [] : [error(null, 'no frames')];
   const problems: Problem[] = [];
-  const { groups, badNames } = groupFrames(frames.keys(), spec.directions);
+  const named = namedDirections(spec);
+  const { groups, badNames } = groupFrames(frames.keys(), named);
   const shape = spec.directions ? '<animation>-<direction>-<n>' : '<animation>-<n>';
   for (const stem of badNames) {
     problems.push(
-      error(stem, `name should be ${shape} (directions: ${spec.directions?.join(', ') ?? 'none'})`),
+      error(stem, `name should be ${shape} (directions: ${named?.join(', ') ?? 'none'})`),
     );
   }
 

@@ -1,23 +1,20 @@
 import type { Check } from './check';
-import { turned, type Tile, type TurnWay } from './grid';
+import { DIRECTION_NAMES, turned, type Direction, type Tile, type TurnWay } from './grid';
 import type { CookJob } from './kitchen';
 import { canPlaceAt } from './layout';
 import { isClaimed, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
-export type ItemKind = 'stove' | 'oven' | 'counter' | 'table' | 'chair' | 'sink';
+export const ITEM_KINDS = ['stove', 'oven', 'counter', 'table', 'chair', 'sink'] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
 
 /** The kinds of equipment dishes are cooked on. Each recipe names the one it needs. */
 export const STATION_KINDS = ['stove', 'oven'] as const;
 export type StationKind = (typeof STATION_KINDS)[number];
 
-/**
- * The two ways an item can face: its front toward screen down-right (+col) or down-left (+row).
- * Only these two are drawn, so items always show their front to the player.
- */
-export const ITEM_FACINGS = ['colPlus', 'rowPlus'] as const;
-export type ItemFacing = (typeof ITEM_FACINGS)[number];
+/** The way an item's front points: a direction on the grid. */
+export type ItemFacing = Direction;
 /** New items face down-left: away from the back-right wall, where the kitchen starts. */
 export const DEFAULT_FACING: ItemFacing = 'rowPlus';
 
@@ -140,13 +137,31 @@ export function moveItem(state: GameState, id: number, tile: Tile): boolean {
   return true;
 }
 
-/** Whether a value is one of the drawn facings. */
-export const isFacing = (value: unknown): value is ItemFacing =>
-  (ITEM_FACINGS as readonly unknown[]).includes(value);
+/** Both views that show an item's front to the player: down-right (+col) and down-left (+row). */
+const FRONT_VIEWS: readonly ItemFacing[] = ['colPlus', 'rowPlus'];
 
 /**
- * Whether an item can turn a quarter turn one way: only to a facing it is drawn in (so an item
- * with two facings turns only one way from each). Facing is only how it looks, so nothing else
+ * The facings each kind is drawn in. Most show only their front; the chair is also drawn from
+ * behind, so it can face a table on any side.
+ */
+const KIND_FACINGS: Record<ItemKind, readonly ItemFacing[]> = {
+  stove: FRONT_VIEWS,
+  oven: FRONT_VIEWS,
+  counter: FRONT_VIEWS,
+  table: FRONT_VIEWS,
+  chair: DIRECTION_NAMES,
+  sink: FRONT_VIEWS,
+};
+
+export const facingsOf = (kind: ItemKind): readonly ItemFacing[] => KIND_FACINGS[kind];
+
+/** Whether an item of this kind may face this way (is drawn that way). */
+export const canFace = (kind: ItemKind, facing: unknown): facing is ItemFacing =>
+  (facingsOf(kind) as readonly unknown[]).includes(facing);
+
+/**
+ * Whether an item can turn a quarter turn one way: only to a facing its kind is drawn in (so an
+ * item with two facings turns only one way from each; a chair turns either way). Facing is only how it looks, so nothing else
  * stops it.
  */
 export function turnCheck(
@@ -157,7 +172,7 @@ export function turnCheck(
   const item = itemById(state, id);
   if (!item) return { result: 'noItem' };
   const facing = turned(item.facing, way);
-  if (!isFacing(facing)) return { result: 'notDrawn' };
+  if (!canFace(item.kind, facing)) return { result: 'notDrawn' };
   return { result: 'ok', item, facing };
 }
 
