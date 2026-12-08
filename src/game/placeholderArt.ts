@@ -1,13 +1,15 @@
 import type Phaser from 'phaser';
-import { TILE_H, TILE_W } from './iso';
+import { TILE_H, TILE_W, type Point } from './iso';
 import {
-  arrowPixels,
-  turnArrowPixels,
   diamondRows,
   doorPixels,
+  mirrored,
   outlined,
   parsePixels,
+  TURN_ARC,
+  turnArrowPixels,
   type PixelGrid,
+  type TurnSide,
 } from './pixels';
 
 /** Temporary generated textures, replaced by real art in a later step. */
@@ -16,10 +18,9 @@ export const TEX = {
   floorB: 'ph-floor-b',
   tileSelect: 'ph-tile-select',
   tileBlocked: 'ph-tile-blocked',
-  /** Points along +col (down-right). Flip for the other directions. */
-  arrow: 'ph-arrow',
-  /** Upright ↻ shown above a selected item in edit mode: tap to turn it. */
-  turnArrow: 'ph-turn-arrow',
+  /** Curved arrows round the foot of a selected item in edit mode: tap one to turn the item. */
+  turnLeft: 'ph-turn-left',
+  turnRight: 'ph-turn-right',
   /** A cooking pot: finished on a stove, or carried by a worker. */
   pot: 'ph-pot',
   /** Food: on a counter, carried to a zombie, or in front of one eating. */
@@ -108,6 +109,27 @@ export const DOOR = { width: 18, height: 36 } as const;
  */
 const GRID_SCALE = 2;
 
+/** The turn arrows' arc round an item's foot point, in world px. */
+export const TURN_ARC_WORLD = { rx: TURN_ARC.rx * GRID_SCALE, ry: TURN_ARC.ry * GRID_SCALE };
+
+/** The right turn arrow, outlined; the left one is its mirror. */
+const TURN_RIGHT = ((): { grid: PixelGrid; pivot: Point } => {
+  const { grid, pivot } = turnArrowPixels();
+  const drawn = outlined(grid, 2);
+  const border = ((drawn[0]?.length ?? 0) - (grid[0]?.length ?? 0)) / 2;
+  return { grid: drawn, pivot: { x: pivot.x + border, y: pivot.y + border } };
+})();
+
+/**
+ * Where a turn arrow's texture is anchored (as a fraction of its size) so that its arc's centre
+ * sits on the point it is drawn at: the right arrow as drawn, the left one mirrored.
+ */
+export function turnArrowOrigin(side: TurnSide): Point {
+  const { grid, pivot } = TURN_RIGHT;
+  const x = pivot.x / (grid[0]?.length ?? 1);
+  return { x: side === 'right' ? x : 1 - x, y: pivot.y / grid.length };
+}
+
 export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.floorA, '#3a2f45', '#2a2133');
   makeDiamond(scene, TEX.floorB, '#433650', '#2a2133');
@@ -119,20 +141,9 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     2: '#0c0810',
     3: '#2a3a22',
   });
-  makePixels(
-    scene,
-    TEX.arrow,
-    outlined(arrowPixels(), 2),
-    { 1: '#8fd16a', 2: '#16210f' },
-    GRID_SCALE,
-  );
-  makePixels(
-    scene,
-    TEX.turnArrow,
-    outlined(turnArrowPixels(), 2),
-    { 1: '#8fd16a', 2: '#16210f' },
-    GRID_SCALE,
-  );
+  const arrowColors = { 1: '#8fd16a', 2: '#16210f' };
+  makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, GRID_SCALE);
+  makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, GRID_SCALE);
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],

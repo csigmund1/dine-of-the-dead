@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { nearestTile } from '../../src/sim/grid';
 import {
-  arrowScreenPos,
   clickTile,
   enterEditMode,
   dragBetweenTiles,
@@ -11,6 +11,7 @@ import {
   startGame,
   tileScreenPos,
   waitForScene,
+  workers,
 } from './helpers';
 
 test('starting furniture is drawn back-to-front', async ({ page }) => {
@@ -83,37 +84,6 @@ test('a moved item is redrawn at its new depth and survives a reload', async ({ 
   expect((await itemOnTile(page, 0, 0))?.id).toBe(chair.id);
 });
 
-test('arrows appear around a selected item and nudge it one tile', async ({ page }) => {
-  await startGame(page);
-  await enterEditMode(page);
-  const table = (await itemOnTile(page, 1, 3))!;
-  expect(await arrowScreenPos(page, 'colPlus')).toBeNull(); // nothing selected yet
-
-  await clickTile(page, table.tile);
-  const canvas = page.locator('#game canvas');
-
-  await canvas.click({ position: (await arrowScreenPos(page, 'colPlus'))! });
-  expect((await itemOnTile(page, 2, 3))?.id).toBe(table.id);
-  await canvas.click({ position: (await arrowScreenPos(page, 'colPlus'))! });
-  expect((await itemOnTile(page, 3, 3))?.id).toBe(table.id);
-  await canvas.click({ position: (await arrowScreenPos(page, 'rowMinus'))! });
-  expect((await itemOnTile(page, 3, 2))?.id).toBe(table.id);
-  expect(await selectedItemId(page)).toBe(table.id);
-});
-
-test('arrows are hidden where the item cannot go', async ({ page }) => {
-  await startGame(page);
-  await enterEditMode(page);
-  // The stove at (1,0) sits on the back edge: nothing beyond row 0.
-  await clickTile(page, { col: 1, row: 0 });
-  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
-  expect(await arrowScreenPos(page, 'colPlus')).not.toBeNull();
-
-  // The chair at (1,4) has its table directly behind it at (1,3).
-  await clickTile(page, { col: 1, row: 4 });
-  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
-});
-
 test('dragging an item snaps it to the tile where it is dropped', async ({ page }) => {
   await startGame(page);
   await enterEditMode(page);
@@ -139,13 +109,13 @@ test('dropping an item on an occupied tile puts it back', async ({ page }) => {
   expect(await tileScreenPos(page, { col: 0, row: 0 })).toEqual(camBefore);
 });
 
-test('no arrow points at the tile the worker stands on', async ({ page }) => {
+test('an item cannot be dropped on the tile the worker stands on', async ({ page }) => {
   await startGame(page);
   await enterEditMode(page);
-  // Worker starts at (2,2); move the table at (1,3) to (2,3), right in front of it.
-  await clickTile(page, { col: 1, row: 3 });
-  await page.locator('#game canvas').click({ position: (await arrowScreenPos(page, 'colPlus'))! });
-  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull();
+  const workerTile = nearestTile((await workers(page))[0]!.pos);
+  const table = (await itemOnTile(page, 1, 3))!;
+  await dragBetweenTiles(page, table.tile, workerTile);
+  expect((await itemOnTile(page, 1, 3))?.id).toBe(table.id);
 });
 
 test('an item cannot be moved where it would cut another off from the door', async ({ page }) => {
@@ -161,9 +131,6 @@ test('an item cannot be moved where it would cut another off from the door', asy
   await enterEditMode(page);
   await clickTile(page, { col: 5, row: 2 });
   expect(await selectedItemId(page)).toBe(91);
-  expect(await arrowScreenPos(page, 'rowMinus')).toBeNull(); // onto (5,1): would seal the sink in
-  expect(await arrowScreenPos(page, 'colMinus')).not.toBeNull();
-  await page.screenshot({ path: 'test-results/cut-off-arrows.png' });
 
   await dragBetweenTiles(page, { col: 5, row: 2 }, { col: 5, row: 1 });
   expect((await itemOnTile(page, 5, 2))?.id).toBe(91); // the drop was refused

@@ -15,40 +15,54 @@ export function diamondRows(width: number, height: number): Array<[number, numbe
 /** A pixel grid: 0 = empty, other numbers index a colour. */
 export type PixelGrid = number[][];
 
+/** The turn arrows' arc: a 2:1 ellipse round the tile's foot point, radii in grid px. */
+export const TURN_ARC = { rx: 16, ry: 8 } as const;
+
+/** Which turn arrow: left of the item's foot or right of it. */
+export type TurnSide = 'left' | 'right';
+
 /**
- * A flat arrowhead lying on the floor and pointing along +col (screen down-right, 2:1 slope).
- * Its back edge runs along the row axis so it reads as lying in the isometric plane.
+ * The point at `deg` degrees (screen y down: 0 is straight right, 90 straight down) on an ellipse
+ * with these radii, relative to its centre.
  */
-export function arrowPixels(): PixelGrid {
-  const p1 = { x: 8, y: 1 };
-  const p2 = { x: 0, y: 5 };
-  const tip = { x: 12, y: 7 };
-  return gridOf(13, 9, (c) => inTriangle(p1, p2, tip, c));
+export function arcPoint(deg: number, radii: { rx: number; ry: number }): Pt {
+  const a = (deg * Math.PI) / 180;
+  return { x: radii.rx * Math.cos(a), y: radii.ry * Math.sin(a) };
 }
 
 /**
- * A turn arrow (↻), upright: a ring 2 px thick going clockwise from the right, round the bottom
- * and up to the top, where an arrowhead points on to the right. The gap at the top right shows
- * where it turns.
+ * The right-hand turn arrow, upright: an arc 2 px thick along the 2:1 ellipse TURN_ARC from just
+ * right of the bottom, round to the right end, where an arrowhead points straight up. `pivot` is the
+ * ellipse's centre in grid px (pixel-edge coordinates), to be put on the tile's foot point. The
+ * left arrow is its mirror (`mirrored`).
  */
-export function turnArrowPixels(): PixelGrid {
-  const centre = { x: 7.5, y: 8 };
-  const outer = 6.5;
-  const inner = 4.5;
-  // Degrees, screen y down (so -90 is straight up): the ring leaves out the top-right gap.
-  const gap = { from: -78, to: -12 };
-  const headAt = (gap.from * Math.PI) / 180;
-  const mid = (outer + inner) / 2;
-  const head = { x: centre.x + mid * Math.cos(headAt), y: centre.y + mid * Math.sin(headAt) };
-  const tip = { x: head.x + 4, y: head.y + 0.5 };
-  const back1 = { x: head.x - 0.5, y: head.y - 3.5 };
-  const back2 = { x: head.x - 0.5, y: head.y + 3.5 };
-  return gridOf(16, 15, (c) => {
-    const r = Math.hypot(c.x - centre.x, c.y - centre.y);
-    const angle = (Math.atan2(c.y - centre.y, c.x - centre.x) * 180) / Math.PI;
-    const onRing = r >= inner && r <= outer && !(angle > gap.from && angle < gap.to);
-    return onRing || inTriangle(back1, back2, tip, c);
+export function turnArrowPixels(): { grid: PixelGrid; pivot: Pt } {
+  const pivot = { x: 0, y: 3 };
+  const halfWidth = 0.6;
+  // Degrees, screen y down: 90 is straight below the pivot, 0 straight right.
+  const from = 75;
+  const at = (deg: number): Pt => {
+    const p = arcPoint(deg, TURN_ARC);
+    return { x: pivot.x + p.x, y: pivot.y + p.y };
+  };
+  const samples = Array.from({ length: 80 }, (_, i) => at((from * i) / 79));
+  // The arc ends at the right end, heading straight up; the head sits on it: three rows,
+  // 6, 4 and 2 px wide, pointing up.
+  const end = at(0);
+  const inHead = (c: Pt): boolean => {
+    const rowsUp = Math.ceil(end.y - c.y);
+    return rowsUp >= 1 && rowsUp <= 3 && Math.abs(c.x - end.x) < 4 - rowsUp;
+  };
+  const grid = gridOf(19, 11, (c) => {
+    const onArc = samples.some((s) => Math.hypot(c.x - s.x, c.y - s.y) <= halfWidth);
+    return onArc || inHead(c);
   });
+  return { grid, pivot };
+}
+
+/** A grid flipped left to right. */
+export function mirrored(grid: PixelGrid): PixelGrid {
+  return grid.map((row) => [...row].reverse());
 }
 
 /** A w×h grid with 1 wherever `filled` holds for the pixel's centre. */
@@ -56,14 +70,6 @@ function gridOf(w: number, h: number, filled: (centre: Pt) => boolean): PixelGri
   return Array.from({ length: h }, (_, y) =>
     Array.from({ length: w }, (_, x) => (filled({ x: x + 0.5, y: y + 0.5 }) ? 1 : 0)),
   );
-}
-
-function inTriangle(a: Pt, b: Pt, c: Pt, p: Pt): boolean {
-  const cross = (u: Pt, v: Pt): number => (v.x - u.x) * (p.y - u.y) - (v.y - u.y) * (p.x - u.x);
-  const d1 = cross(a, b);
-  const d2 = cross(b, c);
-  const d3 = cross(c, a);
-  return (d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0);
 }
 
 /**

@@ -35,6 +35,20 @@ export type Direction = keyof typeof DIRECTIONS;
 
 export const DIRECTION_NAMES = Object.keys(DIRECTIONS) as Direction[];
 
+/**
+ * The four directions in clockwise order as seen from above (and on screen): down-right,
+ * down-left, up-left, up-right.
+ */
+const CLOCKWISE: readonly Direction[] = ['colPlus', 'rowPlus', 'colMinus', 'rowMinus'];
+
+export type TurnWay = 'clockwise' | 'counterclockwise';
+
+/** The direction a quarter turn one way from `dir`. */
+export function turned(dir: Direction, way: TurnWay): Direction {
+  const step = way === 'clockwise' ? 1 : CLOCKWISE.length - 1;
+  return CLOCKWISE[(CLOCKWISE.indexOf(dir) + step) % CLOCKWISE.length] ?? dir;
+}
+
 export function neighbor(tile: Tile, dir: Direction): Tile {
   const d = DIRECTIONS[dir];
   return { col: tile.col + d.col, row: tile.row + d.row };

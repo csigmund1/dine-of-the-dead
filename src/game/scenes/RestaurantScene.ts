@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DOOR_TILE, sameTile, type Direction, type Tile } from '../../sim/grid';
+import { DOOR_TILE, sameTile, type Tile } from '../../sim/grid';
 import type { PlacedItem } from '../../sim/items';
 import { cookbook } from '../../sim/cookbook';
 import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
@@ -13,6 +13,7 @@ import { listenForGestures } from '../gestures';
 import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { FURNITURE_SPRITE, furnitureFrame } from '../furnitureArt';
+import type { TurnSide } from '../pixels';
 import { createPlaceholderArt, DOOR, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
@@ -139,14 +140,9 @@ export class RestaurantScene extends Phaser.Scene {
     return this.view.tileToScreen(tile);
   }
 
-  /** Screen position of a move arrow, or null if it is hidden. */
-  arrowToScreen(dir: Direction): Point | null {
-    const p = this.editor.arrowWorldPos(dir);
-    return p && this.view.worldToScreen(p);
-  }
-
-  turnArrowToScreen(): Point | null {
-    const p = this.editor.turnArrowWorldPos();
+  /** Screen position of a point on a turn arrow, or null if it is hidden. */
+  turnArrowToScreen(side: TurnSide): Point | null {
+    const p = this.editor.turnArrowWorldPos(side);
     return p && this.view.worldToScreen(p);
   }
 

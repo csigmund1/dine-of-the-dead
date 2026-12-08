@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveItem, placeItem, STARTING_LAYOUT, turnItem } from './items';
+import { moveItem, placeItem, STARTING_LAYOUT, turnCheck, turnItem } from './items';
 import { createCustomer } from './customers';
 import { DOOR_TILE } from './grid';
 import { isTileFree, itemAt } from './occupancy';
@@ -105,18 +105,35 @@ describe('moving items', () => {
 });
 
 describe('turning items', () => {
-  it('switches between the two drawn facings and back', () => {
+  it('turns counterclockwise to down-right, and clockwise back to down-left', () => {
     const state = createInitialState();
     const chair = state.items.find((i) => i.kind === 'chair')!;
     expect(chair.facing).toBe('rowPlus');
-    expect(turnItem(state, chair.id)).toBe(true);
+    expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true);
     expect(chair.facing).toBe('colPlus');
-    turnItem(state, chair.id);
+    expect(turnItem(state, chair.id, 'clockwise')).toBe(true);
     expect(chair.facing).toBe('rowPlus');
   });
 
+  it('only turns toward a drawn facing', () => {
+    const state = createInitialState();
+    const chair = state.items.find((i) => i.kind === 'chair')!;
+    // From down-left, clockwise would show the back (up-left), which is not drawn.
+    expect(turnCheck(state, chair.id, 'clockwise').result).toBe('notDrawn');
+    expect(turnItem(state, chair.id, 'clockwise')).toBe(false);
+    expect(chair.facing).toBe('rowPlus');
+    chair.facing = 'colPlus';
+    expect(turnCheck(state, chair.id, 'counterclockwise').result).toBe('notDrawn');
+    expect(turnCheck(state, chair.id, 'clockwise')).toEqual({
+      result: 'ok',
+      item: chair,
+      facing: 'rowPlus',
+    });
+  });
+
   it('ignores unknown ids', () => {
-    expect(turnItem(createInitialState(), 999)).toBe(false);
+    expect(turnCheck(createInitialState(), 999, 'clockwise').result).toBe('noItem');
+    expect(turnItem(createInitialState(), 999, 'clockwise')).toBe(false);
   });
 });
 

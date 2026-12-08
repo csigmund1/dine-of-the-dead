@@ -12,9 +12,12 @@ Written 2026-12-07, after the turn arrow (`f2fc854`).
   (`.claude/skills/make-object/SKILL.md`). 82 of 2000 generations spent.
 - **Turning** (`d94f092`, `f2fc854`): items have a `facing` (`ITEM_FACINGS` =
   `colPlus` (SE view) and `rowPlus` (SW view), `src/sim/items.ts`, save
-  version 13). In Edit mode a ↻ arrow floats above the selected item
-  (`ItemEditor.turnArrowWorldPos`, `src/game/itemEditor.ts`); tapping it calls
-  `turnItem`, which steps to the next facing in `ITEM_FACINGS`. The frame is
+  version 13). In Edit mode two curved arrows sit round the selected item's
+  foot (`src/game/itemEditor.ts`): left calls `turnItem(state, id,
+'clockwise')`, right `'counterclockwise'`, stepping with `turned`
+  (`src/sim/grid.ts`); `turnCheck` hides an arrow whose turn reaches a facing
+  that is not drawn. Furniture moves only by dragging (the move arrows are
+  gone). The frame is
   `furnitureFrame(kind, facing)` (`src/game/furnitureArt.ts`).
 
 ## The open question (ask the user first)
@@ -49,8 +52,8 @@ the backrest nearest the viewer, feet on the box floor).
    `directions` becomes `["se", "sw", "ne", "nw"]`; check the sprite preview
    (`src/preview/previewModel.ts` mirrors only undrawn directions).
 2. Sim: facings per kind. Chairs take all four directions, everything else
-   keeps `colPlus`/`rowPlus`. `turnItem` cycles through the item's own list
-   (chair: colPlus → rowPlus → colMinus → rowMinus, or in turning order);
+   keeps `colPlus`/`rowPlus`. `turnCheck` checks the item's own list instead
+   of `ITEM_FACINGS` (then a chair shows both arrows);
    the save check (`isPlacedItem` in `src/sim/save.ts`) accepts a facing only
    if that kind has it. Unit tests for both.
 3. Game: `FACING_VIEW` in `furnitureArt.ts` maps the two new facings to `ne`

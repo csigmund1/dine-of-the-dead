@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
-import type { Direction, Tile } from '../../src/sim/grid';
+import type { Tile } from '../../src/sim/grid';
+import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
 
@@ -90,20 +91,14 @@ export function itemLook(page: Page, id: number) {
   );
 }
 
-export function arrowScreenPos(
+/** Where a turn arrow round the selected item is on screen, or null when it is hidden. */
+export function turnArrowScreenPos(
   page: Page,
-  dir: Direction,
+  side: TurnSide,
 ): Promise<{ x: number; y: number } | null> {
   return page.evaluate(
-    (d) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).arrowToScreen(d),
-    dir,
-  );
-}
-
-/** Where the turn arrow above the selected item is on screen, or null when it is hidden. */
-export function turnArrowScreenPos(page: Page): Promise<{ x: number; y: number } | null> {
-  return page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).turnArrowToScreen(),
+    (s) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).turnArrowToScreen(s),
+    side,
   );
 }
 

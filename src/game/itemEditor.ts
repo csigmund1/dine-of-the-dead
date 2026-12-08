@@ -1,48 +1,42 @@
 import type Phaser from 'phaser';
-import {
-  DIRECTION_NAMES,
-  DIRECTIONS,
-  isOnFloor,
-  neighbor,
-  type Direction,
-  type Tile,
-} from '../sim/grid';
-import { canMoveItem, moveItem, turnItem, type PlacedItem } from '../sim/items';
+import { isOnFloor, type Tile, type TurnWay } from '../sim/grid';
+import { canMoveItem, moveItem, turnCheck, turnItem, type PlacedItem } from '../sim/items';
 import { itemAt, itemById } from '../sim/occupancy';
 import type { GameState } from '../sim/state';
-import { FLOOR_DEPTH, TILE_H, TILE_W, tileToWorld, worldToTile, type Point } from './iso';
-import { aboveItem } from './furnitureArt';
-import { TEX } from './placeholderArt';
+import { FLOOR_DEPTH, tileToWorld, worldToTile, type Point } from './iso';
+import { arcPoint, type TurnSide } from './pixels';
+import { TEX, TURN_ARC_WORLD, turnArrowOrigin } from './placeholderArt';
 import type { View } from './view';
 
-/** Arrows sit this fraction of the way from the item's tile centre toward the neighbour's. */
-const ARROW_REACH = 1;
-/** Half-size (world px) of an arrow's tap area. */
-const ARROW_HIT = { x: 12, y: 9 };
-/**
- * How far (world px) above an item's top surface the turn arrow floats: clear of the box's back
- * corner and most of what rises above it (a chair's backrest).
- */
-const TURN_ARROW_LIFT = 35;
-/** Half-size (world px) of the turn arrow's tap area. */
-const TURN_HIT = { x: 12, y: 12 };
 /** Drawn above every item. */
 export const OVERLAY_DEPTH = 1_000_000;
 /** Tint for an item dragged over a tile it can't go on. */
 export const BLOCKED_TINT = 0xff5a5a;
 
-/** How each direction's arrow is flipped from the base +col (down-right) arrow. */
-const ARROW_FLIP: Record<Direction, { x: boolean; y: boolean }> = {
-  colPlus: { x: false, y: false },
-  colMinus: { x: true, y: true },
-  rowPlus: { x: true, y: false },
-  rowMinus: { x: false, y: true },
+/**
+ * The two turn arrows round an item's foot: the left one sweeps from the front round to the left
+ * (turning the item clockwise as seen from above), the right one round to the right. `sign` is
+ * which side of the foot point it is drawn on.
+ */
+const TURN_ARROWS: Record<TurnSide, { way: TurnWay; texture: string; sign: 1 | -1 }> = {
+  left: { way: 'clockwise', texture: TEX.turnLeft, sign: -1 },
+  right: { way: 'counterclockwise', texture: TEX.turnRight, sign: 1 },
 };
+const TURN_SIDES = Object.keys(TURN_ARROWS) as TurnSide[];
 
 /**
- * Selecting, moving and turning furniture. Tap an item to select it; tap an arrow to nudge it one
- * tile; tap the turn arrow above it to turn it; drag it to slide it, snapping to the grid. Arrows and dragging are the only ways to move an item;
- * tapping anywhere else just changes or clears the selection.
+ * A turn arrow's tap area, in units of the arc's radii (1 is on the arc): a band round it, so taps
+ * on the item's own tile still select or deselect it.
+ */
+const TURN_HIT_BAND = { inner: 0.75, outer: 1.6, above: 0.8 };
+/** The point on its arc (degrees, screen y down) given for a turn arrow, e.g. for tests to tap. */
+const TURN_ARROW_MID = 40;
+
+/**
+ * Selecting, moving and turning furniture. Tap an item to select it; drag it to move it, snapping
+ * to the grid; tap one of the curved arrows round its foot to turn it a quarter turn (an arrow
+ * shows only where the item has a drawn facing). Tapping anywhere else just changes or clears the
+ * selection.
  */
 export class ItemEditor {
   /** The tile the player last tapped. */
@@ -50,8 +44,7 @@ export class ItemEditor {
   selectedItemId: number | null = null;
 
   private readonly marker: Phaser.GameObjects.Image;
-  private readonly arrows: Record<Direction, Phaser.GameObjects.Image>;
-  private readonly turnArrow: Phaser.GameObjects.Image;
+  private readonly turnArrows: Record<TurnSide, Phaser.GameObjects.Image>;
   private drag: { itemId: number; tile: Tile } | null = null;
 
   constructor(
@@ -63,41 +56,48 @@ export class ItemEditor {
       .world(scene.add.image(0, 0, TEX.tileSelect))
       .setDepth(FLOOR_DEPTH + 1)
       .setVisible(false);
-    this.arrows = Object.fromEntries(
-      DIRECTION_NAMES.map((dir) => [
-        dir,
-        view
-          .world(scene.add.image(0, 0, TEX.arrow))
-          .setFlip(ARROW_FLIP[dir].x, ARROW_FLIP[dir].y)
-          .setDepth(OVERLAY_DEPTH)
-          .setVisible(false),
-      ]),
-    ) as Record<Direction, Phaser.GameObjects.Image>;
-    this.turnArrow = view
-      .world(scene.add.image(0, 0, TEX.turnArrow))
-      .setDepth(OVERLAY_DEPTH)
-      .setVisible(false);
+    this.turnArrows = Object.fromEntries(
+      TURN_SIDES.map((side) => {
+        const origin = turnArrowOrigin(side);
+        const image = scene.add.image(0, 0, TURN_ARROWS[side].texture);
+        return [
+          side,
+          view.world(image).setOrigin(origin.x, origin.y).setDepth(OVERLAY_DEPTH).setVisible(false),
+        ];
+      }),
+    ) as Record<TurnSide, Phaser.GameObjects.Image>;
   }
 
-  /** Where the turn arrow is drawn, or null when nothing is selected or an item is being dragged. */
-  turnArrowWorldPos(): Point | null {
-    const item = this.selectedItem();
+  /**
+   * The foot point a turn arrow curves round, or null when it is hidden: nothing selected, an item
+   * being dragged, or no drawn facing that way.
+   */
+  private turnArrowPivot(side: TurnSide, item = this.selectedItem()): Point | null {
     if (!item || this.drag) return null;
-    return aboveItem(tileToWorld(item.tile), item.kind, TURN_ARROW_LIFT);
+    if (turnCheck(this.state, item.id, TURN_ARROWS[side].way).result !== 'ok') return null;
+    return tileToWorld(item.tile);
   }
 
-  /** Where an arrow is drawn, or null if that direction is blocked or nothing is selected. */
-  arrowWorldPos(dir: Direction): Point | null {
-    const item = this.selectedItem();
-    if (!item || this.drag || !canMoveItem(this.state, item.id, neighbor(item.tile, dir))) {
-      return null;
-    }
-    const centre = tileToWorld(item.tile);
-    const d = DIRECTIONS[dir];
-    return {
-      x: centre.x + ((d.col - d.row) * TILE_W * ARROW_REACH) / 2,
-      y: centre.y + ((d.col + d.row) * TILE_H * ARROW_REACH) / 2,
-    };
+  /** A point on a turn arrow (world px), or null when it is hidden. */
+  turnArrowWorldPos(side: TurnSide): Point | null {
+    const pivot = this.turnArrowPivot(side);
+    if (!pivot) return null;
+    const p = arcPoint(TURN_ARROW_MID, TURN_ARC_WORLD);
+    return { x: pivot.x + TURN_ARROWS[side].sign * p.x, y: pivot.y + p.y };
+  }
+
+  /** The turn arrow under a tap, if any. */
+  private turnArrowAt(world: Point, item: PlacedItem): TurnSide | undefined {
+    return TURN_SIDES.find((side) => {
+      const pivot = this.turnArrowPivot(side, item);
+      if (!pivot) return false;
+      const x = (TURN_ARROWS[side].sign * (world.x - pivot.x)) / TURN_ARC_WORLD.rx;
+      const y = (world.y - pivot.y) / TURN_ARC_WORLD.ry;
+      const r = Math.hypot(x, y);
+      return (
+        x > 0 && r >= TURN_HIT_BAND.inner && r <= TURN_HIT_BAND.outer && y >= -TURN_HIT_BAND.above
+      );
+    });
   }
 
   /** The item under a press, if any: pressing on it may start a drag. */
@@ -106,19 +106,14 @@ export class ItemEditor {
   }
 
   /**
-   * Tap rules: the turn arrow turns the selected item; an arrow nudges it; a different item becomes
-   * selected; anything else (the selected item again, empty floor, off the floor) clears the item
-   * selection.
+   * Tap rules: a turn arrow turns the selected item; a different item becomes selected; anything
+   * else (the selected item again, empty floor, off the floor) clears the item selection.
    */
   tap(world: Point): void {
     const item = this.selectedItem();
-    if (item && within(world, this.turnArrowWorldPos(), TURN_HIT)) {
-      turnItem(this.state, item.id);
-      return;
-    }
-    const arrow = this.arrowAt(world);
-    if (arrow && item) {
-      moveItem(this.state, item.id, neighbor(item.tile, arrow));
+    const turn = item && this.turnArrowAt(world, item);
+    if (item && turn) {
+      turnItem(this.state, item.id, TURN_ARROWS[turn].way);
       return;
     }
     const tile = worldToTile(world);
@@ -163,7 +158,7 @@ export class ItemEditor {
     this.select(null, null);
   }
 
-  /** Updates the marker and arrows. Call once per frame after the sim has moved things. */
+  /** Updates the marker and turn arrows. Call once per frame after the sim has moved things. */
   update(): void {
     const item = this.selectedItem();
     const markTile = item ? this.displayTile(item) : this.selectedTile;
@@ -176,15 +171,10 @@ export class ItemEditor {
     } else {
       this.marker.setVisible(false);
     }
-    for (const dir of DIRECTION_NAMES) place(this.arrows[dir], this.arrowWorldPos(dir));
-    place(this.turnArrow, this.turnArrowWorldPos());
+    for (const side of TURN_SIDES) place(this.turnArrows[side], this.turnArrowPivot(side, item));
   }
 
-  private arrowAt(world: Point): Direction | undefined {
-    return DIRECTION_NAMES.find((dir) => within(world, this.arrowWorldPos(dir), ARROW_HIT));
-  }
-
-  /** Selects an item, showing its move arrows (e.g. one just bought). */
+  /** Selects an item, showing its turn arrows (e.g. one just bought). */
   selectItem(item: PlacedItem): void {
     this.select(item.tile, item.id);
   }
@@ -197,11 +187,6 @@ export class ItemEditor {
     this.selectedTile = tile;
     this.selectedItemId = itemId;
   }
-}
-
-/** Whether a point is inside the tap area (half-size `hit`) of a control drawn at `pos`. */
-function within(world: Point, pos: Point | null, hit: Point): boolean {
-  return !!pos && Math.abs(world.x - pos.x) <= hit.x && Math.abs(world.y - pos.y) <= hit.y;
 }
 
 /** Shows a control at `pos`, or hides it when there is none. */

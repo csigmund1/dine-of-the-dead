@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  arrowPixels,
   diamondRows,
-  turnArrowPixels,
   doorPixels,
+  mirrored,
   outlined,
   parsePixels,
+  TURN_ARC,
+  turnArrowPixels,
 } from './pixels';
 
 describe('diamondRows', () => {
@@ -28,36 +29,34 @@ describe('diamondRows', () => {
 });
 
 describe('turn arrow pixels', () => {
-  const grid = turnArrowPixels();
-  const filledAt = (x: number, y: number): boolean => !!grid[y]?.[x];
+  const { grid, pivot } = turnArrowPixels();
+  const filled = grid.flatMap((row, y) => row.flatMap((v, x) => (v ? [{ x, y }] : [])));
+  const rightEnd = { x: pivot.x + TURN_ARC.rx, y: pivot.y };
 
-  it('is a ring: filled on the left, bottom and right, hollow in the middle', () => {
-    expect(filledAt(1, 8)).toBe(true);
-    expect(filledAt(7, 13)).toBe(true);
-    expect(filledAt(13, 8)).toBe(true);
-    expect(filledAt(7, 8)).toBe(false);
+  const near = (t: { x: number; y: number }): boolean =>
+    filled.some((p) => Math.hypot(p.x + 0.5 - t.x, p.y + 0.5 - t.y) < 1.5);
+
+  it('runs along the arc from just right of the bottom round to the right end', () => {
+    expect(near({ x: pivot.x + 4, y: pivot.y + TURN_ARC.ry })).toBe(true);
+    expect(near(rightEnd)).toBe(true);
   });
 
-  it('has its gap at the top right, where the arrowhead points', () => {
-    expect(filledAt(13, 4)).toBe(false);
-    expect(grid.slice(0, 4).some((row) => row.slice(9).some((v) => v))).toBe(true); // the head
+  it('leaves the inside of the arc and the left of the pivot empty', () => {
+    expect(grid[pivot.y + 2]?.[pivot.x + 6]).toBe(0);
+    expect(filled.every((p) => p.x >= pivot.x)).toBe(true);
+  });
+
+  it('ends in an arrowhead pointing up, above the right end', () => {
+    const top = Math.min(...filled.map((p) => p.y));
+    expect(top).toBeLessThanOrEqual(rightEnd.y - 3);
+    const headRow = filled.filter((p) => p.y === top);
+    expect(headRow.every((p) => Math.abs(p.x + 0.5 - rightEnd.x) < 2)).toBe(true);
   });
 });
 
-describe('arrow pixels', () => {
-  const grid = arrowPixels();
-  const filled = grid.flatMap((row, y) => row.flatMap((v, x) => (v ? [{ x, y }] : [])));
-
-  it('is a solid shape of reasonable size', () => {
-    expect(filled.length).toBeGreaterThan(15);
-  });
-
-  it('extends further right and down than left and up (points down-right)', () => {
-    const cx = filled.reduce((a, p) => a + p.x, 0) / filled.length;
-    const maxX = Math.max(...filled.map((p) => p.x));
-    const maxY = Math.max(...filled.map((p) => p.y));
-    expect(maxX).toBeGreaterThan(cx + 3);
-    expect(maxY).toBeGreaterThanOrEqual(6);
+describe('mirrored', () => {
+  it('flips each row left to right', () => {
+    expect(mirrored([[1, 2, 0]])).toEqual([[0, 2, 1]]);
   });
 });
 

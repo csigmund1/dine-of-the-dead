@@ -72,7 +72,13 @@ now have a `facing` (`colPlus` = SE view, `rowPlus` = SW view; save version
 above the selected item (user's request, replacing a top-bar Turn button);
 tapping it switches the item between its two facings
 (`turnItem` in `src/sim/items.ts`; facing is only looks, so anything may turn
-any time). Next (user, 2026-12-07): chairs turn all 4 ways (a back view, NE,
+any time). **Reworked (user, 2026-12-07):** the move arrows are gone
+(furniture moves only by dragging), and the ↻ is replaced by two curved arrows
+round the item's foot, left and right, drawn like the user's sketch
+(`turnArrowPixels` in `src/game/pixels.ts`). Left turns the item clockwise as
+seen from above (`turnItem(state, id, way)`, `turnCheck`), right
+counterclockwise; an arrow shows only if that turn reaches a drawn facing, so
+a two-facing item shows one arrow. Next (user, 2026-12-07): chairs turn all 4 ways (a back view, NE,
 mirrored for NW; facings per kind), then 12e props (pot, bowl, dirty plate)
 with `/make-object`. Start from `docs/handoff-chair-turn.md`. 46 of 2000 generations spent.
 **Redone and wired in (user, 2026-12-07):** the rotated set was not at the
@@ -107,7 +113,7 @@ Notes for later steps:
   (`src/sim/levels.ts`) from the tables in `recipes.ts` and `catalog.ts`.
 - Placing or moving furniture may not cut anything off from the door: every
   item keeps a reachable tile beside it and everyone on the floor a way out
-  (`canPlaceAt` in `src/sim/layout.ts`). Edit mode hides arrows and tints a
+  (`canPlaceAt` in `src/sim/layout.ts`). Edit mode tints a
   drag red where a move would do that.
 - Check/act pairs (`cookCheck`/`startCooking`, `hireCheck`/`hireWorker`,
   `buyCheck`/`buyItem`, `expandCheck`/`expandFloor`) share the `Check` type
@@ -120,8 +126,8 @@ Notes for later steps:
 - Step 12 (real art) starts from placeholders. All art is made at runtime in
   `src/game/placeholderArt.ts` (`TEX` keys, `itemTexture`, `itemOriginY`,
   `itemTopY`, `DOOR`) from pixel grids in `src/game/pixels.ts`. Needing art:
-  floor tiles, door mat, door; tile select/blocked overlays and the move
-  arrow; zombie (front/back, mirrored for the other facings in
+  floor tiles, door mat, door; tile select/blocked overlays and the turn
+  arrows; zombie (front/back, mirrored for the other facings in
   `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
   plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
   sink; and a picture per recipe for the cookbook (silhouette when locked).

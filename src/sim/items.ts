@@ -1,4 +1,5 @@
-import type { Tile } from './grid';
+import type { Check } from './check';
+import { turned, type Tile, type TurnWay } from './grid';
 import type { CookJob } from './kitchen';
 import { canPlaceAt } from './layout';
 import { isClaimed, itemById } from './occupancy';
@@ -139,14 +140,31 @@ export function moveItem(state: GameState, id: number, tile: Tile): boolean {
   return true;
 }
 
+/** Whether a value is one of the drawn facings. */
+export const isFacing = (value: unknown): value is ItemFacing =>
+  (ITEM_FACINGS as readonly unknown[]).includes(value);
+
 /**
- * Turns an item to its next drawn facing (front down-right ↔ down-left). Facing is only how
- * it looks, so any item may turn at any time. Returns false for an unknown id.
+ * Whether an item can turn a quarter turn one way: only to a facing it is drawn in (so an item
+ * with two facings turns only one way from each). Facing is only how it looks, so nothing else
+ * stops it.
  */
-export function turnItem(state: GameState, id: number): boolean {
+export function turnCheck(
+  state: GameState,
+  id: number,
+  way: TurnWay,
+): Check<'noItem' | 'notDrawn', { item: PlacedItem; facing: ItemFacing }> {
   const item = itemById(state, id);
-  if (!item) return false;
-  const next = (ITEM_FACINGS.indexOf(item.facing) + 1) % ITEM_FACINGS.length;
-  item.facing = ITEM_FACINGS[next] ?? DEFAULT_FACING;
+  if (!item) return { result: 'noItem' };
+  const facing = turned(item.facing, way);
+  if (!isFacing(facing)) return { result: 'notDrawn' };
+  return { result: 'ok', item, facing };
+}
+
+/** Turns an item a quarter turn one way. Returns false (and changes nothing) if turnCheck says no. */
+export function turnItem(state: GameState, id: number, way: TurnWay): boolean {
+  const check = turnCheck(state, id, way);
+  if (check.result !== 'ok') return false;
+  check.item.facing = check.facing;
   return true;
 }

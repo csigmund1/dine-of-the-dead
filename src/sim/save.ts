@@ -1,5 +1,5 @@
 import { DIRECTION_NAMES } from './grid';
-import { ITEM_FACINGS, STATION_KINDS, type PlacedItem } from './items';
+import { isFacing, STATION_KINDS, type PlacedItem } from './items';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
@@ -171,7 +171,7 @@ function isPlacedItem(value: unknown): value is PlacedItem {
     !isRecord(value) ||
     !isPositiveInteger(value.id) ||
     !isTile(value.tile) ||
-    !isOneOf(ITEM_FACINGS, value.facing)
+    !isFacing(value.facing)
   ) {
     return false;
   }

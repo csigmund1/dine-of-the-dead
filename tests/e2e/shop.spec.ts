@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import {
-  arrowScreenPos,
   clickTile,
   coins,
   enterEditMode,
@@ -8,6 +7,7 @@ import {
   selectedItemId,
   selectedTile,
   startGame,
+  turnArrowScreenPos,
 } from './helpers';
 
 test('buying a table places it, selected in edit mode, ready to move', async ({ page }) => {
@@ -28,7 +28,7 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   expect(await coins(page)).toBe(40);
   await expect(page.getByRole('button', { name: 'Done' })).toBeVisible(); // in edit mode
   expect(await selectedItemId(page)).toBe(table.id);
-  expect(await arrowScreenPos(page, 'colPlus')).not.toBeNull();
+  expect(await turnArrowScreenPos(page, 'right')).not.toBeNull();
   await page.screenshot({ path: 'test-results/shop-bought.png' });
   expect(errors).toEqual([]);
 });
