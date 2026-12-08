@@ -15,8 +15,12 @@ export function diamondRows(width: number, height: number): Array<[number, numbe
 /** A pixel grid: 0 = empty, other numbers index a colour. */
 export type PixelGrid = number[][];
 
-/** The turn arrows' arc: a 2:1 ellipse round the tile's foot point, radii in grid px. */
-export const TURN_ARC = { rx: 16, ry: 8 } as const;
+/**
+ * The turn arrows' arc: a 2:1 ellipse round the tile's foot point, just outside the tile (radii in
+ * grid px, drawn 1 world px each), swept from `startDeg` (screen y down, 90 straight below the
+ * foot point) round to the side corner (0).
+ */
+export const TURN_ARC = { rx: 28, ry: 14, startDeg: 65 } as const;
 
 /** Which turn arrow: left of the item's foot or right of it. */
 export type TurnSide = 'left' | 'right';
@@ -31,21 +35,19 @@ export function arcPoint(deg: number, radii: { rx: number; ry: number }): Pt {
 }
 
 /**
- * The right-hand turn arrow, upright: an arc 2 px thick along the 2:1 ellipse TURN_ARC from just
- * right of the bottom, round to the right end, where an arrowhead points straight up. `pivot` is the
+ * The right-hand turn arrow, upright: an arc 1 px thick along the 2:1 ellipse TURN_ARC, from
+ * below the tile's right edge round to its right corner, where an arrowhead points straight up. `pivot` is the
  * ellipse's centre in grid px (pixel-edge coordinates), to be put on the tile's foot point. The
  * left arrow is its mirror (`mirrored`).
  */
 export function turnArrowPixels(): { grid: PixelGrid; pivot: Pt } {
   const pivot = { x: 0, y: 3 };
-  const halfWidth = 0.6;
-  // Degrees, screen y down: 90 is straight below the pivot, 0 straight right.
-  const from = 75;
+  const halfWidth = 0.5;
   const at = (deg: number): Pt => {
     const p = arcPoint(deg, TURN_ARC);
     return { x: pivot.x + p.x, y: pivot.y + p.y };
   };
-  const samples = Array.from({ length: 80 }, (_, i) => at((from * i) / 79));
+  const samples = Array.from({ length: 80 }, (_, i) => at((TURN_ARC.startDeg * i) / 79));
   // The arc ends at the right end, heading straight up; the head sits on it: three rows,
   // 6, 4 and 2 px wide, pointing up.
   const end = at(0);
@@ -53,7 +55,8 @@ export function turnArrowPixels(): { grid: PixelGrid; pivot: Pt } {
     const rowsUp = Math.ceil(end.y - c.y);
     return rowsUp >= 1 && rowsUp <= 3 && Math.abs(c.x - end.x) < 4 - rowsUp;
   };
-  const grid = gridOf(19, 11, (c) => {
+  const start = at(TURN_ARC.startDeg);
+  const grid = gridOf(Math.ceil(end.x) + 3, Math.ceil(start.y), (c) => {
     const onArc = samples.some((s) => Math.hypot(c.x - s.x, c.y - s.y) <= halfWidth);
     return onArc || inHead(c);
   });

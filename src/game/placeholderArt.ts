@@ -109,8 +109,14 @@ export const DOOR = { width: 18, height: 36 } as const;
  */
 const GRID_SCALE = 2;
 
+/** The turn arrows are drawn at 1 world px per grid px: thinner than the placeholders' 2. */
+const TURN_ARROW_SCALE = 1;
+
 /** The turn arrows' arc round an item's foot point, in world px. */
-export const TURN_ARC_WORLD = { rx: TURN_ARC.rx * GRID_SCALE, ry: TURN_ARC.ry * GRID_SCALE };
+export const TURN_ARC_WORLD = {
+  rx: TURN_ARC.rx * TURN_ARROW_SCALE,
+  ry: TURN_ARC.ry * TURN_ARROW_SCALE,
+};
 
 /** The right turn arrow, outlined; the left one is its mirror. */
 const TURN_RIGHT = ((): { grid: PixelGrid; pivot: Point } => {
@@ -142,8 +148,8 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
     3: '#2a3a22',
   });
   const arrowColors = { 1: '#8fd16a', 2: '#16210f' };
-  makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, GRID_SCALE);
-  makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, GRID_SCALE);
+  makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, TURN_ARROW_SCALE);
+  makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, TURN_ARROW_SCALE);
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],

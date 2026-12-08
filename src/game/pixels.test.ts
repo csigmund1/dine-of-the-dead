@@ -5,6 +5,7 @@ import {
   mirrored,
   outlined,
   parsePixels,
+  arcPoint,
   TURN_ARC,
   turnArrowPixels,
 } from './pixels';
@@ -36,8 +37,9 @@ describe('turn arrow pixels', () => {
   const near = (t: { x: number; y: number }): boolean =>
     filled.some((p) => Math.hypot(p.x + 0.5 - t.x, p.y + 0.5 - t.y) < 1.5);
 
-  it('runs along the arc from just right of the bottom round to the right end', () => {
-    expect(near({ x: pivot.x + 4, y: pivot.y + TURN_ARC.ry })).toBe(true);
+  it('runs along the arc from below the tile round to the right end', () => {
+    const start = arcPoint(TURN_ARC.startDeg, TURN_ARC);
+    expect(near({ x: pivot.x + start.x, y: pivot.y + start.y })).toBe(true);
     expect(near(rightEnd)).toBe(true);
   });
 
