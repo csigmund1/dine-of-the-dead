@@ -1,8 +1,9 @@
 # Handoff: chairs turn all 4 ways, then the props (12e)
 
 **Done (2026-12-07):** steps 1–3 below are wired in (the back view took two
-PixelLab tries and a hand fix; see `docs/pixellab-notes.md`). Step 4, the
-starting chairs' facing, waits for the user.
+PixelLab tries and a hand fix; see `docs/pixellab-notes.md`). Step 4 too (user,
+2026-12-07): the starting chairs face their tables, and a zombie sits only on
+a chair that faces a table (`tableFaced` in `src/sim/customers.ts`).
 
 Written 2026-12-07, after the turn arrow (`f2fc854`).
 
@@ -66,7 +67,15 @@ the backrest nearest the viewer, feet on the box floor).
 4. Ask the user whether to also make the starting chairs face their tables
    (they stand in front of their tables at (1,4) and (4,4); facing `rowMinus`
    points them at the tables). Browser tests click those chairs.
-5. Later, in 12c: a seated zombie should face the way its chair faces.
+5. Later, in 12c: a seated zombie faces its table, which is the way its chair
+   faces (the sim already does this). On a chair facing away from the viewer
+   (`ne`, `nw`), the backrest must draw over the seated zombie; today the
+   placeholder zombie draws on top of it.
+6. Known gap (from before this step): a table can still be moved or turned
+   while a zombie sits facing it (nobody stands on a table), which leaves the
+   zombie without a table. A chair can also be turned or moved while its zombie
+   is still walking over (the zombie follows it). Ask the user before changing
+   either.
 
 Then follow `CLAUDE.md`'s step process (tests, a screenshot you look at,
 `/simplify`, `npm run check`, commit), and ask before 12e: the props (pot,

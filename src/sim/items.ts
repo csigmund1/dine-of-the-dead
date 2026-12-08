@@ -84,14 +84,15 @@ const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' |
   sink: {},
 };
 
-export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile }> = [
+/** The starting furniture. Each chair faces its table (up-right), so zombies can sit there. */
+export const STARTING_LAYOUT: ReadonlyArray<{ kind: ItemKind; tile: Tile; facing?: ItemFacing }> = [
   { kind: 'stove', tile: { col: 1, row: 0 } },
   { kind: 'counter', tile: { col: 3, row: 0 } },
   { kind: 'sink', tile: { col: 5, row: 0 } },
   { kind: 'table', tile: { col: 1, row: 3 } },
-  { kind: 'chair', tile: { col: 1, row: 4 } },
+  { kind: 'chair', tile: { col: 1, row: 4 }, facing: 'rowMinus' },
   { kind: 'table', tile: { col: 4, row: 3 } },
-  { kind: 'chair', tile: { col: 4, row: 4 } },
+  { kind: 'chair', tile: { col: 4, row: 4 }, facing: 'rowMinus' },
 ];
 
 /**
@@ -102,20 +103,26 @@ export function placeItem<K extends ItemKind>(
   state: GameState,
   kind: K,
   tile: Tile,
+  facing: ItemFacing = DEFAULT_FACING,
 ): ItemOf<K> | null {
   if (!canPlaceAt(state, tile)) return null;
-  const item = newItem(state, kind, tile);
+  const item = newItem(state, kind, tile, facing);
   state.items.push(item);
   return item;
 }
 
 /** A new item of this kind, with a fresh id and its starting state. Does not place it. */
-export function newItem<K extends ItemKind>(state: GameState, kind: K, tile: Tile): ItemOf<K> {
+export function newItem<K extends ItemKind>(
+  state: GameState,
+  kind: K,
+  tile: Tile,
+  facing: ItemFacing = DEFAULT_FACING,
+): ItemOf<K> {
   return {
     id: state.nextItemId++,
     kind,
     tile: { ...tile },
-    facing: DEFAULT_FACING,
+    facing,
     ...ITEM_DEFAULTS[kind],
   } as ItemOf<K>;
 }
@@ -161,16 +168,17 @@ export const canFace = (kind: ItemKind, facing: unknown): facing is ItemFacing =
 
 /**
  * Whether an item can turn a quarter turn one way: only to a facing its kind is drawn in (so an
- * item with two facings turns only one way from each; a chair turns either way). Facing is only how it looks, so nothing else
- * stops it.
+ * item with two facings turns only one way from each; a chair turns either way), and, like moving,
+ * not while someone sits on it (a chair seats only at the table it faces).
  */
 export function turnCheck(
   state: GameState,
   id: number,
   way: TurnWay,
-): Check<'noItem' | 'notDrawn', { item: PlacedItem; facing: ItemFacing }> {
+): Check<'noItem' | 'notDrawn' | 'inUse', { item: PlacedItem; facing: ItemFacing }> {
   const item = itemById(state, id);
   if (!item) return { result: 'noItem' };
+  if (isClaimed(state, item.tile)) return { result: 'inUse' };
   const facing = turned(item.facing, way);
   if (!canFace(item.kind, facing)) return { result: 'notDrawn' };
   return { result: 'ok', item, facing };

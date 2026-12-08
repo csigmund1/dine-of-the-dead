@@ -1,8 +1,8 @@
 import { TICK_MS } from './clock';
-import { DOOR_TILE, sameTile, type Tile } from './grid';
+import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
 import { ofKind, type Chair, type Table } from './items';
 import { stockedCounters } from './kitchen';
-import { atTile, besideTile, itemOfKindById, route } from './occupancy';
+import { atTile, itemAt, itemOfKindById, route } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
@@ -62,10 +62,10 @@ export function serveCustomer(state: GameState, customer: Customer): void {
   gainXp(state, SERVE_XP);
 }
 
-/** The table a customer eats at: the one beside its chair. */
+/** The table a customer eats at: the one its chair faces. */
 export function customerTable(state: GameState, customer: Customer): Table | undefined {
   const chair = itemOfKindById(state, customer.chairId, 'chair');
-  return chair && tableBeside(state, chair.tile);
+  return chair && tableFaced(state, chair);
 }
 
 /** A zombie just in through the door, about to walk `path` to its chair. */
@@ -116,7 +116,7 @@ function advance(
       if (!chair) return leave(state, customer);
       if (customer.path.length === 0 && sameTile(customer.pos, chair.tile)) {
         customer.stage = 'waiting';
-        const table = tableBeside(state, chair.tile);
+        const table = tableFaced(state, chair);
         if (table) faceToward(customer, table.tile);
         return;
       }
@@ -182,22 +182,26 @@ function admitCustomer(state: GameState): void {
 }
 
 /**
- * A seat is a chair beside a clean table (no dirty plates). It is free if no customer is coming
+ * A seat is a chair facing a clean table (no dirty plates). It is free if no customer is coming
  * to or sitting on it.
  */
 function freeSeats(state: GameState): Chair[] {
   return state.items
     .filter(ofKind('chair'))
     .filter(
-      (chair) =>
-        tableBeside(state, chair.tile)?.dirtyPlates === 0 &&
-        !state.customers.some((c) => c.chairId === chair.id && c.stage !== 'leaving'),
+      (chair) => tableFaced(state, chair)?.dirtyPlates === 0 && !isChairTaken(state, chair.id),
     );
 }
 
-function tableBeside(state: GameState, tile: Tile): Table | undefined {
-  const beside = besideTile(tile);
-  return state.items.find((i): i is Table => i.kind === 'table' && beside(i.tile));
+/** Whether a zombie is heading for this chair or sitting on it (one leaving no longer counts). */
+function isChairTaken(state: GameState, chairId: number): boolean {
+  return state.customers.some((c) => c.chairId === chairId && c.stage !== 'leaving');
+}
+
+/** The table on the tile a chair faces, if any: the only table a zombie on that chair eats at. */
+function tableFaced(state: GameState, chair: Chair): Table | undefined {
+  const item = itemAt(state, neighbor(chair.tile, chair.facing));
+  return item?.kind === 'table' ? item : undefined;
 }
 
 /** Whether a worker is already carrying this customer's food to it. */

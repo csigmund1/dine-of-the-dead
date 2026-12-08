@@ -82,9 +82,12 @@ a two-facing item shows one arrow. **Chairs turn all 4 ways (2026-12-07):**
 the chair's back view (PixelLab, fixed by hand; `chair-ne-0` and its mirror
 `chair-nw-0`) is approved and wired in. Facings are per kind (`facingsOf`,
 `canFace` in `src/sim/items.ts`; the save check uses `canFace`): chairs all
-four, everything else its two front views. No save version change (old saves
-stay valid). The starting chairs' facing is the user's call (see
-`docs/handoff-chair-turn.md`). Next: 12e props (pot, bowl, dirty plate) with
+four, everything else its two front views. **Seating rule (user,
+2026-12-07):** a zombie sits only on a chair that faces a table, and eats at
+that table (`tableFaced` in `src/sim/customers.ts`; it replaced "any table
+beside the chair"). The starting chairs face their tables (`STARTING_LAYOUT`
+gives a facing). A chair someone sits on can't be turned, as it can't be moved
+(`turnCheck` → `inUse`). Save version 14 (old saves had chairs facing away). Next: 12e props (pot, bowl, dirty plate) with
 `/make-object`.
 **Redone and wired in (user, 2026-12-07):** the rotated set was not at the
 floor's angle. Every piece is now an exact 2:1 box (`art/tools/iso-box.cjs`)
@@ -169,7 +172,9 @@ Notes for later steps:
   100 ms tick, so drawing them straight from the sim made them jump about 7 px
   a few times a second. Anything drawn on or over a walker must use
   `motion.drawn(state, walker)` (position, feet, depth, moving), not
-  `walker.pos`. For 12c (from the 12b review):
+  `walker.pos`. For 12c: on a chair facing away from the viewer (`ne`, `nw`),
+  the backrest must draw over the seated zombie (the placeholder draws on top
+  of it). From the 12b review:
   generalise `WorkerFigures` into a figures class taking the sprite name,
   facing table and walkers, rather than copying it for the zombie (list the
   zombie's `eat` in `playOnce` if it should not loop); and retune `HEAD_HEIGHT` for the real zombie (it is set

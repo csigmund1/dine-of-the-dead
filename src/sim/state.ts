@@ -50,8 +50,9 @@ export function createInitialState(seed = 1): GameState {
     nextArrivalMs: 0,
     rngState: seed >>> 0,
   };
-  for (const { kind, tile } of STARTING_LAYOUT) {
-    if (!placeItem(state, kind, tile)) throw new Error(`Starting layout blocked at ${kind}`);
+  for (const { kind, tile, facing } of STARTING_LAYOUT) {
+    if (!placeItem(state, kind, tile, facing))
+      throw new Error(`Starting layout blocked at ${kind}`);
   }
   return state;
 }

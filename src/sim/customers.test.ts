@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { ARRIVAL_GAP_MS, PATIENCE_MS, unclaimedDishes, type Customer } from './customers';
 import { DOOR_TILE, sameTile } from './grid';
-import { moveItem } from './items';
+import { moveItem, turnItem } from './items';
 import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
+import { itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
 
 /**
  * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
@@ -93,12 +93,26 @@ describe('customer arrival', () => {
     expect(state.customers).toEqual([]);
   });
 
+  it('sits only on a chair that faces a table', () => {
+    const state = oneSeat(stocked());
+    const chair = itemOfKind(state, 'chair');
+    chair.facing = 'rowPlus'; // its table is right behind it
+    runTicks(state, ticksFor(60_000));
+    expect(state.customers).toEqual([]);
+
+    chair.facing = 'rowMinus'; // turned to face the table
+    runUntil(state, seated(state));
+    expect(first(state).chairId).toBe(chair.id);
+    expect(first(state).facing).toBe('rowMinus');
+  });
+
   it('follows its chair if the chair is moved while it walks over', () => {
     const state = oneSeat(stocked());
     tick(state);
     const zombie = first(state);
     const chair = itemById(state, zombie.chairId)!;
     expect(moveItem(state, chair.id, { col: 2, row: 3 })).toBe(true);
+    expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true); // to face the table again
     runUntil(state, seated(state));
     expect(zombie.pos).toEqual({ col: 2, row: 3 });
     expect(zombie.facing).toBe('colMinus'); // the table is now to its upper left

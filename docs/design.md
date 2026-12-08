@@ -17,7 +17,8 @@ All numbers in this document are starting points for tuning, not final values.
    whole cook time. That worker can do nothing else until the dish is done.
 2. **Stock.** When the dish is done, a worker carries the pot to a free serving
    counter. The counter now holds that dish's servings.
-3. **Arrive.** Zombies arrive at the door, walk to a free table and choose a
+3. **Arrive.** Zombies arrive at the door, walk to a free seat (a chair that
+   faces a table) and choose a
    random dish from those on the counters. If no food is on the counters, no
    one arrives.
 4. **Serve.** A worker takes a serving from the counter to the zombie.
@@ -88,8 +89,8 @@ Starting recipe table (tunable):
 ## Restaurant and expansion
 
 - An isometric grid of floor tiles. It starts at 6×6.
-- Starting layout: 1 stove, 1 counter, 1 sink, 2 tables (each with a chair), 1 worker,
-  and the door.
+- Starting layout: 1 stove, 1 counter, 1 sink, 2 tables (each with a chair
+  facing it), 1 worker, and the door.
 - Expansion adds one row and one column (6×6 → 7×7 → …). Each step costs more
   and needs a minimum level. Expansion never moves placed items.
   v1 sells four (tunable): 7×7 for 300 coins at level 3, 8×8 for 800 at
@@ -115,7 +116,10 @@ Shop table (tunable):
 
 - In edit mode the player can turn any piece to face down-left or down-right
   (the two front views); a chair also turns to face up-left or up-right (its
-  back views), so it can face a table on any side. Facing is only how it looks.
+  back views), so it can face a table on any side. A zombie sits only on a chair
+  that faces a table (the table on the tile in front of it), and eats at that
+  table. A chair someone is sitting on can't be turned (or moved). For every
+  other piece, facing is only how it looks.
 - With several sinks, a worker takes plates to the sink nearest the table.
 - v1 has no decor. In later versions, decor raises ambience and attracts
   particular monsters.

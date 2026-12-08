@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { furnitureFrame } from '../../src/game/furnitureArt';
 import {
   clickTile,
   enterEditMode,
@@ -10,14 +11,20 @@ import {
   turnArrowScreenPos,
 } from './helpers';
 
-test('the starting furniture is drawn with its real art, facing down-left', async ({ page }) => {
+test('the starting furniture is drawn with its real art, the chairs facing their tables', async ({
+  page,
+}) => {
   const errors = await startGame(page);
   const placed = await items(page);
+  expect(placed.filter((i) => i.kind === 'chair').map((c) => c.facing)).toEqual([
+    'rowMinus',
+    'rowMinus',
+  ]); // facing their tables
   expect(placed.length).toBeGreaterThan(0);
   for (const item of placed) {
     expect(await itemLook(page, item.id)).toEqual({
       texture: 'furniture',
-      frame: `${item.kind}-sw-0`,
+      frame: furnitureFrame(item.kind, item.facing),
     });
   }
   await page.screenshot({ path: 'test-results/furniture-start.png' });
@@ -62,14 +69,14 @@ test('a chair turns all four ways, showing its back when it faces away', async (
   await clickTile(page, chair.tile);
   expect(await turnArrowScreenPos(page, 'right')).not.toBeNull();
 
-  // Clockwise from down-left: up-left, up-right, down-right, and back to down-left.
-  const views = ['nw', 'ne', 'se', 'sw'];
+  // Clockwise from up-right (facing its table): down-right, down-left, up-left, and back.
+  const views = ['se', 'sw', 'nw', 'ne'];
   for (const [i, view] of views.entries()) {
     await canvas.click({ position: (await turnArrowScreenPos(page, 'left'))! });
     await expect
       .poll(() => itemLook(page, chair.id))
       .toEqual({ texture: 'furniture', frame: `chair-${view}-0` });
-    if (i === 1) await page.screenshot({ path: 'test-results/furniture-chair-back.png' });
+    if (i === 2) await page.screenshot({ path: 'test-results/furniture-chair-nw.png' });
   }
   expect(errors).toEqual([]);
 });

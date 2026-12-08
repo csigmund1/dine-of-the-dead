@@ -10,8 +10,8 @@ import {
 } from './items';
 import { createCustomer } from './customers';
 import { DOOR_TILE } from './grid';
-import { isTileFree, itemAt } from './occupancy';
-import { itemOfKind } from './testUtils';
+import { isTileFree, itemAt, itemById } from './occupancy';
+import { itemOfKind, seatZombie } from './testUtils';
 import { createInitialState, type GameState } from './state';
 
 function emptyState(): GameState {
@@ -117,14 +117,14 @@ describe('turning items', () => {
   it('turns a chair all the way round either way', () => {
     const state = createInitialState();
     const chair = itemOfKind(state, 'chair');
-    expect(chair.facing).toBe('rowPlus');
-    const clockwise = ['colMinus', 'rowMinus', 'colPlus', 'rowPlus'];
+    expect(chair.facing).toBe('rowMinus'); // facing its table
+    const clockwise = ['colPlus', 'rowPlus', 'colMinus', 'rowMinus'];
     for (const facing of clockwise) {
       expect(turnItem(state, chair.id, 'clockwise')).toBe(true);
       expect(chair.facing).toBe(facing);
     }
     expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true);
-    expect(chair.facing).toBe('colPlus');
+    expect(chair.facing).toBe('colMinus');
   });
 
   it('turns other items only between their two front views', () => {
@@ -152,6 +152,15 @@ describe('turning items', () => {
     expect(canFace('chair', 'rowMinus')).toBe(true);
     expect(canFace('stove', 'rowMinus')).toBe(false);
     expect(canFace('stove', 'sideways')).toBe(false);
+  });
+
+  it('does not turn a chair someone is sitting on', () => {
+    const state = createInitialState();
+    const zombie = seatZombie(state);
+    const chair = itemById(state, zombie.chairId)!;
+    expect(turnCheck(state, chair.id, 'clockwise').result).toBe('inUse');
+    expect(turnItem(state, chair.id, 'clockwise')).toBe(false);
+    expect(chair.facing).toBe('rowMinus');
   });
 
   it('ignores unknown ids', () => {
