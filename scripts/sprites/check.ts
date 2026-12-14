@@ -3,11 +3,12 @@ import { getPixel, opaqueBounds, type Image, type Rgb } from './image.ts';
 import { groupFrames, namedDirections, type FrameGroup, type SpriteSpec } from './manifest.ts';
 import { colorKey, toHex } from './palette.ts';
 
-/** A character's frames per animation, from docs/art-style.md. Others may have any number. */
+/**
+ * A character's frames per animation, from docs/art-style.md. Others may have any number:
+ * animations keep their full length (user, 2026-12-13).
+ */
 const FRAME_COUNTS: Record<string, [min: number, max: number]> = {
   idle: [1, 1], // standing still; movement comes from occasional fidgets
-  walk: [4, 8],
-  'walk-carry': [4, 8],
 };
 
 /** How far the feet's middle may sit from the anchor, sideways, in px. */
@@ -54,17 +55,21 @@ export function checkSprite(
   }
 
   const allowed = new Set(palette.map(colorKey));
-  for (const stem of groups.flatMap((g) => g.stems)) {
-    const img = frames.get(stem);
-    if (!img) continue;
-    if (img.width !== spec.frame.w || img.height !== spec.frame.h) {
-      problems.push(
-        error(stem, `is ${img.width}×${img.height}, should be ${spec.frame.w}×${spec.frame.h}`),
-      );
-      continue;
+  const seated = new Set(spec.seated);
+  for (const group of groups) {
+    const checkFeet = spec.kind === 'character' && !seated.has(group.base);
+    for (const stem of group.stems) {
+      const img = frames.get(stem);
+      if (!img) continue;
+      if (img.width !== spec.frame.w || img.height !== spec.frame.h) {
+        problems.push(
+          error(stem, `is ${img.width}×${img.height}, should be ${spec.frame.w}×${spec.frame.h}`),
+        );
+        continue;
+      }
+      problems.push(...checkPixels(stem, img, allowed));
+      if (checkFeet) problems.push(...checkFigure(stem, img, spec));
     }
-    problems.push(...checkPixels(stem, img, allowed));
-    if (spec.kind === 'character') problems.push(...checkFigure(stem, img, spec));
   }
 
   for (const { animation, base, indexes } of groups) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, STARTING_FLOOR_SIZE } from './grid';
-import { besideTile, route } from './occupancy';
+import { atWorkTile, route } from './occupancy';
 import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
 import { placeItem, type ItemKind } from './items';
 import { buyCheck, buyItem, expandCheck, expandFloor, nextExpansion, shopOptions } from './shop';
@@ -67,10 +67,10 @@ describe('the shop', () => {
     const state = rich(6);
     let bought = 0;
     for (let item = buyItem(state, 'counter'); typeof item !== 'string'; bought++) {
-      expect(route(state, DOOR_TILE, besideTile(item.tile))).not.toBeNull();
+      expect(route(state, DOOR_TILE, atWorkTile(item))).not.toBeNull();
       item = buyItem(state, 'counter');
     }
-    expect(bought).toBeGreaterThan(5);
+    expect(bought).toBeGreaterThan(3); // each needs a clear tile in front, so fewer fit
   });
 
   it('refuses free tiles that cannot be walked to from the door', () => {

@@ -1,22 +1,38 @@
 /**
- * Dev page (/sprites.html): plays every packed sprite animation in every facing, so new art can be
+ * Dev page (/sprites.html): a gallery of every character standing, and a page per character
+ * (`?sprite=zombie`) that plays each of its animations in its drawn facings, so new art can be
  * judged in motion before it goes into the game. Reads public/assets/sprites/index.json.
  */
 import { TILE_H, TILE_W } from '../game/iso';
 import { drawDiamond } from '../game/placeholderArt';
 import { SPRITES_URL, type SpriteEntry, type SpriteIndex } from '../game/spriteIndex';
-import { frameAt, previewRows, type PreviewView } from './previewModel';
+import { button, el } from '../game/ui/dom';
+import {
+  characterSearch,
+  characterSprites,
+  frameAt,
+  pageFromSearch,
+  previewRows,
+  standingFrame,
+  type PreviewRow,
+  type PreviewView,
+} from './previewModel';
 
 interface AtlasJson {
   frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
 }
 
+/** A sprite's sheet image and atlas. */
+interface Sheet {
+  entry: SpriteEntry;
+  image: HTMLImageElement;
+  atlas: AtlasJson;
+}
+
 interface Cell {
   canvas: HTMLCanvasElement;
   view: PreviewView;
-  sheet: HTMLImageElement;
-  atlas: AtlasJson;
-  entry: SpriteEntry;
+  sheet: Sheet;
 }
 
 const BACKGROUNDS = { dark: '#120d16', light: '#cfc8d6', floor: '#120d16' } as const;
@@ -24,18 +40,20 @@ const BACKGROUNDS = { dark: '#120d16', light: '#cfc8d6', floor: '#120d16' } as c
 const FLOOR = { fill: '#3a2f45', edge: '#2a2133' };
 const GUIDE = 'rgba(193, 210, 106, 0.6)';
 
-const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const controls = {
-  fps: el<HTMLInputElement>('fps'),
-  zoom: el<HTMLInputElement>('zoom'),
-  zoomValue: el<HTMLSpanElement>('zoomValue'),
-  pause: el<HTMLButtonElement>('pause'),
-  step: el<HTMLButtonElement>('step'),
-  guides: el<HTMLInputElement>('guides'),
-  background: el<HTMLSelectElement>('background'),
-  reload: el<HTMLButtonElement>('reload'),
-  status: el<HTMLSpanElement>('status'),
+  fps: byId<HTMLInputElement>('fps'),
+  zoom: byId<HTMLInputElement>('zoom'),
+  zoomValue: byId<HTMLSpanElement>('zoomValue'),
+  pause: byId<HTMLButtonElement>('pause'),
+  step: byId<HTMLButtonElement>('step'),
+  guides: byId<HTMLInputElement>('guides'),
+  background: byId<HTMLSelectElement>('background'),
+  reload: byId<HTMLButtonElement>('reload'),
+  status: byId<HTMLSpanElement>('status'),
 };
+const gallery = byId<HTMLElement>('gallery');
+const character = byId<HTMLElement>('character');
 
 let cells: Cell[] = [];
 let paused = false;
@@ -52,6 +70,13 @@ function zoom(): number {
   return Number(controls.zoom.value);
 }
 
+/** A canvas that draw() keeps showing `view`. */
+function cell(view: PreviewView, sheet: Sheet): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  cells.push({ canvas, view, sheet });
+  return canvas;
+}
+
 async function load(): Promise<void> {
   controls.status.textContent = 'loading…';
   const bust = `?t=${Date.now()}`; // re-read after `npm run sprites:pack` without a page reload
@@ -61,38 +86,93 @@ async function load(): Promise<void> {
     return;
   }
   const index = (await res.json()) as SpriteIndex;
-  const root = el<HTMLDivElement>('sprites');
-  root.replaceChildren();
-  cells = [];
-  for (const [name, entry] of Object.entries(index.sprites)) {
-    const [sheet, atlas] = await Promise.all([
+  const loadSheet = async (entry: SpriteEntry): Promise<Sheet> => {
+    const [image, atlas] = await Promise.all([
       loadImage(`${SPRITES_URL}/${entry.image}${bust}`),
       fetch(`${SPRITES_URL}/${entry.atlas}${bust}`).then((r) => r.json() as Promise<AtlasJson>),
     ]);
-    const heading = document.createElement('h2');
-    const draft = entry.draft ? ' (drafts for review, not in the game)' : '';
-    heading.textContent = `${name} — ${entry.frame.w}×${entry.frame.h}${draft}`;
-    root.append(heading);
-    for (const row of previewRows(entry)) {
-      const line = document.createElement('div');
-      line.className = 'row';
-      const label = document.createElement('div');
-      label.className = 'name';
-      label.textContent = `${row.base} (${row.frameCount} fr)`;
-      line.append(label);
-      for (const view of row.views) {
-        const figure = document.createElement('figure');
-        const canvas = document.createElement('canvas');
-        const caption = document.createElement('figcaption');
-        caption.textContent = view.label;
-        figure.append(canvas, caption);
-        line.append(figure);
-        cells.push({ canvas, view, sheet, atlas, entry });
-      }
-      root.append(line);
-    }
+    return { entry, image, atlas };
+  };
+  cells = [];
+  const page = pageFromSearch(location.search);
+  const entry = page.page === 'character' ? index.sprites[page.sprite] : undefined;
+  if (page.page === 'gallery') {
+    const characters = characterSprites(index);
+    showGallery(
+      await Promise.all(
+        characters.map(async ([name, e]): Promise<[string, Sheet]> => [name, await loadSheet(e)]),
+      ),
+    );
+  } else if (entry?.kind === 'character') {
+    showCharacter(page.sprite, await loadSheet(entry), page.animation);
+  } else {
+    showPage('character');
+    byId('characterName').textContent = `No character called "${page.sprite}"`;
+    byId('animations').replaceChildren();
+    byId('views').replaceChildren();
+    controls.status.textContent = '';
+    return;
   }
-  controls.status.textContent = `${cells.length} views, loaded ${new Date().toLocaleTimeString()}`;
+  controls.status.textContent += `, loaded ${new Date().toLocaleTimeString()}`;
+}
+
+function showPage(name: 'gallery' | 'character'): void {
+  gallery.hidden = name !== 'gallery';
+  character.hidden = name !== 'character';
+  // Speed, Pause and Step only matter where something moves.
+  for (const c of document.querySelectorAll<HTMLElement>('.anim-only'))
+    c.hidden = name === 'gallery';
+}
+
+/** Every character standing, with its name under it; each links to its own page. */
+function showGallery(characters: Array<[name: string, sheet: Sheet]>): void {
+  showPage('gallery');
+  document.title = 'Sprites — Dine of the Dead';
+  gallery.replaceChildren(
+    ...characters.map(([name, sheet]) => {
+      const frame = standingFrame(sheet.entry);
+      const link = el('a', { href: characterSearch(name) });
+      link.append(
+        cell({ label: name, frames: frame ? [frame] : [], fps: 1 }, sheet),
+        el('div', { className: 'name', textContent: name }),
+      );
+      if (sheet.entry.draft)
+        link.append(el('div', { className: 'draft', textContent: 'draft, not in the game' }));
+      return link;
+    }),
+  );
+  controls.status.textContent = `${characters.length} characters`;
+}
+
+/** One character: a button per animation down the left, the chosen one playing beside them. */
+function showCharacter(name: string, sheet: Sheet, wanted: string | null): void {
+  showPage('character');
+  document.title = `${name} — Sprites — Dine of the Dead`;
+  const { entry } = sheet;
+  const draft = entry.draft ? ' (drafts for review, not in the game)' : '';
+  byId('characterName').textContent = `${name} — ${entry.frame.w}×${entry.frame.h}${draft}`;
+  const rows = previewRows(entry);
+  const buttons = rows.map((row) =>
+    button(`${row.base} (${row.frameCount} fr)`, () => select(row)),
+  );
+  byId('animations').replaceChildren(...buttons);
+  const select = (row: PreviewRow) => {
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(rows[i] === row)));
+    history.replaceState(null, '', characterSearch(name, row.base));
+    cells = [];
+    clock = 0;
+    byId('views').replaceChildren(
+      ...row.views.map((view) => {
+        const figure = el('figure', {});
+        figure.append(cell(view, sheet), el('figcaption', { textContent: view.label }));
+        return figure;
+      }),
+    );
+    controls.status.textContent = `${row.base}: ${row.views.length} views`;
+  };
+  const first = rows.find((r) => r.base === wanted) ?? rows[0];
+  if (first) select(first);
+  else controls.status.textContent = 'no animations';
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -107,7 +187,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 function draw(): void {
   const z = zoom();
   const background = controls.background.value as keyof typeof BACKGROUNDS;
-  for (const { canvas, view, sheet, atlas, entry } of cells) {
+  for (const { canvas, view, sheet } of cells) {
+    const { entry, image, atlas } = sheet;
     const { w } = entry.frame;
     // Tall enough for the whole floor tile under the feet, which reaches below the frame.
     const h = Math.max(entry.frame.h, entry.anchor.y + TILE_H / 2);
@@ -130,12 +211,7 @@ function draw(): void {
 
     const name = view.frames[frameAt(clock * speed(), view.fps, view.frames.length)];
     const src = name ? atlas.frames[name]?.frame : undefined;
-    if (src) {
-      ctx.save();
-      if (view.flip) ctx.setTransform(-z, 0, 0, z, w * z, 0); // mirror within the frame, as Phaser's flipX
-      ctx.drawImage(sheet, src.x, src.y, src.w, src.h, 0, 0, src.w, src.h);
-      ctx.restore();
-    }
+    if (src) ctx.drawImage(image, src.x, src.y, src.w, src.h, 0, 0, src.w, src.h);
     if (controls.guides.checked) {
       ctx.fillStyle = GUIDE;
       ctx.fillRect(0, entry.anchor.y, w, 1 / z);

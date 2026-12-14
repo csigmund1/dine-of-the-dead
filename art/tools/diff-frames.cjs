@@ -4,7 +4,7 @@
 // top(source) + fromBelowTop down (default 0: the whole frame; the worker's belt is top + 27).
 // Prints per frame the number of differing pixels and the rows they are on; -v lists each pixel
 // as x,y:source>draft (palette letters, '.' transparent).
-// e.g. node art/tools/diff-frames.cjs art/sprites/worker/walk art/sprites/worker-drafts/walk-carry-comp3 se 27
+// e.g. node art/tools/diff-frames.cjs art/final/worker/walk art/sprites/worker-drafts/walk-carry-comp3 se 27
 const { PNG } = require(process.cwd() + '/node_modules/pngjs');
 const fs = require('fs');
 const args = process.argv.slice(2);

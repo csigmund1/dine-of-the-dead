@@ -1,9 +1,10 @@
 /**
  * The sprite manifest (art/sprites.json) and frame file names.
  *
- * Each sprite's frames live in art/sprites/<sprite>/ as `<animation>-<direction>-<index>.png`
- * (or `<animation>-<index>.png` for a sprite without directions), indexes counting from 0.
+ * Frames are named `<animation>-<direction>-<index>.png` (or `<animation>-<index>.png`
+ * for a sprite without directions), indexes counting from 0.
  */
+import type { SpriteKind } from '../../src/game/spriteIndex.ts';
 
 interface Point {
   x: number;
@@ -12,7 +13,9 @@ interface Point {
 
 export interface SpriteSpec {
   /** Characters get the figure and anchor checks; objects only size and palette. */
-  kind: 'character' | 'object';
+  kind: SpriteKind;
+  /** Approved asset folders under art/final. Legacy and draft entries use art/sprites/<name>. */
+  sourceFolders?: string[];
   /** Every frame's size in px. */
   frame: { w: number; h: number };
   /**
@@ -36,6 +39,12 @@ export interface SpriteSpec {
    * is neither: the game shows its frames one by one, timed by the sim's handling.)
    */
   playOnce?: string[];
+  /**
+   * Animations (without direction) of a character sitting (the zombie's `sit` and `eat`): the art sits
+   * on the chair from the floor up, its feet on the chair tile, so the feet-on-the-anchor and size
+   * checks skip them.
+   */
+  seated?: string[];
   /**
    * Candidates for review: packed and shown on /sprites.html, never loaded by the game, and an
    * animation drawn in only some directions only warns.

@@ -1,0 +1,317 @@
+[
+  {
+    "id": "batWingNuggets",
+    "name": "Bat wing nuggets",
+    "description": "a basket of crispy bat wings with dark dipping sauce."
+  },
+  {
+    "id": "batWingSandwich",
+    "name": "Bat wing sandwich",
+    "description": "a sandwich with folded bat wings sticking out both sides."
+  },
+  {
+    "id": "bleedingWaffle",
+    "name": "Bleeding waffle",
+    "description": "a waffle with red syrup pooled in its squares."
+  },
+  {
+    "id": "bloodyPancakeStack",
+    "name": "Bloody pancake stack",
+    "description": "pancakes stacked high with red syrup pouring over them."
+  },
+  {
+    "id": "boneIceCreamCone",
+    "name": "Bone ice cream cone",
+    "description": "soft serve on top of a cone shaped like stacked bones."
+  },
+  {
+    "id": "boneMarrowRoll",
+    "name": "Bone marrow roll",
+    "description": "a sushi roll with a bone center and dark filling."
+  },
+  {
+    "id": "bonePretzel",
+    "name": "Bone pretzel",
+    "description": "a pretzel twisted into a pale bone-like shape with salt crystals."
+  },
+  {
+    "id": "brainBurger",
+    "name": "Brain burger",
+    "description": "a cheeseburger with a pink brain as the top bun, red sauce dripping down."
+  },
+  {
+    "id": "brainDumpling",
+    "name": "Brain dumpling",
+    "description": "a single steamed dumpling shaped like a pink brain."
+  },
+  {
+    "id": "brainJellyToast",
+    "name": "Brain jelly toast",
+    "description": "toast spread with brain-textured pink jelly."
+  },
+  {
+    "id": "brainShake",
+    "name": "Brain shake",
+    "description": "a milkshake with a miniature brain floating in thick pink cream."
+  },
+  {
+    "id": "brainSushi",
+    "name": "Brain sushi",
+    "description": "sushi pieces topped with tiny brain slices instead of fish."
+  },
+  {
+    "id": "bubblingCauldronStew",
+    "name": "Bubbling cauldron stew",
+    "description": "a tiny cauldron full of dark stew and bones."
+  },
+  {
+    "id": "clawCroissant",
+    "name": "Claw croissant",
+    "description": "a flaky croissant ending in sharp monster claws."
+  },
+  {
+    "id": "coffinCakeSlice",
+    "name": "Coffin cake slice",
+    "description": "a slice of chocolate cake shaped like a coffin."
+  },
+  {
+    "id": "creepyChiliBowl",
+    "name": "Creepy chili bowl",
+    "description": "chili full of beans, eyeballs, and bits of bone."
+  },
+  {
+    "id": "cryptCrackerStack",
+    "name": "Crypt cracker stack",
+    "description": "crackers stacked like tiny tombstones with dark spread."
+  },
+  {
+    "id": "cursedCaramelApple",
+    "name": "Cursed caramel apple",
+    "description": "a caramel apple with one staring eyeball embedded in it."
+  },
+  {
+    "id": "earDumplings",
+    "name": "Ear dumplings",
+    "description": "dumplings shaped like human ears in a bamboo tray."
+  },
+  {
+    "id": "earOnToast",
+    "name": "Ear on toast",
+    "description": "a slice of toast topped with a cooked ear and garnish."
+  },
+  {
+    "id": "eyeballDonut",
+    "name": "Eyeball donut",
+    "description": "a frosted donut with a giant eyeball in the center hole."
+  },
+  {
+    "id": "eyeballPasta",
+    "name": "Eyeball pasta",
+    "description": "noodles tangled around multiple eyeballs in red sauce."
+  },
+  {
+    "id": "eyeballSkewer",
+    "name": "Eyeball skewer",
+    "description": "grilled eyeballs on a stick with char marks."
+  },
+  {
+    "id": "eyeballSoup",
+    "name": "Eyeball soup",
+    "description": "a bowl of green soup with several floating eyeballs and slime bubbles."
+  },
+  {
+    "id": "eyelidDumpling",
+    "name": "Eyelid dumpling",
+    "description": "a dumpling folded to look like a closed eye with lashes."
+  },
+  {
+    "id": "fangApple",
+    "name": "Fang apple",
+    "description": "a red candied apple with sharp vampire fangs."
+  },
+  {
+    "id": "fangedBurger",
+    "name": "Fanged burger",
+    "description": "a burger with sharp white fangs sticking out from the bun."
+  },
+  {
+    "id": "fingerFries",
+    "name": "Finger fries",
+    "description": "a carton of severed fingers styled like french fries with ketchup."
+  },
+  {
+    "id": "fleshRavioli",
+    "name": "Flesh ravioli",
+    "description": "ravioli pieces with fleshy pink folds and red sauce."
+  },
+  {
+    "id": "ghostPepperPoppers",
+    "name": "Ghost pepper poppers",
+    "description": "peppers shaped like little ghosts with gooey filling."
+  },
+  {
+    "id": "gutsSpaghettiBowl",
+    "name": "Guts spaghetti bowl",
+    "description": "red spaghetti resembling intestines in a messy bowl."
+  },
+  {
+    "id": "handPie",
+    "name": "Hand pie",
+    "description": "a baked pie shaped like a severed hand."
+  },
+  {
+    "id": "heartPie",
+    "name": "Heart pie",
+    "description": "a small pie with a red anatomical heart baked into the center."
+  },
+  {
+    "id": "intestineSausageLink",
+    "name": "Intestine sausage link",
+    "description": "a coiled sausage resembling intestines on a tray."
+  },
+  {
+    "id": "jawbreakerBurger",
+    "name": "Jawbreaker burger",
+    "description": "a burger with a top bun shaped like a toothy lower jaw."
+  },
+  {
+    "id": "leechNoodles",
+    "name": "Leech noodles",
+    "description": "black noodles mixed with fat leech-shaped toppings."
+  },
+  {
+    "id": "liverLoaf",
+    "name": "Liver loaf",
+    "description": "a glossy dark red meat loaf with a liver-like texture."
+  },
+  {
+    "id": "maggotMacAndCheese",
+    "name": "Maggot mac and cheese",
+    "description": "cheesy pasta crawling with tiny cartoon maggots."
+  },
+  {
+    "id": "moldyGrilledCheese",
+    "name": "Moldy grilled cheese",
+    "description": "a grilled cheese sandwich with green mold spots and ooze."
+  },
+  {
+    "id": "monsterEggOmelet",
+    "name": "Monster egg omelet",
+    "description": "an omelet stuffed with tiny blinking monster eyes."
+  },
+  {
+    "id": "monsterMeatPie",
+    "name": "Monster meat pie",
+    "description": "a pie crust bulging with eyes and teeth pushing through."
+  },
+  {
+    "id": "mouthSandwich",
+    "name": "Mouth sandwich",
+    "description": "a sandwich that looks like giant lips with teeth inside."
+  },
+  {
+    "id": "mummyWrap",
+    "name": "Mummy wrap",
+    "description": "a wrap bound in white strips like a mummy with filling peeking out."
+  },
+  {
+    "id": "noseBun",
+    "name": "Nose bun",
+    "description": "a bread bun shaped like a human nose with nostril details."
+  },
+  {
+    "id": "pusPuddingCup",
+    "name": "Pus pudding cup",
+    "description": "a yellow pudding cup with lumpy gross texture and slime drips."
+  },
+  {
+    "id": "ribcageRibs",
+    "name": "Ribcage ribs",
+    "description": "a plate of barbecue ribs arranged like a small ribcage."
+  },
+  {
+    "id": "rottenCheeseWheel",
+    "name": "Rotten cheese wheel",
+    "description": "a small cheese wheel with mold veins and worm holes."
+  },
+  {
+    "id": "rottenFishSandwich",
+    "name": "Rotten fish sandwich",
+    "description": "a sandwich with a greenish fish fillet and gross drips."
+  },
+  {
+    "id": "skinnedTomatoBurger",
+    "name": "Skinned tomato burger",
+    "description": "a burger using peeled tomato flesh for a grotesque topping."
+  },
+  {
+    "id": "skullCupcake",
+    "name": "Skull cupcake",
+    "description": "a frosted cupcake topped with a tiny cartoon skull candy."
+  },
+  {
+    "id": "skullLollipop",
+    "name": "Skull lollipop",
+    "description": "a candy lollipop shaped like a tiny skull head."
+  },
+  {
+    "id": "slimePickleJar",
+    "name": "Slime pickle jar",
+    "description": "a jar of glowing pickles floating in green slime."
+  },
+  {
+    "id": "slimeSundae",
+    "name": "Slime sundae",
+    "description": "an ice cream sundae dripping green slime instead of syrup."
+  },
+  {
+    "id": "spiderPizzaSlice",
+    "name": "Spider pizza slice",
+    "description": "a pizza slice topped with little cartoon spiders and gooey cheese."
+  },
+  {
+    "id": "spineSkewer",
+    "name": "Spine skewer",
+    "description": "grilled meat pieces stacked along a tiny spine-shaped stick."
+  },
+  {
+    "id": "tentacleTempura",
+    "name": "Tentacle tempura",
+    "description": "crispy fried octopus tentacles in a paper tray."
+  },
+  {
+    "id": "toenailChips",
+    "name": "Toenail chips",
+    "description": "a bowl of curled yellowish chips shaped like toenails."
+  },
+  {
+    "id": "tongueTaco",
+    "name": "Tongue taco",
+    "description": "a taco stuffed with a giant curling tongue and lettuce."
+  },
+  {
+    "id": "toothKebab",
+    "name": "Tooth kebab",
+    "description": "a skewer of meat chunks and large white teeth."
+  },
+  {
+    "id": "toothyPie",
+    "name": "Toothy pie",
+    "description": "a round pie with a crust opening full of sharp teeth."
+  },
+  {
+    "id": "witchFingerCookie",
+    "name": "Witch finger cookie",
+    "description": "a long cookie shaped like a witch finger with an almond nail."
+  },
+  {
+    "id": "wormHotdog",
+    "name": "Worm hotdog",
+    "description": "a bun holding a wriggly worm-like sausage with mustard."
+  },
+  {
+    "id": "zombieMeatballSub",
+    "name": "Zombie meatball sub",
+    "description": "a sandwich stuffed with green zombie meatballs and goo."
+  }
+]

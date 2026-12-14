@@ -7,21 +7,19 @@ import type { GameState } from '../sim/state';
 import type { Cargo, Worker } from '../sim/workers';
 import { depthAt, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
+import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
 import { TEX } from './placeholderArt';
-import { setDepthIfChanged, setTextureIfChanged, syncSprites } from './spriteSync';
+import type { SpriteIndex } from './spriteIndex';
+import { setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
 import { carriedDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
 const BAR = { width: 40, height: 7, gap: 15 };
-/** Gap (world px) between a counter's top and its servings label. */
-const LABEL_GAP = 12;
-const CARGO_TEXTURE: Record<Cargo['kind'], string> = {
-  pot: TEX.pot,
-  serving: TEX.bowl,
-  plates: TEX.dirtyPlate,
-};
+/** How far (world px) a prop sinks into the item's top surface: it stands on the top, not its edge. */
+const PROP_SINK = 4;
+const POT: Look = { texture: TEX.pot };
 
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
@@ -48,6 +46,13 @@ export class StatusOverlay {
   private readonly carrySprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
+  /** The recipes with a serving picture; the rest show the placeholder bowl. */
+  private readonly dishes: ReadonlySet<string>;
+  /**
+   * Gap (world px) between a counter's top and its servings label: just over the tallest serving
+   * (a dish on its plate fills at most its frame's height).
+   */
+  private readonly labelGap: number;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -55,8 +60,11 @@ export class StatusOverlay {
     private readonly motion: Motion,
     /** Where a worker's hands hold its load this frame, from its feet (WorkerFigures.hands). */
     private readonly hands: (workerId: number) => Point,
+    sprites: SpriteIndex,
   ) {
     this.bars = view.screen(scene.add.graphics());
+    this.dishes = drawnDishes(sprites);
+    this.labelGap = (sprites.sprites[DISH_SPRITE]?.frame.h ?? 0) - PROP_SINK + 3;
   }
 
   /**
@@ -73,29 +81,29 @@ export class StatusOverlay {
       aboveItem(itemFoot(item), item.kind, gap);
 
     // What sits on top of items: food on counters, finished pots, meals and dirty plates.
-    const props = propTextures(state);
+    const props = propLooks(state, this.dishes);
     syncSprites(
       this.propSprites,
       state.items.filter((item) => props.has(item.id)),
       () => this.worldImage(TEX.bowl),
       (sprite, item) => {
-        const p = above(item, -4);
-        const texture = props.get(item.id);
-        if (texture) setTextureIfChanged(sprite, texture);
+        const p = above(item, -PROP_SINK);
+        const look = props.get(item.id);
+        if (look) setLookIfChanged(sprite, look);
         sprite.setPosition(p.x, p.y);
         setDepthIfChanged(sprite, depthAt(itemFoot(item)) + 0.5);
       },
     );
 
-    // In a worker's hands: a whole pot, one bowl for a zombie, or dirty plates for the sink.
+    // In a worker's hands: a whole pot, one serving for a zombie, or dirty plates for the sink.
     syncSprites(
       this.carrySprites,
       state.workers.filter((w): w is Worker & { carrying: Cargo } => w.carrying !== null),
       () => this.worldImage(TEX.pot),
       (sprite, worker) => {
-        const { foot, depth } = this.motion.drawn(state, worker);
+        const { foot, depth } = this.motion.drawn(worker);
         const hands = this.hands(worker.id);
-        setTextureIfChanged(sprite, CARGO_TEXTURE[worker.carrying.kind]);
+        setLookIfChanged(sprite, cargoLook(worker.carrying, this.dishes));
         sprite.setPosition(foot.x + hands.x, foot.y + hands.y);
         setDepthIfChanged(sprite, carriedDepth(depth, worker.facing));
       },
@@ -119,7 +127,7 @@ export class StatusOverlay {
             .setOrigin(0.5, 1),
         ),
       (label, item) => {
-        const p = this.view.worldToScreen(above(item, LABEL_GAP));
+        const p = this.view.worldToScreen(above(item, this.labelGap));
         label.setText(`×${item.dish?.servings ?? 0}`).setPosition(p.x, p.y);
       },
     );
@@ -132,10 +140,15 @@ export class StatusOverlay {
     }
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
-      const { foot } = this.motion.drawn(state, customer);
+      const { foot } = this.motion.drawn(customer);
       const left = patienceLeft(customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
+  }
+
+  /** What sits on top of an item, by item id (for browser tests). */
+  prop(itemId: number): Phaser.GameObjects.Image | undefined {
+    return this.propSprites.get(itemId);
   }
 
   /** The load a worker carries, by worker id (for browser tests). */
@@ -149,7 +162,7 @@ export class StatusOverlay {
       if (event.kind !== 'paid') continue;
       const customer = state.customers.find((c) => c.id === event.customerId);
       if (!customer) continue; // already out of the door
-      const { foot } = this.motion.drawn(state, customer);
+      const { foot } = this.motion.drawn(customer);
       this.floatText(`+${event.amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
     }
   }
@@ -194,20 +207,28 @@ export class StatusOverlay {
 }
 
 /**
- * The texture drawn on top of each item that has something on it, by item id: food on a stocked
- * counter, a finished pot on a station, a meal in front of an eating zombie, or dirty plates.
+ * What is drawn on top of each item that has something on it, by item id: a serving of the dish on
+ * a stocked counter, a finished pot on a station, the meal in front of an eating zombie, or dirty
+ * plates. `dishes` lists the recipes with a serving picture.
  */
-function propTextures(state: GameState): Map<number, string> {
-  const props = new Map<number, string>();
+export function propLooks(state: GameState, dishes: ReadonlySet<string>): Map<number, Look> {
+  const props = new Map<number, Look>();
   for (const item of state.items) {
-    if (item.kind === 'counter' && item.dish) props.set(item.id, TEX.bowl);
-    if (isStation(item) && item.job && isDone(item.job)) props.set(item.id, TEX.pot);
-    if (item.kind === 'table' && item.dirtyPlates > 0) props.set(item.id, TEX.dirtyPlate);
+    if (item.kind === 'counter' && item.dish)
+      props.set(item.id, servingLook(item.dish.recipeId, dishes));
+    if (isStation(item) && item.job && isDone(item.job)) props.set(item.id, POT);
+    if (item.kind === 'table' && item.dirtyPlates > 0) props.set(item.id, DIRTY_PLATE);
   }
   for (const customer of state.customers) {
     if (customer.stage !== 'eating') continue;
     const table = customerTable(state, customer);
-    if (table) props.set(table.id, TEX.bowl);
+    if (table) props.set(table.id, servingLook(customer.order, dishes));
   }
   return props;
+}
+
+/** What a worker carries is drawn as: a whole pot, one serving of its dish, or dirty plates. */
+export function cargoLook(cargo: Cargo, dishes: ReadonlySet<string>): Look {
+  if (cargo.kind === 'serving') return servingLook(cargo.recipeId, dishes);
+  return cargo.kind === 'pot' ? POT : DIRTY_PLATE;
 }

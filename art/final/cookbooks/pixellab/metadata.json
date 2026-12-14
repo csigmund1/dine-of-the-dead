@@ -1,0 +1,224 @@
+{
+  "objects": [
+    {
+      "id": "768d3e22-9f5f-4419-b21b-189cb0eec024",
+      "name": "base",
+      "prompt": "The Gut Noodle House: Midnight-blue cover. A zombie with chopsticks and a white ninja headband slurps a huge bowl of tangled black noodles, beside a bamboo steamer of ear-shaped dumplings and brain sushi, lit by glowing paper lanterns.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/The_Gut_Noodle_House_Midnight.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "a7901788-b779-4690-bdec-edacc372b27a",
+      "name": "base",
+      "prompt": "The Witch's Cauldron: Dark violet cover. A zombie in a witch hat stirs a bubbling green cauldron of stew with bones poking out, steam curling into skull shapes, with toothy pies cooling on a shelf.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/The_Witch_s_Cauldron_Dark_vio.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "58828c04-1c72-4cb7-9abf-f321ced665d6",
+      "name": "base",
+      "prompt": "Sweet Rot Sweets: Bubblegum-pink cover. A giddy childish zombie licks a skull lollipop beside a slime-dripping sundae, an eyeball donut and a coffin-shaped cake slice, with candy bones scattered like sprinkles.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/Sweet_Rot_Sweets_Bubblegum-pi.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "d171ceb0-905b-4792-986e-d543e59d1f95",
+      "name": "base",
+      "prompt": "The Graveyard Grill: Teal cover. A zombie at a smoky graveyard barbecue flips brain burgers on a grill made from an old iron fence, with finger fries spilling out of a carton beside a crooked tombstone.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/The_Graveyard_Grill_Teal_cove.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "c6494373-a550-4387-932b-496b8db1bb21",
+      "name": "base",
+      "prompt": "The Butcher's Crypt: Deep blood-red cover. A burly zombie butcher in a stained apron holds up spine and tooth skewers in a stone crypt kitchen, with ribs and sausage links hanging from meat hooks behind.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/The_Butcher_s_Crypt_Deep_bloo.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "add97954-9239-4366-a8d8-5350dccbebb9",
+      "name": "base",
+      "prompt": "Dead of Morning: Warm amber cover. A sleepy zombie in a nightcap pours red syrup over a towering pancake stack, with a cracked-egg omelet staring back and a crypt-shaped toast rack, all under a pale dawn moon.",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/Dead_of_Morning_Warm_amber_co.png"
+      },
+      "animations": {}
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "41b75b4b-69ef-4134-b01c-f9bfe97dfcdc",
+      "folder": "objects/The_Gut_Noodle_House_Midnight",
+      "objects": [
+        {
+          "id": "768d3e22-9f5f-4419-b21b-189cb0eec024",
+          "name": "base",
+          "prompt": "The Gut Noodle House: Midnight-blue cover. A zombie with chopsticks and a white ninja headband slurps a huge bowl of tangled black noodles, beside a bamboo steamer of ear-shaped dumplings and brain sushi, lit by glowing paper lanterns.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/The_Gut_Noodle_House_Midnight.png"
+          },
+          "animations": {}
+        }
+      ]
+    },
+    {
+      "group_id": "6070eb09-8a24-4c69-9437-e27c89987f1b",
+      "folder": "objects/The_Witch_s_Cauldron_Dark_vio",
+      "objects": [
+        {
+          "id": "a7901788-b779-4690-bdec-edacc372b27a",
+          "name": "base",
+          "prompt": "The Witch's Cauldron: Dark violet cover. A zombie in a witch hat stirs a bubbling green cauldron of stew with bones poking out, steam curling into skull shapes, with toothy pies cooling on a shelf.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/The_Witch_s_Cauldron_Dark_vio.png"
+          },
+          "animations": {}
+        }
+      ]
+    },
+    {
+      "group_id": "4988eb74-9bc8-463f-b861-78dd8f7673a5",
+      "folder": "objects/Sweet_Rot_Sweets_Bubblegum-pi",
+      "objects": [
+        {
+          "id": "58828c04-1c72-4cb7-9abf-f321ced665d6",
+          "name": "base",
+          "prompt": "Sweet Rot Sweets: Bubblegum-pink cover. A giddy childish zombie licks a skull lollipop beside a slime-dripping sundae, an eyeball donut and a coffin-shaped cake slice, with candy bones scattered like sprinkles.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/Sweet_Rot_Sweets_Bubblegum-pi.png"
+          },
+          "animations": {}
+        }
+      ]
+    },
+    {
+      "group_id": "3ee3c247-5624-45f8-9fd8-92bed0d7746d",
+      "folder": "objects/The_Graveyard_Grill_Teal_cove",
+      "objects": [
+        {
+          "id": "d171ceb0-905b-4792-986e-d543e59d1f95",
+          "name": "base",
+          "prompt": "The Graveyard Grill: Teal cover. A zombie at a smoky graveyard barbecue flips brain burgers on a grill made from an old iron fence, with finger fries spilling out of a carton beside a crooked tombstone.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/The_Graveyard_Grill_Teal_cove.png"
+          },
+          "animations": {}
+        }
+      ]
+    },
+    {
+      "group_id": "17afb8bf-3857-43a8-8866-673888796393",
+      "folder": "objects/The_Butcher_s_Crypt_Deep_bloo",
+      "objects": [
+        {
+          "id": "c6494373-a550-4387-932b-496b8db1bb21",
+          "name": "base",
+          "prompt": "The Butcher's Crypt: Deep blood-red cover. A burly zombie butcher in a stained apron holds up spine and tooth skewers in a stone crypt kitchen, with ribs and sausage links hanging from meat hooks behind.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/The_Butcher_s_Crypt_Deep_bloo.png"
+          },
+          "animations": {}
+        }
+      ]
+    },
+    {
+      "group_id": "6808fcab-f678-4954-afe3-d5a8211448a2",
+      "folder": "objects/Dead_of_Morning_Warm_amber_co",
+      "objects": [
+        {
+          "id": "add97954-9239-4366-a8d8-5350dccbebb9",
+          "name": "base",
+          "prompt": "Dead of Morning: Warm amber cover. A sleepy zombie in a nightcap pours red syrup over a towering pancake stack, with a cracked-egg omelet staring back and a crypt-shaped toast rack, all under a pale dawn moon.",
+          "size": {
+            "width": 128,
+            "height": 128
+          },
+          "directions": 1,
+          "view": "low top-down",
+          "rotations": {
+            "unknown": "rotations/Dead_of_Morning_Warm_amber_co.png"
+          },
+          "animations": {}
+        }
+      ]
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-14T03:08:17.779185"
+}

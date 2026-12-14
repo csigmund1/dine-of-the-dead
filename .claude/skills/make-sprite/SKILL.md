@@ -5,6 +5,9 @@ description: Make a character sprite or a character animation for Dine of the De
 
 # Make a character sprite or animation
 
+A brand-new zombie customer look from a blurb, end to end: use the
+`make-character` skill instead.
+
 The user names what they want (`/make-sprite zombie`, `/make-sprite zombie eat`).
 You interview them, then follow the process that made the approved worker.
 Read first: `CLAUDE.md` (PixelLab and derived-art rules), `docs/art-style.md`,
@@ -20,7 +23,7 @@ Read first: `CLAUDE.md` (PixelLab and derived-art rules), `docs/art-style.md`,
 - **Directions:** SE and NE are drawn (PixelLab `south-east`, `north-east`);
   SW and NW are mirrors in the game. Never generate SW or NW.
 - **Light** from the top left; black single-colour outline; palette
-  `art/palette.hex` (39 colours, room for 40: propose additions, get an OK).
+  `art/palette.hex` (46 colours: propose additions, get an OK).
 - **Motion rules** (the user's standards): every loop is seamless, the last
   frame flowing into the first (a walk ends on the pose just before frame 0);
   the head faces the direction of travel; idle is a still pose with a rare,
@@ -29,14 +32,16 @@ Read first: `CLAUDE.md` (PixelLab and derived-art rules), `docs/art-style.md`,
   `art/sprites.json`.
 - **The approved reference:** the worker, PixelLab character
   `c57af13b-408d-480f-8681-850819d2c1c8`; packed frames in
-  `art/sprites/worker/`, shown on `/sprites.html`. Match its proportions,
+  `art/final/worker/`, shown on `/sprites.html`. Match its proportions,
   outline and detail level.
 - **What the game draws itself:** props (pot, bowl, plates). Characters hold
   nothing: "empty hands, holding nothing".
-- **The zombie** (step 12c): needs `walk`, `wait` (seated) and `eat` (seated),
-  SE and NE; it reuses `choosePose` (`src/game/pose.ts`) and the figures class
-  (generalise `WorkerFigures`, don't copy it); `eat` probably plays once
-  (`playOnce`); retune `HEAD_HEIGHT` and the seat sink (`SEAT_SINK`) for it.
+- **The zombie** (12c, done 2026-12-09): `idle`, `walk`, `sit` and `eat` in
+  `art/final/zombie/` (48×52 frames, anchor (24, 50), imported by
+  `art/tools/import-zombie.cjs`), drawn by `CustomerFigures` with
+  `customerPose` (`src/game/pose.ts`). Seated animations are listed in
+  `seated` in `art/sprites.json` (no feet check) and drawn with their feet on
+  the chair tile's floor point.
 
 ## 1. Interview (AskUserQuestion, 1–4 questions per round)
 

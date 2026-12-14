@@ -145,7 +145,8 @@ its mirror `<kind>-nw-0`; list the kind's four facings in `KIND_FACINGS`
 
 ## 6. After approval
 
-Move the frames to `art/sprites/furniture/`, set the kind's `ITEM_TOP` in
+Move the frames to `art/final/<kind>/`, add the folder to `furniture.sourceFolders`
+in `art/sprites.json`, and set the kind's `ITEM_TOP` in
 `src/game/furnitureArt.ts`, `npm run sprites:pack`, and follow `CLAUDE.md`'s
 step process (tests, a screenshot you look at, `/simplify`, `npm run check`,
 commit). Record the box size, the prompt and the PixelLab job id in

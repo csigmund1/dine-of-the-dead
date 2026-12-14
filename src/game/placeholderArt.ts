@@ -25,12 +25,6 @@ export const TEX = {
   pot: 'ph-pot',
   /** Food: on a counter, carried to a zombie, or in front of one eating. */
   bowl: 'ph-bowl',
-  /** A dirty plate left on a table. */
-  dirtyPlate: 'ph-dirty-plate',
-  /** Zombie customer facing down-right (+col). Mirrored for down-left. */
-  zombieFront: 'ph-zombie-front',
-  /** Zombie customer facing up-right (-row). Mirrored for up-left. */
-  zombieBack: 'ph-zombie-back',
   /** Floor tile at the door. */
   doorMat: 'ph-door-mat',
   /** The doorway in the back-left wall, drawn above the door tile's back-left edge. */
@@ -39,8 +33,7 @@ export const TEX = {
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
 const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
-const DIRTY_PLATE = ['..BBBBB..', '.BBSBBSB.', 'BSBBBBBSB', '.BBBSBBB.', '..BBBBB..'];
-const PROP_KEY: Record<string, number> = { K: 3, M: 4, H: 2, G: 5, B: 6, S: 7 };
+const PROP_KEY: Record<string, number> = { K: 3, M: 4, H: 2, G: 5, B: 6 };
 const PROP_COLORS: Record<number, string> = {
   1: '#1a1420',
   2: '#3a3540',
@@ -48,63 +41,13 @@ const PROP_COLORS: Record<number, string> = {
   4: '#9a96a0',
   5: '#8fd16a',
   6: '#d8d2c8',
-  7: '#6a4a2a',
-};
-
-/** Placeholder zombie. R hair, S skin, D skin shadow, E eye, M mouth, T torn shirt, P trousers. */
-const ZOMBIE_FRONT = [
-  '..RRRR....',
-  '.RRRRRR...',
-  '.SSSSSSR..',
-  '.SESSSES..',
-  '.SSSSSSD..',
-  '..SMMMSD..',
-  '...SSSD...',
-  '.TTTTTTT..',
-  'TTTTTTTTT.',
-  'SSTTTTTSS.',
-  'SSTT.TTSS.',
-  '..TTTTTT..',
-  '..PPPPPP..',
-  '..PP..PP..',
-  '..PP..PP..',
-  '.SSS..SSS.',
-];
-const ZOMBIE_BACK = [
-  '...RRRR...',
-  '..RRRRRR..',
-  '..RRRRRRR.',
-  '..RRRDRRR.',
-  '..RRRRRRR.',
-  '..DSSSSSD.',
-  '...DSSSD..',
-  '..TTTTTTT.',
-  '.TTTTTTTTT',
-  '.SSTTTTTSS',
-  '.SSTTTTTSS',
-  '...T.TTTT.',
-  '...PPPPPP.',
-  '...PP..PP.',
-  '...PP..PP.',
-  '..SSS..SSS',
-];
-const ZOMBIE_KEY: Record<string, number> = { R: 2, S: 3, D: 4, E: 5, M: 6, T: 7, P: 8 };
-const ZOMBIE_COLORS: Record<number, string> = {
-  1: '#1a1420',
-  2: '#3b3226',
-  3: '#8fb87a',
-  4: '#5e7f52',
-  5: '#e04848',
-  6: '#4a1c24',
-  7: '#6a5a7a',
-  8: '#3a3550',
 };
 
 /** Door size in px: width along the wall and height of the opening. */
 export const DOOR = { width: 18, height: 36 } as const;
 
 /**
- * The figure and prop grids above were drawn for the old 32 px scale; each of their pixels is
+ * The prop grids above were drawn for the old 32 px scale; each of their pixels is
  * drawn this many px wide to stand at roughly the 48 px scale until real art replaces them.
  */
 const GRID_SCALE = 2;
@@ -153,9 +96,6 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],
-    [TEX.dirtyPlate, DIRTY_PLATE, PROP_KEY, PROP_COLORS],
-    [TEX.zombieFront, ZOMBIE_FRONT, ZOMBIE_KEY, ZOMBIE_COLORS],
-    [TEX.zombieBack, ZOMBIE_BACK, ZOMBIE_KEY, ZOMBIE_COLORS],
   ];
   for (const [key, rows, charKey, colors] of drawn) {
     makePixels(scene, key, outlined(parsePixels(rows, charKey), 1), colors, GRID_SCALE);

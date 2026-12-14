@@ -12,17 +12,16 @@ import {
   type Pose,
 } from './pose';
 import {
+  animationKeys,
   animationMs,
-  findAnimation,
-  phaserAnimKey,
-  type SpriteAnimation,
-  type SpriteEntry,
+  requireAnimation,
+  spriteEntry,
   type SpriteIndex,
 } from './spriteIndex';
 import { setDepthIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
-import { WORKER_FACING, WORKER_VIEWS, type WorkerView } from './walkerView';
+import { FIGURE_FACING, FIGURE_VIEWS, type FigureView } from './walkerView';
 
 const SPRITE = 'worker';
 const POSES: readonly Pose[] = ['idle', 'fidget', 'stand-carry', 'walk', 'walk-carry'];
@@ -47,11 +46,11 @@ interface Figure {
 export class WorkerFigures {
   private readonly figures = new Map<number, Figure>();
   /** Phaser animation key per pose and drawn view. */
-  private readonly keys = {} as Record<Pose, Record<WorkerView, string>>;
+  private readonly keys: Record<Pose, Record<FigureView, string>>;
   /** How long one fidget lasts, per drawn view. */
-  private readonly fidgetMs = {} as Record<WorkerView, number>;
+  private readonly fidgetMs = {} as Record<FigureView, number>;
   /** The frames of `place`, per drawn view. */
-  private readonly placeFrames = {} as Record<WorkerView, readonly string[]>;
+  private readonly placeFrames = {} as Record<FigureView, readonly string[]>;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -60,17 +59,12 @@ export class WorkerFigures {
     index: SpriteIndex,
     private readonly random: () => number = Math.random,
   ) {
-    const entry = index.sprites[SPRITE];
-    if (!entry) throw new Error(`No "${SPRITE}" sprite in the sprite index`);
-    for (const pose of POSES) {
-      this.keys[pose] = {} as Record<WorkerView, string>;
-      for (const direction of WORKER_VIEWS) {
-        const anim = animation(entry, pose, direction);
-        this.keys[pose][direction] = phaserAnimKey(SPRITE, anim);
-        if (pose === 'fidget') this.fidgetMs[direction] = animationMs(anim);
-      }
+    const entry = spriteEntry(index, SPRITE);
+    this.keys = animationKeys(SPRITE, entry, POSES, FIGURE_VIEWS);
+    for (const view of FIGURE_VIEWS) {
+      this.fidgetMs[view] = animationMs(requireAnimation(SPRITE, entry, 'fidget', view));
+      this.placeFrames[view] = requireAnimation(SPRITE, entry, 'place', view).frames;
     }
-    for (const d of WORKER_VIEWS) this.placeFrames[d] = animation(entry, 'place', d).frames;
   }
 
   /** Call once per frame; `nowMs` is the scene clock (real time, not sim time). */
@@ -83,7 +77,7 @@ export class WorkerFigures {
         const timer = newFidgetTimer();
         return { sprite, timer, shown: '', hands: CARRY_HANDS, destroy: () => sprite.destroy() };
       },
-      (figure, worker) => this.place(state, figure, worker, nowMs),
+      (figure, worker) => this.place(figure, worker, nowMs),
     );
   }
 
@@ -100,9 +94,9 @@ export class WorkerFigures {
     return this.figures.get(id)?.sprite;
   }
 
-  private place(state: GameState, figure: Figure, worker: Worker, nowMs: number): void {
-    const { view, flipX } = WORKER_FACING[worker.facing];
-    const drawn = this.motion.drawn(state, worker);
+  private place(figure: Figure, worker: Worker, nowMs: number): void {
+    const { view, flipX } = FIGURE_FACING[worker.facing];
+    const drawn = this.motion.drawn(worker);
     const { sprite } = figure;
     let hands = CARRY_HANDS;
     if (worker.handling && !drawn.moving) {
@@ -138,10 +132,4 @@ export class WorkerFigures {
     figure.sprite.setFrame(frame);
     figure.shown = frame;
   }
-}
-
-function animation(entry: SpriteEntry, base: string, direction: WorkerView): SpriteAnimation {
-  const anim = findAnimation(entry, base, direction);
-  if (!anim) throw new Error(`The ${SPRITE} sprite has no ${base}-${direction} animation`);
-  return anim;
 }

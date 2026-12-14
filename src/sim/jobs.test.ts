@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { DIRECTIONS, nearestTile, sameTile } from './grid';
-import { moveItem, placeItem } from './items';
+import { moveItem } from './items';
 import { isDone, startCooking } from './kitchen';
-import { besideTile } from './occupancy';
 import { RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { counterOf, firstWorker, hasStarted, runUntil, stoveOf, placeAnyway } from './testUtils';
+import {
+  counterOf,
+  firstWorker,
+  frontOf,
+  hasStarted,
+  runUntil,
+  stoveOf,
+  placeAnyway,
+} from './testUtils';
 
 const COOK_MS = 3000;
 const started = (s: GameState) => hasStarted(stoveOf(s).job);
@@ -14,7 +21,7 @@ const done = (s: GameState) => !!stoveOf(s).job && isDone(stoveOf(s).job!);
 
 function cookOne(): GameState {
   const state = createInitialState();
-  startCooking(state, stoveOf(state).id, 'brainBites', COOK_MS);
+  startCooking(state, stoveOf(state).id, 'brainBurger', COOK_MS);
   return state;
 }
 
@@ -24,7 +31,7 @@ describe('cooking', () => {
     runUntil(state, () => started(state));
     const worker = firstWorker(state);
     expect(worker.task).toEqual({ kind: 'cook', stationId: stoveOf(state).id });
-    expect(besideTile(stoveOf(state).tile)(worker.pos)).toBe(true);
+    expect(worker.pos).toEqual(frontOf(stoveOf(state)));
   });
 
   it('the timer only runs while the cook is at the stove, then the pot is done', () => {
@@ -48,7 +55,7 @@ describe('cooking', () => {
   it('finishing a pot gives the recipe XP', () => {
     const state = cookOne();
     runUntil(state, () => done(state));
-    expect(state.xp).toBe(RECIPES.brainBites.xp);
+    expect(state.xp).toBe(RECIPES.brainBurger.xp);
   });
 
   it('the worker carries the pot to the counter, which then holds the servings', () => {
@@ -57,11 +64,11 @@ describe('cooking', () => {
     expect(stoveOf(state).job).toBeUndefined();
     expect(firstWorker(state).carrying).toEqual({
       kind: 'pot',
-      dish: { recipeId: 'brainBites', servings: 8 },
+      dish: { recipeId: 'brainBurger', servings: 8 },
     });
 
     runUntil(state, () => counterOf(state).dish !== undefined);
-    expect(counterOf(state).dish).toEqual({ recipeId: 'brainBites', servings: 8 });
+    expect(counterOf(state).dish).toEqual({ recipeId: 'brainBurger', servings: 8 });
     expect(firstWorker(state).carrying).toBeNull();
     runUntil(state, () => firstWorker(state).handling === null);
     expect(firstWorker(state).task).toBeNull();
@@ -70,7 +77,7 @@ describe('cooking', () => {
   it('a second pot of the same dish adds to the counter', () => {
     const state = cookOne();
     runUntil(state, () => counterOf(state).dish !== undefined);
-    startCooking(state, stoveOf(state).id, 'brainBites', COOK_MS);
+    startCooking(state, stoveOf(state).id, 'brainBurger', COOK_MS);
     runUntil(state, () => counterOf(state).dish?.servings === 16);
   });
 
@@ -85,7 +92,7 @@ describe('cooking', () => {
 
     // Freeing the counter lets the worker deliver.
     delete counterOf(state).dish;
-    runUntil(state, () => counterOf(state).dish?.recipeId === 'brainBites');
+    runUntil(state, () => counterOf(state).dish?.recipeId === 'brainBurger');
   });
 
   it('moving the stove mid-cook pauses the timer until the cook catches up', () => {
@@ -93,11 +100,11 @@ describe('cooking', () => {
     runUntil(state, () => started(state));
     runTicks(state, 5);
     const left = stoveOf(state).job!.remainingMs;
-    expect(moveItem(state, stoveOf(state).id, { col: 5, row: 5 })).toBe(true);
+    expect(moveItem(state, stoveOf(state).id, { col: 3, row: 3 })).toBe(true);
     tick(state);
     expect(stoveOf(state).job!.remainingMs).toBe(left); // cook is walking, not cooking
     runUntil(state, () => done(state));
-    expect(besideTile({ col: 5, row: 5 })(firstWorker(state).pos)).toBe(true);
+    expect(firstWorker(state).pos).toEqual({ col: 3, row: 4 }); // in front of it
   });
 
   it('the worker faces the stove while cooking', () => {
@@ -114,13 +121,29 @@ describe('cooking', () => {
     const state = createInitialState();
     state.items = [];
     state.workers[0]!.pos = { col: 0, row: 0 };
-    const stove = placeItem(state, 'stove', { col: 5, row: 5 })!;
-    placeItem(state, 'counter', { col: 4, row: 5 });
-    placeItem(state, 'table', { col: 5, row: 4 });
-    startCooking(state, stove.id, 'brainBites', COOK_MS);
+    const stove = placeAnyway(state, 'stove', { col: 5, row: 5 });
+    placeAnyway(state, 'counter', { col: 4, row: 5 });
+    placeAnyway(state, 'table', { col: 5, row: 4 });
+    startCooking(state, stove.id, 'brainBurger', COOK_MS);
     runTicks(state, 100);
     expect(firstWorker(state).task).toBeNull();
     expect(hasStarted(stove.job)).toBe(false);
+  });
+
+  it('a stove whose front is blocked is never assigned, though its sides are open', () => {
+    const state = cookOne();
+    placeAnyway(state, 'chair', frontOf(stoveOf(state)));
+    runTicks(state, 100);
+    expect(firstWorker(state).task).toBeNull();
+    expect(hasStarted(stoveOf(state).job)).toBe(false);
+  });
+
+  it('a stove is cooked from its front even when the cook starts at its side', () => {
+    const state = cookOne();
+    firstWorker(state).pos = { col: 0, row: 0 }; // beside the stove at (1,0), not in front
+    runUntil(state, () => started(state));
+    expect(firstWorker(state).pos).toEqual({ col: 1, row: 1 });
+    expect(firstWorker(state).facing).toBe('rowMinus'); // toward the stove
   });
 
   it('gives up a job it can no longer reach, and takes it again once there is a way', () => {

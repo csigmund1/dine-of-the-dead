@@ -1,7 +1,7 @@
 import type { ItemFacing, ItemKind } from '../sim/items';
 import type { Point } from './iso';
 
-/** The packed sprite (art/sprites/furniture/) holding one frame per item kind and drawn view. */
+/** The packed sprite holding one frame per item kind and drawn view from art/final/. */
 export const FURNITURE_SPRITE = 'furniture';
 
 /**

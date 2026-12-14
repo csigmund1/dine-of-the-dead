@@ -1,7 +1,8 @@
-import { sameTile, type Tile } from './grid';
-import { ofKind } from './items';
+import { isOnFloor, sameTile, type Tile } from './grid';
+import { ofKind, type PlacedItem } from './items';
 import { isDone, stations } from './kitchen';
-import { isRoomFor, route } from './occupancy';
+import { canEnter, isRoomFor, route, workTiles } from './occupancy';
+import { findPathFromAny } from './pathfinding';
 import type { GameState } from './state';
 import { advanceTask, counterWith, findCounter } from './tasks';
 import { planRoute } from './walking';
@@ -32,39 +33,39 @@ function spreadOut(state: GameState): void {
   }
 }
 
-/** A job no worker has taken yet: the task, and where the worker must go first. */
+/** A job no worker has taken yet: the task, and the item the worker must go to first. */
 interface OpenJob {
   task: Task;
-  at: Tile;
+  at: PlacedItem;
 }
 
 function openJobs(state: GameState): OpenJob[] {
   const jobs: OpenJob[] = [];
   const taken = new Set(state.workers.map((w) => w.task && jobKey(w.task)));
-  const offer = (task: Task, at: Tile): void => {
+  const offer = (task: Task, at: PlacedItem): void => {
     if (!taken.has(jobKey(task))) jobs.push({ task, at });
   };
 
   for (const customer of state.customers) {
     if (customer.stage !== 'waiting') continue;
     const counter = counterWith(state, customer.order);
-    if (counter) offer({ kind: 'serve', customerId: customer.id }, counter.tile);
+    if (counter) offer({ kind: 'serve', customerId: customer.id }, counter);
   }
   const cooking = stations(state);
   for (const station of cooking) {
     if (!station.job || !isDone(station.job)) continue;
     if (!findCounter(state, station.job.recipeId, null)) continue; // nowhere to put it yet
-    offer({ kind: 'deliver', stationId: station.id, counterId: null }, station.tile);
+    offer({ kind: 'deliver', stationId: station.id, counterId: null }, station);
   }
   const hasSink = state.items.some(ofKind('sink')); // otherwise plates stay on the tables
   for (const table of state.items.filter(ofKind('table'))) {
     if (hasSink && table.dirtyPlates > 0) {
-      offer({ kind: 'clear', tableId: table.id, sinkId: null }, table.tile);
+      offer({ kind: 'clear', tableId: table.id, sinkId: null }, table);
     }
   }
   for (const station of cooking) {
     if (station.job && !isDone(station.job)) {
-      offer({ kind: 'cook', stationId: station.id }, station.tile);
+      offer({ kind: 'cook', stationId: station.id }, station);
     }
   }
   return jobs;
@@ -86,18 +87,20 @@ function jobKey(task: Task): string {
 const isFree = (w: Worker): boolean => !w.task && !w.carrying && w.path.length === 0;
 
 /**
- * Gives the task to the free worker with the shortest walk to beside `target`, found with one
- * search outward from the target (ties: the search's fixed order, then lowest id). The worker
- * also gets the route it was found by, so it need not search again.
+ * Gives the task to the free worker with the shortest walk to where `item` is used from (see
+ * workTiles), found with one search outward from those tiles (ties: the search's fixed order, then
+ * lowest id). The worker also gets the route it was found by, so it need not search again.
  */
-function assignNearest(state: GameState, target: Tile, task: Task): void {
+function assignNearest(state: GameState, item: PlacedItem, task: Task): void {
   const free = state.workers.filter(isFree); // standing still, so on whole tiles
   const freeAt = (t: Tile): Worker | undefined => free.find((w) => sameTile(w.pos, t));
-  const path = route(state, target, (t) => freeAt(t) !== undefined);
-  const end = path?.at(-1); // never the target itself: no one stands on an item
+  const enter = (t: Tile): boolean => canEnter(state, t);
+  const starts = workTiles(item).filter((t) => isOnFloor(t, state.floorSize) && enter(t));
+  const path = findPathFromAny(state.floorSize, starts, (t) => !!freeAt(t), enter);
+  const end = path?.at(-1);
   const worker = end && freeAt(end);
   if (!path || !worker) return;
   worker.task = task;
-  // The search ran target → worker; walk it back, leaving out the worker's own tile.
+  // The search ran work tile → worker; walk it back, leaving out the worker's own tile.
   worker.path = path.reverse().slice(1);
 }

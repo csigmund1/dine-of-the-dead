@@ -1,10 +1,10 @@
 import { TICK_MS } from './clock';
-import { serveCustomer } from './customers';
+import { customerTable, serveCustomer } from './customers';
 import type { Tile } from './grid';
-import { ofKind, type Counter, type Sink } from './items';
+import { ofKind, type Counter, type PlacedItem, type Sink } from './items';
 import { counterAccepts, isDone, stationById, stockCounter, takeServing } from './kitchen';
 import { gainXp } from './ledger';
-import { besideTile, isRoomFor, itemOfKindById, route } from './occupancy';
+import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
@@ -12,9 +12,9 @@ import { HANDLING_MS, HANDOVER_MS, type HandlingKind, type Task, type Worker } f
 
 /** How a worker carries out the task it took (see jobs.ts for how tasks are handed out). */
 
-/** A place to walk up to, and what to do there. */
+/** An item to walk up to (see workTiles for where the worker stands), and what to do there. */
 interface Stop {
-  tile: Tile;
+  item: PlacedItem;
   /** Nothing to do beyond arriving (e.g. a sink, where carried plates are simply gone). */
   act?: () => void;
 }
@@ -26,7 +26,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const station = stationById(state, task.stationId);
       const job = station?.job;
       if (!station || !job || isDone(job)) return finish(worker); // dish gone or already cooked
-      if (!goBeside(state, worker, station.tile)) return; // walking; the timer waits for the cook
+      if (!goToWork(state, worker, station)) return; // walking; the timer waits for the cook
       job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
       if (isDone(job)) {
         gainXp(state, RECIPES[job.recipeId].xp);
@@ -41,7 +41,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const pickup: Stop | null =
         station && job && isDone(job)
           ? {
-              tile: station.tile,
+              item: station,
               act: () => {
                 const { servings } = RECIPES[job.recipeId];
                 worker.carrying = { kind: 'pot', dish: { recipeId: job.recipeId, servings } };
@@ -54,7 +54,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       if (counter) task.counterId = counter.id;
       // With no counter free, the worker holds the pot and waits.
       const dropoff: Stop | null =
-        counter && pot ? { tile: counter.tile, act: () => stockCounter(counter, pot) } : null;
+        counter && pot ? { item: counter, act: () => stockCounter(counter, pot) } : null;
       return carry(state, worker, pickup, dropoff);
     }
 
@@ -65,14 +65,16 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const counter = customer.stage === 'waiting' ? counterWith(state, customer.order) : undefined;
       const pickup: Stop | null = counter
         ? {
-            tile: counter.tile,
+            item: counter,
             act: () => {
               const recipeId = takeServing(counter);
               worker.carrying = recipeId && { kind: 'serving', recipeId };
             },
           }
         : null;
-      const dropoff: Stop = { tile: chair.tile, act: () => serveCustomer(state, customer) };
+      // The food goes on the table, from whichever side is nearest (the chair if the table is gone).
+      const table = customerTable(state, customer);
+      const dropoff: Stop = { item: table ?? chair, act: () => serveCustomer(state, customer) };
       return carry(state, worker, pickup, dropoff);
     }
 
@@ -81,7 +83,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const pickup: Stop | null =
         table && table.dirtyPlates > 0
           ? {
-              tile: table.tile,
+              item: table,
               act: () => {
                 worker.carrying = { kind: 'plates', count: table.dirtyPlates };
                 table.dirtyPlates = 0;
@@ -91,7 +93,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const sink = findSink(state, table?.tile ?? worker.pos, task.sinkId);
       if (sink) task.sinkId = sink.id;
       // The plates go in the sink and are gone. With no sink, the worker holds them and waits.
-      const dropoff: Stop | null = sink ? { tile: sink.tile } : null;
+      const dropoff: Stop | null = sink ? { item: sink } : null;
       return carry(state, worker, pickup, dropoff);
     }
   }
@@ -120,12 +122,12 @@ function carry(state: GameState, worker: Worker, pickup: Stop | null, dropoff: S
 }
 
 /**
- * Walks beside the stop and handles the load there, acting (`stop.act`, and for a drop-off letting
+ * Walks up to the stop and handles the load there, acting (`stop.act`, and for a drop-off letting
  * go of the load) at the handover. The handling starts again if the worker has to move on first.
  * The handover always comes before the end of the handling, which `carry` sees to.
  */
 function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind): void {
-  if (!goBeside(state, worker, stop.tile)) {
+  if (!goToWork(state, worker, stop.item)) {
     worker.handling = null;
     return;
   }
@@ -148,24 +150,24 @@ function dropAndFinish(worker: Worker): void {
 }
 
 /**
- * True once the worker stands beside `target` (and turns to face it). Otherwise keeps it walking
- * there, re-planning if the target moved. It heads for a tile beside the target that no other
- * worker is on or heading for (see isRoomFor), and only shares one when there is no other. If
- * there is no way there at all, the worker gives up the task so the job can be offered again
- * rather than retrying every tick.
+ * True once the worker stands where `item` is used from (see workTiles) and turns to face it.
+ * Otherwise keeps it walking there, re-planning if the item moved or turned. Of those tiles it
+ * heads for the nearest that no other worker is on or heading for (see isRoomFor), and only shares
+ * one when there is no other. If there is no way there at all, the worker gives up the task so the
+ * job can be offered again rather than retrying every tick.
  */
-function goBeside(state: GameState, worker: Worker, target: Tile): boolean {
-  const beside = besideTile(target);
-  const free = (t: Tile): boolean => beside(t) && isRoomFor(state, worker, t);
+function goToWork(state: GameState, worker: Worker, item: PlacedItem): boolean {
+  const atWork = atWorkTile(item);
+  const free = (t: Tile): boolean => atWork(t) && isRoomFor(state, worker, t);
   const end = worker.path.at(-1);
-  if (!end && beside(worker.pos)) {
-    faceToward(worker, target);
+  if (!end && atWork(worker.pos)) {
+    faceToward(worker, item.tile);
     return true;
   }
-  if (!end || !beside(end)) {
+  if (!end || !atWork(end)) {
     const found = planRoute(
       worker,
-      (from) => route(state, from, free) ?? route(state, from, beside),
+      (from) => route(state, from, free) ?? route(state, from, atWork),
     );
     if (!found && !worker.carrying) finish(worker);
   } else if (!isRoomFor(state, worker, end)) {
@@ -192,10 +194,11 @@ function keepPreferred<T extends { id: number }>(
  */
 function findSink(state: GameState, from: Tile, preferredId: number | null): Sink | undefined {
   const sinks = state.items.filter(ofKind('sink'));
-  const besideSink = (t: Tile): Sink | undefined => sinks.find((s) => besideTile(s.tile)(t));
+  const usedFrom = sinks.map((sink) => ({ sink, at: atWorkTile(sink) }));
+  const sinkUsedFrom = (t: Tile): Sink | undefined => usedFrom.find(({ at }) => at(t))?.sink;
   const nearest = (): Sink | undefined => {
-    const end = route(state, from, (t) => besideSink(t) !== undefined)?.at(-1);
-    return end && besideSink(end);
+    const end = route(state, from, (t) => sinkUsedFrom(t) !== undefined)?.at(-1);
+    return end && sinkUsedFrom(end);
   };
   return keepPreferred(sinks, preferredId) ?? nearest();
 }

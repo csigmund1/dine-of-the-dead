@@ -1,6 +1,6 @@
 import { TICK_MS } from './clock';
-import type { Tile } from './grid';
-import { newItem, ofKind, type ItemKind, type ItemOf } from './items';
+import { neighbor, type Tile } from './grid';
+import { newItem, ofKind, type ItemKind, type ItemOf, type PlacedItem } from './items';
 import { stockCounter } from './kitchen';
 import { xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
@@ -32,6 +32,9 @@ export const hasStarted = (job: CookJob | undefined): boolean =>
 export const stoveOf = (state: GameState) => itemOfKind(state, 'stove');
 export const counterOf = (state: GameState) => itemOfKind(state, 'counter');
 
+/** The tile in front of an item: where a worker stands to use a stove, counter or sink. */
+export const frontOf = (item: PlacedItem): Tile => neighbor(item.tile, item.facing);
+
 export function firstWorker(state: GameState): Worker {
   const worker = state.workers[0];
   if (!worker) throw new Error('no worker in state');
@@ -44,9 +47,9 @@ export const ticksFor = (ms: number): number => ms / TICK_MS;
 /** Whole ticks it takes for something lasting `ms` (counting the tick it starts on). */
 export const ticksSpanning = (ms: number): number => Math.ceil(ticksFor(ms));
 
-/** Puts servings of Brain Bites on the first counter, the way a worker would. */
+/** Puts servings of Brain Burger on the first counter, the way a worker would. */
 export function stockBrainBites(state: GameState, servings: number): void {
-  stockCounter(counterOf(state), { recipeId: 'brainBites', servings });
+  stockCounter(counterOf(state), { recipeId: 'brainBurger', servings });
 }
 
 /** Keeps only the first table and the first chair, so there is exactly one seat. */
@@ -91,7 +94,7 @@ export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile:
 export function seatZombie(state: GameState, waitedMs = 0): Customer {
   const chair = itemOfKind(state, 'chair');
   const zombie: Customer = {
-    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBites'),
+    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBurger'),
     pos: { ...chair.tile },
     stage: 'waiting',
     waitedMs,

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Objects — Dine of the Dead</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #120d16;
+        color: #dcd6e4;
+        font: 14px monospace;
+      }
+      #controls {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        padding: 8px 0 12px;
+        background: #120d16;
+        z-index: 1;
+      }
+      select,
+      input {
+        font: inherit;
+      }
+      h2 {
+        margin: 20px 0 8px;
+        color: #c1d26a;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        border: 1px solid #2a1f33;
+        padding: 8px;
+        min-width: 0;
+      }
+      /* A cookbook cover is far wider than a dish: it gets the whole row above its dishes. */
+      .card.cover {
+        grid-column: 1 / -1;
+      }
+      .card h3 {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .card .id,
+      .card .desc {
+        color: #9a6a9e;
+        font-size: 12px;
+      }
+      .badge {
+        color: #120d16;
+        background: #c1d26a;
+        padding: 0 4px;
+        font-size: 12px;
+      }
+      .pics {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        margin: 6px 0;
+        overflow-x: auto; /* a picture wider than its card scrolls instead of spilling over */
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+        font-size: 11px;
+      }
+      img {
+        display: block;
+        image-rendering: pixelated;
+      }
+      body.light .pics img {
+        background: #cfc8d6;
+      }
+      body.dark .pics img {
+        background: #120d16;
+      }
+      body.floor .pics img {
+        background: #3a2f45;
+      }
+      #status {
+        color: #9a6a9e;
+      }
+    </style>
+  </head>
+  <body class="floor">
+    <div id="controls">
+      <label
+        >zoom <input id="zoom" type="range" min="1" max="8" value="4" />
+        <span id="zoomValue">4×</span></label
+      >
+      <label
+        >background
+        <select id="background">
+          <option value="floor">floor</option>
+          <option value="dark">dark</option>
+          <option value="light">light</option>
+        </select>
+      </label>
+      <label>search <input id="search" type="search" /></label>
+      <span id="status"></span>
+    </div>
+    <div id="objects"></div>
+    <script type="module" src="/src/preview/objectsPreview.ts"></script>
+  </body>
+</html>

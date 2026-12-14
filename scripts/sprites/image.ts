@@ -46,6 +46,26 @@ export function blit(src: Image, dest: Image, dx: number, dy: number): void {
   }
 }
 
+/** Draws `src` over `dest` with its top-left corner at (dx, dy): transparent pixels leave `dest` as it was. */
+export function stamp(src: Image, dest: Image, dx: number, dy: number): void {
+  for (let y = 0; y < src.height; y++)
+    for (let x = 0; x < src.width; x++) {
+      const c = getPixel(src, x, y);
+      if (c.a > 0) setPixel(dest, dx + x, dy + y, c);
+    }
+}
+
+/** The part of `img` inside `box` (inclusive pixel bounds, as opaqueBounds gives). */
+export function crop(img: Image, box: { x0: number; y0: number; x1: number; y1: number }): Image {
+  const w = box.x1 - box.x0 + 1;
+  const out = createImage(w, box.y1 - box.y0 + 1);
+  for (let y = 0; y < out.height; y++) {
+    const from = ((box.y0 + y) * img.width + box.x0) * 4;
+    out.data.set(img.data.subarray(from, from + w * 4), y * w * 4);
+  }
+  return out;
+}
+
 /**
  * The smallest box holding every pixel that is not fully transparent, looking only at rows from
  * `fromY` down, or null if there is none.

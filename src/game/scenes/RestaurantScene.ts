@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { DOOR_TILE, sameTile, type Tile } from '../../sim/grid';
-import type { PlacedItem } from '../../sim/items';
-import { cookbook } from '../../sim/cookbook';
-import { canTakeOrder, cookOptions, startCooking } from '../../sim/kitchen';
+import { isStation, type PlacedItem, type Station } from '../../sim/items';
+import { SHOP } from '../../sim/catalog';
+import type { BookId } from '../../sim/books';
+import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
+import { canTakeOrder, startCooking } from '../../sim/kitchen';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
-import { buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
+import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
@@ -18,17 +20,13 @@ import { createPlaceholderArt, DOOR, TEX } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
-import {
-  setDepthIfChanged,
-  setFrameIfChanged,
-  setTextureIfChanged,
-  syncSprites,
-} from '../spriteSync';
+import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
+import { bookView, shelfView } from '../ui/cookbookView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { Motion } from '../motion';
-import { walkBob, ZOMBIE_FACING } from '../walkerView';
+import { CustomerFigures } from '../customerFigures';
 import { WorkerFigures } from '../workerFigures';
 
 /** Dev mode: what the "+coins" cheat gives. */
@@ -46,9 +44,11 @@ export class RestaurantScene extends Phaser.Scene {
   private drawnFloorSize = 0;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private workers!: WorkerFigures;
+  private customers!: CustomerFigures;
   private motion!: Motion;
-  private readonly customerSprites = new Map<number, Phaser.GameObjects.Image>();
-  /** Play mode: tapping a station opens the cook menu. Edit mode: tapping/dragging moves furniture. */
+  /** The first book in view on the cookbook shelf, so Back and buying show the shelf where it was. */
+  private shelfStart = 0;
+  /** Play mode: tapping a free stove or oven opens the cookbook for it. Edit mode: tapping/dragging moves furniture. */
   private editMode = false;
   editor!: ItemEditor;
 
@@ -71,13 +71,20 @@ export class RestaurantScene extends Phaser.Scene {
     this.motion = new Motion(() => this.session.clock.tickProgress);
     this.view = new View(this, () => this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
+    this.customers = new CustomerFigures(this, this.view, this.motion, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
-    this.overlay = new StatusOverlay(this, this.view, this.motion, (id) => this.workers.hands(id));
+    this.overlay = new StatusOverlay(
+      this,
+      this.view,
+      this.motion,
+      (id) => this.workers.hands(id),
+      sprites,
+    );
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
-      onCookbook: () => this.hud.openCookbook(cookbook(this.session.state, this.settings.cookMs)),
+      onCookbook: () => this.openCookbook(),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -102,7 +109,7 @@ export class RestaurantScene extends Phaser.Scene {
     }
     this.syncItems();
     this.workers.update(state, time);
-    this.syncCustomers();
+    this.customers.update(state);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.updateHud(events);
@@ -123,6 +130,52 @@ export class RestaurantScene extends Phaser.Scene {
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
+  }
+
+  /**
+   * The cookbook shelf, from the Cookbook button or for a tapped stove or oven (`station`), which
+   * is then where its dishes are cooked. Buying a book shows the shelf again with it owned.
+   */
+  private openCookbook(station: Station | null = null, start = 0): void {
+    const state = this.session.state;
+    const plaque = station ? `Cook on this ${SHOP[station.kind].name.toLowerCase()}` : undefined;
+    this.shelfStart = start;
+    this.hud.openCookbook(
+      shelfView(
+        state.level,
+        cookbookShelf(state),
+        {
+          onOpen: (id) => this.openBook(id, 0, station),
+          onBuy: (id) => {
+            buyBook(state, id);
+            this.openCookbook(station, this.shelfStart);
+          },
+          onMove: (to) => (this.shelfStart = to),
+        },
+        plaque,
+        start,
+      ),
+    );
+  }
+
+  /**
+   * An open cookbook at a spread. Cooking from it starts the dish on `station`, or else on the free
+   * station the page named, and closes the book.
+   */
+  private openBook(book: BookId, spread: number, station: Station | null): void {
+    const state = this.session.state;
+    const { cookMs } = this.settings;
+    const pages = cookbookPages(state, book, cookMs, station?.id ?? null);
+    this.hud.openCookbook(
+      bookView(state.level, book, pages, spread, {
+        onBack: () => this.openCookbook(station, this.shelfStart),
+        onPage: (to) => this.openBook(book, to, station),
+        onCook: ({ id, stationId }) => {
+          if (stationId !== null) startCooking(state, stationId, id, cookMs);
+          this.hud.closeMenu();
+        },
+      }),
+    );
   }
 
   /** The level-up cheat only adds XP; the next tick grants the level like any other. */
@@ -153,12 +206,25 @@ export class RestaurantScene extends Phaser.Scene {
   /** What an item's sprite shows: its texture and frame. */
   itemLook(id: number) {
     const sprite = this.itemSprites.get(id);
-    return sprite && { texture: sprite.texture.key, frame: sprite.frame.name };
+    return sprite && lookOf(sprite);
   }
 
   /** What a worker's sprite shows: its animation, mirroring, depth and screen bounds. */
   workerLook(id: number) {
-    const sprite = this.workers.sprite(id);
+    return this.figureLook(this.workers.sprite(id));
+  }
+
+  /** What a customer's sprite shows, as workerLook. */
+  customerLook(id: number) {
+    return this.figureLook(this.customers.sprite(id));
+  }
+
+  /** The texture a customer's sprite is drawn with (for browser tests). */
+  customerSprite(id: number): string | undefined {
+    return this.customers.sprite(id)?.texture.key;
+  }
+
+  private figureLook(sprite: Phaser.GameObjects.Sprite | undefined) {
     if (!sprite) return undefined;
     const bounds = sprite.getBounds();
     const top = this.view.worldToScreen({ x: bounds.centerX, y: bounds.top });
@@ -172,6 +238,12 @@ export class RestaurantScene extends Phaser.Scene {
       top,
       bottom,
     };
+  }
+
+  /** What is drawn on top of an item (a serving, a pot, plates): its texture and frame. */
+  propLook(itemId: number) {
+    const sprite = this.overlay.prop(itemId);
+    return sprite ? lookOf(sprite) : null;
   }
 
   /** Where the load a worker carries is drawn (its bottom centre, screen px), if any. */
@@ -228,23 +300,6 @@ export class RestaurantScene extends Phaser.Scene {
     );
   }
 
-  /** Customers (placeholders): turned to face where they walk, bobbing while walking. */
-  private syncCustomers(): void {
-    const state = this.session.state;
-    syncSprites(
-      this.customerSprites,
-      state.customers,
-      (c) => this.view.world(this.add.image(0, 0, ZOMBIE_FACING[c.facing].view)).setOrigin(0.5, 1),
-      (sprite, customer) => {
-        const { pos, foot, depth, moving } = this.motion.drawn(state, customer);
-        const facing = ZOMBIE_FACING[customer.facing];
-        setTextureIfChanged(sprite, facing.view);
-        sprite.setFlipX(facing.flipX).setPosition(foot.x, foot.y - walkBob(pos, moving));
-        setDepthIfChanged(sprite, depth);
-      },
-    );
-  }
-
   private updateDebugText(): void {
     if (!this.debugText) return;
     const { simTimeMs, customers, nextArrivalMs } = this.session.state;
@@ -291,8 +346,8 @@ export class RestaurantScene extends Phaser.Scene {
     const state = this.session.state;
     const tile = worldToTile(world);
     const item = itemAt(state, tile);
-    if (item && canTakeOrder(item)) {
-      this.openCookMenu(item);
+    if (isStation(item) && canTakeOrder(item)) {
+      this.openCookbook(item);
       return;
     }
     this.hud.closeMenu();
@@ -316,13 +371,5 @@ export class RestaurantScene extends Phaser.Scene {
         this.editor.selectItem(item);
       },
     );
-  }
-
-  private openCookMenu(station: PlacedItem): void {
-    const state = this.session.state;
-    const { cookMs } = this.settings;
-    this.hud.openCookMenu(cookOptions(state, station.id, cookMs), (id) => {
-      startCooking(state, station.id, id, cookMs);
-    });
   }
 }

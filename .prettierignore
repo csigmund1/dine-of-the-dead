@@ -4,3 +4,6 @@ playwright-report
 test-results
 package-lock.json
 public/assets/sprites
+public/assets/objects
+public/assets/dishes
+public/assets/cookbooks

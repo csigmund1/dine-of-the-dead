@@ -88,8 +88,8 @@ test('dragging an item snaps it to the tile where it is dropped', async ({ page 
   await startGame(page);
   await enterEditMode(page);
   const counter = (await itemOnTile(page, 3, 0))!;
-  await dragBetweenTiles(page, counter.tile, { col: 4, row: 2 });
-  expect((await itemOnTile(page, 4, 2))?.id).toBe(counter.id);
+  await dragBetweenTiles(page, counter.tile, { col: 3, row: 2 }); // its front, (3,3), is clear
+  expect((await itemOnTile(page, 3, 2))?.id).toBe(counter.id);
   expect(await itemOnTile(page, 3, 0)).toBeUndefined();
   expect(await selectedItemId(page)).toBe(counter.id);
 });

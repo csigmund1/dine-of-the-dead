@@ -95,9 +95,89 @@ redrawn by `edit_image_pro_flash` with the stove as reference, SE drawn and SW
 mirrored (`art/tools/finish-object.cjs`); `ITEM_TOP` is each box's wall height
 (chair: its seat). The `make-object` and `make-sprite` skills (`.claude/skills/`)
 hold the processes. 92 of 2000 generations spent (10 on the chair's back view). The next whole-codebase review is due after step 13.
+**12c zombie art is wired in (2026-12-09):** the user made the zombie in
+PixelLab (export `Zombie_customer_48`: states Idle, Walking with one leg,
+sitting down; ids in `docs/pixellab-notes.md`) and
+`art/tools/import-zombie.cjs` brings it into `art/final/zombie/`: `idle`,
+`walk` (9 frames; SE the sluggish rhythmic walk, NE the lurch dragging a leg,
+the user's pick), `sit` (the seated rotation) and `eat` (the reach to the
+mouth, 8 frames, looped), at 6 fps. Frames are 48×52 with the anchor at
+(24, 50): the zombie is up to 49 px tall. The palette gained four colours for
+its jacket and trousers (43, user's OK). The old drafts and the placeholder
+zombie are gone. `CustomerFigures` (`src/game/customerFigures.ts`) draws
+zombies: `customerPose` (`src/game/pose.ts`) walks while moving, sits while
+waiting, eats while eating, stands otherwise. A seated zombie's feet are on
+its chair tile's floor point (the art sits on the chair from the floor up; no
+more lifting onto the seat); seated with its back to the viewer it draws
+behind its chair, so the backrest covers it.
+**A second zombie look, the blonde zombie, is wired in (2026-12-13):** the
+user's PixelLab export (ids in `docs/pixellab-notes.md`) imported with
+`import-zombie.cjs … zombie-blonde` into `art/final/zombie-blonde/` (56×52
+frames, anchor (28, 50); walk and eat at their full 13 frames; see
+`docs/art-style.md`). `customerSprite(id)` (`src/game/pose.ts`) gives each
+zombie a look from its id; `CustomerFigures` draws it with that look's sprite.
+Looks are only drawn: no sim or save change. An earlier hand-drawn
+`female-zombie` draft was removed (user, 2026-12-13). Animations keep their full
+length (user, 2026-12-13): the 4–9 frame limit on walks is gone (only idle is
+held to 1 frame).
+**A third look, the police officer zombie, is wired in (2026-12-14):** made
+through the MCP (ids and prompts in `docs/pixellab-notes.md`) with the user's
+own web-UI walk, imported with `import-zombie.cjs … zombie-cop` into
+`art/final/zombie-cop/` (56×52, anchor (28, 50), 13-frame walk and eat). The
+palette gained four navy colours for his uniform. `customerSprite` now picks a
+look from the hash's top bits (Fibonacci hashing), which spreads ids evenly
+over any number of looks; the old remainder gave 3 looks a 8/16/16 split over
+40 ids.
+**Brain Bites has its serving art (2026-12-09):** the user's PixelLab brain
+burger (20×20: the user's redone 24 px drawing scaled down to 5/6, see
+`docs/art-style.md`; `art/final/dishes/brainBites-0.png`, so it
+stands on its bottom edge) is the `dishes` sprite. A serving of a recipe with
+a frame there (`<recipeId>-0`) is drawn with it on the counter, in the
+waiter's hands and in front of the eating zombie (`servingLook` in
+`src/game/dishArt.ts`); other recipes still show the placeholder bowl. The
+cookbook does not show dish pictures yet.
+**Dish library and /objects page (2026-12-13):** the user's 63 PixelLab dishes
+are in `art/final/dish-library/` and shown on the dev page `/objects`
+(shelved by cookbook, as the cookbook and the game draw them). See
+`docs/art-style.md`.
+**Cookbooks (2026-12-13):** the 63 dishes are the game's recipes, in six
+themed books (`src/sim/books.ts`, numbers in `src/sim/recipes.ts`, tables in
+`docs/design.md`). Recipe ids are the dish ids (Brain Bites is now Brain
+Burger; Gutbucket Stew and Eyeball Pie are gone). Books are bought with coins
+from their level (`buyBook` in `src/sim/shop.ts`); owned books teach recipes
+by level. Save version 15 (`ownedBooks`). The cookbook is a shelf of covers
+and a two-page spread with Cook buttons (`src/game/ui/cookbookView.ts`),
+imitating the user's reference until their menu art arrives. Tapping a free
+stove or oven opens the cookbook for that station (the old cook menu is gone).
+**Cookbook covers (2026-12-14):** the user's six PixelLab covers
+(`art/final/cookbooks/`, three with their see-through fronts filled, see
+`docs/art-style.md`) are the shelf's covers; books not yet owned are greyed
+out. Palette +2 (amber `945124`, bubblegum pink `eb9cb4`; Gut Noodle House and
+Sweet Rot Sweets covers redone the same day). Every dish has
+its in-game frame in the `dishes` sprite.
+**Plates (2026-12-13):** every served dish stands on a white plate (the user's
+PixelLab plate redrawn by hand at the 2:1 angle, `art/tools/draw-plates.py`,
+approved). The plate is baked under each dish when the dish frames are built
+(`servedFrame` in `scripts/objects/dishes.ts`), so it shows on the counter, in the
+waiter's hands and in front of the eating zombie; the cookbook keeps the plain
+dish. When a zombie has eaten, its table shows the dirty plate (the same plate
+with patches of pale green film and food scraps) until a worker carries it,
+still shown, to the sink. Both are the `plates` sprite (`DIRTY_PLATE` in
+`src/game/dishArt.ts`); the placeholder dirty plate is gone. The `/objects` page
+lists the plates first and shows each dish in the cookbook and served; each
+cookbook's cover has its own row above its dishes (2026-12-14: the as-made
+picture was dropped, and the /sprites page shows characters only).
 
 Notes for later steps:
 
+- Where workers stand (user, 2026-12-07): `workTiles` in
+  `src/sim/occupancy.ts` says where a worker uses an item: the tile in front
+  for stoves, ovens, counters and sinks; any side for tables. Tasks, job
+  assignment and the layout rule (`canPlaceAt` now takes a `Placement`: kind,
+  tile, facing) all go through it, so placing, moving or turning anything
+  that blocks an appliance's front is refused. Serving goes to the table (it
+  used to go to the chair, so the waiter stood at a corner of the table). Two
+  appliances facing the same tile share it; their workers may stand together.
 - The handling pause is timed by the art: `PLACE_ANIMATION` in
   `src/sim/workers.ts` (frames, fps, hands-down frame) sets `HANDLING_MS` and
   `HANDOVER_MS`, and a unit test (`spriteIndex.test.ts`) fails if the packed
@@ -135,8 +215,7 @@ Notes for later steps:
   `src/game/placeholderArt.ts` (`TEX` keys, `itemTexture`, `itemOriginY`,
   `itemTopY`, `DOOR`) from pixel grids in `src/game/pixels.ts`. Needing art:
   floor tiles, door mat, door; tile select/blocked overlays and the turn
-  arrows; zombie (front/back, mirrored for the other facings in
-  `src/game/walkerView.ts`, walking faked with `walkBob`); pot, bowl and dirty
+  arrows; pot, bowl and dirty
   plate (`src/game/statusOverlay.ts`); stove, oven, counter, table, chair,
   sink; and a picture per recipe for the cookbook (silhouette when locked).
   The palette and the snap/check/pack scripts exist (12a; how to use them is
@@ -146,8 +225,8 @@ Notes for later steps:
   (`statusOverlay.ts`, `walkerView.ts`, `itemEditor.ts`) were scaled by eye for
   the placeholders. Rechecked against the real worker in 12b part 3:
   `HEAD_HEIGHT` is 44 and `CARRY_HEIGHT` 16 (walk-carry holds the hands 16–19 px
-  above the feet; the load draws behind a worker walking away, `carriedDepth`); `SEAT_SINK` and the bar gaps only concern zombies and
-  furniture, so recheck them in 12c/12d. `itemEditor.ts` offsets are per tile,
+  above the feet; the load draws behind a worker walking away, `carriedDepth`). `HEAD_HEIGHT` 44 fits the seated zombie too (its head
+  top is 44 px above the floor). `itemEditor.ts` offsets are per tile,
   not per figure. The 10×10 floor is about 480 px
   wide: on a phone it no longer fits at 1×, and the player pans (`view.pan`).
   The palette: the
@@ -166,25 +245,23 @@ Notes for later steps:
   play once, the rest loop). `WorkerFigures`
   (`src/game/workerFigures.ts`) draws the workers; `choosePose`
   (`src/game/pose.ts`) picks walk/walk-carry/idle/fidget, with the fidget's
-  randomness in the game only; the zombie will reuse `choosePose` in 12c. Animations
+  randomness in the game only. Animations
   play at real speed, not the dev time scale. Walkers are drawn between sim
   ticks (`Motion` in `src/game/motion.ts`): the sim moves them once per
   100 ms tick, so drawing them straight from the sim made them jump about 7 px
   a few times a second. Anything drawn on or over a walker must use
-  `motion.drawn(state, walker)` (position, feet, depth, moving), not
-  `walker.pos`. For 12c: on a chair facing away from the viewer (`ne`, `nw`),
-  the backrest must draw over the seated zombie (the placeholder draws on top
-  of it). From the 12b review:
-  generalise `WorkerFigures` into a figures class taking the sprite name,
-  facing table and walkers, rather than copying it for the zombie (list the
-  zombie's `eat` in `playOnce` if it should not loop); and retune `HEAD_HEIGHT` for the real zombie (it is set
-  to the worker's 44). PixelLab is on a trial plan (40 generations, plus a
+  `motion.drawn(walker)` (position, feet, depth, moving), not
+  `walker.pos`. Workers and zombies share the drawn views (`FIGURE_FACING`
+  in `walkerView.ts`) and the sprite-index helpers (`animationKeys`,
+  `requireAnimation`); `CustomerFigures` stays separate from `WorkerFigures`,
+  which also handles fidgets, loads and the handling pause. PixelLab is on a trial plan (40 generations, plus a
   small daily bonus): `create_character` v3 at ≤90 px costs 2, and only
   `mode: "pro"` (10+) takes our `palette`, so prefer v3 and `sprites:snap`.
   `reduce_colors` (0.1) can quantize frames onto `art/palette.png`.
   `sprites:pack` writes `public/assets/sprites/index.json` (types in
   `src/game/spriteIndex.ts`): load animations from it. The dev page
-  `/sprites.html` (`src/preview/`) plays every packed animation for review.
+  `/sprites.html` (`src/preview/`) lists the characters; each one's page plays
+  its animations for review.
   Deferred from the 12a review: once
   furniture, tiles and props arrive (12d/12e), consider packing all sprites
   into one atlas (frame names `<sprite>/<frame>`) instead of a sheet each.

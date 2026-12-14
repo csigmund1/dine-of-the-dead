@@ -32,7 +32,7 @@ export const HANDLING_KINDS = ['pickup', 'dropoff'] as const;
 export type HandlingKind = (typeof HANDLING_KINDS)[number];
 
 /**
- * A worker standing beside a pick-up or drop-off, handling the load before taking or leaving it.
+ * A worker standing at a pick-up or drop-off, handling the load before taking or leaving it.
  * `elapsedMs` counts the sim time spent so far, including the tick it arrived on.
  */
 export interface Handling {

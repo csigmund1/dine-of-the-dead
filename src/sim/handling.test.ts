@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { startCooking } from './kitchen';
-import { besideTile } from './occupancy';
 import { createInitialState, tick, type GameState } from './state';
 import {
   counterOf,
   firstWorker,
+  frontOf,
   itemOfKind,
   noArrivals,
   runUntil,
@@ -19,7 +19,7 @@ import { HANDLING_MS, HANDOVER_MS, type HandlingKind } from './workers';
 /** A finished pot on the stove, waiting to be carried to the counter. */
 function potReady(): GameState {
   const state = noArrivals(createInitialState());
-  startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+  startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
   stoveOf(state).job!.remainingMs = 0;
   return state;
 }
@@ -37,7 +37,7 @@ describe('handling a load', () => {
     const state = potReady();
     runUntil(state, () => handlingIs(state, 'pickup'));
     const worker = firstWorker(state);
-    expect(besideTile(stoveOf(state).tile)(worker.pos)).toBe(true);
+    expect(worker.pos).toEqual(frontOf(stoveOf(state)));
     // The arrival tick is the first of the handling.
     expect(worker.handling).toEqual({ kind: 'pickup', elapsedMs: TICK_MS });
     const spot = { ...worker.pos };
@@ -45,23 +45,24 @@ describe('handling a load', () => {
     for (let t = 2; t <= ticksSpanning(HANDLING_MS); t++) {
       tick(state);
       expect(worker.pos).toEqual(spot);
-      expect(worker.path).toEqual([]);
       const taken = t >= ticksSpanning(HANDOVER_MS.pickup);
       expect(worker.carrying?.kind).toBe(taken ? 'pot' : undefined);
       expect(stoveOf(state).job === undefined).toBe(taken);
       if (t < ticksSpanning(HANDLING_MS)) {
+        expect(worker.path).toEqual([]);
         expect(worker.handling).toEqual({ kind: 'pickup', elapsedMs: t * TICK_MS });
       }
     }
-    // Then it is off to the counter (here right beside the stove: it starts putting the pot down).
-    expect(worker.handling?.kind).not.toBe('pickup');
+    // Then it is off to the front of the counter.
+    expect(worker.handling).toBeNull();
+    expect(worker.path.at(-1)).toEqual(frontOf(counterOf(state)));
   });
 
   it('the pot reaches the counter partway through the drop-off; the worker is free after it', () => {
     const state = potReady();
     runUntil(state, () => handlingIs(state, 'dropoff'));
     const worker = firstWorker(state);
-    expect(besideTile(counterOf(state).tile)(worker.pos)).toBe(true);
+    expect(worker.pos).toEqual(frontOf(counterOf(state)));
 
     const toHandover = runUntil(state, () => counterOf(state).dish !== undefined);
     expect(toHandover).toBe(ticksSpanning(HANDOVER_MS.dropoff) - 1);

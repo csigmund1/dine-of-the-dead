@@ -6,7 +6,7 @@
 // <belt> is the template's belt row: rows above it come from the template, rows from it down
 // from the legs frame (the template's belt outline only fills gaps there).
 // e.g. se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 30 walk-carry-comp3
-//      art/sprites/worker/walk
+//      art/final/worker/walk
 // Reads <legsPrefix>-<dir>-<n>.png (n = 0..7), writes <outDir>/<outName>-<dir>-<n>.png.
 const { PNG } = require(process.cwd() + '/node_modules/pngjs');
 const fs = require('fs');

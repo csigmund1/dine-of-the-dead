@@ -1,0 +1,108 @@
+{
+  "inks": {
+    "a": "0e0b14",
+    "A": "6c7992",
+    "B": "8b9ab1",
+    "C": "abbecf",
+    "D": "d9e0e4",
+    "E": "f3f6ef",
+    "u": "3b2418",
+    "v": "5e3a22",
+    "q": "6e3f2e",
+    "r": "b55c32",
+    "s": "de7d53",
+    "t": "f3aa75",
+    "k": "5a2412",
+    "z": "4c545d",
+    "y": "272f3b"
+  },
+  "layers": [
+    {
+      "direction": "se",
+      "pin": "face",
+      "origin": [7, 8],
+      "erase_parts": ["head"],
+      "rows": [
+        "......aaa.......",
+        "...aaaEEEaaa....",
+        "..aDEEEDEEEBa...",
+        ".aCEEEEDDEEEa...",
+        "aBCEEECCCCDEBa..",
+        "aBCCDCBABCCBAa..",
+        ".aCCBBAABBAaa...",
+        "..aaBCCDEEEEa...",
+        "....aBCEEEEEBa..",
+        "....aABBaauvvua.",
+        "....auuusrvuuua.",
+        "....autstruuaa..",
+        "....austrsazEra.",
+        ".....asstrEtssta",
+        ".....ausstttsta.",
+        "......aqstuuua..",
+        ".......aasttrta.",
+        "........aaaaaa.."
+      ]
+    },
+    {
+      "direction": "ne",
+      "pin": "face",
+      "origin": [7, 8],
+      "erase_parts": ["head"],
+      "rows": [
+        ".......aaa......",
+        "....aaaEEEaa....",
+        "..aaDEEEEEEEa...",
+        ".aCEEEEEEEEEDa..",
+        ".aBCEEEEEEEEDa..",
+        "aABCCEEEEEEDCa..",
+        "aABBCCCCCDBBAa..",
+        ".aAABBCCCBBBAa..",
+        "..aaABBBCEEEDaa.",
+        "....aABCCEEEBua.",
+        "....aABBuuvvuva.",
+        "....auuvuuukuva.",
+        "....auvvuuustua.",
+        ".....auuuuastta.",
+        ".....auuuuaqsa..",
+        "......aaaarr....",
+        "..........aa...."
+      ]
+    },
+    {
+      "direction": "se",
+      "pin": "jacket",
+      "origin": [6, 4],
+      "clip_parts": ["jacket"],
+      "rows": [
+        "..DE...E...",
+        "..ED...DE..",
+        "..EDDD.CC..",
+        "..EDEDD.E..",
+        "..CEyDD.C..",
+        "..CEEDB.E..",
+        "..CEDDB.E..",
+        "..CEDDB.y..",
+        "...DyDB.D..",
+        "...CDBB.C..",
+        "...BCCC.C.."
+      ]
+    },
+    {
+      "direction": "ne",
+      "pin": "jacket",
+      "origin": [9, 2],
+      "clip_parts": ["jacket"],
+      "rows": [
+        "..CCB..DD....",
+        "..DECCB.DE...",
+        "..DEEBCCDD...",
+        "..CEEDCBCC...",
+        "..CDDDCBBB...",
+        "..CDDEC.CB...",
+        "..BCDDC.CB...",
+        "...BBCC.CB...",
+        "....BBCCCB..."
+      ]
+    }
+  ]
+}

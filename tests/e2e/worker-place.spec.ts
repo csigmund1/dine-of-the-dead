@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
-import { clickTile, noArrivals, shotAround, startGame } from './helpers';
+import { cookAt, noArrivals, shotAround, startGame } from './helpers';
 
 /** One drawn frame of the first worker while it handles a load. */
 interface Sample {
@@ -12,7 +12,7 @@ interface Sample {
   loadY: number | null;
 }
 
-/** Samples the first worker every drawn frame until it has stopped handling loads for a while. */
+/** Samples the first worker every drawn frame until a while after it has put a load down. */
 function sampleHandling(page: Page): Promise<Sample[]> {
   return page.evaluate(
     () =>
@@ -21,10 +21,12 @@ function sampleHandling(page: Page): Promise<Sample[]> {
         const scene = game.scene.getScene('Restaurant') as RestaurantScene;
         const out: Sample[] = [];
         let idleFrames = 0;
+        let putDown = false;
         const sample = () => {
           const worker = window.__session!.state.workers[0]!;
+          if (worker.handling?.kind === 'dropoff') putDown = true;
           if (worker.handling) idleFrames = 0;
-          else if (out.length) idleFrames++;
+          else if (putDown) idleFrames++;
           if (worker.handling || out.length) {
             out.push({
               handling: worker.handling?.kind ?? null,
@@ -68,9 +70,9 @@ test('the worker stands to pick up and put down a pot, playing place out in full
 }) => {
   const errors = await startGame(page, '?dev');
   await noArrivals(page);
-  // The counter is beside the stove: the worker takes the pot and puts it down on the same spot.
-  await clickTile(page, { col: 1, row: 0 }); // the stove
-  await page.getByRole('button', { name: /Brain Bites/ }).click();
+  // The worker takes the pot from in front of the stove, at (1,1), and puts it down from in front
+  // of the counter, at (3,1).
+  await cookAt(page, { col: 1, row: 0 }); // the stove
   await page.evaluate(() => {
     const stove = window.__session!.state.items.find((i) => i.kind === 'stove')!;
     if ('job' in stove && stove.job) stove.job.remainingMs = 0; // cooked at once
@@ -78,14 +80,14 @@ test('the worker stands to pick up and put down a pot, playing place out in full
 
   // Screenshots part way through each: reaching for the pot, then lowering it.
   const shots = (async () => {
-    for (const [moment, file] of [
-      [/^pickup:place-(se|ne)-3$/, 'pickup'],
-      [/^dropoff:place-(se|ne)-1$/, 'dropoff'],
+    for (const [moment, file, tile] of [
+      [/^pickup:place-ne-3$/, 'pickup', { col: 1, row: 1 }],
+      [/^dropoff:place-ne-1$/, 'dropoff', { col: 3, row: 1 }],
     ] as const) {
       await expect
         .poll(() => handlingLook(page), { timeout: 15_000, intervals: [20] })
         .toMatch(moment);
-      await shotAround(page, { col: 2, row: 0 }, `test-results/worker-place-${file}.png`);
+      await shotAround(page, tile, `test-results/worker-place-${file}.png`);
     }
   })();
   const samples = await sampleHandling(page);
@@ -95,9 +97,15 @@ test('the worker stands to pick up and put down a pot, playing place out in full
   // forwards, ending empty-handed.
   expect(placeFrames(samples, 'pickup')).toEqual([6, 5, 4, 3, 2, 1, 0]);
   expect(placeFrames(samples, 'dropoff')).toEqual([0, 1, 2, 3, 4, 5, 6]);
-  // The worker never moves while handling.
-  const handling = samples.filter((s) => s.handling);
-  expect(new Set(handling.map((s) => JSON.stringify(s.pos))).size).toBe(1);
+  // The worker stands in front of each, facing it (up-right, "ne"), and never moves while handling.
+  for (const [kind, front] of [
+    ['pickup', { col: 1, row: 1 }],
+    ['dropoff', { col: 3, row: 1 }],
+  ] as const) {
+    const handling = samples.filter((s) => s.handling === kind);
+    expect(handling.every((s) => s.pos.col === front.col && s.pos.row === front.row)).toBe(true);
+    expect(handling.every((s) => /-ne-/.test(s.frame))).toBe(true);
+  }
   // The pot is taken with the hands down, and lowered with them before it is let go.
   const firstHeld = samples.find((s) => s.carrying)!;
   expect(frameNo(firstHeld.frame)).toBeLessThanOrEqual(2);

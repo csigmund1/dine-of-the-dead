@@ -1,0 +1,60 @@
+{
+  "frames": {
+    "clean-0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 12
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "dirty-0": {
+      "frame": {
+        "x": 0,
+        "y": 12,
+        "w": 20,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 12
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "meta": {
+    "image": "plates.png",
+    "size": {
+      "w": 20,
+      "h": 24
+    },
+    "scale": "1"
+  }
+}

@@ -43,13 +43,11 @@ describe('checkSprite', () => {
     ]);
   });
 
-  it('enforces the frame counts for idle and walk, and not for other animations', () => {
-    const frames = frameSet({ idle: 2, walk: 9, cook: 1 });
+  it('holds idle to 1 frame, and lets other animations, walks too, keep their full length', () => {
+    const frames = frameSet({ idle: 2, walk: 13, cook: 1 });
     expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
       '*: idle-ne: 2 frames, idle needs 1–1',
       '*: idle-se: 2 frames, idle needs 1–1',
-      '*: walk-ne: 9 frames, walk needs 4–8',
-      '*: walk-se: 9 frames, walk needs 4–8',
     ]);
   });
 
@@ -126,6 +124,16 @@ describe('checkSprite', () => {
     frames.set('idle-se-0', img);
     expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
       'idle-se-0: feet are centred at x=7.5, anchor is x=16',
+    ]);
+  });
+
+  it('leaves the feet of a seated animation alone: the game seats it on a chair', () => {
+    const frames = frameSet({ ...GOOD, sit: 1 }, ['se', 'ne'], () => figure(15, 20, 32));
+    for (const [stem, img] of frameSet(GOOD)) frames.set(stem, img);
+    expect(errors(checkSprite({ ...CHARACTER, seated: ['sit'] }, frames, PALETTE))).toEqual([]);
+    expect(errors(checkSprite(CHARACTER, frames, PALETTE))).toEqual([
+      'sit-ne-0: feet end at y=32, anchor is y=30',
+      'sit-se-0: feet end at y=32, anchor is y=30',
     ]);
   });
 

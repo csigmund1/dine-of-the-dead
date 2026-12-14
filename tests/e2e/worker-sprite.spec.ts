@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   cameraZoom,
   clickTile,
+  cookAt,
   dragBetweenTiles,
   enterEditMode,
   itemOfKind,
@@ -82,14 +83,13 @@ test('the worker glides every frame between sim ticks instead of jumping', async
 test('a worker carrying a pot walks with its hands held in front', async ({ page }) => {
   const errors = await startGame(page, '?dev&speed=4');
   await noArrivals(page);
-  // The counter starts beside the stove, where the pot is handed over without a step: move it
-  // across the floor so the pot is carried there (down-left: SE mirrored).
+  // Move the counter across the floor so the pot is carried a long way (down-left: SE mirrored);
+  // its front, (3,5), stays on the floor.
   await enterEditMode(page);
-  await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 3, row: 5 });
-  expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 5 });
+  await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 3, row: 4 });
+  expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 4 });
   await page.getByRole('button', { name: 'Done' }).click();
-  await clickTile(page, { col: 1, row: 0 }); // the stove
-  await page.getByRole('button', { name: /Brain Bites/ }).click();
+  await cookAt(page, { col: 1, row: 0 }); // the stove
 
   // Cooking: standing idle at the stove. Then the pot goes to the counter in the carrying walk.
   await expect

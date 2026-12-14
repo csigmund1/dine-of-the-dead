@@ -9,7 +9,7 @@
 //   coloured walk pixel becomes outline, and an outline pixel bordering no colour is dropped
 //   unless it joins the outline above it to the one below it.
 // Usage: node art/tools/make-stand-carry.cjs [outDir]   (default art/sprites/worker-drafts)
-// Reads art/sprites/worker/{idle-<dir>-0,walk-carry-<dir>-N}.png, writes <outDir>/stand-carry-<dir>-0.png.
+// Reads art/final/worker/{idle-<dir>-0,walk-carry-<dir>-N}.png, writes <outDir>/stand-carry-<dir>-0.png.
 const { PNG } = require(process.cwd() + '/node_modules/pngjs');
 const fs = require('fs');
 const outDir = process.argv[2] || 'art/sprites/worker-drafts';
@@ -19,7 +19,7 @@ const pal = fs
   .filter((l) => /^[0-9a-f]{6}$/i.test(l));
 const C = '0123456789abcdefghijklmnopqrstuvwxyz';
 const W = 48;
-const SRC = 'art/sprites/worker';
+const SRC = 'art/final/worker';
 // belt: idle's belt row (first idle row kept). head: rows above it are idle's head (hat to chin).
 // dx, dy: walk-carry pixel (x, y) goes to (x+dx, y+dy).
 const SETUPS = {

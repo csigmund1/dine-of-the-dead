@@ -1,3 +1,4 @@
+import type { Customer } from '../sim/customers';
 import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/workers';
 import type { Point } from './iso';
 
@@ -59,6 +60,38 @@ export function choosePose(
   timer.nextAtMs = timer.untilMs + fidgetGap(random);
   return 'fidget';
 }
+
+/** The zombies' looks: one packed sprite each, all with the same poses. */
+export const CUSTOMER_SPRITES = ['zombie', 'zombie-blonde', 'zombie-cop'] as const;
+export type CustomerSprite = (typeof CUSTOMER_SPRITES)[number];
+
+/**
+ * A customer's look (its sprite), fixed by its id: hashed, so looks don't simply alternate in
+ * arrival order. Looks are only drawn, so the sim doesn't know them.
+ */
+export function customerSprite(id: number): CustomerSprite {
+  // Fibonacci hashing: the hash's top bits pick the look, which spreads ids evenly for any count.
+  const hash = Math.imul(id, 0x9e3779b1) >>> 0;
+  const look = Math.floor((hash * CUSTOMER_SPRITES.length) / 2 ** 32);
+  return CUSTOMER_SPRITES[look] ?? CUSTOMER_SPRITES[0];
+}
+
+/** The zombie's animations (keys from docs/art-style.md): `sit` and `eat` are seated. */
+export const CUSTOMER_POSES = ['idle', 'walk', 'sit', 'eat'] as const;
+export type CustomerPose = (typeof CUSTOMER_POSES)[number];
+
+/**
+ * A zombie walks while it moves; in its chair it sits waiting, then eats (looped) until it pays;
+ * otherwise (held up on its way, or getting up to leave) it stands.
+ */
+export function customerPose(stage: Customer['stage'], moving: boolean): CustomerPose {
+  if (moving) return 'walk';
+  if (stage === 'waiting') return 'sit';
+  if (stage === 'eating') return 'eat';
+  return 'idle';
+}
+
+export const isSeated = (pose: CustomerPose): boolean => pose === 'sit' || pose === 'eat';
 
 /**
  * The frame of `place` (0 to 6) a worker shows `ms` into handling a load: a drop-off plays it

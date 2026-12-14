@@ -55,32 +55,6 @@ export function cookCheck(
   return { result: 'ok', station, recipe };
 }
 
-export interface CookOption {
-  id: RecipeId;
-  /** 'ok' if it can be cooked now; otherwise why not (e.g. 'notEnoughCoins'). */
-  result: CookResult;
-  /** How long it will take on this station. */
-  cookMs: number;
-}
-
-/**
- * The known recipes this station can make, for a menu. `cookMs` overrides every cook time
- * (dev mode); pass the same value to startCooking.
- */
-export function cookOptions(
-  state: GameState,
-  stationId: number,
-  cookMs: number | null = null,
-): CookOption[] {
-  return state.knownRecipes
-    .map((id) => ({
-      id,
-      result: cookCheck(state, stationId, id).result,
-      cookMs: cookMs ?? RECIPES[id].cookMs,
-    }))
-    .filter((o) => o.result !== 'wrongEquipment');
-}
-
 /** Pays for a dish and queues it on the station. See cookCheck for why it may refuse. */
 export function startCooking(
   state: GameState,
