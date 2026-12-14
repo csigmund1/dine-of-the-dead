@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECTION_NAMES, neighbor, sameTile, type Tile } from './grid';
-import { atTile, besideTile } from './occupancy';
-import { findPath } from './pathfinding';
+import { newItem } from './items';
+import { atTile, atWorkTile } from './occupancy';
+import { createInitialState } from './state';
+import { findPath, findPathFromAny } from './pathfinding';
 
 const open = (): boolean => true;
 const blocking =
@@ -68,19 +70,50 @@ describe('findPath', () => {
   });
 });
 
-describe('besideTile goals', () => {
-  it('stops on the nearest tile next to the target, never on it', () => {
-    const stove = { col: 3, row: 0 };
-    const path = findPath(6, { col: 0, row: 0 }, besideTile(stove), blocking(stove))!;
+describe('work tile goals', () => {
+  const item = (kind: 'stove' | 'table', col: number, row: number) =>
+    newItem(createInitialState(), kind, { col, row }, 'rowPlus');
+
+  it('a table: stops on the nearest tile next to it, never on it', () => {
+    const table = item('table', 3, 0);
+    const path = findPath(6, { col: 0, row: 0 }, atWorkTile(table), blocking(table.tile))!;
     expect(path.at(-1)).toEqual({ col: 2, row: 0 });
     expect(path).toHaveLength(2);
   });
 
-  it('returns an empty path when already beside the target', () => {
-    expect(findPath(6, { col: 2, row: 0 }, besideTile({ col: 3, row: 0 }), open)).toEqual([]);
+  it('a stove: walks round to the tile in front of it, even when another side is nearer', () => {
+    const stove = item('stove', 3, 0); // facing down-left: its front is (3,1)
+    const path = findPath(6, { col: 0, row: 0 }, atWorkTile(stove), blocking(stove.tile))!;
+    expect(path.at(-1)).toEqual({ col: 3, row: 1 });
+    expect(atWorkTile(stove)({ col: 2, row: 0 })).toBe(false);
+  });
+
+  it('returns an empty path when already there', () => {
+    expect(findPath(6, { col: 2, row: 0 }, atWorkTile(item('table', 3, 0)), open)).toEqual([]);
   });
 
   it('does not count diagonal tiles as beside', () => {
-    expect(besideTile({ col: 3, row: 3 })({ col: 2, row: 2 })).toBe(false);
+    expect(atWorkTile(item('table', 3, 3))({ col: 2, row: 2 })).toBe(false);
+  });
+});
+
+describe('findPathFromAny', () => {
+  it('starts from whichever start is nearest the goal, and includes it', () => {
+    const starts = [
+      { col: 0, row: 0 },
+      { col: 4, row: 0 },
+    ];
+    expect(findPathFromAny(6, starts, atTile({ col: 5, row: 1 }), open)).toEqual([
+      { col: 4, row: 0 },
+      { col: 5, row: 0 },
+      { col: 5, row: 1 },
+    ]);
+  });
+
+  it('returns just the start when it is a goal, and null when nothing is reachable', () => {
+    expect(findPathFromAny(6, [{ col: 2, row: 2 }], atTile({ col: 2, row: 2 }), open)).toEqual([
+      { col: 2, row: 2 },
+    ]);
+    expect(findPathFromAny(6, [], atTile({ col: 2, row: 2 }), open)).toBeNull();
   });
 });

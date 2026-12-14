@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { setDepthIfChanged, syncSprites } from './spriteSync';
+import { setDepthIfChanged, setLookIfChanged, syncSprites } from './spriteSync';
 
 const fakeSprite = () => ({ destroy: vi.fn(), value: 0 });
 
@@ -39,5 +39,25 @@ describe('setDepthIfChanged', () => {
     expect(sprite.setDepth).not.toHaveBeenCalled();
     setDepthIfChanged(sprite, 6);
     expect(sprite.setDepth).toHaveBeenCalledWith(6);
+  });
+});
+
+describe('setLookIfChanged', () => {
+  const sprite = () => ({
+    texture: { key: 'dishes' },
+    frame: { name: 'a-0' },
+    setTexture: vi.fn(),
+  });
+
+  it('swaps only when the texture or the frame differs', () => {
+    const same = sprite();
+    setLookIfChanged(same, { texture: 'dishes', frame: 'a-0' });
+    expect(same.setTexture).not.toHaveBeenCalled();
+    const otherFrame = sprite();
+    setLookIfChanged(otherFrame, { texture: 'dishes', frame: 'b-0' });
+    expect(otherFrame.setTexture).toHaveBeenCalledWith('dishes', 'b-0');
+    const otherTexture = sprite();
+    setLookIfChanged(otherTexture, { texture: 'bowl' });
+    expect(otherTexture.setTexture).toHaveBeenCalledWith('bowl', undefined);
   });
 });

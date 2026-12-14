@@ -53,6 +53,26 @@ export function workerLook(page: Page, index = 0) {
   }, index);
 }
 
+/** What a customer's sprite shows, as workerLook; null while there is no such customer. */
+export function customerLook(page: Page, index = 0) {
+  return page.evaluate((i) => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    const customer = window.__session!.state.customers[i];
+    return (customer && scene.customerLook(customer.id)) ?? null;
+  }, index);
+}
+
+/** Every customer's id and the sprite (texture) it is drawn with, in one snapshot. */
+export function customerSprites(page: Page) {
+  return page.evaluate(() => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    return window.__session!.state.customers.map((c) => ({
+      id: c.id,
+      sprite: scene.customerSprite(c.id),
+    }));
+  });
+}
+
 /** The first worker's feet on screen (y) over the next `frames` animation frames. */
 export function workerFootPerFrame(page: Page, frames: number): Promise<number[]> {
   return page.evaluate(
@@ -157,7 +177,41 @@ export async function shotAround(page: Page, tile: Tile, path: string): Promise<
   await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
 }
 
+/** What is drawn on top of an item: texture and frame, or null if nothing. */
+export function propLook(page: Page, itemId: number) {
+  return page.evaluate(
+    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propLook(id),
+    itemId,
+  );
+}
+
+/** Puts `servings` of Brain Burger straight onto the counter. */
+export async function stockCounter(page: Page, servings: number): Promise<void> {
+  const { id } = await itemOfKind(page, 'counter');
+  await page.evaluate(
+    ([counterId, n]) => {
+      const counter = window.__session!.state.items.find((i) => i.id === counterId);
+      if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBurger', servings: n };
+    },
+    [id, servings] as const,
+  );
+}
+
 /** Stops zombies coming in on their own, for tests about workers alone. */
 export async function noArrivals(page: Page): Promise<void> {
   await page.evaluate(() => (window.__session!.state.nextArrivalMs = Number.MAX_SAFE_INTEGER));
+}
+
+/** The cookbook a tapped stove or oven opens, at the shelf. */
+export const cookbook = (page: Page) => page.getByRole('dialog', { name: 'Cookbook' });
+
+/** A recipe's row in the open cookbook. */
+export const cookbookRecipe = (page: Page, name: string) =>
+  cookbook(page).locator('.cookbook-recipe', { hasText: name });
+
+/** Taps the station on `tile`, opens the first cookbook (the Grill) and cooks `recipe` there. */
+export async function cookAt(page: Page, tile: Tile, recipe = 'Brain Burger'): Promise<void> {
+  await clickTile(page, tile);
+  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await cookbookRecipe(page, recipe).getByRole('button', { name: /^Cook/ }).click();
 }

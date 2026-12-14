@@ -7,7 +7,7 @@ import {
   sameTile,
   type Tile,
 } from './grid';
-import { ofKind, type ItemKind, type ItemOf, type PlacedItem } from './items';
+import { ofKind, usedFrom, type ItemKind, type ItemOf, type PlacedItem } from './items';
 import { findPath } from './pathfinding';
 import type { GameState } from './state';
 import type { Walker } from './walking';
@@ -86,11 +86,21 @@ export const atTile =
   (t: Tile): boolean =>
     sameTile(t, goal);
 
-/** Goal: stand on any tile next to `target` (e.g. to use a stove). */
-export const besideTile =
-  (target: Tile) =>
-  (t: Tile): boolean =>
-    DIRECTION_NAMES.some((d) => sameTile(neighbor(target, d), t));
+/**
+ * The tiles a worker may stand on to use an item: the tile in front of it, or for a table any tile
+ * beside it. Some may be off the floor.
+ */
+export function workTiles(item: Pick<PlacedItem, 'kind' | 'tile' | 'facing'>): Tile[] {
+  return usedFrom(item.kind) === 'anySide'
+    ? DIRECTION_NAMES.map((d) => neighbor(item.tile, d))
+    : [neighbor(item.tile, item.facing)];
+}
+
+/** Goal: stand where `item` is used from (see workTiles). */
+export function atWorkTile(item: PlacedItem): (t: Tile) => boolean {
+  const tiles = workTiles(item);
+  return (t) => tiles.some((w) => sameTile(w, t));
+}
 
 /** Whether a walker may step onto `tile`: any walkable tile, plus its own `seat` (a chair). */
 export function canEnter(state: GameState, tile: Tile, seat?: Tile): boolean {

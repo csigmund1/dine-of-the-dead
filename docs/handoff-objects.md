@@ -46,7 +46,7 @@ Each item stands on one floor tile and has no rotation, so each object needs
 | oven        | Eyeball Pie                                         | Taller than the stove.                                                                                        |
 | counter     | serving; holds one dish and its servings            | A `×N` label sits above its top. The food on it is a prop.                                                    |
 | table       | a zombie eats here                                  | Dirty plates sit on it.                                                                                       |
-| chair       | a zombie sits here                                  | The zombie is lifted by `itemTopY(chair) - SEAT_SINK` (`walkerView.ts`), so the seat height matters.          |
+| chair       | a zombie sits here                                  | The seated zombie's art sits on it from the floor up (feet on the chair tile); a back view draws over him.    |
 | sink        | dirty plates go here                                |                                                                                                               |
 | pot         | on the stove, carried, on the counter               | Carried at the worker's hands (`PLACE_HANDS`, `CARRY_HANDS` in `src/game/pose.ts`). About 16 px wide or less. |
 | bowl        | a serving, carried to the zombie                    | Small, about 10 px.                                                                                           |

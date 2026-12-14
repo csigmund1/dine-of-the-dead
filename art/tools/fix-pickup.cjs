@@ -15,7 +15,7 @@
 // Usage: node art/tools/fix-pickup.cjs [outDir] [se|ne ...]   (default art/sprites/worker-drafts,
 // both directions)
 // Reads art/sprites/worker-drafts/raw/pickup-<dir>-v1/pickup-<dir>-N.png (the generated frames,
-// never written), art/sprites/worker/idle-<dir>-0.png and
+// never written), art/final/worker/idle-<dir>-0.png and
 // art/sprites/worker-drafts/stand-carry-<dir>-0.png; writes <outDir>/pickup-<dir>-0..6.png and
 // prints, per frame, what it dropped and any colour pixel still touching transparency (an outline
 // gap) above the legs.
@@ -186,7 +186,7 @@ for (const dir of process.argv.length > 3 ? process.argv.slice(3) : Object.keys(
   const { headLast, lean, copies, patches } = DIRS[dir];
   const RAW = `art/sprites/worker-drafts/raw/pickup-${dir}-v1`;
   const src = {
-    idle: read(`art/sprites/worker/idle-${dir}-0.png`),
+    idle: read(`art/final/worker/idle-${dir}-0.png`),
     standCarry: read(`art/sprites/worker-drafts/stand-carry-${dir}-0.png`),
   };
   const { idle } = src;

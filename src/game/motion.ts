@@ -1,10 +1,9 @@
 import { TICK_MS } from '../sim/clock';
 import { sameTile, tileDistance, type Tile } from '../sim/grid';
-import type { GameState } from '../sim/state';
 import type { Walker } from '../sim/walking';
 import type { Handling } from '../sim/workers';
-import type { Point } from './iso';
-import { walkerDepth, walkerFoot } from './walkerView';
+import { tileToWorld, type Point } from './iso';
+import { walkerDepth } from './walkerView';
 
 /** A walker moving further than this (tiles) in one tick jumped (e.g. a load): don't glide. */
 const MAX_GLIDE = 1;
@@ -18,7 +17,10 @@ export function lerpTile(a: Tile, b: Tile, t: number): Tile {
 export interface Drawn {
   /** Position in tile units, between the last two ticks. */
   pos: Tile;
-  /** Its feet in world px (raised onto a chair it sits on). */
+  /**
+   * Its feet in world px, on the floor. A zombie in its chair has them there too: its seated
+   * sprite is drawn sitting on the chair from the floor up.
+   */
   foot: Point;
   depth: number;
   /** Walking, or still gliding to where the sim already has it. */
@@ -43,11 +45,11 @@ export class Motion {
     for (const walker of walkers) this.before.set(walker, { ...walker.pos });
   }
 
-  drawn(state: GameState, walker: Walker): Drawn {
+  drawn(walker: Walker): Drawn {
     const pos = this.pos(walker);
     return {
       pos,
-      foot: walkerFoot(state, pos),
+      foot: tileToWorld(pos),
       depth: walkerDepth(pos),
       moving: walker.path.length > 0 || !sameTile(pos, walker.pos),
     };

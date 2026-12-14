@@ -1,17 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clickTile, coins, customers, itemOfKind, items, startGame } from './helpers';
-
-/** Puts `servings` of Brain Bites straight onto the counter. */
-async function stockCounter(page: Page, servings: number): Promise<void> {
-  const { id } = await itemOfKind(page, 'counter');
-  await page.evaluate(
-    ([counterId, n]) => {
-      const counter = window.__session!.state.items.find((i) => i.id === counterId);
-      if (counter?.kind === 'counter') counter.dish = { recipeId: 'brainBites', servings: n };
-    },
-    [id, servings] as const,
-  );
-}
+import { expect, test } from '@playwright/test';
+import { neighbor } from '../../src/sim/grid';
+import { coins, cookAt, customers, items, shotAround, startGame, stockCounter } from './helpers';
 
 test('no zombies come while there is no food', async ({ page }) => {
   await startGame(page, '?dev&speed=20');
@@ -47,8 +36,7 @@ test('the full loop: cook, a zombie is served, pays and leaves; its plate is cle
   page,
 }) => {
   const errors = await startGame(page, '?dev&speed=8');
-  await clickTile(page, { col: 1, row: 0 }); // the stove
-  await page.getByRole('button', { name: /Brain Bites/ }).click();
+  await cookAt(page, { col: 1, row: 0 }); // the stove
   expect(await coins(page)).toBe(90);
 
   await expect
@@ -68,5 +56,28 @@ test('the full loop: cook, a zombie is served, pays and leaves; its plate is cle
       timeout: 10_000,
     })
     .toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the waiter puts the food down from beside the table, facing it', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  await stockCounter(page, 1);
+  // Wait for the moment the bowl is set down: the worker serving, handling a drop-off.
+  const moment = () =>
+    page.evaluate(() => {
+      const { workers } = window.__session!.state;
+      const worker = workers[0]!;
+      const serving = worker.task?.kind === 'serve' && worker.handling?.kind === 'dropoff';
+      return serving ? { pos: { ...worker.pos }, facing: worker.facing } : null;
+    });
+  await expect.poll(moment, { timeout: 20_000, intervals: [20] }).not.toBeNull();
+  const { pos, facing } = (await moment())!;
+  const [zombie] = await customers(page);
+  const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;
+  const table = neighbor(chair.tile, chair.facing); // the table the chair faces
+  await shotAround(page, table, 'test-results/serve-at-table.png');
+  // Facing the table from the next tile: sharing an edge with it, not a corner.
+  expect(neighbor(pos, facing)).toEqual(table);
+  expect(pos).not.toEqual(chair.tile);
   expect(errors).toEqual([]);
 });

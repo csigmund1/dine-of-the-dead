@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickTile, itemOfKind, startGame } from './helpers';
+import { clickTile, cookbook, cookbookRecipe, itemOfKind, startGame } from './helpers';
 
 test('levelling up shows a banner, grants a brain and teaches a recipe', async ({ page }) => {
   const errors = await startGame(page, '?dev');
@@ -15,8 +15,11 @@ test('levelling up shows a banner, grants a brain and teaches a recipe', async (
   await page.screenshot({ path: 'test-results/level-up.png' });
 
   await clickTile(page, (await itemOfKind(page, 'stove')).tile);
-  const menu = page.getByRole('dialog', { name: 'Cook' });
-  await expect(menu.getByRole('button', { name: /Finger Fries/ })).toBeEnabled();
+  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await expect(
+    cookbookRecipe(page, 'Finger Fries').getByRole('button', { name: /^Cook/ }),
+  ).toBeEnabled();
+  await cookbook(page).getByRole('button', { name: 'Close' }).click();
 
   await expect(banner).toBeHidden({ timeout: 6000 }); // it goes away by itself
   expect(errors).toEqual([]);

@@ -1,3 +1,4 @@
+import { learn } from './books';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
 import type { GameState } from './state';
 
@@ -22,18 +23,16 @@ export function gainXp(state: GameState, xp: number): void {
 }
 
 /**
- * Grants, in order, each level the XP now reaches beyond `state.level`: its brains and recipes
+ * Grants, in order, each level the XP now reaches beyond `state.level`: its brains and the owned books' recipes
  * (worker slots follow the level by themselves; see hireCheck), reported as 'levelUp' events.
  */
 export function reachLevels(state: GameState, events: SimEvent[]): void {
   const reached = levelForXp(state.xp);
   for (let level = state.level + 1; level <= reached; level++) {
     state.level = level;
-    const unlocks = unlocksAt(level);
+    const unlocks = unlocksAt(level, state.ownedBooks);
     state.brains += unlocks.brains;
-    for (const id of unlocks.recipes) {
-      if (!state.knownRecipes.includes(id)) state.knownRecipes.push(id);
-    }
+    learn(state, unlocks.recipes);
     events.push({ kind: 'levelUp', level, unlocks });
   }
 }

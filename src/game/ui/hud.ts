@@ -1,13 +1,12 @@
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
-import type { CookbookEntry } from '../../sim/cookbook';
-import type { CookOption } from '../../sim/kitchen';
+import { BOOKS } from '../../sim/books';
 import type { ItemKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
-import { RECIPES, type RecipeId } from '../../sim/recipes';
+import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
-import { formatDuration } from '../format';
+import { button, el } from './dom';
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions {
@@ -55,8 +54,8 @@ const ITEM_BLURBS: Record<ItemKind, string> = {
 const BANNER_MS = 4000;
 
 /**
- * The HTML layer over the game: the top bar (shop, cookbook, hire, stats, edit), the cook and shop
- * menus, the cookbook and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
+ * The HTML layer over the game: the top bar (shop, cookbook, hire, stats, edit), the shop
+ * menu, the cookbook (shelf and open book, see cookbookView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
@@ -112,6 +111,7 @@ export class Hud {
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${unlocks.brains} brain${unlocks.brains === 1 ? '' : 's'}`];
     for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
+    for (const id of unlocks.books) gains.push(`New cookbook for sale: ${BOOKS[id].name}`);
     for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);
     if (unlocks.expansion) gains.push('A bigger floor is for sale');
     if (unlocks.staffSlot) gains.push('You can hire another worker');
@@ -127,23 +127,6 @@ export class Hud {
   setEditMode(on: boolean): void {
     this.editButton.textContent = on ? 'Done' : 'Edit';
     this.editButton.setAttribute('aria-pressed', String(on));
-  }
-
-  /** Shows the recipes a station offers; those that can't be cooked now are disabled. */
-  openCookMenu(options: CookOption[], onPick: (id: RecipeId) => void): void {
-    this.openMenu(
-      'Cook',
-      'Cook a dish',
-      options.map(({ id, result, cookMs }) => {
-        const recipe = RECIPES[id];
-        return {
-          label: `${recipe.name} — ${recipe.cost} coins`,
-          detail: recipeDetail(id, cookMs),
-          enabled: result === 'ok',
-          onPick: () => onPick(id),
-        };
-      }),
-    );
   }
 
   /**
@@ -180,28 +163,9 @@ export class Hud {
     ]);
   }
 
-  /**
-   * Lists every recipe: known ones with their name and stats, locked ones as "???" (their art will
-   * be a silhouette) with the level that teaches them.
-   */
-  openCookbook(entries: CookbookEntry[]): void {
-    const list = el('ul', {});
-    for (const { id, known, cookMs } of entries) {
-      const recipe = RECIPES[id];
-      const item = el('li', { className: known ? 'recipe' : 'recipe locked' });
-      const lines = known
-        ? [
-            `${SHOP[recipe.equipment].name} · ${recipe.cost} coins · ${recipe.xp} XP per pot`,
-            recipeDetail(id, cookMs),
-          ]
-        : [unlocksAtText(recipe.level)];
-      item.append(
-        el('strong', { textContent: known ? recipe.name : '🔒 ???' }),
-        ...lines.map((text) => el('span', { className: 'option-detail', textContent: text })),
-      );
-      list.append(item);
-    }
-    this.openPanel('Cookbook', 'Cookbook', list);
+  /** The cookbook: a shelf or an open book, built by cookbookView.ts. */
+  openCookbook(content: HTMLElement): void {
+    this.openPanel('Cookbook', 'Cookbook', content, 'panel-cookbook');
   }
 
   /** A panel of choices; picking one closes it. `name` is its accessible name. */
@@ -225,9 +189,10 @@ export class Hud {
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
-  private openPanel(name: string, title: string, list: HTMLElement): void {
+  private openPanel(name: string, title: string, list: HTMLElement, variant = ''): void {
     this.closeMenu();
-    this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': name });
+    const className = variant ? `panel ${variant}` : 'panel';
+    this.menu = el('div', { className, role: 'dialog', 'aria-label': name });
     const close = button('Close', () => this.closeMenu());
     close.className = 'panel-close';
     this.menu.append(el('h2', { textContent: title }), list, close);
@@ -244,12 +209,6 @@ export class Hud {
   }
 }
 
-/** A recipe's cook time, servings and price per serving, as menus show them. */
-function recipeDetail(id: RecipeId, cookMs: number): string {
-  const { servings, price } = RECIPES[id];
-  return `${formatDuration(cookMs)} · ${servings} servings · ${price} each`;
-}
-
 const unlocksAtText = (level: number): string => `Unlocks at level ${level}`;
 
 /** The line under a shop item: why it can't be bought, or else what it is for. */
@@ -257,22 +216,4 @@ function buyDetail(kind: ItemKind, level: number, result: BuyResult): string {
   if (result === 'needsLevel') return unlocksAtText(level);
   if (result === 'noRoom') return 'No room on the floor';
   return ITEM_BLURBS[kind];
-}
-
-function button(text: string, onClick: () => void): HTMLButtonElement {
-  const node = el('button', { textContent: text });
-  node.addEventListener('click', onClick);
-  return node;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Record<string, string>,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key === 'className' || key === 'textContent' || key === 'id') node[key] = value;
-    else node.setAttribute(key, value);
-  }
-  return node;
 }

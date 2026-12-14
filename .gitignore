@@ -10,3 +10,6 @@ art/review
 
 # Local PixelLab results and backups of draft frames
 art/sprites/worker-drafts/raw
+
+# Local Blender sprite post-processing environment
+/.venv-sprites/

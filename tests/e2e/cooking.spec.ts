@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 import {
   clickTile,
   coins,
+  cookAt,
+  cookbook,
+  cookbookRecipe,
   enterEditMode,
   itemOfKind as item,
   noArrivals,
@@ -11,19 +14,23 @@ import {
 
 const STOVE = { col: 1, row: 0 };
 
-test('cook a dish from the stove menu and see it reach the counter', async ({ page }) => {
+test('tapping the stove opens the cookbook for it; a dish cooked there reaches the counter', async ({
+  page,
+}) => {
   const errors = await startGame(page, '?dev&speed=4');
   // No zombies, so every serving stays on the counter.
   await noArrivals(page);
   await expect(page.getByTestId('stats')).toHaveText(/Coins 100/);
 
   await clickTile(page, STOVE);
-  const menu = page.getByRole('dialog', { name: 'Cook' });
-  await expect(menu).toBeVisible();
-  await expect(menu.getByRole('listitem')).toHaveCount(1); // only Brain Bites is known
-  await menu.getByRole('button', { name: /Brain Bites/ }).click();
+  const book = cookbook(page);
+  await expect(book).toContainText('Cook on this stove');
+  await page.screenshot({ path: 'test-results/cooking-stove-shelf.png' });
+  await book.locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await page.screenshot({ path: 'test-results/cooking-stove-book.png' });
+  await cookbookRecipe(page, 'Brain Burger').getByRole('button', { name: /^Cook/ }).click();
 
-  await expect(menu).toBeHidden();
+  await expect(book).toBeHidden();
   expect(await coins(page)).toBe(90);
   await expect(page.getByTestId('stats')).toHaveText(/Coins 90/);
 
@@ -36,42 +43,47 @@ test('cook a dish from the stove menu and see it reach the counter', async ({ pa
     .toBe(true);
   await expect
     .poll(async () => (await item(page, 'counter')).dish, { timeout: 10_000 })
-    .toEqual({ recipeId: 'brainBites', servings: 8 });
+    .toEqual({ recipeId: 'brainBurger', servings: 8 });
   expect((await item(page, 'stove')).job).toBeUndefined();
   await expect(page.getByTestId('stats')).toHaveText(/XP 1/);
   expect(errors).toEqual([]);
 });
 
-test('a busy stove does not open the menu', async ({ page }) => {
+test('a busy stove does not open the cookbook', async ({ page }) => {
   await startGame(page, '?dev');
+  await cookAt(page, STOVE);
   await clickTile(page, STOVE);
-  await page.getByRole('button', { name: /Brain Bites/ }).click();
-  await clickTile(page, STOVE);
-  await expect(page.getByRole('dialog', { name: 'Cook' })).toBeHidden();
+  await expect(cookbook(page)).toBeHidden();
 });
 
 test('recipes you cannot afford are disabled', async ({ page }) => {
   await startGame(page, '?dev');
   await page.evaluate(() => (window.__session!.state.coins = 5));
   await clickTile(page, STOVE);
-  await expect(page.getByRole('button', { name: /Brain Bites/ })).toBeDisabled();
+  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  const cook = cookbookRecipe(page, 'Brain Burger').getByRole('button', { name: /^Cook/ });
+  await expect(cook).toBeDisabled();
+  await expect(cookbookRecipe(page, 'Brain Burger')).toContainText('Not enough coins');
 });
 
-test('tapping elsewhere closes the menu without cooking', async ({ page }) => {
+test('tapping elsewhere closes the cookbook without cooking', async ({ page }) => {
   await startGame(page, '?dev');
   await clickTile(page, STOVE);
-  await clickTile(page, { col: 4, row: 1 });
-  await expect(page.getByRole('dialog', { name: 'Cook' })).toBeHidden();
+  await expect(cookbook(page)).toBeVisible();
+  // The cookbook covers the middle of the screen; tap the floor beside it.
+  const box = (await cookbook(page).boundingBox())!;
+  await page.mouse.click(box.x / 2, box.y + box.height / 2);
+  await expect(cookbook(page)).toBeHidden();
   expect(await coins(page)).toBe(100);
 });
 
-test('in edit mode the stove is selected for moving instead of opening the menu', async ({
+test('in edit mode the stove is selected for moving instead of opening the cookbook', async ({
   page,
 }) => {
   await startGame(page);
   await enterEditMode(page);
   await clickTile(page, STOVE);
-  await expect(page.getByRole('dialog', { name: 'Cook' })).toBeHidden();
+  await expect(cookbook(page)).toBeHidden();
   expect(await selectedItemId(page)).toBe((await item(page, 'stove')).id);
 
   // Leaving edit mode clears the selection.

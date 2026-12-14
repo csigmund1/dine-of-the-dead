@@ -1,0 +1,102 @@
+import { expect, test } from '@playwright/test';
+import { CUSTOMER_SPRITES, customerSprite } from '../../src/game/pose';
+import { nearestTile } from '../../src/sim/grid';
+import {
+  cameraZoom,
+  customerLook,
+  customers,
+  customerSprites,
+  itemDepth,
+  items,
+  shotAround,
+  startGame,
+  stockCounter,
+  tileScreenPos,
+} from './helpers';
+
+test('a zombie walks in, sits behind its chair with its back to us, and eats', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  await stockCounter(page, 1);
+
+  // Walking in with its real sprite: its look's.
+  await expect
+    .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000, intervals: [50] })
+    .toMatch(/:walk-(se|ne)$/);
+  const [walking] = await customers(page);
+  const look = customerSprite(walking!.id);
+  await shotAround(page, nearestTile(walking!.pos), 'test-results/zombie-sprite-walk.png');
+
+  // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
+  // drawn behind its chair, whose back covers it. Its feet are on the chair's tile.
+  await expect.poll(async () => (await customers(page))[0]?.stage).toBe('waiting');
+  await expect.poll(async () => (await customerLook(page))?.anim).toBe(`${look}:sit-ne`);
+  const [zombie] = await customers(page);
+  const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;
+  const seated = (await customerLook(page))!;
+  expect(seated.flipX).toBe(false);
+  expect(seated.depth).toBeLessThan((await itemDepth(page, chair.id))!);
+  const tile = await tileScreenPos(page, chair.tile);
+  const zoom = await cameraZoom(page);
+  // The frame (52 px tall, anchor at 50) ends 2 px below the feet.
+  expect(seated.bottom.y).toBeCloseTo(tile.y + 2 * zoom, 0);
+  expect(seated.bottom.x).toBeCloseTo(tile.x, 0);
+  await shotAround(page, chair.tile, 'test-results/zombie-sprite-sit-ne.png');
+
+  // Served: it eats, looping, until it pays and gets up.
+  await expect
+    .poll(async () => (await customerLook(page))?.anim, { timeout: 20_000 })
+    .toBe(`${look}:eat-ne`);
+  await page.waitForTimeout(500);
+  await shotAround(page, chair.tile, 'test-results/zombie-sprite-eat-ne.png');
+  expect(errors).toEqual([]);
+});
+
+test('a zombie facing the viewer sits in front of its chair', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  // One chair, moved to the far side of its table and turned to face it (down-left: SE mirrored).
+  await page.evaluate(() => {
+    const state = window.__session!.state;
+    state.workers = []; // nobody serves: it stays seated, waiting
+    const [first, second] = state.items.filter((i) => i.kind === 'chair');
+    state.items = state.items.filter((i) => i !== second);
+    first!.tile = { col: 1, row: 2 };
+    first!.facing = 'rowPlus';
+  });
+  await stockCounter(page, 1);
+
+  await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
+  const look = customerSprite((await customers(page))[0]!.id);
+  await expect
+    .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000 })
+    .toBe(`${look}:sit-se`);
+  const seated = (await customerLook(page))!;
+  expect(seated.flipX).toBe(true);
+  const chair = (await items(page)).find((i) => i.kind === 'chair')!;
+  expect(seated.depth).toBeGreaterThan((await itemDepth(page, chair.id))!);
+  await shotAround(page, chair.tile, 'test-results/zombie-sprite-sit-se.png');
+  await page.screenshot({ path: 'test-results/zombie-sprite-game.png' });
+  expect(errors).toEqual([]);
+});
+
+test('zombies come in with different looks', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  // customerSprite spreads ids so that the first n customers bring all n looks.
+  await stockCounter(page, Math.max(4, CUSTOMER_SPRITES.length));
+  // Each zombie is drawn with its own look's sprite, and every look comes in.
+  const seen = new Set<string>();
+  await expect
+    .poll(
+      async () => {
+        for (const { id, sprite } of await customerSprites(page)) {
+          if (!sprite) continue;
+          expect(sprite).toBe(customerSprite(id));
+          seen.add(sprite);
+        }
+        return [...seen].sort();
+      },
+      { timeout: 30_000 },
+    )
+    .toEqual([...CUSTOMER_SPRITES].sort());
+  await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
+  expect(errors).toEqual([]);
+});

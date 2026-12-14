@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { EAT_MS, PATIENCE_MS, payment, SERVE_XP } from './customers';
+import { customerTable, EAT_MS, PATIENCE_MS, payment, SERVE_XP } from './customers';
 import { placeItem } from './items';
-import { besideTile } from './occupancy';
 import { startCooking } from './kitchen';
 import { RECIPES } from './recipes';
+import { neighbor } from './grid';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
 import {
   firstWorker,
+  frontOf,
   itemOfKind,
   noArrivals,
   oneSeat,
@@ -26,7 +27,7 @@ function restaurant(servings = 8): GameState {
 }
 
 describe('payment', () => {
-  const price = RECIPES.brainBites.price;
+  const price = RECIPES.brainBurger.price;
   it.each([
     [0, price + 1], // the full tip: half the price
     [PATIENCE_MS / 2, price + 1], // half of a 1-coin tip rounds up
@@ -34,16 +35,41 @@ describe('payment', () => {
     [PATIENCE_MS, price],
     [PATIENCE_MS * 3, price], // never less than the price
   ])('after waiting %i ms pays %i', (waited, pays) => {
-    expect(payment('brainBites', waited)).toBe(pays);
+    expect(payment('brainBurger', waited)).toBe(pays);
   });
 
   it('tips shrink with the wait on pricier dishes too', () => {
-    expect(payment('eyeballPie', 0)).toBe(8); // 5 + 2.5 rounded
-    expect(payment('eyeballPie', PATIENCE_MS / 2)).toBe(6); // 5 + 1.25 rounded
+    expect(payment('spiderPizzaSlice', 0)).toBe(8); // 5 + 2.5 rounded
+    expect(payment('spiderPizzaSlice', PATIENCE_MS / 2)).toBe(6); // 5 + 1.25 rounded
   });
 });
 
 describe('serving', () => {
+  /** Runs until the worker starts putting the food down; returns the zombie's table. */
+  function untilServing(state: GameState) {
+    const zombie = seatZombie(state);
+    runUntil(state, () => firstWorker(state).handling?.kind === 'dropoff');
+    return customerTable(state, zombie)!;
+  }
+
+  it('the waiter puts the food down from beside the table (not a corner), facing it', () => {
+    const state = restaurant(8);
+    const table = untilServing(state); // (1,3), its chair at (1,4)
+    const worker = firstWorker(state);
+    expect(worker.pos).toEqual({ col: 1, row: 2 }); // the nearest side from the counter
+    expect(neighbor(worker.pos, worker.facing)).toEqual(table.tile);
+  });
+
+  it('the waiter goes round to the nearest side of the table that is free', () => {
+    const state = restaurant(8);
+    placeItem(state, 'chair', { col: 1, row: 2 });
+    placeItem(state, 'chair', { col: 2, row: 3 });
+    const table = untilServing(state);
+    const worker = firstWorker(state);
+    expect(worker.pos).toEqual({ col: 0, row: 3 });
+    expect(neighbor(worker.pos, worker.facing)).toEqual(table.tile);
+  });
+
   it('a worker takes one serving from the counter to the zombie, which then eats', () => {
     const state = restaurant(8);
     const zombie = seatZombie(state);
@@ -51,7 +77,7 @@ describe('serving', () => {
     expect(firstWorker(state).task).toEqual({ kind: 'serve', customerId: zombie.id });
 
     runUntil(state, () => firstWorker(state).carrying !== null);
-    expect(firstWorker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBites' });
+    expect(firstWorker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBurger' });
     expect(itemOfKind(state, 'counter').dish?.servings).toBe(7);
 
     runUntil(state, () => zombie.stage === 'eating');
@@ -74,7 +100,7 @@ describe('serving', () => {
     expect(state.coins).toBe(STARTING_COINS);
     const events = tick(state);
     expect(zombie.stage).toBe('leaving');
-    const paid = payment('brainBites', waited);
+    const paid = payment('brainBurger', waited);
     expect(state.coins).toBe(STARTING_COINS + paid);
     expect(events).toEqual([{ kind: 'paid', customerId: zombie.id, amount: paid }]);
     expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
@@ -92,7 +118,7 @@ describe('serving', () => {
 
     runUntil(state, () => firstWorker(state).task === null);
     expect(firstWorker(state).carrying).toBeNull();
-    expect(besideTile(itemOfKind(state, 'sink').tile)(firstWorker(state).pos)).toBe(true);
+    expect(firstWorker(state).pos).toEqual(frontOf(itemOfKind(state, 'sink')));
   });
 
   it('a table is free for zombies as soon as its plates are picked up', () => {
@@ -116,7 +142,7 @@ describe('serving', () => {
     runUntil(state, () => firstWorker(state).carrying !== null);
     placeItem(state, 'sink', { col: 2, row: 3 }); // nearer now, but the worker keeps its choice
     runUntil(state, () => firstWorker(state).task === null);
-    expect(besideTile(near.tile)(firstWorker(state).pos)).toBe(true);
+    expect(firstWorker(state).pos).toEqual(frontOf(near));
   });
 
   it('with no sink, dirty plates stay on the table', () => {
@@ -163,7 +189,7 @@ describe('job priority', () => {
   it('serving comes before carrying a finished pot', () => {
     const state = restaurant(8);
     const stove = itemOfKind(state, 'stove');
-    stove.job = { recipeId: 'brainBites', remainingMs: 0, totalMs: 3000 };
+    stove.job = { recipeId: 'brainBurger', remainingMs: 0, totalMs: 3000 };
     seatZombie(state);
     tick(state);
     expect(firstWorker(state).task?.kind).toBe('serve');
@@ -172,13 +198,13 @@ describe('job priority', () => {
   it('carrying a finished pot comes before clearing, and clearing before cooking', () => {
     const state = restaurant(0);
     const stove = itemOfKind(state, 'stove');
-    stove.job = { recipeId: 'brainBites', remainingMs: 0, totalMs: 3000 };
+    stove.job = { recipeId: 'brainBurger', remainingMs: 0, totalMs: 3000 };
     itemOfKind(state, 'table').dirtyPlates = 1;
     tick(state);
     expect(firstWorker(state).task?.kind).toBe('deliver');
 
     runUntil(state, () => firstWorker(state).task === null);
-    startCooking(state, stove.id, 'brainBites', 3000);
+    startCooking(state, stove.id, 'brainBurger', 3000);
     tick(state);
     expect(firstWorker(state).task?.kind).toBe('clear');
     runUntil(state, () => firstWorker(state).task?.kind === 'cook');
@@ -188,15 +214,15 @@ describe('job priority', () => {
 describe('the full loop', () => {
   it('cook, stock, a zombie comes in, is served, pays, leaves; the plate is cleared', () => {
     const state = createInitialState();
-    startCooking(state, itemOfKind(state, 'stove').id, 'brainBites', 3000);
+    startCooking(state, itemOfKind(state, 'stove').id, 'brainBurger', 3000);
     runUntil(state, () => state.customers.length > 0, 1000);
     const zombie = state.customers[0]!;
     runUntil(state, () => zombie.stage === 'eating', 1000);
     runUntil(state, () => !state.customers.includes(zombie), 1000);
 
-    const paid = payment('brainBites', zombie.waitedMs);
-    expect(state.coins).toBeGreaterThanOrEqual(STARTING_COINS - RECIPES.brainBites.cost + paid);
-    expect(state.xp).toBeGreaterThanOrEqual(RECIPES.brainBites.xp + SERVE_XP);
+    const paid = payment('brainBurger', zombie.waitedMs);
+    expect(state.coins).toBeGreaterThanOrEqual(STARTING_COINS - RECIPES.brainBurger.cost + paid);
+    expect(state.xp).toBeGreaterThanOrEqual(RECIPES.brainBurger.xp + SERVE_XP);
     runUntil(state, () => state.items.every((i) => i.kind !== 'table' || i.dirtyPlates === 0));
   });
 });

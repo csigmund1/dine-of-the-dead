@@ -24,18 +24,26 @@ const OUT = join(ROOT, 'public', 'assets', 'sprites');
 const palette = parsePalette(readFileSync(join(ART, 'palette.hex'), 'utf8'));
 const manifest = parseManifest(readFileSync(join(ART, 'sprites.json'), 'utf8'));
 
-function spriteDir(name: string): string {
-  return join(ART, 'sprites', name);
+function framePaths(name: string): Map<string, string> {
+  const sources = manifest[name]?.sourceFolders;
+  const dirs = sources
+    ? sources.map((source) => join(ART, 'final', source))
+    : [join(ART, 'sprites', name)];
+  const paths = new Map<string, string>();
+  for (const dir of dirs) {
+    if (!existsSync(dir) && !sources) continue;
+    for (const file of readdirSync(dir).sort()) {
+      if (!file.endsWith('.png')) continue;
+      const stem = file.slice(0, -4);
+      if (paths.has(stem)) throw new Error(`Duplicate ${name} frame: ${file} in ${dir}`);
+      paths.set(stem, join(dir, file));
+    }
+  }
+  return paths;
 }
 
 function loadFrames(name: string): Map<string, Image> {
-  const dir = spriteDir(name);
-  const frames = new Map<string, Image>();
-  if (!existsSync(dir)) return frames;
-  for (const file of readdirSync(dir).sort()) {
-    if (file.endsWith('.png')) frames.set(file.slice(0, -4), readPng(join(dir, file)));
-  }
-  return frames;
+  return new Map([...framePaths(name)].map(([stem, path]) => [stem, readPng(path)]));
 }
 
 function specFor(name: string): SpriteSpec {
@@ -72,9 +80,9 @@ switch (command) {
   case 'snap': {
     const [name] = args;
     if (args.length !== 1 || !name) throw new Error('Usage: snap <sprite>');
-    for (const [stem, img] of loadFrames(name)) {
-      const { image, changed, worst } = snapToPalette(img, palette);
-      writePng(join(spriteDir(name), `${stem}.png`), image);
+    for (const [stem, path] of framePaths(name)) {
+      const { image, changed, worst } = snapToPalette(readPng(path), palette);
+      writePng(path, image);
       console.log(`${stem}: ${changed} pixels moved, worst distance ${worst.toFixed(0)}`);
     }
     break;

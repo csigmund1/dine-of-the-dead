@@ -8,7 +8,7 @@ import { createInitialState, runTicks, tick, type GameState } from './state';
 import { itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
 
 /**
- * The starting restaurant with `servings` of Brain Bites on the counter and no workers, so no one
+ * The starting restaurant with `servings` of Brain Burger on the counter and no workers, so no one
  * is ever served (serving is tested in serving.test.ts).
  */
 function stocked(servings = 8, seed = 1): GameState {
@@ -38,7 +38,7 @@ describe('customer arrival', () => {
     tick(state);
     const zombie = first(state);
     expect(zombie.stage).toBe('arriving');
-    expect(zombie.order).toBe('brainBites');
+    expect(zombie.order).toBe('brainBurger');
     expect(itemById(state, zombie.chairId)?.kind).toBe('chair');
     expect(sameTile(zombie.pos, DOOR_TILE) || zombie.path.length > 0).toBe(true);
   });
@@ -155,7 +155,7 @@ describe('customer patience', () => {
     // The next zombie came in for the same chair and serving while the first walked out.
     const next = state.customers.find((c) => c !== zombie);
     expect(next?.chairId).toBe(zombie.chairId);
-    expect(next?.order).toBe('brainBites');
+    expect(next?.order).toBe('brainBurger');
   });
 
   it('only counts time while seated', () => {

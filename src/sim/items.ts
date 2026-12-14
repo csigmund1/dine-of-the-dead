@@ -105,7 +105,7 @@ export function placeItem<K extends ItemKind>(
   tile: Tile,
   facing: ItemFacing = DEFAULT_FACING,
 ): ItemOf<K> | null {
-  if (!canPlaceAt(state, tile)) return null;
+  if (!canPlaceAt(state, { kind, tile, facing })) return null;
   const item = newItem(state, kind, tile, facing);
   state.items.push(item);
   return item;
@@ -133,7 +133,7 @@ export function newItem<K extends ItemKind>(
  */
 export function canMoveItem(state: GameState, id: number, tile: Tile): boolean {
   const item = itemById(state, id);
-  return !!item && !isClaimed(state, item.tile) && canPlaceAt(state, tile, id);
+  return !!item && !isClaimed(state, item.tile) && canPlaceAt(state, { ...item, tile });
 }
 
 /** Moves an existing item. Returns false (and changes nothing) if canMoveItem says no. */
@@ -162,6 +162,21 @@ const KIND_FACINGS: Record<ItemKind, readonly ItemFacing[]> = {
 
 export const facingsOf = (kind: ItemKind): readonly ItemFacing[] => KIND_FACINGS[kind];
 
+/**
+ * Where a worker stands to use each kind: in front of it (the tile it faces), or on any side. See
+ * workTiles; the layout rules keep that tile reachable.
+ */
+const KIND_USED_FROM: Record<ItemKind, 'front' | 'anySide'> = {
+  stove: 'front',
+  oven: 'front',
+  counter: 'front',
+  table: 'anySide',
+  chair: 'anySide',
+  sink: 'front',
+};
+
+export const usedFrom = (kind: ItemKind): 'front' | 'anySide' => KIND_USED_FROM[kind];
+
 /** Whether an item of this kind may face this way (is drawn that way). */
 export const canFace = (kind: ItemKind, facing: unknown): facing is ItemFacing =>
   (facingsOf(kind) as readonly unknown[]).includes(facing);
@@ -169,18 +184,20 @@ export const canFace = (kind: ItemKind, facing: unknown): facing is ItemFacing =
 /**
  * Whether an item can turn a quarter turn one way: only to a facing its kind is drawn in (so an
  * item with two facings turns only one way from each; a chair turns either way), and, like moving,
- * not while someone sits on it (a chair seats only at the table it faces).
+ * not while someone sits on it (a chair seats only at the table it faces) or if it would cut
+ * something off (a stove turned to face a wall; see canPlaceAt).
  */
 export function turnCheck(
   state: GameState,
   id: number,
   way: TurnWay,
-): Check<'noItem' | 'notDrawn' | 'inUse', { item: PlacedItem; facing: ItemFacing }> {
+): Check<'noItem' | 'notDrawn' | 'inUse' | 'cutOff', { item: PlacedItem; facing: ItemFacing }> {
   const item = itemById(state, id);
   if (!item) return { result: 'noItem' };
   if (isClaimed(state, item.tile)) return { result: 'inUse' };
   const facing = turned(item.facing, way);
   if (!canFace(item.kind, facing)) return { result: 'notDrawn' };
+  if (!canPlaceAt(state, { ...item, facing })) return { result: 'cutOff' };
   return { result: 'ok', item, facing };
 }
 

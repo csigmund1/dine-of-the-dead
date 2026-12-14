@@ -34,12 +34,33 @@ export function setDepthIfChanged(
   if (sprite.depth !== depth) sprite.setDepth(depth);
 }
 
-/** Swaps a sprite's texture only when it differs (setTexture also resets the frame and size). */
-export function setTextureIfChanged(
-  sprite: { texture: { key: string }; setTexture(key: string): unknown },
-  texture: string,
+/** A texture, and the frame within it for an atlas (none: the texture's whole image). */
+export interface Look {
+  texture: string;
+  frame?: string;
+}
+
+/** What an image shows: its texture and frame. */
+export const lookOf = (image: { texture: { key: string }; frame: { name: string } }): Look => ({
+  texture: image.texture.key,
+  frame: image.frame.name,
+});
+
+/**
+ * Swaps a sprite's texture and frame only when either differs (setTexture also resets the size).
+ * A look without a frame is a texture's whole image.
+ */
+export function setLookIfChanged(
+  sprite: {
+    texture: { key: string };
+    frame: { name: string };
+    setTexture(key: string, frame?: string): unknown;
+  },
+  look: Look,
 ): void {
-  if (sprite.texture.key !== texture) sprite.setTexture(texture);
+  const sameFrame = look.frame === undefined || sprite.frame.name === look.frame;
+  if (sprite.texture.key !== look.texture || !sameFrame)
+    sprite.setTexture(look.texture, look.frame);
 }
 
 /** Swaps a sprite's atlas frame only when it differs (setFrame also resets size and origin). */

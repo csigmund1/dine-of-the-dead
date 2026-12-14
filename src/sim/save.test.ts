@@ -15,19 +15,19 @@ describe('save data', () => {
     const stove = itemOfKind(state, 'stove');
     stove.tile = { col: 5, row: 5 };
     stove.job = {
-      recipeId: 'brainBites',
+      recipeId: 'brainBurger',
       remainingMs: 1234,
       totalMs: 3000,
     };
     stockBrainBites(state, 8);
     const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
-    oven.job = { recipeId: 'eyeballPie', remainingMs: 0, totalMs: 9000 };
+    oven.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000 };
     itemOfKind(state, 'table').dirtyPlates = 2;
     itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
-    state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBites', servings: 8 } };
+    state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBurger', servings: 8 } };
     state.workers[0]!.handling = { kind: 'dropoff', elapsedMs: 300 };
-    state.customers.push({ ...createCustomer(3, 4, 'brainBites'), pos: { col: 0, row: 4.5 } });
+    state.customers.push({ ...createCustomer(3, 4, 'brainBurger'), pos: { col: 0, row: 4.5 } });
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -129,7 +129,7 @@ describe('save data', () => {
         savedAtMs: 0,
         state: {
           ...createInitialState(),
-          customers: [{ ...createCustomer(1, 4, 'brainBites'), stage: 'dancing' }],
+          customers: [{ ...createCustomer(1, 4, 'brainBurger'), stage: 'dancing' }],
         },
       }),
     ],

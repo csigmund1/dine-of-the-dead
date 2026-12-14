@@ -12,6 +12,7 @@
         "x": 24,
         "y": 46
       },
+      "kind": "character",
       "animations": [
         {
           "key": "fidget-ne",
@@ -190,6 +191,7 @@
         "x": 24,
         "y": 52
       },
+      "kind": "object",
       "animations": [
         {
           "key": "chair-ne",
@@ -329,6 +331,1097 @@
             "table-sw-0"
           ],
           "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "zombie": {
+      "image": "zombie.png",
+      "atlas": "zombie.json",
+      "frame": {
+        "w": 48,
+        "h": 52
+      },
+      "anchor": {
+        "x": 24,
+        "y": 50
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "dishes": {
+      "image": "dishes.png",
+      "atlas": "dishes.json",
+      "frame": {
+        "w": 20,
+        "h": 20
+      },
+      "anchor": {
+        "x": 10,
+        "y": 20
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "batWingNuggets",
+          "base": "batWingNuggets",
+          "direction": null,
+          "frames": [
+            "batWingNuggets-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "batWingSandwich",
+          "base": "batWingSandwich",
+          "direction": null,
+          "frames": [
+            "batWingSandwich-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "bleedingWaffle",
+          "base": "bleedingWaffle",
+          "direction": null,
+          "frames": [
+            "bleedingWaffle-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "bloodyPancakeStack",
+          "base": "bloodyPancakeStack",
+          "direction": null,
+          "frames": [
+            "bloodyPancakeStack-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "boneIceCreamCone",
+          "base": "boneIceCreamCone",
+          "direction": null,
+          "frames": [
+            "boneIceCreamCone-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "boneMarrowRoll",
+          "base": "boneMarrowRoll",
+          "direction": null,
+          "frames": [
+            "boneMarrowRoll-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "bonePretzel",
+          "base": "bonePretzel",
+          "direction": null,
+          "frames": [
+            "bonePretzel-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "brainBurger",
+          "base": "brainBurger",
+          "direction": null,
+          "frames": [
+            "brainBurger-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "brainDumpling",
+          "base": "brainDumpling",
+          "direction": null,
+          "frames": [
+            "brainDumpling-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "brainJellyToast",
+          "base": "brainJellyToast",
+          "direction": null,
+          "frames": [
+            "brainJellyToast-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "brainShake",
+          "base": "brainShake",
+          "direction": null,
+          "frames": [
+            "brainShake-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "brainSushi",
+          "base": "brainSushi",
+          "direction": null,
+          "frames": [
+            "brainSushi-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "bubblingCauldronStew",
+          "base": "bubblingCauldronStew",
+          "direction": null,
+          "frames": [
+            "bubblingCauldronStew-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "clawCroissant",
+          "base": "clawCroissant",
+          "direction": null,
+          "frames": [
+            "clawCroissant-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "coffinCakeSlice",
+          "base": "coffinCakeSlice",
+          "direction": null,
+          "frames": [
+            "coffinCakeSlice-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "creepyChiliBowl",
+          "base": "creepyChiliBowl",
+          "direction": null,
+          "frames": [
+            "creepyChiliBowl-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "cryptCrackerStack",
+          "base": "cryptCrackerStack",
+          "direction": null,
+          "frames": [
+            "cryptCrackerStack-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "cursedCaramelApple",
+          "base": "cursedCaramelApple",
+          "direction": null,
+          "frames": [
+            "cursedCaramelApple-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "earDumplings",
+          "base": "earDumplings",
+          "direction": null,
+          "frames": [
+            "earDumplings-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "earOnToast",
+          "base": "earOnToast",
+          "direction": null,
+          "frames": [
+            "earOnToast-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "eyeballDonut",
+          "base": "eyeballDonut",
+          "direction": null,
+          "frames": [
+            "eyeballDonut-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "eyeballPasta",
+          "base": "eyeballPasta",
+          "direction": null,
+          "frames": [
+            "eyeballPasta-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "eyeballSkewer",
+          "base": "eyeballSkewer",
+          "direction": null,
+          "frames": [
+            "eyeballSkewer-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "eyeballSoup",
+          "base": "eyeballSoup",
+          "direction": null,
+          "frames": [
+            "eyeballSoup-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "eyelidDumpling",
+          "base": "eyelidDumpling",
+          "direction": null,
+          "frames": [
+            "eyelidDumpling-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "fangApple",
+          "base": "fangApple",
+          "direction": null,
+          "frames": [
+            "fangApple-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "fangedBurger",
+          "base": "fangedBurger",
+          "direction": null,
+          "frames": [
+            "fangedBurger-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "fingerFries",
+          "base": "fingerFries",
+          "direction": null,
+          "frames": [
+            "fingerFries-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "fleshRavioli",
+          "base": "fleshRavioli",
+          "direction": null,
+          "frames": [
+            "fleshRavioli-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "ghostPepperPoppers",
+          "base": "ghostPepperPoppers",
+          "direction": null,
+          "frames": [
+            "ghostPepperPoppers-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "gutsSpaghettiBowl",
+          "base": "gutsSpaghettiBowl",
+          "direction": null,
+          "frames": [
+            "gutsSpaghettiBowl-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "handPie",
+          "base": "handPie",
+          "direction": null,
+          "frames": [
+            "handPie-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "heartPie",
+          "base": "heartPie",
+          "direction": null,
+          "frames": [
+            "heartPie-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "intestineSausageLink",
+          "base": "intestineSausageLink",
+          "direction": null,
+          "frames": [
+            "intestineSausageLink-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "jawbreakerBurger",
+          "base": "jawbreakerBurger",
+          "direction": null,
+          "frames": [
+            "jawbreakerBurger-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "leechNoodles",
+          "base": "leechNoodles",
+          "direction": null,
+          "frames": [
+            "leechNoodles-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "liverLoaf",
+          "base": "liverLoaf",
+          "direction": null,
+          "frames": [
+            "liverLoaf-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "maggotMacAndCheese",
+          "base": "maggotMacAndCheese",
+          "direction": null,
+          "frames": [
+            "maggotMacAndCheese-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "moldyGrilledCheese",
+          "base": "moldyGrilledCheese",
+          "direction": null,
+          "frames": [
+            "moldyGrilledCheese-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "monsterEggOmelet",
+          "base": "monsterEggOmelet",
+          "direction": null,
+          "frames": [
+            "monsterEggOmelet-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "monsterMeatPie",
+          "base": "monsterMeatPie",
+          "direction": null,
+          "frames": [
+            "monsterMeatPie-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "mouthSandwich",
+          "base": "mouthSandwich",
+          "direction": null,
+          "frames": [
+            "mouthSandwich-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "mummyWrap",
+          "base": "mummyWrap",
+          "direction": null,
+          "frames": [
+            "mummyWrap-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "noseBun",
+          "base": "noseBun",
+          "direction": null,
+          "frames": [
+            "noseBun-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "pusPuddingCup",
+          "base": "pusPuddingCup",
+          "direction": null,
+          "frames": [
+            "pusPuddingCup-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "ribcageRibs",
+          "base": "ribcageRibs",
+          "direction": null,
+          "frames": [
+            "ribcageRibs-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "rottenCheeseWheel",
+          "base": "rottenCheeseWheel",
+          "direction": null,
+          "frames": [
+            "rottenCheeseWheel-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "rottenFishSandwich",
+          "base": "rottenFishSandwich",
+          "direction": null,
+          "frames": [
+            "rottenFishSandwich-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "skinnedTomatoBurger",
+          "base": "skinnedTomatoBurger",
+          "direction": null,
+          "frames": [
+            "skinnedTomatoBurger-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "skullCupcake",
+          "base": "skullCupcake",
+          "direction": null,
+          "frames": [
+            "skullCupcake-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "skullLollipop",
+          "base": "skullLollipop",
+          "direction": null,
+          "frames": [
+            "skullLollipop-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "slimePickleJar",
+          "base": "slimePickleJar",
+          "direction": null,
+          "frames": [
+            "slimePickleJar-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "slimeSundae",
+          "base": "slimeSundae",
+          "direction": null,
+          "frames": [
+            "slimeSundae-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "spiderPizzaSlice",
+          "base": "spiderPizzaSlice",
+          "direction": null,
+          "frames": [
+            "spiderPizzaSlice-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "spineSkewer",
+          "base": "spineSkewer",
+          "direction": null,
+          "frames": [
+            "spineSkewer-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "tentacleTempura",
+          "base": "tentacleTempura",
+          "direction": null,
+          "frames": [
+            "tentacleTempura-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "toenailChips",
+          "base": "toenailChips",
+          "direction": null,
+          "frames": [
+            "toenailChips-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "tongueTaco",
+          "base": "tongueTaco",
+          "direction": null,
+          "frames": [
+            "tongueTaco-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "toothKebab",
+          "base": "toothKebab",
+          "direction": null,
+          "frames": [
+            "toothKebab-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "toothyPie",
+          "base": "toothyPie",
+          "direction": null,
+          "frames": [
+            "toothyPie-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "witchFingerCookie",
+          "base": "witchFingerCookie",
+          "direction": null,
+          "frames": [
+            "witchFingerCookie-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "wormHotdog",
+          "base": "wormHotdog",
+          "direction": null,
+          "frames": [
+            "wormHotdog-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "zombieMeatballSub",
+          "base": "zombieMeatballSub",
+          "direction": null,
+          "frames": [
+            "zombieMeatballSub-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-blonde": {
+      "image": "zombie-blonde.png",
+      "atlas": "zombie-blonde.json",
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9",
+            "walk-ne-10",
+            "walk-ne-11",
+            "walk-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9",
+            "walk-se-10",
+            "walk-se-11",
+            "walk-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "plates": {
+      "image": "plates.png",
+      "atlas": "plates.json",
+      "frame": {
+        "w": 20,
+        "h": 12
+      },
+      "anchor": {
+        "x": 10,
+        "y": 12
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "clean",
+          "base": "clean",
+          "direction": null,
+          "frames": [
+            "clean-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "dirty",
+          "base": "dirty",
+          "direction": null,
+          "frames": [
+            "dirty-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-cop": {
+      "image": "zombie-cop.png",
+      "atlas": "zombie-cop.json",
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9",
+            "walk-ne-10",
+            "walk-ne-11",
+            "walk-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9",
+            "walk-se-10",
+            "walk-se-11",
+            "walk-se-12"
+          ],
+          "fps": 6,
           "loop": true
         }
       ]

@@ -2,12 +2,19 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { facingsOf, ITEM_KINDS } from '../sim/items';
 import { PLACE_ANIMATION } from '../sim/workers';
+import { DISH_SPRITE } from './dishArt';
 import { FURNITURE_SPRITE, furnitureFrame } from './furnitureArt';
+import { RECIPE_IDS } from '../sim/recipes';
+import { CUSTOMER_POSES, CUSTOMER_SPRITES } from './pose';
+import { FIGURE_VIEWS } from './walkerView';
 import {
+  animationKeys,
   animationMs,
   findAnimation,
   gameSprites,
   phaserAnimKey,
+  requireAnimation,
+  spriteEntry,
   type SpriteAnimation,
   type SpriteEntry,
   type SpriteIndex,
@@ -28,6 +35,7 @@ const entry: SpriteEntry = {
   atlas: 'w.json',
   frame: { w: 48, h: 48 },
   anchor: { x: 24, y: 46 },
+  kind: 'character',
   animations: [anim('walk', 'se', 8, 8), anim('walk', 'ne', 8, 8), anim('fidget', 'se', 3, 3)],
 };
 
@@ -44,6 +52,15 @@ describe('sprite index helpers', () => {
 
   it('names Phaser animations per sprite', () => {
     expect(phaserAnimKey('worker', anim('walk', 'se', 8, 8))).toBe('worker:walk-se');
+  });
+
+  it('gives the Phaser key of each pose in each view, and throws for a missing one', () => {
+    expect(animationKeys('worker', entry, ['walk'], ['se', 'ne'])).toEqual({
+      walk: { se: 'worker:walk-se', ne: 'worker:walk-ne' },
+    });
+    expect(() => animationKeys('worker', entry, ['fidget'], ['se', 'ne'])).toThrow(
+      'The worker sprite has no fidget-ne animation',
+    );
   });
 });
 
@@ -73,5 +90,36 @@ describe('the packed worker sprite', () => {
     const place = findAnimation(index.sprites.worker!, 'place', direction);
     expect(place?.frames).toHaveLength(PLACE_ANIMATION.frames);
     expect(place?.fps).toBe(PLACE_ANIMATION.fps);
+  });
+});
+
+it('draws every packed zombie look (drafts under review are not looks yet)', () => {
+  const zombies = gameSprites(packed)
+    .map(([name]) => name)
+    .filter((name) => name.startsWith('zombie'));
+  expect([...CUSTOMER_SPRITES].sort()).toEqual(zombies.sort());
+});
+
+describe.each(CUSTOMER_SPRITES)('the packed %s sprite', (name) => {
+  const zombie = spriteEntry(packed, name);
+
+  it('has every pose the game draws a zombie with, in both drawn views', () => {
+    expect(() => animationKeys(name, zombie, CUSTOMER_POSES, FIGURE_VIEWS)).not.toThrow();
+  });
+
+  it('sits still while waiting on the first frame of its looping eat', () => {
+    for (const direction of FIGURE_VIEWS) {
+      const eat = requireAnimation(name, zombie, 'eat', direction);
+      expect(eat.loop).toBe(true);
+      expect(findAnimation(zombie, 'sit', direction)?.frames).toHaveLength(1);
+    }
+  });
+});
+
+describe('the packed dishes sprite', () => {
+  it('names one frame per recipe it draws, and draws Brain Burger', () => {
+    const frames = packed.sprites[DISH_SPRITE]?.animations.flatMap((a) => a.frames) ?? [];
+    for (const frame of frames) expect(RECIPE_IDS.map((id) => `${id}-0`)).toContain(frame);
+    expect(frames).toContain('brainBurger-0');
   });
 });

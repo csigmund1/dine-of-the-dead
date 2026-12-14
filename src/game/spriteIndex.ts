@@ -21,6 +21,9 @@ export interface SpriteAnimation {
   loop: boolean;
 }
 
+/** A character (shown on /sprites.html) or a static object (furniture, dishes; /objects.html). */
+export type SpriteKind = 'character' | 'object';
+
 export interface SpriteEntry {
   /** Sheet image and Phaser JSON-hash atlas, relative to SPRITES_URL. */
   image: string;
@@ -28,6 +31,7 @@ export interface SpriteEntry {
   frame: { w: number; h: number };
   /** Feet point in pixel-edge coordinates (see docs/art-style.md). */
   anchor: { x: number; y: number };
+  kind: SpriteKind;
   /** Candidates for review: shown on /sprites.html, never loaded by the game. */
   draft?: boolean;
   animations: SpriteAnimation[];
@@ -49,6 +53,42 @@ export const animationMs = (anim: SpriteAnimation): number =>
 /** The Phaser animation key for one of a sprite's animations, e.g. "worker:walk-se". */
 export const phaserAnimKey = (sprite: string, anim: SpriteAnimation): string =>
   `${sprite}:${anim.key}`;
+
+/** A packed sprite's entry; throws if the index lacks it. */
+export function spriteEntry(index: SpriteIndex, sprite: string): SpriteEntry {
+  const entry = index.sprites[sprite];
+  if (!entry) throw new Error(`No "${sprite}" sprite in the sprite index`);
+  return entry;
+}
+
+/** A sprite's animation by name and drawn direction; throws if it has none. */
+export function requireAnimation(
+  sprite: string,
+  entry: SpriteEntry,
+  base: string,
+  direction: string,
+): SpriteAnimation {
+  const anim = findAnimation(entry, base, direction);
+  if (!anim) throw new Error(`The ${sprite} sprite has no ${base}-${direction} animation`);
+  return anim;
+}
+
+/** The Phaser animation key of each pose in each drawn view; throws if one is missing. */
+export function animationKeys<P extends string, V extends string>(
+  sprite: string,
+  entry: SpriteEntry,
+  poses: readonly P[],
+  views: readonly V[],
+): Record<P, Record<V, string>> {
+  const keys = {} as Record<P, Record<V, string>>;
+  for (const pose of poses) {
+    keys[pose] = {} as Record<V, string>;
+    for (const view of views) {
+      keys[pose][view] = phaserAnimKey(sprite, requireAnimation(sprite, entry, pose, view));
+    }
+  }
+  return keys;
+}
 
 /** A sprite's animation by name and drawn direction. */
 export function findAnimation(

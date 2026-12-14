@@ -29,18 +29,70 @@
         font: inherit;
       }
       h2 {
-        margin: 20px 0 4px;
+        margin: 12px 0 12px;
         color: #c1d26a;
       }
-      .row {
+      a {
+        color: #c1d26a;
+      }
+      /* Gallery: every character standing, four to a row; click one for its animations. */
+      #gallery {
+        display: grid;
+        grid-template-columns: repeat(4, max-content);
+        gap: 24px;
+      }
+      #gallery a {
+        color: inherit;
+        text-decoration: none;
+        text-align: center;
+      }
+      #gallery a:hover canvas,
+      #gallery a:focus-visible canvas {
+        border-color: #c1d26a;
+      }
+      #gallery .name {
+        margin-top: 6px;
+      }
+      #gallery a:hover .name {
+        color: #c1d26a;
+      }
+      .draft {
+        color: #9a6a9e;
+        font-size: 12px;
+      }
+      /* One character: animation buttons down the left, the chosen one playing to their right. */
+      .layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      #animations {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 160px;
+      }
+      #animations button {
+        text-align: left;
+        padding: 6px 10px;
+        background: #1f1726;
+        color: inherit;
+        border: 1px solid #2a1f33;
+        cursor: pointer;
+      }
+      #animations button[aria-pressed='true'] {
+        background: #c1d26a;
+        color: #120d16;
+        border-color: #c1d26a;
+      }
+      #views {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
         align-items: flex-end;
-        margin-bottom: 12px;
       }
-      .row > .name {
-        width: 110px;
+      [hidden] {
+        display: none !important;
       }
       figure {
         margin: 0;
@@ -58,7 +110,7 @@
   </head>
   <body>
     <div id="controls">
-      <label
+      <label class="anim-only"
         >speed
         <input
           id="fps"
@@ -74,8 +126,8 @@
         >zoom <input id="zoom" type="range" min="1" max="8" value="4" />
         <span id="zoomValue">4×</span></label
       >
-      <button id="pause">Pause</button>
-      <button id="step" disabled>Step ▸</button>
+      <button id="pause" class="anim-only">Pause</button>
+      <button id="step" class="anim-only" disabled>Step ▸</button>
       <label><input id="guides" type="checkbox" checked /> anchor guides</label>
       <label
         >background
@@ -88,7 +140,15 @@
       <button id="reload">Reload sprites</button>
       <span id="status"></span>
     </div>
-    <div id="sprites"></div>
+    <main id="gallery" hidden></main>
+    <main id="character" hidden>
+      <a id="back" href="sprites.html">← All characters</a>
+      <h2 id="characterName"></h2>
+      <div class="layout">
+        <nav id="animations" aria-label="Animations"></nav>
+        <div id="views"></div>
+      </div>
+    </main>
     <script type="module" src="/src/preview/spritePreview.ts"></script>
   </body>
 </html>

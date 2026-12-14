@@ -3,6 +3,10 @@ import { PLACE_ANIMATION } from '../sim/workers';
 import {
   CARRY_HANDS,
   choosePose,
+  CUSTOMER_SPRITES,
+  customerPose,
+  customerSprite,
+  isSeated,
   FIDGET_GAP_MS,
   fidgetGap,
   newFidgetTimer,
@@ -113,5 +117,43 @@ describe('placeHands', () => {
     expect(placeHands(0)).toEqual(CARRY_HANDS);
     const heights = [0, 1, 2, 3, 6].map((f) => placeHands(f).y);
     expect(heights).toEqual([-16, -12, -9, -9, -9]);
+  });
+});
+
+describe('customerPose', () => {
+  it('walks while moving, whatever the stage', () => {
+    expect(customerPose('arriving', true)).toBe('walk');
+    expect(customerPose('leaving', true)).toBe('walk');
+    // Still gliding onto its chair on the tick it sat down.
+    expect(customerPose('waiting', true)).toBe('walk');
+  });
+
+  it('sits in its chair while waiting, then eats', () => {
+    expect(customerPose('waiting', false)).toBe('sit');
+    expect(customerPose('eating', false)).toBe('eat');
+    expect(isSeated('sit') && isSeated('eat')).toBe(true);
+  });
+
+  it('stands when held up on its way in or about to leave', () => {
+    expect(customerPose('arriving', false)).toBe('idle');
+    expect(customerPose('leaving', false)).toBe('idle');
+    expect(isSeated('idle') || isSeated('walk')).toBe(false);
+  });
+});
+
+describe('customerSprite', () => {
+  const ids = Array.from({ length: 40 }, (_, i) => i + 1);
+
+  it('keeps the same look for a customer', () => {
+    for (const id of ids) expect(customerSprite(id)).toBe(customerSprite(id));
+  });
+
+  it('gives every look out, not simply in turn', () => {
+    const looks = ids.map(customerSprite);
+    const n = CUSTOMER_SPRITES.length;
+    for (const sprite of CUSTOMER_SPRITES) {
+      expect(looks.filter((l) => l === sprite).length).toBeGreaterThan(ids.length / (2 * n));
+    }
+    expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
   });
 });

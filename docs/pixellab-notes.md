@@ -38,13 +38,105 @@ session.
 
 ## Characters
 
-| Character      | PixelLab id                            | Notes                                  |
-| -------------- | -------------------------------------- | -------------------------------------- |
-| Worker cook 48 | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one. |
+| Character          | PixelLab id                            | Notes                                                                |
+| ------------------ | -------------------------------------- | -------------------------------------------------------------------- |
+| Worker cook 48     | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                               |
+| Zombie customer 48 | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.            |
+| Zombie, walking    | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                   |
+| Zombie, sitting    | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                 |
+| Police zombie 48   | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`. |
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
 and NE, 8 frames). Our packed copy: `art/sprites/worker/walk-{se,ne}-{0..7}.png`.
+
+Zombie (2026-12-07, 2 generations, job `11c86e3c-98e9-4bef-a579-da835f3cb107`):
+`create_character` v3 with the usual settings and this description, text only:
+"a shambling zombie man, same height and build as an ordinary adult man,
+standing still, hunched with slumped shoulders and head tilted slightly
+forward, arms hanging loosely a little in front of the body, empty open hands,
+holding nothing. Grey-green sage skin, messy short black hair, a patch of
+exposed pink brain on top of the head, pale round staring eyes, bare teeth.
+Torn grey-blue jacket over a ripped white shirt, baggy dark brown-grey trousers
+with ragged torn hems and a torn hole at one knee showing grey skin, black
+shoes." The rotations came at 48×48, already centred between the feet. Snapping
+onto the old palette turned the sage skin lime and the brain orange, so four
+colours were added (see `docs/art-style.md`). The back foot stands 3–4 px
+higher than the front one, which is why the check now centres on the bottom
+6 rows.
+
+Zombie animations (made by the user in PixelLab, 2026-12-09; group
+`6d7b49be-8280-4fdb-ab84-70de3ac50585`, exported as `Zombie_customer_48`):
+the walking state has two walks, "The zombie moves forward with a sluggish
+rhythmic…" (used for SE) and "Lurch forward with a sluggish gait dragging the
+trailing leg" (used for NE), 9 frames each on 64×64 canvases; the sitting
+state's rotation is the seated still and "Reach the right hand forward and
+pull it back to the mouth" its eat (SE 8 frames on 68×68, NE 9 on 64×64: the
+9th repeats the start, so it is dropped). `art/tools/import-zombie.cjs` crops
+and places them; colours were snapped after adding four to the palette (the
+export uses ~190 near-duplicate colours).
+
+Blonde zombie (made by the user in PixelLab, 2026-12-13; group
+`af2cdf93-7559-4554-9e8c-cd60bbd52e3e`, exported as
+`A_female_zombie_with_long_messy_golden_blonde_hair`): states Idle, "Lurch
+forward with a…" (one walk, 13 frames on 64×64, for SE and NE) and "sitting
+down as if s…" (rotation = the seated still; "Pull both hands inward toward
+the mouth…", 13 frames on 60×60, = `eat`). Imported with
+`node art/tools/import-zombie.cjs <export> art/final/zombie-blonde zombie-blonde`,
+then `npm run sprites:snap zombie-blonde`.
+
+Police officer zombie (made through the MCP on 2026-12-13, 26 generations, the
+user's zombie recipe). The web exports keep state edits in full but cut
+animation texts to ~36 characters, so the eat text is new.
+
+1. `create_character` v3, 48, `high top-down`, single black outline, medium
+   detail, the blonde's long prompt style: "A heavyset male zombie police
+   officer, a desk cop gone to seed, with a big round pot belly straining his
+   untucked, torn navy blue uniform shirt, a small gold badge on the chest, a
+   navy peaked police cap pushed back on his head, short grey hair, grey-green
+   decaying skin, sagging jowls, pale round staring eyes and bared teeth. Plain
+   black belt under the belly, torn navy trousers with ragged hems, worn black
+   shoes. Slumped shoulders, head tilted slightly forward, arms hanging loosely
+   a little in front of the body, empty open hands, holding nothing. Wide,
+   heavy silhouette with exaggerated zombie features. Chunky 48px pixel art,
+   limited color palette, clean pixel clusters, and minimal shading. Full-body
+   character in a 2:1 isometric perspective, standing in a neutral idle pose.
+   Transparent background, no ground shadow." (2)
+2. `create_character_state` "Lurch forward with a": "Lurch forward with a
+   sluggish gait, dragging the trailing leg heavily while the torso and heavy
+   belly bob rhythmically. Sway the stiffly extended arms slightly up and down
+   before settling back into the initial pose." (10)
+3. `create_character_state` "sitting down as if s": "sitting down as if
+   sitting at a dinner table, with no chair or table in view. Arms are
+   forward." (10)
+4. `animate_character` v3 on each state, SE then NE in one group,
+   `frame_count=12`, `keep_first_frame=true` (13 frames come back): walk with
+   the state-2 text (group `283fab44-…`, 64/68 px canvases), eat "Pull both
+   hands inward toward the mouth with aggressive, hungry chomping, then push
+   the hands back out to the starting forward position." (group `5f1d1b25-…`,
+   68 px). 1 per direction.
+   The character zip was rebuilt into the web-export layout in
+   `art/review/zombie-cop-export/`, then
+   `node art/tools/import-zombie.cjs art/review/zombie-cop-export art/sprites/zombie-cop-drafts zombie-cop`
+   and `npm run sprites:snap -- zombie-cop-drafts`.
+   The walk in use is not step 4's: on 2026-12-14 the user made "Walking forward
+   with a sluggis…" on the walking state in the web UI (13 frames, SE 64 px, NE
+   68 px, downloaded as `Lurch forward with a_Walking forward with a sluggis`),
+   which keeps both arms reaching forward. It sits in the export as
+   `Lurch_forward_with_a/animations/Walking_forward_with_a_sluggis/`; the MCP walk
+   stays there unused.
+
+Why the user's police walk beat ours (2026-12-14, same state and settings,
+first frame identical): ours said "Lurch … dragging the trailing leg heavily …
+Sway the stiffly extended arms slightly up and down", and v3 swung the arms and
+twisted the body toward the viewer mid-loop; theirs, "Walk forward with a
+sluggish gait while the torso…" (the rest isn't recoverable: PixelLab keeps no
+animation inputs), gave the arms no verb, so they stayed straight out and the
+body kept its facing. Give the arms no motion in walk text; "walk", not
+"lurch"; the pose comes from the state. The `make-character` skill uses a
+rebuilt version: "Walk forward with a sluggish gait while the torso bobs
+slightly; keep both arms held stiffly straight out in front, still, the whole
+time." (untested as worded).
 
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.
@@ -173,7 +265,7 @@ create_object_pro_flash(
     the front-left corner, lit from the top left, single black outline,
     empty, nothing on top",
   n_directions=1, view="high top-down", width=48, height=64,
-  palette=[<the 35 hex colours of art/palette.hex>],
+  palette=[<the hex colours of art/palette.hex>],
   style_image=<approved stove, after the stove try>)
 ```
 

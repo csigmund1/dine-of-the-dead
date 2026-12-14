@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_TILE } from './grid';
 import { placeItem } from './items';
 import { startCooking } from './kitchen';
-import { besideTile } from './occupancy';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
 import {
   atLevel,
   firstWorker,
+  frontOf,
   hasStarted,
   noArrivals,
   runUntil,
@@ -104,8 +104,8 @@ function twoWorkers(col: number, row: number): GameState {
 
 describe('several workers', () => {
   it('the worker nearest a job takes it', () => {
-    const state = twoWorkers(0, 1); // right beside the stove at (1,0)
-    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    const state = twoWorkers(0, 1); // one step from (1,1), in front of the stove at (1,0)
+    startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
     tick(state);
     expect(state.workers[1]!.task).toEqual({ kind: 'cook', stationId: stoveOf(state).id });
     expect(firstWorker(state).task).toBeNull();
@@ -113,41 +113,38 @@ describe('several workers', () => {
 
   it('a worker starts out on the route it was picked by', () => {
     const state = twoWorkers(5, 5);
-    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
+    startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
     tick(state);
     const cook = firstWorker(state);
     expect(cook.task?.kind).toBe('cook');
     const end = cook.path.at(-1);
-    expect(end && besideTile(stoveOf(state).tile)(end)).toBe(true);
+    expect(end).toEqual(frontOf(stoveOf(state)));
   });
 
   it('two stoves are cooked at the same time by two workers', () => {
     const state = twoWorkers(4, 1);
     const second = placeItem(state, 'stove', { col: 5, row: 2 })!;
-    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
-    startCooking(state, second.id, 'brainBites', 3000);
+    startCooking(state, stoveOf(state).id, 'brainBurger', 30_000);
+    startCooking(state, second.id, 'brainBurger', 30_000);
     runUntil(state, () => hasStarted(stoveOf(state).job) && hasStarted(second.job));
     const tasks = state.workers.map((w) => w.task?.kind);
     expect(tasks).toEqual(['cook', 'cook']);
   });
 
-  it('two cooks at neighbouring stoves stand on different tiles', () => {
-    // Stoves at (1,0) and (1,2) with (1,1) between them; (1,2) can also be cooked from (0,2).
-    const state = twoWorkers(2, 1);
-    firstWorker(state).pos = { col: 1, row: 1 };
-    placeItem(state, 'chair', { col: 2, row: 2 }); // so the second cook's shortest way is via (1,1)
-    const second = placeItem(state, 'stove', { col: 1, row: 2 })!;
-    startCooking(state, stoveOf(state).id, 'brainBites', 3000);
-    startCooking(state, second.id, 'brainBites', 3000);
+  it('two cooks at stoves side by side each stand in front of their own', () => {
+    const state = twoWorkers(2, 3);
+    const second = placeItem(state, 'stove', { col: 2, row: 0 })!; // beside the one at (1,0)
+    startCooking(state, stoveOf(state).id, 'brainBurger', 30_000);
+    startCooking(state, second.id, 'brainBurger', 30_000);
     runUntil(state, () => hasStarted(stoveOf(state).job) && hasStarted(second.job));
-    const [a, b] = state.workers.map((w) => w.pos);
-    expect(a).toEqual({ col: 1, row: 1 });
-    expect(b).toEqual({ col: 0, row: 2 });
+    const spots = state.workers.map((w) => w.pos);
+    expect(spots).toContainEqual(frontOf(stoveOf(state)));
+    expect(spots).toContainEqual(frontOf(second));
   });
 
   it('while one worker cooks, another serves', () => {
     const state = twoWorkers(4, 1);
-    startCooking(state, stoveOf(state).id, 'brainBites', 60_000);
+    startCooking(state, stoveOf(state).id, 'brainBurger', 60_000);
     runUntil(state, () => hasStarted(stoveOf(state).job));
     const cook = state.workers.find((w) => w.task?.kind === 'cook')!;
     const other = state.workers.find((w) => w !== cook)!;

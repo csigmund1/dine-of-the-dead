@@ -1,12 +1,13 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
+import { BOOK_IDS } from './books';
 import { RECIPE_IDS } from './recipes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -60,6 +61,8 @@ function isGameState(value: unknown): value is GameState {
     value.items.every(isPlacedItem) &&
     Array.isArray(value.workers) &&
     value.workers.every(isWorker) &&
+    Array.isArray(value.ownedBooks) &&
+    value.ownedBooks.every((b) => isOneOf(BOOK_IDS, b)) &&
     Array.isArray(value.knownRecipes) &&
     value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r)) &&
     Array.isArray(value.customers) &&

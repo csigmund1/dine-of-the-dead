@@ -9,6 +9,11 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   see `docs/pixellab-notes.md`.
 - `dump-indices.cjs x0 x1 y0 y1 frame.png...`: prints frames as palette indices
   (0–9, a–z from `art/palette.hex`; `.` transparent), side by side.
+- `palette-gaps.cjs <frames dir> [max]`: the colours a new character's frames
+  need that `art/palette.hex` lacks (pixels > 20 from every palette colour,
+  outline blacks left out), clustered into at most `max` (default 4) proposed
+  additions, printed as hex lines. A proposal: the user approves additions.
+  Against the old 46 colours it finds the police zombie's navy (`455f87`).
 - `crop-to-window.cjs ref.png matchIndex outPrefix in0.png...`: finds the 48×48
   window of a generated canvas (64×64 or 48×64) that best matches a reference
   frame's silhouette, then crops every frame there. Reports pixels lost outside.
@@ -21,7 +26,7 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   every frame, so they never swing. Inputs live in `templates/`:
   `walk-carry-se.png` (PixelLab `edit_image_pixen` frame, hands redrawn 1 px
   smaller; belt row 30). The legs are the approved walk's. SE draft:
-  `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 30 walk-carry-comp3 art/sprites/worker/walk`.
+  `se art/sprites/worker-drafts art/tools/templates/walk-carry-se.png 30 walk-carry-comp3 art/final/worker/walk`.
   NE: template `templates/walk-carry-ne.png` (PixelLab `edit_image_pixen` of
   walk-ne-1), belt row 28. After building NE, two pixels were fixed by hand (lone
   outline dots left inside a leg): frame 0 (28, 33) and frame 1 (26, 33), both
@@ -37,6 +42,9 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   is idle, frame 6 `stand-carry`. Its output is in pick-up order; the packed
   `place` frames are the same seven in reverse (`place-<dir>-n` =
   `pickup-<dir>-(6-n)`).
+- `make-fidget.cjs idle.png seam outPrefix [count]`: the hand-made idle fidget
+  (1 px breath): rows above `seam` move down 1 px, the rest stay. Worker: seam
+  31 (rebuilds its approved fidget exactly); the zombie drafts it was made for are gone (2026-12-09).
 - `diff-frames.cjs sourcePrefix draftPrefix se|ne [fromBelowTop] [-v]`: per frame,
   how many pixels of a derived draft differ from the frames it reuses, and on
   which rows (`-v` lists them). Run it on the draft itself before saying it
@@ -52,4 +60,20 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
 - `finish-object.cjs kind se.png [outDir]`: writes `<kind>-se-0` and its
   mirror `<kind>-sw-0` (into the object drafts by default). The approved set:
   `stove:probe-2 oven:oven-iso counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
-  (raw names in `object-drafts/raw/`), written to `art/sprites/furniture/`.
+  (raw names in `object-drafts/raw/`), with approved frames in `art/final/<kind>/`.
+- `import-zombie.cjs <export dir> <out dir> [zombie|zombie-blonde]`: brings a
+  zombie look's PixelLab export (settings per look in `LOOKS`; the first one's
+  shown here, the blonde one's in `docs/pixellab-notes.md`;
+  `Zombie_customer_48`) into 48×52 frames: `idle` and `sit` from the Idle and
+  sitting rotations, `walk` (SE the sluggish rhythmic walk, NE the lurch) and
+  `eat` (8 frames) from the animations, each canvas matched to its rotation's
+  window. Standing frames get their feet on row 49 (the walk 1 px right);
+  pixels are only moved, never redrawn. Then `npm run sprites:snap -- zombie`.
+- `downscale-dish.cjs in.png out.png nearest|area|mode`: scales a 24×24 dish
+  picture to 20×20 (5/6), its lowest pixels on the last row. `mode` (majority
+  colour per pixel) made the brain burger; then snap it and recolour edge
+  pixels that aren't dark to the outline brown `3b2418`.
+- `draw-plates.py art/final/plates` (Python 3 with Pillow): draws the plate
+  (`clean-0`, under every served dish) and the dirty plate (`dirty-0`) by hand-set
+  spans, 20×12, in palette colours. Then `node scripts/objects/cli.ts build` and
+  `npm run sprites:pack dishes plates`.

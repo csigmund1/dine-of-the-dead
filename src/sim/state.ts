@@ -4,7 +4,8 @@ import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
 import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
-import { STARTING_RECIPES, type RecipeId } from './recipes';
+import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
+import type { RecipeId } from './recipes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
 
 /** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
@@ -21,6 +22,9 @@ export interface GameState {
   items: PlacedItem[];
   nextItemId: number;
   workers: Worker[];
+  /** The cookbooks bought (and the starting one). */
+  ownedBooks: BookId[];
+  /** Recipes learned from owned books, in the order learned. */
   knownRecipes: RecipeId[];
   customers: Customer[];
   nextCustomerId: number;
@@ -44,7 +48,8 @@ export function createInitialState(seed = 1): GameState {
     items: [],
     nextItemId: 1,
     workers: [createWorker(1, STARTING_WORKER_TILE)],
-    knownRecipes: [...STARTING_RECIPES],
+    ownedBooks: [...STARTING_BOOKS],
+    knownRecipes: recipesTaught(STARTING_BOOKS, 1),
     customers: [],
     nextCustomerId: 1,
     nextArrivalMs: 0,
