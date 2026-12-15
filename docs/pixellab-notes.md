@@ -372,3 +372,21 @@ the paid plan (5 at once tested). The steel objects' footprints come out
   template, composited onto every walk frame (`art/tools/composite-carry.cjs`,
   see `art/tools/README.md`). For cook (shelved), still untried: edit a same-direction sheet
   of 3–4 standing poses into stir key poses and loop them A-B-C-B.
+- **Backdrop (2026-12-14, 98 generations in all):**
+  - The box redraw (`edit_image_pro_flash`, reference mode) barely changes a small
+    box (a 16 px headstone) or a flat wall plane: it adds texture, not shape.
+  - `create_isometric_tile` (1 each) makes 48 px tiles whose top is our 48×24
+    diamond (rows 16–40 of 48), but takes no palette: recolour afterwards.
+  - `create_tiles_pro` (10, 16 tiles per call, `tile_type="isometric"`,
+    `tile_view_angle=30`, `tile_depth_ratio=0`, `outline_mode="segmentation"`,
+    a palette) gave matching, outline-free ground tiles on one flat base: the
+    way to make ground. Number the tiles in the description ("1). … 2). …").
+    The map tools only arrange tiles; they draw nothing.
+  - `create_1_direction_object` refuses `size` together with `style_images`
+    (the style image sets the size). 16 candidates per call.
+  - `create_object_pro_flash` "dead tree … graveyard" drew graves at the foot;
+    saying "on its own … nothing else: no headstones, no crosses, no graves,
+    no ground mound" kept them out. A style image must fit inside the canvas
+    (a 48×64 one can't go on 32×80).
+  - The user's 8-direction headstone exports (from the PixelLab site) gave
+    usable SW and NE views; SE and NW are their mirrors.

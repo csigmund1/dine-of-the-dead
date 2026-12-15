@@ -77,3 +77,23 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   (`clean-0`, under every served dish) and the dirty plate (`dirty-0`) by hand-set
   spans, 20×12, in palette colours. Then `node scripts/objects/cli.ts build` and
   `npm run sprites:pack dishes plates`.
+
+Backdrop (graveyard street, 2026-12-14; drafts in `art/sprites/object-drafts/backdrop/`, raw
+PixelLab results in `art/sprites/object-drafts/raw/`). Run in this order:
+
+- `backdrop-fix.cjs`: the dirt tile cut to the 48×24 diamond and recoloured onto the palette;
+  hand-drawn street tiles (`sidewalk-near` with its curb on the upper-left edge, `sidewalk-far`
+  with it on the lower-right, `road`, `road-centre` with the lane dash); the back walls from
+  PixelLab's `wall-back.png` (padding trimmed, wallpaper recoloured): `wall-store-corner`,
+  `wall-store` (shopfront windows with empty panes), `wall-door` (doorway), `wall-right`,
+  `wall-right-mid`. The `-mid` and trimmed segments drop their up-right end so a row of
+  segments shows no seams.
+- `backdrop-batch2.cjs`: snaps the batch-2 objects onto the palette: `dead-tree-{2,3,4}`,
+  `street-lamp`, the rotated headstones (`headstone-{a,b,c}-{sw,se,ne,nw}`, SE and NW mirrored
+  from SW and NE), and the gate and one 24 px fence section skewed onto the 2:1 line.
+- `shear-2to1.cjs in.png out.png [up|down]`: skews a flat front-view object (fence, gate) onto
+  the floor's 2:1 line by moving columns up or down; no pixel is redrawn.
+- `backdrop-mock.cjs [out.png] [scale]`: the review mock-up (default
+  `art/review/backdrop-mock.png`, 2×): the 6×6 floor with furniture, the walls, the street, the
+  graveyard (graves round a loose, scattered grid), trees and lamps, ground from the
+  `grass-pro-*` tiles (PixelLab `create_tiles_pro`) picked per tile by position.

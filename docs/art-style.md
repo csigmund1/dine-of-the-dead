@@ -158,6 +158,27 @@ the bottom row, not scaled; a dish's id is its recipe id) to
 its plate as its in-game frame (`art/final/dishes/<id>-0.png`), and writes the `/objects` dev page's files
 (`public/assets/objects/`). Then `npm run sprites:pack dishes plates`.
 
+## Backdrop (2026-12-14, mock-up approved; not in the game yet)
+
+A graveyard at night round the diner. The back-left wall is a shopfront on a street running
+from the screen's NE corner to its SW corner: near sidewalk (col -1), two road lanes (cols -2,
+-3, an orange dashed centre line), far sidewalk (col -4) with the iron fence and the cemetery
+gate on its back edge, the graveyard from col -5. The back-right wall is solid wallpaper.
+
+- **Ground:** PixelLab `create_tiles_pro` grass (`grass-pro-1..16`): the sparse-tuft (5–8) and
+  dead-blade (13–16) tiles share one flat base and make most of the lawn; dark patches (9–12)
+  and tall clumps (1–4) come in now and then. One texture flipped about read as a pattern.
+- **Walls:** 32×78 segments, one per tile edge, purple wallpaper over a brown wainscot. The
+  shopfront windows have empty panes, so zombies on the sidewalk show through; a 56 px solid
+  wall would hide them.
+- **Flat things on the 2:1 line** (fence, gate) are made as front views and skewed
+  (`shear-2to1.cjs`). Round or free-standing things (trees, lamps) stay front views; headstones
+  use PixelLab's rotated views.
+- **Graves** are placed round a loose grid (a spot every 3rd column and 3rd tile, columns
+  staggered), half moved a tile off their row, half along it, nudged up to 8 px; no rows
+  should read clearly (user, 2026-12-14).
+- Tools and drafts: `art/tools/README.md` ("Backdrop").
+
 ## Tools
 
 - **PixelLab** (MCP server) generates characters and animations, through the

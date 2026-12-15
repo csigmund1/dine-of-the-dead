@@ -269,6 +269,18 @@ Notes for later steps:
   48 px scale, palette and worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
   cookbook pictures. Keep placeholders for anything not yet replaced. Browser
   tests click by screen position, so watch anchors and origins.
+- Backdrop (user, 2026-12-14; art and mock-up approved, not built yet; see
+  `docs/art-style.md`, "Backdrop"): a graveyard at
+  night. The diner's back-left wall is a shopfront (windows with empty panes
+  over a wainscot, the doorway at `DOOR_TILE`) on a street running from the
+  screen's NE corner to its SW corner: near sidewalk at col -1, road lanes at
+  cols -2 and -3, far sidewalk at col -4, graveyard from col -5. The
+  back-right wall is solid wallpaper. Customers walk in along the near
+  sidewalk from both ends (and leave the same way) instead of appearing at
+  the door. The street never moves: expansion grows the floor away from it.
+  Drafts: `art/sprites/object-drafts/backdrop/` (`art/tools/backdrop-fix.cjs`),
+  mock-up: `node art/tools/backdrop-mock.cjs` (writes
+  `art/review/backdrop-mock.png`, which git ignores).
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
