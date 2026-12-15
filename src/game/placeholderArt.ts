@@ -2,7 +2,6 @@ import type Phaser from 'phaser';
 import { TILE_H, TILE_W, type Point } from './iso';
 import {
   diamondRows,
-  doorPixels,
   mirrored,
   outlined,
   parsePixels,
@@ -27,8 +26,6 @@ export const TEX = {
   bowl: 'ph-bowl',
   /** Floor tile at the door. */
   doorMat: 'ph-door-mat',
-  /** The doorway in the back-left wall, drawn above the door tile's back-left edge. */
-  door: 'ph-door',
 } as const;
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
@@ -42,9 +39,6 @@ const PROP_COLORS: Record<number, string> = {
   5: '#8fd16a',
   6: '#d8d2c8',
 };
-
-/** Door size in px: width along the wall and height of the opening. */
-export const DOOR = { width: 18, height: 36 } as const;
 
 /**
  * The prop grids above were drawn for the old 32 px scale; each of their pixels is
@@ -85,11 +79,6 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makeDiamond(scene, TEX.tileSelect, null, '#8fd16a');
   makeDiamond(scene, TEX.tileBlocked, null, '#d14a4a');
   makeDiamond(scene, TEX.doorMat, '#5a2e2a', '#3a1c1a');
-  makePixels(scene, TEX.door, doorPixels(DOOR.width, DOOR.height), {
-    1: '#6d5234',
-    2: '#0c0810',
-    3: '#2a3a22',
-  });
   const arrowColors = { 1: '#8fd16a', 2: '#16210f' };
   makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, TURN_ARROW_SCALE);
   makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, TURN_ARROW_SCALE);

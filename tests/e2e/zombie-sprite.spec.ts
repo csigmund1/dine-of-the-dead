@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CUSTOMER_SPRITES, customerSprite } from '../../src/game/pose';
-import { nearestTile } from '../../src/sim/grid';
+import { nearestTile, type Tile } from '../../src/sim/grid';
+import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
   cameraZoom,
   customerLook,
@@ -18,9 +19,17 @@ test('a zombie walks in, sits behind its chair with its back to us, and eats', a
   const errors = await startGame(page, '?dev&speed=4');
   await stockCounter(page, 1);
 
-  // Walking in with its real sprite: its look's.
+  // Walking in with its real sprite (its look's), once it is beside the diner and on screen.
+  const besideDiner = (pos: Tile) =>
+    pos.col >= OUTSIDE_DOOR.col && nearestTile(pos).row >= 0 && nearestTile(pos).row <= 5;
   await expect
-    .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000, intervals: [50] })
+    .poll(
+      async () => {
+        const [zombie] = await customers(page);
+        return zombie && besideDiner(zombie.pos) ? (await customerLook(page))?.anim : undefined;
+      },
+      { timeout: 15_000, intervals: [50] },
+    )
     .toMatch(/:walk-(se|ne)$/);
   const [walking] = await customers(page);
   const look = customerSprite(walking!.id);
@@ -28,7 +37,9 @@ test('a zombie walks in, sits behind its chair with its back to us, and eats', a
 
   // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
   // drawn behind its chair, whose back covers it. Its feet are on the chair's tile.
-  await expect.poll(async () => (await customers(page))[0]?.stage).toBe('waiting');
+  await expect
+    .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
+    .toBe('waiting');
   await expect.poll(async () => (await customerLook(page))?.anim).toBe(`${look}:sit-ne`);
   const [zombie] = await customers(page);
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;

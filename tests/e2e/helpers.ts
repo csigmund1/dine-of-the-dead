@@ -177,6 +177,25 @@ export async function shotAround(page: Page, tile: Tile, path: string): Promise<
   await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
 }
 
+/** The back walls' segments as drawn: sprite (texture), frame and depth. */
+export function wallLooks(page: Page) {
+  return page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).wallLooks(),
+  );
+}
+
+/** The first customer's tile, stage and drawn depth, in one snapshot (null if there is none). */
+export function firstCustomerDepth(page: Page) {
+  return page.evaluate(() => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    const customer = window.__session!.state.customers[0];
+    const depth = customer && scene.customerLook(customer.id)?.depth;
+    return customer && depth !== undefined
+      ? { pos: customer.pos, stage: customer.stage, depth }
+      : null;
+  });
+}
+
 /** What is drawn on top of an item: texture and frame, or null if nothing. */
 export function propLook(page: Page, itemId: number) {
   return page.evaluate(

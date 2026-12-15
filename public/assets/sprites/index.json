@@ -1425,6 +1425,166 @@
           "loop": true
         }
       ]
+    },
+    "ground": {
+      "image": "ground.png",
+      "atlas": "ground.json",
+      "frame": {
+        "w": 48,
+        "h": 24
+      },
+      "anchor": {
+        "x": 24,
+        "y": 12
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "grass",
+          "base": "grass",
+          "direction": null,
+          "frames": [
+            "grass-0",
+            "grass-1",
+            "grass-2",
+            "grass-3",
+            "grass-4",
+            "grass-5",
+            "grass-6",
+            "grass-7",
+            "grass-8",
+            "grass-9",
+            "grass-10",
+            "grass-11",
+            "grass-12",
+            "grass-13",
+            "grass-14",
+            "grass-15"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "road",
+          "base": "road",
+          "direction": null,
+          "frames": [
+            "road-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "road-centre",
+          "base": "road-centre",
+          "direction": null,
+          "frames": [
+            "road-centre-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sidewalk-far",
+          "base": "sidewalk-far",
+          "direction": null,
+          "frames": [
+            "sidewalk-far-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sidewalk-near",
+          "base": "sidewalk-near",
+          "direction": null,
+          "frames": [
+            "sidewalk-near-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "wall-left": {
+      "image": "wall-left.png",
+      "atlas": "wall-left.json",
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 28,
+        "y": 77
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "corner",
+          "base": "corner",
+          "direction": null,
+          "frames": [
+            "corner-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "door",
+          "base": "door",
+          "direction": null,
+          "frames": [
+            "door-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "store",
+          "base": "store",
+          "direction": null,
+          "frames": [
+            "store-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "wall-right": {
+      "image": "wall-right.png",
+      "atlas": "wall-right.json",
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 4,
+        "y": 77
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "corner",
+          "base": "corner",
+          "direction": null,
+          "frames": [
+            "corner-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "mid",
+          "base": "mid",
+          "direction": null,
+          "frames": [
+            "mid-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
     }
   }
 }

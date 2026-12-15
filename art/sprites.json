@@ -157,6 +157,42 @@
         "x": 10,
         "y": 12
       }
+    },
+    "ground": {
+      "kind": "object",
+      "sourceFolders": ["ground"],
+      "frame": {
+        "w": 48,
+        "h": 24
+      },
+      "anchor": {
+        "x": 24,
+        "y": 12
+      }
+    },
+    "wall-left": {
+      "kind": "object",
+      "sourceFolders": ["wall-left"],
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 28,
+        "y": 77
+      }
+    },
+    "wall-right": {
+      "kind": "object",
+      "sourceFolders": ["wall-right"],
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 4,
+        "y": 77
+      }
     }
   }
 }

@@ -158,7 +158,7 @@ the bottom row, not scaled; a dish's id is its recipe id) to
 its plate as its in-game frame (`art/final/dishes/<id>-0.png`), and writes the `/objects` dev page's files
 (`public/assets/objects/`). Then `npm run sprites:pack dishes plates`.
 
-## Backdrop (2026-12-14, mock-up approved; not in the game yet)
+## Backdrop (2026-12-14; ground, street and walls in the game since 12f-b)
 
 A graveyard at night round the diner. The back-left wall is a shopfront on a street running
 from the screen's NE corner to its SW corner: near sidewalk (col -1), two road lanes (cols -2,
@@ -177,6 +177,9 @@ gate on its back edge, the graveyard from col -5. The back-right wall is solid w
 - **Graves** are placed round a loose grid (a spot every 3rd column and 3rd tile, columns
   staggered), half moved a tile off their row, half along it, nudged up to 8 px; no rows
   should read clearly (user, 2026-12-14).
+- **In the game:** `art/final/ground` (48×24, anchor 24,12: the tile centre), `art/final/wall-left`
+  (32×78, anchor 28,77) and `art/final/wall-right` (32×78, anchor 4,77), both anchored at the
+  centre of the floor tile the segment stands behind.
 - Tools and drafts: `art/tools/README.md` ("Backdrop").
 
 ## Tools

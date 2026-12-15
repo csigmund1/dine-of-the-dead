@@ -68,7 +68,8 @@ const placeFrames = (samples: Sample[], kind: 'pickup' | 'dropoff'): number[] =>
 test('the worker stands to pick up and put down a pot, playing place out in full', async ({
   page,
 }) => {
-  const errors = await startGame(page, '?dev');
+  // Half speed: sampling every rendered frame, a slow frame under load must not skip a place frame.
+  const errors = await startGame(page, '?dev&speed=0.5');
   await noArrivals(page);
   // The worker takes the pot from in front of the stove, at (1,1), and puts it down from in front
   // of the counter, at (3,1).
