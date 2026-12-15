@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Tile } from '../sim/grid';
-import { clampZoom, fitZoom } from './camera';
+import { groundBounds } from './backdrop';
+import { clampCentre, clampZoom, fitZoom, widestZoom } from './camera';
 import { floorBounds, tileToWorld, type Point } from './iso';
 
 /**
@@ -48,15 +49,15 @@ export class View {
     return this.main.getWorldPoint(x, y);
   }
 
-  /** Moves the world by a screen-space distance (drag to pan). */
+  /** Moves the world by a screen-space distance (drag to pan), as far as the ground reaches. */
   pan(dx: number, dy: number): void {
-    this.main.scrollX -= dx / this.main.zoom;
-    this.main.scrollY -= dy / this.main.zoom;
+    const { midPoint, zoom } = this.main;
+    this.lookAt({ x: midPoint.x - dx / zoom, y: midPoint.y - dy / zoom });
   }
 
-  /** Steps the zoom in (+1) or out (-1), always to a whole number. */
+  /** Steps the zoom in (+1) or out (-1), as wide as the ground allows. */
   zoomBy(step: number): void {
-    this.main.setZoom(clampZoom(this.main.zoom + step));
+    this.lookAt(this.main.midPoint, this.main.zoom + step);
   }
 
   /** Zooms to fit the floor and centres it (on start, on resize and when the floor grows). */
@@ -64,7 +65,21 @@ export class View {
     const { width, height } = this.scene.scale;
     this.ui.setSize(width, height);
     const bounds = floorBounds(this.floorSize());
-    this.main.setZoom(fitZoom({ width, height }, bounds));
-    this.main.centerOn(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    this.lookAt(
+      { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+      fitZoom({ width, height }, bounds),
+    );
+  }
+
+  /**
+   * Centres the view on a world point, at a whole-number zoom, or as near to both as keeps the view
+   * on the ground. Every camera move goes through here.
+   */
+  private lookAt(point: Point, zoom = this.main.zoom): void {
+    const screen = this.scene.scale;
+    const ground = groundBounds(this.floorSize());
+    this.main.setZoom(clampZoom(zoom, widestZoom(screen, ground)));
+    const { x, y } = clampCentre(point, screen, this.main.zoom, ground);
+    this.main.centerOn(x, y);
   }
 }

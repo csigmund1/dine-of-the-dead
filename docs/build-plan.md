@@ -299,8 +299,7 @@ Notes for later steps:
   windows and doorway). `BackdropView` stamps the ground, `GROUND_MARGIN`
   tiles past the floor each way (`floorBounds(size, margin)`), into one
   RenderTexture under the floor, and draws the floor tiles and walls; it
-  redraws when the floor grows. Panning isn't clamped yet, so the player can
-  pan past the ground. Headless Chrome renders in software: the ground costs
+  redraws when the floor grows. Headless Chrome renders in software: the ground costs
   about a quarter of its frame rate under the parallel e2e run, so
   frame-sampling tests run at `speed=0.5`.
   12f-c (2026-12-14): sprites `headstones`, `trees` (each trunk foot moved
@@ -310,9 +309,14 @@ Notes for later steps:
   the placing rules (`backdropProps`); the mock-up script is frozen. Everything across the road
   is stamped into the ground texture (nothing can stand in front of it but
   sidewalk zombies, who are nearer); the trees by the diner stand, sorted
-  with the furniture, and those the floor grows into are left out. Zoomed
-  right out (1×) the ground's corners show: clamp panning, or widen
-  `GROUND_MARGIN` (a bigger texture), if that matters. The placeholder door is
+  with the furniture, and those the floor grows into are left out.
+  12f-d (2026-12-14): the camera stays on the ground (`clampCentre` and
+  `widestZoom` in `src/game/camera.ts`, used by every move in `View`). The
+  ground is a diamond, so the centre is kept in a smaller diamond; a drag
+  into the edge slides along it. The widest zoom depends on the window: 2×
+  at 1280×720, 1× on an upright phone (`GROUND_MARGIN` is 24 for that).
+  Tablets held upright start at 2× on the largest floor, where it is a
+  little wider than the screen; widen the margin if that matters on iOS. The placeholder door is
   gone (the door mat stays).
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |

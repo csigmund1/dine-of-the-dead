@@ -3,7 +3,14 @@ import { wallDepth, wallSegments } from '../../src/game/backdrop';
 import { acrossTheRoad, backdropProps } from '../../src/game/graveyard';
 import { nearestTile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR, sidewalkPath, STREET_ENDS } from '../../src/sim/street';
-import { backdropLooks, firstCustomerDepth, shotAround, startGame, stockCounter } from './helpers';
+import {
+  backdropLooks,
+  firstCustomerDepth,
+  shotAround,
+  startGame,
+  stockCounter,
+  zoomRightOut,
+} from './helpers';
 
 type CustomerDepth = Awaited<ReturnType<typeof firstCustomerDepth>>;
 
@@ -17,7 +24,7 @@ test('the diner stands on the graveyard street: walls, fence, graves, lamps and 
     planned.map(({ sprite, frame, depth }) => ({ texture: sprite, frame, depth })),
   );
   await page.screenshot({ path: 'test-results/backdrop.png' });
-  await page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.setZoom(1));
+  await zoomRightOut(page);
   await page.screenshot({ path: 'test-results/backdrop-wide.png' });
   expect(errors).toEqual([]);
 });

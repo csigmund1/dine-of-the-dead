@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import type { Tile } from '../../src/sim/grid';
+import type { Point } from '../../src/game/iso';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
@@ -96,6 +97,22 @@ export function cameraZoom(page: Page): Promise<number> {
   return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
 }
 
+/** Wheels out as far as the game allows: 2× in the tests' 1280×720 window, where 1× is too wide. */
+export async function zoomRightOut(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 100);
+  await expect.poll(() => cameraZoom(page)).toBe(2);
+}
+
+/** Presses at one point of the page, drags to another and releases. */
+export async function drag(page: Page, from: Point, to: Point): Promise<void> {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+}
+
 export function itemDepth(page: Page, id: number): Promise<number | undefined> {
   return page.evaluate(
     (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),
@@ -127,10 +144,7 @@ export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promis
   const box = (await page.locator('#game canvas').boundingBox())!;
   const a = await tileScreenPos(page, from);
   const b = await tileScreenPos(page, to);
-  await page.mouse.move(box.x + a.x, box.y + a.y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + b.x, box.y + b.y, { steps: 8 });
-  await page.mouse.up();
+  await drag(page, { x: box.x + a.x, y: box.y + a.y }, { x: box.x + b.x, y: box.y + b.y });
 }
 
 /** Switches to edit mode, where furniture can be selected and moved. */

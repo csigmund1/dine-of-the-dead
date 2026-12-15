@@ -1,6 +1,6 @@
 import { DOOR_TILE, isOnFloor, type Tile } from '../sim/grid';
 import { OUTSIDE_DOOR } from '../sim/street';
-import { depthAt, TILE_H, tileToWorld, type Point } from './iso';
+import { depthAt, floorBounds, TILE_H, tileToWorld, type Point } from './iso';
 
 /**
  * What surrounds the floor (docs/art-style.md, "Backdrop"): ground tiles out to GROUND_MARGIN
@@ -13,10 +13,10 @@ export const WALL_LEFT_SPRITE = 'wall-left';
 export const WALL_RIGHT_SPRITE = 'wall-right';
 
 /**
- * How many tiles of ground lie past the floor each way: enough to fill the view at the zoom the
- * game starts at; zoomed right out (1×) its corners show.
+ * How many tiles of ground lie past the floor each way. The camera stays on the ground (view.ts):
+ * this much lets a phone held upright show the whole starting floor, at 1× zoom.
  */
-export const GROUND_MARGIN = 18;
+export const GROUND_MARGIN = 24;
 
 /**
  * The street, by column (drawn the whole length of the ground; customers walk only the near
@@ -63,6 +63,9 @@ export function groundFrame(tile: Tile): string {
 /** The ground's rows round a floor of this size, and its columns: the ground is square. */
 export const groundRange = (floorSize: number): number[] =>
   Array.from({ length: floorSize + 2 * GROUND_MARGIN }, (_, i) => i - GROUND_MARGIN);
+
+/** The ground the camera may show: one tile in from its edge, which is a jagged line of tiles. */
+export const groundBounds = (floorSize: number) => floorBounds(floorSize, GROUND_MARGIN - 1);
 
 /** Every tile of ground round a floor of this size (the floor itself is drawn over it). */
 export function groundTiles(floorSize: number): Tile[] {
