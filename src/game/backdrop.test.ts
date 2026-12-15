@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, isOnFloor } from '../sim/grid';
 import { OUTSIDE_DOOR, STREET_ENDS } from '../sim/street';
 import { walkerDepth } from './walkerView';
-import { GROUND_MARGIN, groundFrame, groundTiles, wallDepth, wallSegments } from './backdrop';
+import {
+  FAR_SIDEWALK_COL,
+  GATE_ROW,
+  GROUND_MARGIN,
+  groundFrame,
+  groundTiles,
+  wallDepth,
+  wallSegments,
+} from './backdrop';
 
 describe('the ground round the floor', () => {
   it('lays the street along the back-left: near sidewalk, two lanes, far sidewalk', () => {
@@ -16,8 +24,9 @@ describe('the ground round the floor', () => {
   });
 
   it('is grass everywhere else, all sixteen kinds, mostly the flat ones', () => {
-    const farSidewalk = OUTSIDE_DOOR.col - 3;
-    const tiles = groundTiles(6).filter((t) => t.col < farSidewalk || t.col > OUTSIDE_DOOR.col);
+    const tiles = groundTiles(6).filter(
+      (t) => (t.col < FAR_SIDEWALK_COL && t.row !== GATE_ROW) || t.col > OUTSIDE_DOOR.col,
+    );
     const frames = tiles.map(groundFrame);
     expect(frames.every((f) => /^grass-(\d|1[0-5])$/.test(f))).toBe(true);
     expect(new Set(frames).size).toBe(16);

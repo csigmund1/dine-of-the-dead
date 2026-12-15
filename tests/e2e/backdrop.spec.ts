@@ -1,19 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { wallDepth, wallSegments } from '../../src/game/backdrop';
+import { acrossTheRoad, backdropProps } from '../../src/game/graveyard';
 import { nearestTile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR, sidewalkPath, STREET_ENDS } from '../../src/sim/street';
-import { firstCustomerDepth, shotAround, startGame, stockCounter, wallLooks } from './helpers';
+import { backdropLooks, firstCustomerDepth, shotAround, startGame, stockCounter } from './helpers';
 
 type CustomerDepth = Awaited<ReturnType<typeof firstCustomerDepth>>;
 
-test('the diner stands on the graveyard street with a shopfront and a back wall', async ({
+test('the diner stands on the graveyard street: walls, fence, graves, lamps and trees', async ({
   page,
 }) => {
   const errors = await startGame(page, '?dev');
-  const drawn = (await wallLooks(page)).map(({ texture, frame }) => ({ texture, frame }));
-  const planned = wallSegments(6).map(({ sprite, frame }) => ({ texture: sprite, frame }));
-  expect(drawn).toEqual(planned);
+  // The graveyard is drawn into the ground; the walls and the trees by the diner stand.
+  const planned = [...wallSegments(6), ...backdropProps(6).filter((p) => !acrossTheRoad(p))];
+  expect(await backdropLooks(page)).toEqual(
+    planned.map(({ sprite, frame, depth }) => ({ texture: sprite, frame, depth })),
+  );
   await page.screenshot({ path: 'test-results/backdrop.png' });
+  await page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.setZoom(1));
+  await page.screenshot({ path: 'test-results/backdrop-wide.png' });
   expect(errors).toEqual([]);
 });
 

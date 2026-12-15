@@ -193,6 +193,42 @@
         "x": 4,
         "y": 77
       }
+    },
+    "headstones": {
+      "kind": "object",
+      "sourceFolders": ["headstones"],
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 25,
+        "y": 40
+      }
+    },
+    "trees": {
+      "kind": "object",
+      "sourceFolders": ["trees"],
+      "frame": {
+        "w": 64,
+        "h": 96
+      },
+      "anchor": {
+        "x": 32,
+        "y": 80
+      }
+    },
+    "street-props": {
+      "kind": "object",
+      "sourceFolders": ["street-props"],
+      "frame": {
+        "w": 64,
+        "h": 96
+      },
+      "anchor": {
+        "x": 44,
+        "y": 76
+      }
     }
   }
 }

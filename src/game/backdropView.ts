@@ -5,23 +5,26 @@ import {
   GROUND_SPRITE,
   groundFrame,
   groundTiles,
-  wallDepth,
   wallSegments,
+  type Prop,
 } from './backdrop';
-import { FLOOR_DEPTH, floorBounds, tileToWorld } from './iso';
+import { acrossTheRoad, backdropProps } from './graveyard';
+import { FLOOR_DEPTH, floorBounds, tileToWorld, type Point } from './iso';
 import { TEX } from './placeholderArt';
 import { lookOf } from './spriteSync';
 import type { View } from './view';
 
 /**
- * Draws what doesn't move: the ground round the diner (backdrop.ts), the floor tiles and the back
- * walls. Redrawn only when the floor grows.
+ * Draws what doesn't move: the ground round the diner (backdrop.ts) with everything across the
+ * road (graveyard.ts) drawn into it, the floor tiles, the back walls and the trees by the diner.
+ * Redrawn only when the floor grows.
  */
 export class BackdropView {
   /** The ground (grass, the street), stamped once into one texture. */
   private ground: Phaser.GameObjects.RenderTexture | undefined;
   private floor: Phaser.GameObjects.Layer | undefined;
-  private walls: Phaser.GameObjects.Image[] = [];
+  /** The walls and the trees by the diner: drawn standing, not into the ground. */
+  private standing: Phaser.GameObjects.Image[] = [];
   private drawnSize = 0;
 
   constructor(
@@ -33,26 +36,36 @@ export class BackdropView {
   sync(floorSize: number): boolean {
     if (floorSize === this.drawnSize) return false;
     this.drawnSize = floorSize;
-    this.drawGround(floorSize);
+    const props = backdropProps(floorSize);
+    this.drawGround(floorSize, props.filter(acrossTheRoad));
     this.drawFloor(floorSize);
-    this.drawWalls(floorSize);
+    this.drawStanding([
+      ...wallSegments(floorSize),
+      ...props.filter((prop) => !acrossTheRoad(prop)),
+    ]);
     return true;
   }
 
-  /** The wall segments drawn (for browser tests): sprite, frame and depth, in wallSegments order. */
-  wallLooks() {
-    return this.walls.map((wall) => ({ ...lookOf(wall), depth: wall.depth }));
+  /** What is drawn standing (for browser tests), walls first: sprite, frame and depth. */
+  standingLooks() {
+    return this.standing.map((image) => ({ ...lookOf(image), depth: image.depth }));
   }
 
-  private drawGround(size: number): void {
+  /** The ground tiles, then `props` back to front on top, stamped once into one texture. */
+  private drawGround(size: number, props: Prop[]): void {
     this.ground?.destroy();
     const { x, y, width, height } = floorBounds(size, GROUND_MARGIN);
     const ground = this.scene.add.renderTexture(x, y, width, height).setOrigin(0, 0);
     this.ground = this.view.world(ground).setDepth(FLOOR_DEPTH - 1);
-    for (const tile of groundTiles(size)) {
-      const centre = tileToWorld(tile);
-      ground.stamp(GROUND_SPRITE, groundFrame(tile), centre.x - x, centre.y - y);
-    }
+    /** Stamps a frame by its anchor (the frame's pivot), as an image would be drawn. */
+    const stamp = (sprite: string, frame: string, at: Point): void => {
+      const { pivotX, pivotY } = this.scene.textures.getFrame(sprite, frame);
+      ground.stamp(sprite, frame, at.x - x, at.y - y, { originX: pivotX, originY: pivotY });
+    };
+    for (const tile of groundTiles(size))
+      stamp(GROUND_SPRITE, groundFrame(tile), tileToWorld(tile));
+    const backToFront = [...props].sort((a, b) => a.depth - b.depth);
+    for (const { sprite, frame, foot } of backToFront) stamp(sprite, frame, foot);
     ground.render();
   }
 
@@ -70,11 +83,11 @@ export class BackdropView {
     }
   }
 
-  private drawWalls(size: number): void {
-    for (const wall of this.walls) wall.destroy();
-    this.walls = wallSegments(size).map(({ tile, sprite, frame }) => {
-      const { x, y } = tileToWorld(tile);
-      return this.view.world(this.scene.add.image(x, y, sprite, frame)).setDepth(wallDepth(tile));
-    });
+  /** Walls and props, sorted by depth with the furniture and everyone walking about. */
+  private drawStanding(props: Prop[]): void {
+    for (const image of this.standing) image.destroy();
+    this.standing = props.map(({ sprite, frame, foot, depth }) =>
+      this.view.world(this.scene.add.image(foot.x, foot.y, sprite, frame)).setDepth(depth),
+    );
   }
 }

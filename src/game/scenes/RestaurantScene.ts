@@ -197,9 +197,9 @@ export class RestaurantScene extends Phaser.Scene {
     return p && this.view.worldToScreen(p);
   }
 
-  /** The wall segments drawn: sprite, frame and depth. */
-  wallLooks() {
-    return this.backdrop.wallLooks();
+  /** The walls, then the trees by the diner: sprite, frame and depth. */
+  backdropLooks() {
+    return this.backdrop.standingLooks();
   }
 
   itemDepth(id: number): number | undefined {

@@ -1,5 +1,7 @@
 // Usage: node art/tools/backdrop-mock.cjs [out.png] [scale]
 // A still mock-up of the backdrop round the starting 6×6 floor, for review only (not game code).
+// Frozen: the user approved it on 2026-12-14 and the game now draws this scene itself. The live
+// placing rules are src/game/backdrop.ts and src/game/graveyard.ts; change those, not this.
 // It uses the game's projection (iso.ts: tile centre x = (col - row) * 24, y = (col + row) * 12)
 // and the drafts from backdrop-fix.cjs. The diner's back-left wall is a shopfront on a street
 // that runs from the screen's NE corner to its SW corner: the near sidewalk (col -1, the door

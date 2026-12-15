@@ -93,7 +93,13 @@ PixelLab results in `art/sprites/object-drafts/raw/`). Run in this order:
   from SW and NE), and the gate and one 24 px fence section skewed onto the 2:1 line.
 - `shear-2to1.cjs in.png out.png [up|down]`: skews a flat front-view object (fence, gate) onto
   the floor's 2:1 line by moving columns up or down; no pixel is redrawn.
-- `backdrop-mock.cjs [out.png] [scale]`: the review mock-up (default
+- `backdrop-mock.cjs [out.png] [scale]`: the approved review mock-up, frozen (default
   `art/review/backdrop-mock.png`, 2×): the 6×6 floor with furniture, the walls, the street, the
   graveyard (graves round a loose, scattered grid), trees and lamps, ground from the
   `grass-pro-*` tiles (PixelLab `create_tiles_pro`) picked per tile by position.
+- `backdrop-final.cjs`: the approved frames in `art/final/` (then `npm run sprites:pack`): the
+  headstones as they are, the trees moved so each trunk foot is at one anchor (plus mirrors), the
+  gate, fence and lamp moved to the gate's anchor, the dirt tile. Pixels are only moved or
+  mirrored; it compares each written figure with its draft. The ground and wall frames were copied from the drafts as they
+  are. The game places the props by `src/game/graveyard.ts`, the live copy of the
+  mock-up's rules.

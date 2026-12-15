@@ -1,6 +1,6 @@
 import { DOOR_TILE, isOnFloor, type Tile } from '../sim/grid';
 import { OUTSIDE_DOOR } from '../sim/street';
-import { depthAt, TILE_H, tileToWorld } from './iso';
+import { depthAt, TILE_H, tileToWorld, type Point } from './iso';
 
 /**
  * What surrounds the floor (docs/art-style.md, "Backdrop"): ground tiles out to GROUND_MARGIN
@@ -12,7 +12,10 @@ export const GROUND_SPRITE = 'ground';
 export const WALL_LEFT_SPRITE = 'wall-left';
 export const WALL_RIGHT_SPRITE = 'wall-right';
 
-/** How many tiles of ground lie past the floor each way: plenty to pan round at the widest zoom. */
+/**
+ * How many tiles of ground lie past the floor each way: enough to fill the view at the zoom the
+ * game starts at; zoomed right out (1×) its corners show.
+ */
 export const GROUND_MARGIN = 18;
 
 /**
@@ -21,6 +24,12 @@ export const GROUND_MARGIN = 18;
  * carries the dashed centre line on its far edge), and the far sidewalk.
  */
 const STREET_FRAMES = ['sidewalk-near-0', 'road-centre-0', 'road-0', 'sidewalk-far-0'];
+
+/** The far sidewalk's column: the graveyard fence stands on its back edge, the graves beyond. */
+export const FAR_SIDEWALK_COL = OUTSIDE_DOOR.col - (STREET_FRAMES.length - 1);
+
+/** The cemetery gate faces the door across the road; a dirt path runs from it into the graveyard. */
+export const GATE_ROW = DOOR_TILE.row;
 
 /**
  * The PixelLab grass tiles (`grass-0`..`grass-15`), in four sets of four: tall clumps (0–3), sparse
@@ -41,61 +50,73 @@ function tileHash(t: Tile): number {
   return Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
 }
 
-/** The ground frame for a tile off the floor: the street's columns, grass everywhere else. */
+/** The ground frame for a tile off the floor: the street's columns, the path, grass elsewhere. */
 export function groundFrame(tile: Tile): string {
   const street = STREET_FRAMES[OUTSIDE_DOOR.col - tile.col];
   if (street) return street;
+  if (tile.row === GATE_ROW && tile.col < FAR_SIDEWALK_COL) return 'dirt-0';
   const h = tileHash(tile);
   const set = GRASS_SETS.find(({ upTo }) => h % 100 < upTo) ?? GRASS_SETS[3];
   return `grass-${set.first + ((h >>> 16) % 4)}`;
 }
 
+/** The ground's rows round a floor of this size, and its columns: the ground is square. */
+export const groundRange = (floorSize: number): number[] =>
+  Array.from({ length: floorSize + 2 * GROUND_MARGIN }, (_, i) => i - GROUND_MARGIN);
+
 /** Every tile of ground round a floor of this size (the floor itself is drawn over it). */
 export function groundTiles(floorSize: number): Tile[] {
-  const tiles: Tile[] = [];
-  for (let row = -GROUND_MARGIN; row < floorSize + GROUND_MARGIN; row++) {
-    for (let col = -GROUND_MARGIN; col < floorSize + GROUND_MARGIN; col++) {
-      if (!isOnFloor({ col, row }, floorSize)) tiles.push({ col, row });
-    }
-  }
-  return tiles;
+  const range = groundRange(floorSize);
+  return range
+    .flatMap((row) => range.map((col) => ({ col, row })))
+    .filter((tile) => !isOnFloor(tile, floorSize));
 }
 
-export interface WallSegment {
-  /** The floor tile whose back edge the segment stands on; the sprites are anchored at its centre. */
-  tile: Tile;
-  sprite: typeof WALL_LEFT_SPRITE | typeof WALL_RIGHT_SPRITE;
+/** Something that stands still in the backdrop: a wall segment, a fence, a tree, a grave. */
+export interface Prop {
+  sprite: string;
   frame: string;
+  /** The tile it stands on (a wall or fence: on its back edge). */
+  tile: Tile;
+  /** Where the frame's anchor goes, in world px. */
+  foot: Point;
+  depth: number;
 }
+
+/** A prop standing in the middle of a tile. */
+export function standing(sprite: string, frame: string, tile: Tile): Prop {
+  const foot = tileToWorld(tile);
+  return { sprite, frame, tile, foot, depth: depthAt(foot) };
+}
+
+/** A wall or fence along a tile's back edge. Its art is anchored at the tile's centre. */
+export const onBackEdge = (sprite: string, frame: string, tile: Tile): Prop => ({
+  ...standing(sprite, frame, tile),
+  depth: wallDepth(tile),
+});
 
 /**
  * The back walls: along the floor's back-left edge (col 0) a shopfront, its doorway at the door,
  * and along the back-right edge (row 0) solid wallpaper. The two `corner` segments meet at the
  * back corner; the others leave out their up-right end, where the next segment carries on.
  */
-export function wallSegments(floorSize: number): WallSegment[] {
+export function wallSegments(floorSize: number): Prop[] {
   const along = Array.from({ length: floorSize }, (_, i) => i);
   const leftFrame = (row: number): string =>
     row === DOOR_TILE.row ? 'door-0' : row === 0 ? 'corner-0' : 'store-0';
   return [
-    ...along.map((row): WallSegment => ({
-      tile: { col: 0, row },
-      sprite: WALL_LEFT_SPRITE,
-      frame: leftFrame(row),
-    })),
-    ...along.map((col): WallSegment => ({
-      tile: { col, row: 0 },
-      sprite: WALL_RIGHT_SPRITE,
-      frame: col === 0 ? 'corner-0' : 'mid-0',
-    })),
+    ...along.map((row) => onBackEdge(WALL_LEFT_SPRITE, leftFrame(row), { col: 0, row })),
+    ...along.map((col) =>
+      onBackEdge(WALL_RIGHT_SPRITE, col === 0 ? 'corner-0' : 'mid-0', { col, row: 0 }),
+    ),
   ];
 }
 
 /**
- * A wall segment's draw order, from its foot point like anything standing: the middle of the
- * tile's back edge (back-left and back-right edges meet the same y). So it is behind anything on
- * its tile and in front of anything behind the wall (a zombie on the sidewalk shows only through
- * the windows and the doorway).
+ * The draw order of a wall (or fence) standing on a tile's back edge, from its foot point like
+ * anything standing: the middle of that edge (back-left and back-right edges meet the same y).
+ * So it is behind anything on its tile and in front of anything behind it (a zombie on the
+ * sidewalk shows only through the shopfront's windows and the doorway).
  */
 export function wallDepth(tile: Tile): number {
   const centre = tileToWorld(tile);

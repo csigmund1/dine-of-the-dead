@@ -272,7 +272,7 @@ Notes for later steps:
 - Backdrop (user, 2026-12-14; art and mock-up approved; see
   `docs/art-style.md`, "Backdrop"). Step 12f puts it in the game: 12f-a
   (done) customers walk in along the sidewalk, 12f-b (done) ground, street and
-  walls, 12f-c graveyard and props. The design: a graveyard at
+  walls, 12f-c (done) graveyard and props. The design: a graveyard at
   night. The diner's back-left wall is a shopfront (windows with empty panes
   over a wainscot, the doorway at `DOOR_TILE`) on a street running from the
   screen's NE corner to its SW corner: near sidewalk at col -1, road lanes at
@@ -302,9 +302,18 @@ Notes for later steps:
   redraws when the floor grows. Panning isn't clamped yet, so the player can
   pan past the ground. Headless Chrome renders in software: the ground costs
   about a quarter of its frame rate under the parallel e2e run, so
-  frame-sampling tests run at `speed=0.5`. The placeholder door is
-  gone (the door mat stays). 12f-c adds the fence, gate, graves, trees and
-  lamps (rules in `art/tools/backdrop-mock.cjs`).
+  frame-sampling tests run at `speed=0.5`.
+  12f-c (2026-12-14): sprites `headstones`, `trees` (each trunk foot moved
+  to one anchor, mirrors as frames) and `street-props` (gate, fence, lamp),
+  built from the drafts by `art/tools/backdrop-final.cjs` (pixels only moved;
+  it checks), and `dirt-0` in `ground`. `src/game/graveyard.ts` (pure) has
+  the placing rules (`backdropProps`); the mock-up script is frozen. Everything across the road
+  is stamped into the ground texture (nothing can stand in front of it but
+  sidewalk zombies, who are nearer); the trees by the diner stand, sorted
+  with the furniture, and those the floor grows into are left out. Zoomed
+  right out (1×) the ground's corners show: clamp panning, or widen
+  `GROUND_MARGIN` (a bigger texture), if that matters. The placeholder door is
+  gone (the door mat stays).
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

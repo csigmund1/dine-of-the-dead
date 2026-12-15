@@ -177,10 +177,10 @@ export async function shotAround(page: Page, tile: Tile, path: string): Promise<
   await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
 }
 
-/** The back walls' segments as drawn: sprite (texture), frame and depth. */
-export function wallLooks(page: Page) {
+/** The walls, then the trees by the diner, as drawn: sprite (texture), frame and depth. */
+export function backdropLooks(page: Page) {
   return page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).wallLooks(),
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).backdropLooks(),
   );
 }
 
