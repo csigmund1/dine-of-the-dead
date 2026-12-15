@@ -109,7 +109,7 @@ zombies: `customerPose` (`src/game/pose.ts`) walks while moving, sits while
 waiting, eats while eating, stands otherwise. A seated zombie's feet are on
 its chair tile's floor point (the art sits on the chair from the floor up; no
 more lifting onto the seat); seated with its back to the viewer it draws
-behind its chair, so the backrest covers it.
+over its chair and under the chair's backrest (12f-e).
 **A second zombie look, the blonde zombie, is wired in (2026-12-13):** the
 user's PixelLab export (ids in `docs/pixellab-notes.md`) imported with
 `import-zombie.cjs … zombie-blonde` into `art/final/zombie-blonde/` (56×52
@@ -284,7 +284,7 @@ Notes for later steps:
   mock-up: `node art/tools/backdrop-mock.cjs` (writes
   `art/review/backdrop-mock.png`, which git ignores).
   12f-a (2026-12-14): `src/sim/street.ts` has the sidewalk (`isSidewalk`,
-  `STREET_ENDS` 8 tiles each way from `OUTSIDE_DOOR`, `sidewalkPath`) and
+  its two ends, `sidewalkPath`) and
   `streetRoute`, the one way to route to or from the sidewalk: it goes
   through the door, never the wall. `findPath` refuses a start off the floor
   (its tile numbers would mix tiles up). A zombie starts at a random end and
@@ -295,8 +295,7 @@ Notes for later steps:
   road and road-centre), `wall-left` (corner, store, door) and `wall-right`
   (corner, mid), from `art/final/`. `src/game/backdrop.ts` (pure) says which
   ground frame each tile gets, the wall segments and their depth (a quarter
-  tile behind their tile's walkers, so sidewalk zombies show only through the
-  windows and doorway). `BackdropView` stamps the ground, `GROUND_MARGIN`
+  tile behind their tile's walkers; for zombies outside see 12f-e). `BackdropView` stamps the ground, `GROUND_MARGIN`
   tiles past the floor each way (`floorBounds(size, margin)`), into one
   RenderTexture under the floor, and draws the floor tiles and walls; it
   redraws when the floor grows. Headless Chrome renders in software: the ground costs
@@ -318,6 +317,17 @@ Notes for later steps:
   Tablets held upright start at 2× on the largest floor, where it is a
   little wider than the screen; widen the margin if that matters on iOS. The placeholder door is
   gone (the door mat stays).
+  12f-e (2026-12-14), clipping fixes: a chair seen from behind is drawn in two
+  layers, the whole chair under the zombie and its backrest (`chair-back`
+  sprite) over it. Everyone on the sidewalk is behind the whole shopfront, and
+  whoever steps through the doorway is drawn between its far jamb (`door-0`)
+  and its near jamb and lintel (`door-front-0`): `walkerDepth` in
+  `walkerView.ts`, `wallSegments` in `backdrop.ts`. Both cut-outs come from
+  `art/tools/cut-fronts.cjs`; run it again if the chair or door art changes.
+  Customers come from and leave by the sidewalk's last tiles (`streetEnds`,
+  `STREET_REACH` past the floor, so the SW end moves as the floor grows). The
+  walk in takes about 30 s (was about 10), and a zombie holds its seat all that
+  time: fewer customers per chair, worth a look when balancing.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

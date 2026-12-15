@@ -13,9 +13,14 @@ import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../.
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { BackdropView } from '../backdropView';
-import { depthAt, tileToWorld, worldToTile, type Point } from '../iso';
+import { depthAt, ON_TILE, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
-import { FURNITURE_SPRITE, furnitureFrame } from '../furnitureArt';
+import {
+  CHAIR_BACK_SPRITE,
+  chairBackFrame,
+  FURNITURE_SPRITE,
+  furnitureFrame,
+} from '../furnitureArt';
 import type { TurnSide } from '../pixels';
 import { createPlaceholderArt } from '../placeholderArt';
 import type { Session } from '../session';
@@ -42,6 +47,8 @@ export class RestaurantScene extends Phaser.Scene {
   private debugText: Phaser.GameObjects.Text | undefined;
   private backdrop!: BackdropView;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
+  /** The backrests of chairs seen from behind, drawn over whoever sits there. */
+  private readonly chairBacks = new Map<number, Phaser.GameObjects.Image>();
   private workers!: WorkerFigures;
   private customers!: CustomerFigures;
   private motion!: Motion;
@@ -206,6 +213,12 @@ export class RestaurantScene extends Phaser.Scene {
     return this.itemSprites.get(id)?.depth;
   }
 
+  /** The backrest drawn over whoever sits on a chair: its frame and depth, if it has one. */
+  chairBackLook(id: number) {
+    const sprite = this.chairBacks.get(id);
+    return sprite && { ...lookOf(sprite), depth: sprite.depth };
+  }
+
   /** What an item's sprite shows: its texture and frame. */
   itemLook(id: number) {
     const sprite = this.itemSprites.get(id);
@@ -279,6 +292,21 @@ export class RestaurantScene extends Phaser.Scene {
         setDepthIfChanged(sprite, dragging ? OVERLAY_DEPTH - 1 : depthAt(foot));
         if (this.editor.isBlocked(item)) sprite.setTint(BLOCKED_TINT);
         else sprite.clearTint();
+      },
+    );
+    // A dragged chair floats above everyone, so it needs no second backrest.
+    const backs = this.session.state.items.flatMap((item) => {
+      const frame = this.editor.isDragging(item) ? null : chairBackFrame(item);
+      return frame ? [{ id: item.id, foot: this.itemFoot(item), frame }] : [];
+    });
+    syncSprites(
+      this.chairBacks,
+      backs,
+      ({ frame }) => this.view.world(this.add.image(0, 0, CHAIR_BACK_SPRITE, frame)),
+      (sprite, { foot, frame }) => {
+        setFrameIfChanged(sprite, frame);
+        sprite.setPosition(foot.x, foot.y);
+        setDepthIfChanged(sprite, depthAt(foot) + ON_TILE.itemFront);
       },
     );
   }

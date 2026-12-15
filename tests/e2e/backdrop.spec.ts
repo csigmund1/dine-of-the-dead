@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { wallDepth, wallSegments } from '../../src/game/backdrop';
 import { acrossTheRoad, backdropProps } from '../../src/game/graveyard';
-import { nearestTile } from '../../src/sim/grid';
-import { OUTSIDE_DOOR, sidewalkPath, STREET_ENDS } from '../../src/sim/street';
+import { DOOR_TILE, nearestTile } from '../../src/sim/grid';
+import { OUTSIDE_DOOR, sidewalkPath } from '../../src/sim/street';
 import {
   backdropLooks,
   firstCustomerDepth,
@@ -29,6 +29,9 @@ test('the diner stands on the graveyard street: walls, fence, graves, lamps and 
   expect(errors).toEqual([]);
 });
 
+/** A sidewalk tile just past the diner's NE corner. */
+const UP_THE_STREET = { col: OUTSIDE_DOOR.col, row: -2 };
+
 test('a zombie on the sidewalk is behind the shopfront, then in front of it once inside', async ({
   page,
 }) => {
@@ -36,7 +39,7 @@ test('a zombie on the sidewalk is behind the shopfront, then in front of it once
   await page.evaluate(() => (window.__session!.state.workers = [])); // it stays seated
   await stockCounter(page, 1);
   const behindWall = (row: number) => wallDepth({ col: 0, row });
-  // Send it in from the NE end, so it passes the windows (from the SW it only reaches the door).
+  // Put it just up the street from the diner, so it passes the windows on its way to the door.
   await expect.poll(async () => (await firstCustomerDepth(page)) !== null).toBe(true);
   await page.evaluate(
     ({ start, walk, door }) => {
@@ -45,7 +48,11 @@ test('a zombie on the sidewalk is behind the shopfront, then in front of it once
       zombie.pos = start;
       zombie.path = [...walk, ...zombie.path.slice(atDoor + 1)];
     },
-    { start: STREET_ENDS.ne, walk: sidewalkPath(STREET_ENDS.ne, OUTSIDE_DOOR), door: OUTSIDE_DOOR },
+    {
+      start: UP_THE_STREET,
+      walk: sidewalkPath(UP_THE_STREET, OUTSIDE_DOOR),
+      door: OUTSIDE_DOOR,
+    },
   );
 
   // Outside, beside the windows (rows 0–4): behind the wall segment there.
@@ -76,5 +83,30 @@ test('a zombie on the sidewalk is behind the shopfront, then in front of it once
   expect(inside!.depth).toBeGreaterThan(
     behindWall(Math.min(OUTSIDE_DOOR.row, nearestTile(inside!.pos).row)),
   );
+  expect(errors).toEqual([]);
+});
+
+test('a zombie steps through the doorway over its far jamb and under its near one', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev');
+  await stockCounter(page, 1);
+  await expect.poll(async () => (await firstCustomerDepth(page)) !== null).toBe(true);
+  // Time all but stopped, the zombie half-way through.
+  await page.evaluate((door) => {
+    const { state, clock } = window.__session!;
+    clock.timeScale = 1e-6;
+    const zombie = state.customers[0]!;
+    zombie.pos = { col: door.col - 0.5, row: door.row };
+    zombie.path = [door];
+    zombie.facing = 'colPlus';
+  }, DOOR_TILE);
+  await expect.poll(async () => (await firstCustomerDepth(page))!.depth).toBeGreaterThan(0);
+  const { depth } = (await firstCustomerDepth(page))!;
+  const door = (await backdropLooks(page)).filter((p) => p.frame?.startsWith('door'));
+  expect(door.map((p) => p.frame)).toEqual(['door-0', 'door-front-0']);
+  expect(depth).toBeGreaterThan(door[0]!.depth);
+  expect(depth).toBeLessThan(door[1]!.depth);
+  await shotAround(page, DOOR_TILE, 'test-results/backdrop-doorway.png');
   expect(errors).toEqual([]);
 });

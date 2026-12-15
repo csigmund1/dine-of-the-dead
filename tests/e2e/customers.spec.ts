@@ -53,14 +53,15 @@ test('the full loop: cook, a zombie is served, pays and leaves; its plate is cle
     .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
     .toBe('eating');
   await page.screenshot({ path: 'test-results/full-loop-eating.png' });
+  // An idle worker clears a plate within a second of sim time: slow down and watch every frame.
+  await page.evaluate(() => (window.__session!.clock.timeScale = 2));
+  const platesLeft = page.waitForFunction(() =>
+    window.__session!.state.items.some((i) => i.kind === 'table' && i.dirtyPlates > 0),
+  );
   // Paid: back above what was spent on the dish.
   await expect.poll(() => coins(page), { timeout: 15_000 }).toBeGreaterThan(90);
   await expect(page.getByTestId('stats')).toHaveText(/Coins 9[2-9]|Coins 1\d\d/);
-  await expect
-    .poll(async () => (await items(page)).some((i) => i.kind === 'table' && i.dirtyPlates > 0), {
-      timeout: 10_000,
-    })
-    .toBe(true);
+  await platesLeft;
   await expect
     .poll(async () => (await items(page)).every((i) => i.kind !== 'table' || i.dirtyPlates === 0), {
       timeout: 10_000,
@@ -104,25 +105,35 @@ test('a zombie turns up at an end of the street and walks along the sidewalk in 
   // It starts at a street end (unit-tested); by the first look it may have taken a step.
   expect(isSidewalk(nearestTile(arriving!.pos))).toBe(true);
 
-  // Watch the tiles it walks through until it sits down.
-  const seen: Tile[] = [];
-  let shot = false;
+  // Note where it is, every frame, until it sits down.
+  const walked = page.evaluate(
+    () =>
+      new Promise<Tile[]>((resolve) => {
+        const seen: Tile[] = [];
+        const zombie = window.__session!.state.customers[0]!;
+        const look = () => {
+          seen.push({ ...zombie.pos });
+          if (zombie.stage === 'arriving') requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+      }),
+  );
   await expect
     .poll(
       async () => {
         const [zombie] = await customers(page);
-        const here = nearestTile(zombie!.pos);
-        if (!seen.length || !sameTile(seen.at(-1)!, here)) seen.push(here);
-        if (sameTile(here, OUTSIDE_DOOR) && !shot) {
-          shot = true;
-          expect((await customerLook(page))?.anim).toMatch(/:walk-(se|ne)$/);
-          await shotAround(page, OUTSIDE_DOOR, 'test-results/zombie-sidewalk.png');
-        }
-        return zombie!.stage;
+        return sameTile(nearestTile(zombie!.pos), OUTSIDE_DOOR);
       },
       { timeout: 20_000, intervals: [50] },
     )
-    .toBe('waiting');
+    .toBe(true);
+  expect((await customerLook(page))?.anim).toMatch(/:walk-(se|ne)$/);
+  await shotAround(page, OUTSIDE_DOOR, 'test-results/zombie-sidewalk.png');
+  const seen = (await walked)
+    .map(nearestTile)
+    .filter((tile, i, all) => i === 0 || !sameTile(tile, all[i - 1]!));
+  expect((await customers(page))[0]!.stage).toBe('waiting');
   const door = seen.findIndex((t) => sameTile(t, DOOR_TILE));
   expect(seen.slice(0, door).every(isSidewalk)).toBe(true);
   expect(seen[door - 1]).toEqual(OUTSIDE_DOOR);

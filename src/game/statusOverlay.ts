@@ -5,7 +5,7 @@ import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Cargo, Worker } from '../sim/workers';
-import { depthAt, type Point } from './iso';
+import { depthAt, ON_TILE, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
 import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
 import { TEX } from './placeholderArt';
@@ -91,7 +91,7 @@ export class StatusOverlay {
         const look = props.get(item.id);
         if (look) setLookIfChanged(sprite, look);
         sprite.setPosition(p.x, p.y);
-        setDepthIfChanged(sprite, depthAt(itemFoot(item)) + 0.5);
+        setDepthIfChanged(sprite, depthAt(itemFoot(item)) + ON_TILE.itemFront);
       },
     );
 

@@ -1,5 +1,5 @@
-import { DOOR_TILE, isOnFloor, type Tile } from '../sim/grid';
-import { OUTSIDE_DOOR } from '../sim/street';
+import { DOOR_TILE, isOnFloor, neighbor, type Tile } from '../sim/grid';
+import { OUTSIDE_DOOR, STREET_REACH } from '../sim/street';
 import { depthAt, floorBounds, TILE_H, tileToWorld, type Point } from './iso';
 
 /**
@@ -13,15 +13,14 @@ export const WALL_LEFT_SPRITE = 'wall-left';
 export const WALL_RIGHT_SPRITE = 'wall-right';
 
 /**
- * How many tiles of ground lie past the floor each way. The camera stays on the ground (view.ts):
- * this much lets a phone held upright show the whole starting floor, at 1× zoom.
+ * How many tiles of ground lie past the floor each way: as far as customers walk. The camera stays
+ * on the ground (view.ts): 24 lets a phone held upright show the whole starting floor, at 1× zoom.
  */
-export const GROUND_MARGIN = 24;
+export const GROUND_MARGIN = STREET_REACH;
 
 /**
- * The street, by column (drawn the whole length of the ground; customers walk only the near
- * sidewalk's stretch between STREET_ENDS): the near sidewalk outside the door, two lanes (the one by the diner
- * carries the dashed centre line on its far edge), and the far sidewalk.
+ * The street, by column: the near sidewalk outside the door (where customers walk), two lanes (the
+ * one by the diner carries the dashed centre line on its far edge), and the far sidewalk.
  */
 const STREET_FRAMES = ['sidewalk-near-0', 'road-centre-0', 'road-0', 'sidewalk-far-0'];
 
@@ -105,10 +104,16 @@ export const onBackEdge = (sprite: string, frame: string, tile: Tile): Prop => (
  */
 export function wallSegments(floorSize: number): Prop[] {
   const along = Array.from({ length: floorSize }, (_, i) => i);
-  const leftFrame = (row: number): string =>
-    row === DOOR_TILE.row ? 'door-0' : row === 0 ? 'corner-0' : 'store-0';
+  const left = (row: number): Prop[] => {
+    const segment = (frame: string) => onBackEdge(WALL_LEFT_SPRITE, frame, { col: 0, row });
+    if (row !== DOOR_TILE.row) return [segment(row === 0 ? 'corner-0' : 'store-0')];
+    // Two layers, for whoever comes through the doorway to pass between (see walkerDepth): the
+    // whole segment as far back as the next one along, then its near jamb and lintel again.
+    const farJamb = wallDepth(neighbor(DOOR_TILE, 'rowMinus'));
+    return [{ ...segment('door-0'), depth: farJamb }, segment('door-front-0')];
+  };
   return [
-    ...along.map((row) => onBackEdge(WALL_LEFT_SPRITE, leftFrame(row), { col: 0, row })),
+    ...along.flatMap(left),
     ...along.map((col) =>
       onBackEdge(WALL_RIGHT_SPRITE, col === 0 ? 'corner-0' : 'mid-0', { col, row: 0 }),
     ),
@@ -118,8 +123,8 @@ export function wallSegments(floorSize: number): Prop[] {
 /**
  * The draw order of a wall (or fence) standing on a tile's back edge, from its foot point like
  * anything standing: the middle of that edge (back-left and back-right edges meet the same y).
- * So it is behind anything on its tile and in front of anything behind it (a zombie on the
- * sidewalk shows only through the shopfront's windows and the doorway).
+ * So it is behind anything on its tile. Walkers on the sidewalk and in the doorway have depths of
+ * their own to fit it (walkerDepth).
  */
 export function wallDepth(tile: Tile): number {
   const centre = tileToWorld(tile);

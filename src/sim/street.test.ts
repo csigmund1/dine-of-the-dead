@@ -2,31 +2,34 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_TILE } from './grid';
 import { createInitialState } from './state';
 import {
+  STREET_REACH,
   isSidewalk,
-  isStreetEnd,
   OUTSIDE_DOOR,
-  SIDEWALK_REACH,
   sidewalkPath,
-  STREET_ENDS,
+  streetEnds,
   streetRoute,
 } from './street';
 import { placeAnyway } from './testUtils';
 
+const ends = streetEnds(createInitialState().floorSize);
+
 describe('the street outside the door', () => {
   it('runs past the back-left wall, the door opening onto it', () => {
     expect(OUTSIDE_DOOR).toEqual({ col: DOOR_TILE.col - 1, row: DOOR_TILE.row });
-    expect(STREET_ENDS.ne).toEqual({ col: -1, row: DOOR_TILE.row - SIDEWALK_REACH });
-    expect(STREET_ENDS.sw).toEqual({ col: -1, row: DOOR_TILE.row + SIDEWALK_REACH });
   });
 
-  it('knows its sidewalk tiles and its two ends', () => {
+  it('ends at the edge of the ground, its SW end moving out as the floor grows', () => {
+    expect(streetEnds(6).ne).toEqual({ col: -1, row: -STREET_REACH });
+    expect(streetEnds(6).sw).toEqual({ col: -1, row: 5 + STREET_REACH });
+    expect(streetEnds(8).ne).toEqual(streetEnds(6).ne);
+    expect(streetEnds(8).sw).toEqual({ col: -1, row: 7 + STREET_REACH });
+  });
+
+  it('knows its sidewalk tiles', () => {
     expect(isSidewalk(OUTSIDE_DOOR)).toBe(true);
-    expect(isSidewalk(STREET_ENDS.ne) && isSidewalk(STREET_ENDS.sw)).toBe(true);
-    expect(isSidewalk({ col: -1, row: STREET_ENDS.sw.row + 1 })).toBe(false);
+    expect(isSidewalk(ends.ne) && isSidewalk(ends.sw)).toBe(true);
     expect(isSidewalk({ col: -1, row: 2.5 })).toBe(false);
     expect(isSidewalk(DOOR_TILE)).toBe(false);
-    expect(isStreetEnd(STREET_ENDS.ne)).toBe(true);
-    expect(isStreetEnd(OUTSIDE_DOOR)).toBe(false);
   });
 
   it('walks along the sidewalk either way, leaving out the start', () => {
@@ -39,7 +42,7 @@ describe('the street outside the door', () => {
       { col: -1, row: 3 },
     ]);
     expect(sidewalkPath(OUTSIDE_DOOR, OUTSIDE_DOOR)).toEqual([]);
-    expect(sidewalkPath(STREET_ENDS.ne, OUTSIDE_DOOR)).toHaveLength(SIDEWALK_REACH);
+    expect(sidewalkPath(ends.ne, OUTSIDE_DOOR)).toHaveLength(OUTSIDE_DOOR.row - ends.ne.row);
   });
 
   it('routes between the sidewalk and the floor only through the door', () => {
@@ -48,10 +51,10 @@ describe('the street outside the door', () => {
     const inward = streetRoute(state, { col: -1, row: 3 }, seat)!;
     expect(inward.slice(0, 3)).toEqual([{ col: -1, row: 4 }, OUTSIDE_DOOR, DOOR_TILE]);
     expect(inward.at(-1)).toEqual(seat);
-    const outward = streetRoute(state, seat, STREET_ENDS.sw)!;
+    const outward = streetRoute(state, seat, ends.sw)!;
     expect(outward.slice(0, 2)).toEqual([DOOR_TILE, OUTSIDE_DOOR]);
-    expect(outward.at(-1)).toEqual(STREET_ENDS.sw);
-    expect(streetRoute(state, STREET_ENDS.ne, OUTSIDE_DOOR)).toHaveLength(SIDEWALK_REACH);
+    expect(outward.at(-1)).toEqual(ends.sw);
+    expect(streetRoute(state, ends.ne, OUTSIDE_DOOR)).toHaveLength(OUTSIDE_DOOR.row - ends.ne.row);
   });
 
   it('finds no way in when the door is blocked from inside', () => {
@@ -60,6 +63,6 @@ describe('the street outside the door', () => {
     placeAnyway(state, 'chair', { col: 0, row: 4 });
     placeAnyway(state, 'chair', { col: 1, row: 5 });
     expect(streetRoute(state, OUTSIDE_DOOR, { col: 3, row: 3 })).toBeNull();
-    expect(streetRoute(state, { col: 3, row: 3 }, STREET_ENDS.ne)).toBeNull();
+    expect(streetRoute(state, { col: 3, row: 3 }, ends.ne)).toBeNull();
   });
 });

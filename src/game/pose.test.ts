@@ -6,7 +6,6 @@ import {
   CUSTOMER_SPRITES,
   customerPose,
   customerSprite,
-  isSeated,
   FIDGET_GAP_MS,
   fidgetGap,
   newFidgetTimer,
@@ -131,13 +130,11 @@ describe('customerPose', () => {
   it('sits in its chair while waiting, then eats', () => {
     expect(customerPose('waiting', false)).toBe('sit');
     expect(customerPose('eating', false)).toBe('eat');
-    expect(isSeated('sit') && isSeated('eat')).toBe(true);
   });
 
   it('stands when held up on its way in or about to leave', () => {
     expect(customerPose('arriving', false)).toBe('idle');
     expect(customerPose('leaving', false)).toBe('idle');
-    expect(isSeated('idle') || isSeated('walk')).toBe(false);
   });
 });
 

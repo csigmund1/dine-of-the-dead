@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, tileDistance } from '../sim/grid';
-import { OUTSIDE_DOOR, STREET_ENDS } from '../sim/street';
+import { OUTSIDE_DOOR, streetEnds } from '../sim/street';
 import { FAR_SIDEWALK_COL, GATE_ROW, groundFrame, type Prop } from './backdrop';
 import { acrossTheRoad, backdropProps } from './graveyard';
 
@@ -94,6 +94,7 @@ describe('what is drawn into the ground', () => {
   });
 
   it('is all behind where customers walk, so none of it can cover them', () => {
-    for (const end of Object.values(STREET_ENDS)) expect(end.col).toBeGreaterThan(FAR_SIDEWALK_COL);
+    for (const end of Object.values(streetEnds(6)))
+      expect(end.col).toBeGreaterThan(FAR_SIDEWALK_COL);
   });
 });

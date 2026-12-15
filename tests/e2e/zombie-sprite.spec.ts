@@ -4,6 +4,7 @@ import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
   cameraZoom,
+  chairBackLook,
   customerLook,
   customers,
   customerSprites,
@@ -15,7 +16,9 @@ import {
   tileScreenPos,
 } from './helpers';
 
-test('a zombie walks in, sits behind its chair with its back to us, and eats', async ({ page }) => {
+test('a zombie walks in, sits on its chair behind the backrest, its back to us, and eats', async ({
+  page,
+}) => {
   const errors = await startGame(page, '?dev&speed=4');
   await stockCounter(page, 1);
 
@@ -36,7 +39,7 @@ test('a zombie walks in, sits behind its chair with its back to us, and eats', a
   await shotAround(page, nearestTile(walking!.pos), 'test-results/zombie-sprite-walk.png');
 
   // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
-  // drawn behind its chair, whose back covers it. Its feet are on the chair's tile.
+  // drawn over its chair's seat and under its backrest. Its feet are on the chair's tile.
   await expect
     .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
     .toBe('waiting');
@@ -45,7 +48,10 @@ test('a zombie walks in, sits behind its chair with its back to us, and eats', a
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;
   const seated = (await customerLook(page))!;
   expect(seated.flipX).toBe(false);
-  expect(seated.depth).toBeLessThan((await itemDepth(page, chair.id))!);
+  expect(seated.depth).toBeGreaterThan((await itemDepth(page, chair.id))!);
+  const back = (await chairBackLook(page, chair.id))!;
+  expect(back).toMatchObject({ texture: 'chair-back', frame: 'chair-back-ne-0' });
+  expect(back.depth).toBeGreaterThan(seated.depth);
   const tile = await tileScreenPos(page, chair.tile);
   const zoom = await cameraZoom(page);
   // The frame (52 px tall, anchor at 50) ends 2 px below the feet.
@@ -84,6 +90,7 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
   expect(seated.flipX).toBe(true);
   const chair = (await items(page)).find((i) => i.kind === 'chair')!;
   expect(seated.depth).toBeGreaterThan((await itemDepth(page, chair.id))!);
+  expect(await chairBackLook(page, chair.id)).toBeNull();
   await shotAround(page, chair.tile, 'test-results/zombie-sprite-sit-se.png');
   await page.screenshot({ path: 'test-results/zombie-sprite-game.png' });
   expect(errors).toEqual([]);

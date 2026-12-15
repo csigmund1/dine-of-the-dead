@@ -1550,6 +1550,16 @@
           "loop": true
         },
         {
+          "key": "door-front",
+          "base": "door-front",
+          "direction": null,
+          "frames": [
+            "door-front-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
           "key": "store",
           "base": "store",
           "direction": null,
@@ -1845,6 +1855,41 @@
           "direction": null,
           "frames": [
             "lamp-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "chair-back": {
+      "image": "chair-back.png",
+      "atlas": "chair-back.json",
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "chair-back-ne",
+          "base": "chair-back",
+          "direction": "ne",
+          "frames": [
+            "chair-back-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-nw",
+          "base": "chair-back",
+          "direction": "nw",
+          "frames": [
+            "chair-back-nw-0"
           ],
           "fps": 8,
           "loop": true

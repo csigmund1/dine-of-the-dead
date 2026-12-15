@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, isOnFloor } from '../sim/grid';
-import { OUTSIDE_DOOR, STREET_ENDS } from '../sim/street';
+import { OUTSIDE_DOOR, streetEnds } from '../sim/street';
 import { walkerDepth } from './walkerView';
 import {
+  GROUND_MARGIN,
   FAR_SIDEWALK_COL,
   GATE_ROW,
-  GROUND_MARGIN,
   groundFrame,
   groundTiles,
-  wallDepth,
   wallSegments,
 } from './backdrop';
 
 describe('the ground round the floor', () => {
   it('lays the street along the back-left: near sidewalk, two lanes, far sidewalk', () => {
-    for (const row of [STREET_ENDS.ne.row - 5, 0, DOOR_TILE.row, STREET_ENDS.sw.row + 5]) {
+    for (const row of [streetEnds(6).ne.row, 0, DOOR_TILE.row, streetEnds(6).sw.row]) {
       const at = (col: number): string => groundFrame({ col, row });
       expect(at(OUTSIDE_DOOR.col)).toBe('sidewalk-near-0');
       expect(at(OUTSIDE_DOOR.col - 1)).toBe('road-centre-0');
@@ -38,19 +37,19 @@ describe('the ground round the floor', () => {
     const tiles = groundTiles(6);
     expect(tiles.some((t) => isOnFloor(t, 6))).toBe(false);
     expect(tiles).toHaveLength((6 + 2 * GROUND_MARGIN) ** 2 - 36);
-    expect(tiles).toContainEqual(STREET_ENDS.ne);
-    expect(tiles).toContainEqual(STREET_ENDS.sw);
+    expect(tiles).toContainEqual(streetEnds(6).ne);
+    expect(tiles).toContainEqual(streetEnds(6).sw);
   });
 });
 
 describe('the back walls', () => {
   it('runs a shopfront down the back-left with the doorway at the door, wallpaper on the back-right', () => {
     const segments = wallSegments(6);
-    const left = segments.slice(0, 6);
-    const right = segments.slice(6);
+    const left = segments.slice(0, 7);
+    const right = segments.slice(7);
     expect(left.every((s) => s.sprite === 'wall-left')).toBe(true);
     expect(right.every((s) => s.sprite === 'wall-right')).toBe(true);
-    expect(left.map((s) => s.tile)).toEqual([0, 1, 2, 3, 4, 5].map((row) => ({ col: 0, row })));
+    expect(left.map((s) => s.tile)).toEqual([0, 1, 2, 3, 4, 5, 5].map((row) => ({ col: 0, row })));
     expect(left.map((s) => s.frame)).toEqual([
       'corner-0',
       'store-0',
@@ -58,6 +57,7 @@ describe('the back walls', () => {
       'store-0',
       'store-0',
       'door-0',
+      'door-front-0',
     ]);
     expect(right.map((s) => s.tile)).toEqual([0, 1, 2, 3, 4, 5].map((col) => ({ col, row: 0 })));
     expect(right.map((s) => s.frame)).toEqual([
@@ -71,14 +71,33 @@ describe('the back walls', () => {
   });
 
   it('grows with the floor', () => {
-    expect(wallSegments(8)).toHaveLength(16);
+    expect(wallSegments(8)).toHaveLength(17);
   });
 
-  it('draws in front of a zombie on the sidewalk behind it and behind one on its tile', () => {
-    for (const row of [0, 2, DOOR_TILE.row]) {
-      const tile = { col: 0, row };
-      expect(wallDepth(tile)).toBeGreaterThan(walkerDepth({ col: OUTSIDE_DOOR.col, row }));
-      expect(wallDepth(tile)).toBeLessThan(walkerDepth(tile));
+  // The widest floor, so the wall runs on past the door.
+  const shopfront = wallSegments(10).filter((s) => s.sprite === 'wall-left');
+  const depthOf = (frame: string) => shopfront.find((s) => s.frame === frame)!.depth;
+
+  it('draws every segment in front of a zombie anywhere on the sidewalk', () => {
+    const nearest = Math.min(...shopfront.map((s) => s.depth));
+    for (let row = streetEnds(10).ne.row; row <= streetEnds(10).sw.row; row += 0.5)
+      expect(walkerDepth({ col: OUTSIDE_DOOR.col, row })).toBeLessThan(nearest);
+  });
+
+  it('draws a segment behind a walker on its tile', () => {
+    for (const { tile, depth } of shopfront) expect(depth).toBeLessThan(walkerDepth(tile));
+  });
+
+  it('lets a zombie through the doorway between its far jamb and its near one', () => {
+    for (const col of [-0.95, -0.5, -0.05]) {
+      const depth = walkerDepth({ col, row: DOOR_TILE.row });
+      expect(depth).toBeLessThan(depthOf('door-front-0'));
+      expect(depth).toBeGreaterThan(depthOf('door-0'));
+      // Over the wall up the screen from the door, behind the wall down the screen from it.
+      for (const s of shopfront.filter((w) => w.frame === 'store-0')) {
+        if (s.tile.row < DOOR_TILE.row) expect(depth).toBeGreaterThan(s.depth);
+        else expect(depth).toBeLessThan(s.depth);
+      }
     }
   });
 });

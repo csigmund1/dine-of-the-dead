@@ -1,4 +1,4 @@
-import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
+import { DOOR_TILE, neighbor, type Tile } from './grid';
 import { atTile, route } from './occupancy';
 import type { GameState } from './state';
 
@@ -6,37 +6,34 @@ import type { GameState } from './state';
  * The street outside the door. The diner's back-left wall faces a street running from the screen's
  * NE corner to its SW corner; customers walk along its near sidewalk (the line of tiles just past
  * the back-left wall, col -1) to the door and away again. Floor expansion grows the floor away from
- * the street, so none of this ever moves.
+ * the street, so only the sidewalk's SW end ever moves.
  */
 
 /** The sidewalk tile just outside the door. */
 export const OUTSIDE_DOOR: Tile = neighbor(DOOR_TILE, 'colMinus');
 
-/** How many tiles the sidewalk runs past the door each way before it leaves the scene. */
-export const SIDEWALK_REACH = 8;
+/**
+ * How many tiles the sidewalk runs past the floor each way, to the edge of the game world (the
+ * ground is drawn this far). Customers walk all of it, their seat and dish already claimed, so a
+ * longer street means fewer customers per chair.
+ */
+export const STREET_REACH = 24;
 
-/** Where customers come from and go to: the sidewalk's NE end (up the screen) and SW end. */
-export const STREET_ENDS = {
-  ne: { col: OUTSIDE_DOOR.col, row: OUTSIDE_DOOR.row - SIDEWALK_REACH },
-  sw: { col: OUTSIDE_DOOR.col, row: OUTSIDE_DOOR.row + SIDEWALK_REACH },
-} as const satisfies Record<string, Tile>;
+/** The sidewalk's NE end (up the screen) and SW end. */
+export type StreetEnd = 'ne' | 'sw';
 
-export type StreetEnd = keyof typeof STREET_ENDS;
+/**
+ * Where customers come from and go to: the sidewalk's last tiles, at the edge of the game world.
+ * The SW end moves out as the floor grows.
+ */
+export const streetEnds = (floorSize: number): Record<StreetEnd, Tile> => ({
+  ne: { col: OUTSIDE_DOOR.col, row: -STREET_REACH },
+  sw: { col: OUTSIDE_DOOR.col, row: floorSize + STREET_REACH - 1 },
+});
 
-/** Whether a tile is on the near sidewalk, ends included. */
-export function isSidewalk(tile: Tile): boolean {
-  return (
-    tile.col === OUTSIDE_DOOR.col &&
-    Number.isInteger(tile.row) &&
-    tile.row >= STREET_ENDS.ne.row &&
-    tile.row <= STREET_ENDS.sw.row
-  );
-}
-
-/** Whether a tile is one of the sidewalk's two ends. */
-export function isStreetEnd(tile: Tile): boolean {
-  return Object.values(STREET_ENDS).some((end) => sameTile(end, tile));
-}
+/** Whether a tile is on the near sidewalk (its whole line: no one goes past the ends). */
+export const isSidewalk = (tile: Tile): boolean =>
+  tile.col === OUTSIDE_DOOR.col && Number.isInteger(tile.row);
 
 /**
  * The tiles to walk along the sidewalk from `from` to `to` (both on it): `from` left out, `to`
