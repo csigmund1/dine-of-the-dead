@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import type { Tile } from '../../src/sim/grid';
+import type { Point } from '../../src/game/iso';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
@@ -96,6 +97,22 @@ export function cameraZoom(page: Page): Promise<number> {
   return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
 }
 
+/** Wheels out as far as the game allows: 2× in the tests' 1280×720 window, where 1× is too wide. */
+export async function zoomRightOut(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 100);
+  await expect.poll(() => cameraZoom(page)).toBe(2);
+}
+
+/** Presses at one point of the page, drags to another and releases. */
+export async function drag(page: Page, from: Point, to: Point): Promise<void> {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+}
+
 export function itemDepth(page: Page, id: number): Promise<number | undefined> {
   return page.evaluate(
     (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),
@@ -127,10 +144,7 @@ export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promis
   const box = (await page.locator('#game canvas').boundingBox())!;
   const a = await tileScreenPos(page, from);
   const b = await tileScreenPos(page, to);
-  await page.mouse.move(box.x + a.x, box.y + a.y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + b.x, box.y + b.y, { steps: 8 });
-  await page.mouse.up();
+  await drag(page, { x: box.x + a.x, y: box.y + a.y }, { x: box.x + b.x, y: box.y + b.y });
 }
 
 /** Switches to edit mode, where furniture can be selected and moved. */
@@ -175,6 +189,25 @@ export function customers(page: Page): Promise<Customer[]> {
 export async function shotAround(page: Page, tile: Tile, path: string): Promise<void> {
   const p = await tileScreenPos(page, tile);
   await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
+}
+
+/** The walls, then the trees by the diner, as drawn: sprite (texture), frame and depth. */
+export function backdropLooks(page: Page) {
+  return page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).backdropLooks(),
+  );
+}
+
+/** The first customer's tile, stage and drawn depth, in one snapshot (null if there is none). */
+export function firstCustomerDepth(page: Page) {
+  return page.evaluate(() => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    const customer = window.__session!.state.customers[0];
+    const depth = customer && scene.customerLook(customer.id)?.depth;
+    return customer && depth !== undefined
+      ? { pos: customer.pos, stage: customer.stage, depth }
+      : null;
+  });
 }
 
 /** What is drawn on top of an item: texture and frame, or null if nothing. */

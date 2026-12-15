@@ -1,7 +1,8 @@
 import { TICK_MS } from './clock';
 import { DIRECTION_NAMES, DIRECTIONS, tileDistance, type Direction, type Tile } from './grid';
-import { atTile, canEnter, route } from './occupancy';
+import { canEnter } from './occupancy';
 import type { GameState } from './state';
+import { streetRoute } from './street';
 
 /** Anyone who walks the floor tile by tile: workers and customers. */
 export interface Walker {
@@ -64,7 +65,7 @@ function rerouteIfBlocked(state: GameState, walker: Walker, seat: Tile | undefin
   const next = walker.path[0];
   const goal = walker.path.at(-1);
   if (!next || !goal || canEnter(state, next, seat)) return;
-  walker.path = route(state, walker.pos, atTile(goal), seat) ?? [];
+  walker.path = streetRoute(state, walker.pos, goal, seat) ?? [];
 }
 
 function facingFor(dCol: number, dRow: number): Direction | undefined {

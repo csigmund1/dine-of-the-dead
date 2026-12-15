@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { neighbor } from '../../src/sim/grid';
-import { coins, cookAt, customers, items, shotAround, startGame, stockCounter } from './helpers';
+import { DOOR_TILE, nearestTile, neighbor, sameTile, type Tile } from '../../src/sim/grid';
+import { isSidewalk, OUTSIDE_DOOR } from '../../src/sim/street';
+import {
+  coins,
+  cookAt,
+  customerLook,
+  customers,
+  items,
+  shotAround,
+  startGame,
+  stockCounter,
+} from './helpers';
 
 test('no zombies come while there is no food', async ({ page }) => {
   await startGame(page, '?dev&speed=20');
@@ -79,5 +89,42 @@ test('the waiter puts the food down from beside the table, facing it', async ({ 
   // Facing the table from the next tile: sharing an edge with it, not a corner.
   expect(neighbor(pos, facing)).toEqual(table);
   expect(pos).not.toEqual(chair.tile);
+  expect(errors).toEqual([]);
+});
+
+test('a zombie turns up at an end of the street and walks along the sidewalk in through the door', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=4');
+  await page.evaluate(() => (window.__session!.state.workers = [])); // it stays seated
+  await stockCounter(page, 1);
+
+  await expect.poll(async () => (await customers(page)).length).toBe(1);
+  const [arriving] = await customers(page);
+  // It starts at a street end (unit-tested); by the first look it may have taken a step.
+  expect(isSidewalk(nearestTile(arriving!.pos))).toBe(true);
+
+  // Watch the tiles it walks through until it sits down.
+  const seen: Tile[] = [];
+  let shot = false;
+  await expect
+    .poll(
+      async () => {
+        const [zombie] = await customers(page);
+        const here = nearestTile(zombie!.pos);
+        if (!seen.length || !sameTile(seen.at(-1)!, here)) seen.push(here);
+        if (sameTile(here, OUTSIDE_DOOR) && !shot) {
+          shot = true;
+          expect((await customerLook(page))?.anim).toMatch(/:walk-(se|ne)$/);
+          await shotAround(page, OUTSIDE_DOOR, 'test-results/zombie-sidewalk.png');
+        }
+        return zombie!.stage;
+      },
+      { timeout: 20_000, intervals: [50] },
+    )
+    .toBe('waiting');
+  const door = seen.findIndex((t) => sameTile(t, DOOR_TILE));
+  expect(seen.slice(0, door).every(isSidewalk)).toBe(true);
+  expect(seen[door - 1]).toEqual(OUTSIDE_DOOR);
   expect(errors).toEqual([]);
 });

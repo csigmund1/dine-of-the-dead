@@ -1425,6 +1425,431 @@
           "loop": true
         }
       ]
+    },
+    "ground": {
+      "image": "ground.png",
+      "atlas": "ground.json",
+      "frame": {
+        "w": 48,
+        "h": 24
+      },
+      "anchor": {
+        "x": 24,
+        "y": 12
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "dirt",
+          "base": "dirt",
+          "direction": null,
+          "frames": [
+            "dirt-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "grass",
+          "base": "grass",
+          "direction": null,
+          "frames": [
+            "grass-0",
+            "grass-1",
+            "grass-2",
+            "grass-3",
+            "grass-4",
+            "grass-5",
+            "grass-6",
+            "grass-7",
+            "grass-8",
+            "grass-9",
+            "grass-10",
+            "grass-11",
+            "grass-12",
+            "grass-13",
+            "grass-14",
+            "grass-15"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "road",
+          "base": "road",
+          "direction": null,
+          "frames": [
+            "road-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "road-centre",
+          "base": "road-centre",
+          "direction": null,
+          "frames": [
+            "road-centre-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sidewalk-far",
+          "base": "sidewalk-far",
+          "direction": null,
+          "frames": [
+            "sidewalk-far-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sidewalk-near",
+          "base": "sidewalk-near",
+          "direction": null,
+          "frames": [
+            "sidewalk-near-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "wall-left": {
+      "image": "wall-left.png",
+      "atlas": "wall-left.json",
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 28,
+        "y": 77
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "corner",
+          "base": "corner",
+          "direction": null,
+          "frames": [
+            "corner-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "door",
+          "base": "door",
+          "direction": null,
+          "frames": [
+            "door-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "store",
+          "base": "store",
+          "direction": null,
+          "frames": [
+            "store-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "wall-right": {
+      "image": "wall-right.png",
+      "atlas": "wall-right.json",
+      "frame": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 4,
+        "y": 77
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "corner",
+          "base": "corner",
+          "direction": null,
+          "frames": [
+            "corner-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "mid",
+          "base": "mid",
+          "direction": null,
+          "frames": [
+            "mid-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "headstones": {
+      "image": "headstones.png",
+      "atlas": "headstones.json",
+      "frame": {
+        "w": 48,
+        "h": 48
+      },
+      "anchor": {
+        "x": 25,
+        "y": 40
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "a-ne",
+          "base": "a-ne",
+          "direction": null,
+          "frames": [
+            "a-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "a-nw",
+          "base": "a-nw",
+          "direction": null,
+          "frames": [
+            "a-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "a-se",
+          "base": "a-se",
+          "direction": null,
+          "frames": [
+            "a-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "a-sw",
+          "base": "a-sw",
+          "direction": null,
+          "frames": [
+            "a-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b-ne",
+          "base": "b-ne",
+          "direction": null,
+          "frames": [
+            "b-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b-nw",
+          "base": "b-nw",
+          "direction": null,
+          "frames": [
+            "b-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b-se",
+          "base": "b-se",
+          "direction": null,
+          "frames": [
+            "b-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b-sw",
+          "base": "b-sw",
+          "direction": null,
+          "frames": [
+            "b-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c-ne",
+          "base": "c-ne",
+          "direction": null,
+          "frames": [
+            "c-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c-nw",
+          "base": "c-nw",
+          "direction": null,
+          "frames": [
+            "c-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c-se",
+          "base": "c-se",
+          "direction": null,
+          "frames": [
+            "c-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c-sw",
+          "base": "c-sw",
+          "direction": null,
+          "frames": [
+            "c-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "trees": {
+      "image": "trees.png",
+      "atlas": "trees.json",
+      "frame": {
+        "w": 64,
+        "h": 96
+      },
+      "anchor": {
+        "x": 32,
+        "y": 80
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "a",
+          "base": "a",
+          "direction": null,
+          "frames": [
+            "a-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "a-mirror",
+          "base": "a-mirror",
+          "direction": null,
+          "frames": [
+            "a-mirror-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b",
+          "base": "b",
+          "direction": null,
+          "frames": [
+            "b-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "b-mirror",
+          "base": "b-mirror",
+          "direction": null,
+          "frames": [
+            "b-mirror-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c",
+          "base": "c",
+          "direction": null,
+          "frames": [
+            "c-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "c-mirror",
+          "base": "c-mirror",
+          "direction": null,
+          "frames": [
+            "c-mirror-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
+    },
+    "street-props": {
+      "image": "street-props.png",
+      "atlas": "street-props.json",
+      "frame": {
+        "w": 64,
+        "h": 96
+      },
+      "anchor": {
+        "x": 44,
+        "y": 76
+      },
+      "kind": "object",
+      "animations": [
+        {
+          "key": "fence",
+          "base": "fence",
+          "direction": null,
+          "frames": [
+            "fence-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "gate",
+          "base": "gate",
+          "direction": null,
+          "frames": [
+            "gate-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "lamp",
+          "base": "lamp",
+          "direction": null,
+          "frames": [
+            "lamp-0"
+          ],
+          "fps": 8,
+          "loop": true
+        }
+      ]
     }
   }
 }

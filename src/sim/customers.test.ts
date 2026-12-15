@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { ARRIVAL_GAP_MS, PATIENCE_MS, unclaimedDishes, type Customer } from './customers';
-import { DOOR_TILE, sameTile } from './grid';
+import { ARRIVAL_GAP_MS, exitEnd, PATIENCE_MS, unclaimedDishes, type Customer } from './customers';
+import { DOOR_TILE, nearestTile, sameTile, type Tile } from './grid';
 import { moveItem, turnItem } from './items';
 import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
+import { isSidewalk, isStreetEnd, OUTSIDE_DOOR, STREET_ENDS } from './street';
 import { itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
 
 /**
@@ -26,6 +27,26 @@ const first = (state: GameState): Customer => {
 
 const seated = (state: GameState) => () => state.customers[0]?.stage === 'waiting';
 
+/** Every tile a customer stands on, in order (a new entry each time it reaches another tile). */
+function trackTiles(state: GameState, zombie: Customer, done: () => boolean): Tile[] {
+  const seen: Tile[] = [nearestTile(zombie.pos)];
+  runUntil(state, () => {
+    const here = nearestTile(zombie.pos);
+    if (!sameTile(here, seen.at(-1)!)) seen.push(here);
+    return done();
+  });
+  return seen;
+}
+
+/** Whether every step between the sidewalk and the floor is the one between door and sidewalk. */
+const onlyThroughTheDoor = (tiles: Tile[]): boolean =>
+  tiles.every((t, i) => {
+    const prev = tiles[i - 1];
+    if (!prev || isSidewalk(prev) === isSidewalk(t)) return true;
+    const step = [prev, t];
+    return step.some((s) => sameTile(s, OUTSIDE_DOOR)) && step.some((s) => sameTile(s, DOOR_TILE));
+  });
+
 describe('customer arrival', () => {
   it('no one comes while the counters are empty', () => {
     const state = createInitialState();
@@ -33,14 +54,14 @@ describe('customer arrival', () => {
     expect(state.customers).toEqual([]);
   });
 
-  it('a zombie comes in at the door as soon as there is food and a free seat', () => {
+  it('a zombie turns up at an end of the street as soon as there is food and a free seat', () => {
     const state = stocked();
     tick(state);
     const zombie = first(state);
     expect(zombie.stage).toBe('arriving');
     expect(zombie.order).toBe('brainBurger');
     expect(itemById(state, zombie.chairId)?.kind).toBe('chair');
-    expect(sameTile(zombie.pos, DOOR_TILE) || zombie.path.length > 0).toBe(true);
+    expect(isStreetEnd(nearestTile(zombie.pos))).toBe(true);
   });
 
   it('walks to its chair and sits facing the table', () => {
@@ -142,8 +163,9 @@ describe('customer patience', () => {
     tick(state);
     expect(zombie.stage).toBe('leaving');
 
-    runUntil(state, () => !state.customers.includes(zombie));
-    expect(zombie.pos).toEqual(DOOR_TILE);
+    const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));
+    expect(tiles).toContainEqual(DOOR_TILE);
+    expect(zombie.pos).toEqual(STREET_ENDS[exitEnd(zombie)]);
     expect(state.coins).toBe(coins);
   });
 
@@ -164,5 +186,64 @@ describe('customer patience', () => {
     runTicks(state, 3);
     expect(first(state).stage).toBe('arriving');
     expect(first(state).waitedMs).toBe(0);
+  });
+});
+
+describe('the street', () => {
+  it('walks along the sidewalk and in through the door to its chair', () => {
+    const state = stocked();
+    tick(state);
+    const zombie = first(state);
+    const tiles = trackTiles(state, zombie, seated(state));
+    const door = tiles.findIndex((t) => sameTile(t, DOOR_TILE));
+    expect(door).toBeGreaterThan(0);
+    expect(tiles.slice(0, door).every(isSidewalk)).toBe(true);
+    expect(tiles[door - 1]).toEqual(OUTSIDE_DOOR);
+    expect(onlyThroughTheDoor(tiles)).toBe(true);
+  });
+
+  it('comes from both ends of the street', () => {
+    const starts = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const state = stocked(1, seed);
+      tick(state);
+      starts.add(JSON.stringify(nearestTile(first(state).pos)));
+    }
+    expect(starts).toEqual(
+      new Set([JSON.stringify(STREET_ENDS.ne), JSON.stringify(STREET_ENDS.sw)]),
+    );
+  });
+
+  it('after eating, walks out through the door and away along the sidewalk, then is gone', () => {
+    const state = oneSeat(stocked(1));
+    runUntil(state, seated(state));
+    const zombie = first(state);
+    zombie.stage = 'eating';
+    zombie.eatingMs = 10_000; // done: pays and leaves on the next tick
+    const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));
+    expect(tiles.at(-1)).toEqual(STREET_ENDS[exitEnd(zombie)]);
+    expect(onlyThroughTheDoor(tiles)).toBe(true);
+  });
+
+  it('leaves along the sidewalk without coming in if its chair goes while it is outside', () => {
+    const state = oneSeat(stocked());
+    tick(state);
+    const zombie = first(state);
+    state.items = state.items.filter((i) => i.id !== zombie.chairId);
+    const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));
+    expect(tiles.every(isSidewalk)).toBe(true);
+    expect(tiles.at(-1)).toEqual(STREET_ENDS[exitEnd(zombie)]);
+  });
+
+  it('comes in through the door to a chair moved while it is still outside', () => {
+    const state = oneSeat(stocked());
+    tick(state);
+    const zombie = first(state);
+    const chair = itemById(state, zombie.chairId)!;
+    expect(moveItem(state, chair.id, { col: 2, row: 3 })).toBe(true);
+    expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true);
+    const tiles = trackTiles(state, zombie, seated(state));
+    expect(zombie.pos).toEqual({ col: 2, row: 3 });
+    expect(onlyThroughTheDoor(tiles)).toBe(true);
   });
 });

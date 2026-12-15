@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DOOR_TILE, sameTile, type Tile } from '../../sim/grid';
+import type { Tile } from '../../sim/grid';
 import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
@@ -12,11 +12,12 @@ import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
-import { depthAt, FLOOR_DEPTH, TILE_W, tileToWorld, worldToTile, type Point } from '../iso';
+import { BackdropView } from '../backdropView';
+import { depthAt, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import { FURNITURE_SPRITE, furnitureFrame } from '../furnitureArt';
 import type { TurnSide } from '../pixels';
-import { createPlaceholderArt, DOOR, TEX } from '../placeholderArt';
+import { createPlaceholderArt } from '../placeholderArt';
 import type { Session } from '../session';
 import type { Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
@@ -39,9 +40,7 @@ export class RestaurantScene extends Phaser.Scene {
   private hud!: Hud;
   private overlay!: StatusOverlay;
   private debugText: Phaser.GameObjects.Text | undefined;
-  private floor: Phaser.GameObjects.Layer | undefined;
-  /** The floor size the floor layer was drawn for; it is redrawn when the floor grows. */
-  private drawnFloorSize = 0;
+  private backdrop!: BackdropView;
   private readonly itemSprites = new Map<number, Phaser.GameObjects.Image>();
   private workers!: WorkerFigures;
   private customers!: CustomerFigures;
@@ -70,6 +69,8 @@ export class RestaurantScene extends Phaser.Scene {
     const sprites = createSpriteAnimations(this);
     this.motion = new Motion(() => this.session.clock.tickProgress);
     this.view = new View(this, () => this.session.state.floorSize);
+    this.backdrop = new BackdropView(this, this.view);
+    this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
     this.customers = new CustomerFigures(this, this.view, this.motion, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
@@ -103,10 +104,7 @@ export class RestaurantScene extends Phaser.Scene {
       this.motion.remember(state.workers);
       this.motion.remember(state.customers);
     });
-    if (state.floorSize !== this.drawnFloorSize) {
-      this.drawFloor();
-      this.view.fit(); // the floor grew: zoom out to show all of it
-    }
+    if (this.backdrop.sync(state.floorSize)) this.view.fit(); // the floor grew: show all of it
     this.syncItems();
     this.workers.update(state, time);
     this.customers.update(state);
@@ -199,6 +197,11 @@ export class RestaurantScene extends Phaser.Scene {
     return p && this.view.worldToScreen(p);
   }
 
+  /** The walls, then the trees by the diner: sprite, frame and depth. */
+  backdropLooks() {
+    return this.backdrop.standingLooks();
+  }
+
   itemDepth(id: number): number | undefined {
     return this.itemSprites.get(id)?.depth;
   }
@@ -253,26 +256,6 @@ export class RestaurantScene extends Phaser.Scene {
   }
 
   // --- Drawing ---
-
-  private drawFloor(): void {
-    this.floor?.destroy();
-    const floor = this.view.world(this.add.layer()).setDepth(FLOOR_DEPTH);
-    this.floor = floor;
-    const size = this.session.state.floorSize;
-    this.drawnFloorSize = size;
-    for (let row = 0; row < size; row++) {
-      for (let col = 0; col < size; col++) {
-        const { x, y } = tileToWorld({ col, row });
-        const checker = (col + row) % 2 === 0 ? TEX.floorA : TEX.floorB;
-        const texture = sameTile({ col, row }, DOOR_TILE) ? TEX.doorMat : checker;
-        floor.add(this.add.image(x, y, texture));
-      }
-    }
-    // The doorway stands in the back-left wall, centred on the door tile's back-left edge.
-    const door = tileToWorld(DOOR_TILE);
-    const edgeStart = door.x - TILE_W / 2 + (TILE_W / 2 - DOOR.width) / 2;
-    floor.add(this.add.image(edgeStart, door.y - 1, TEX.door).setOrigin(0, 1));
-  }
 
   /** Where an item is drawn right now (follows a drag in progress). */
   private itemFoot(item: PlacedItem): Point {

@@ -27,16 +27,18 @@ export function worldToTile(point: Point): Tile {
   return { col: Math.round((v + u) / 2), row: Math.round((v - u) / 2) };
 }
 
-/** World-pixel bounding box of a square floor of the given size. */
-export function floorBounds(floorSize: number): {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-} {
-  const width = floorSize * TILE_W;
-  const height = floorSize * TILE_H;
-  return { x: -width / 2, y: -TILE_H / 2, width, height };
+/**
+ * World-pixel bounding box of a square floor of the given size, or of the square of tiles reaching
+ * `margin` tiles past it on every side.
+ */
+export function floorBounds(
+  floorSize: number,
+  margin = 0,
+): { x: number; y: number; width: number; height: number } {
+  const tiles = floorSize + 2 * margin;
+  const width = tiles * TILE_W;
+  const height = tiles * TILE_H;
+  return { x: -width / 2, y: -(margin + 0.5) * TILE_H, width, height };
 }
 
 /**

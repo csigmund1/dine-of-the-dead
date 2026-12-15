@@ -269,6 +269,55 @@ Notes for later steps:
   48 px scale, palette and worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
   cookbook pictures. Keep placeholders for anything not yet replaced. Browser
   tests click by screen position, so watch anchors and origins.
+- Backdrop (user, 2026-12-14; art and mock-up approved; see
+  `docs/art-style.md`, "Backdrop"). Step 12f puts it in the game: 12f-a
+  (done) customers walk in along the sidewalk, 12f-b (done) ground, street and
+  walls, 12f-c (done) graveyard and props. The design: a graveyard at
+  night. The diner's back-left wall is a shopfront (windows with empty panes
+  over a wainscot, the doorway at `DOOR_TILE`) on a street running from the
+  screen's NE corner to its SW corner: near sidewalk at col -1, road lanes at
+  cols -2 and -3, far sidewalk at col -4, graveyard from col -5. The
+  back-right wall is solid wallpaper. Customers walk in along the near
+  sidewalk from both ends (and leave the same way) instead of appearing at
+  the door. The street never moves: expansion grows the floor away from it.
+  Drafts: `art/sprites/object-drafts/backdrop/` (`art/tools/backdrop-fix.cjs`),
+  mock-up: `node art/tools/backdrop-mock.cjs` (writes
+  `art/review/backdrop-mock.png`, which git ignores).
+  12f-a (2026-12-14): `src/sim/street.ts` has the sidewalk (`isSidewalk`,
+  `STREET_ENDS` 8 tiles each way from `OUTSIDE_DOOR`, `sidewalkPath`) and
+  `streetRoute`, the one way to route to or from the sidewalk: it goes
+  through the door, never the wall. `findPath` refuses a start off the floor
+  (its tile numbers would mix tiles up). A zombie starts at a random end and
+  leaves by `exitEnd` (odd ids NE, even SW; nothing new saved), and is
+  removed there. The layout check ignores walkers off the floor. Workers
+  still appear at the door.
+  12f-b (2026-12-14): sprites `ground` (16 grass tiles, the sidewalks, the
+  road and road-centre), `wall-left` (corner, store, door) and `wall-right`
+  (corner, mid), from `art/final/`. `src/game/backdrop.ts` (pure) says which
+  ground frame each tile gets, the wall segments and their depth (a quarter
+  tile behind their tile's walkers, so sidewalk zombies show only through the
+  windows and doorway). `BackdropView` stamps the ground, `GROUND_MARGIN`
+  tiles past the floor each way (`floorBounds(size, margin)`), into one
+  RenderTexture under the floor, and draws the floor tiles and walls; it
+  redraws when the floor grows. Headless Chrome renders in software: the ground costs
+  about a quarter of its frame rate under the parallel e2e run, so
+  frame-sampling tests run at `speed=0.5`.
+  12f-c (2026-12-14): sprites `headstones`, `trees` (each trunk foot moved
+  to one anchor, mirrors as frames) and `street-props` (gate, fence, lamp),
+  built from the drafts by `art/tools/backdrop-final.cjs` (pixels only moved;
+  it checks), and `dirt-0` in `ground`. `src/game/graveyard.ts` (pure) has
+  the placing rules (`backdropProps`); the mock-up script is frozen. Everything across the road
+  is stamped into the ground texture (nothing can stand in front of it but
+  sidewalk zombies, who are nearer); the trees by the diner stand, sorted
+  with the furniture, and those the floor grows into are left out.
+  12f-d (2026-12-14): the camera stays on the ground (`clampCentre` and
+  `widestZoom` in `src/game/camera.ts`, used by every move in `View`). The
+  ground is a diamond, so the centre is kept in a smaller diamond; a drag
+  into the edge slides along it. The widest zoom depends on the window: 2×
+  at 1280×720, 1× on an upright phone (`GROUND_MARGIN` is 24 for that).
+  Tablets held upright start at 2× on the largest floor, where it is a
+  little wider than the screen; widen the margin if that matters on iOS. The placeholder door is
+  gone (the door mat stays).
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

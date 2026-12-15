@@ -1,0 +1,60 @@
+{
+  "frames": {
+    "corner-0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 0.125,
+        "y": 0.9871794871794872
+      }
+    },
+    "mid-0": {
+      "frame": {
+        "x": 0,
+        "y": 78,
+        "w": 32,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 78
+      },
+      "anchor": {
+        "x": 0.125,
+        "y": 0.9871794871794872
+      }
+    }
+  },
+  "meta": {
+    "image": "wall-right.png",
+    "size": {
+      "w": 32,
+      "h": 156
+    },
+    "scale": "1"
+  }
+}

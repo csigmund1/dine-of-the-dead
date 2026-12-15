@@ -42,6 +42,11 @@ describe('isometric conversion', () => {
     const size = 6;
     const b = floorBounds(size);
     expect(b).toEqual({ x: -144, y: -12, width: 288, height: 144 });
+    // Two tiles of margin: the box of the tiles from (-2,-2) to (size+1, size+1).
+    const outer = floorBounds(size, 2);
+    expect(outer).toEqual({ x: -240, y: -60, width: 480, height: 240 });
+    expect(tileToWorld({ col: -2, row: -2 }).y - TILE_H / 2).toBe(outer.y);
+    expect(tileToWorld({ col: -2, row: size + 1 }).x - TILE_W / 2).toBe(outer.x);
     for (const tile of [
       { col: 0, row: 0 },
       { col: size - 1, row: 0 },

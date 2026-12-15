@@ -88,7 +88,8 @@ describe('cooking', () => {
     runUntil(state, () => done(state));
     runTicks(state, 100);
     expect(done(state)).toBe(true);
-    expect(firstWorker(state).task).toBeNull();
+    // Not taking the pot anywhere (it may be serving a zombie that came for the fries).
+    expect(firstWorker(state).task?.kind).not.toBe('deliver');
 
     // Freeing the counter lets the worker deliver.
     delete counterOf(state).dish;
