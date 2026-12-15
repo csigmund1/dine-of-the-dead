@@ -18,7 +18,8 @@ All numbers in this document are starting points for tuning, not final values.
    whole cook time. That worker can do nothing else until the dish is done.
 2. **Stock.** When the dish is done, a worker carries the pot to a free serving
    counter. The counter now holds that dish's servings.
-3. **Arrive.** Zombies arrive at the door, walk to a free seat (a chair that
+3. **Arrive.** Zombies come along the sidewalk outside (from either end of
+   the street) and in at the door, walk to a free seat (a chair that
    faces a table) and choose a
    random dish from those on the counters. If no food is on the counters, no
    one arrives.

@@ -38,7 +38,7 @@ function cutOff(state: GameState, change: Placement | null): string[] {
   const walkers: Array<[string, Tile]> = [
     ...state.workers.map((w): [string, Tile] => [`worker:${w.id}`, nearestTile(w.pos)]),
     ...state.customers.map((c): [string, Tile] => [`customer:${c.id}`, nearestTile(c.pos)]),
-  ];
+  ].filter(([, t]) => isOnFloor(t, floorSize)); // zombies out on the sidewalk are outside already
 
   const blocked = new Set(items.map(([, item]) => index(item.tile)));
   const reached = reachableTiles(floorSize, DOOR_TILE, (t) => !blocked.has(index(t)));

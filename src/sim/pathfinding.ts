@@ -1,4 +1,4 @@
-import { neighborsOnFloor, sameTile, type Tile } from './grid';
+import { isOnFloor, neighborsOnFloor, sameTile, type Tile } from './grid';
 
 /** A tile as one number, unique among the tiles on a floor of this size (not off it). */
 export const tileIndex = (t: Tile, floorSize: number): number => t.row * floorSize + t.col;
@@ -6,7 +6,8 @@ export const tileIndex = (t: Tile, floorSize: number): number => t.row * floorSi
 /**
  * Shortest 4-direction path from `start` to the nearest tile where `isGoal` is true, over tiles
  * where `passable` is true. Returns the tiles to step through, excluding `start` and ending at the
- * goal; an empty array if `start` is already a goal; null if no goal can be reached.
+ * goal; an empty array if `start` is already a goal; null if no goal can be reached or `start` is
+ * off the floor (the search only knows floor tiles: see streetRoute for the sidewalk).
  * Breadth-first with a fixed neighbour order, so the same inputs always give the same path.
  */
 export function findPath(
@@ -15,6 +16,7 @@ export function findPath(
   isGoal: (tile: Tile) => boolean,
   passable: (tile: Tile) => boolean,
 ): Tile[] | null {
+  if (!isOnFloor(start, floorSize)) return null;
   if (isGoal(start)) return [];
   return findPathFromAny(floorSize, [start], isGoal, passable)?.slice(1) ?? null;
 }

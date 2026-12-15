@@ -269,8 +269,10 @@ Notes for later steps:
   48 px scale, palette and worker, 12c zombie, 12d floor, door and furniture, 12e props, overlays and
   cookbook pictures. Keep placeholders for anything not yet replaced. Browser
   tests click by screen position, so watch anchors and origins.
-- Backdrop (user, 2026-12-14; art and mock-up approved, not built yet; see
-  `docs/art-style.md`, "Backdrop"): a graveyard at
+- Backdrop (user, 2026-12-14; art and mock-up approved; see
+  `docs/art-style.md`, "Backdrop"). Step 12f puts it in the game: 12f-a
+  (done) customers walk in along the sidewalk, 12f-b ground, street and
+  walls, 12f-c graveyard and props. The design: a graveyard at
   night. The diner's back-left wall is a shopfront (windows with empty panes
   over a wainscot, the doorway at `DOOR_TILE`) on a street running from the
   screen's NE corner to its SW corner: near sidewalk at col -1, road lanes at
@@ -281,6 +283,15 @@ Notes for later steps:
   Drafts: `art/sprites/object-drafts/backdrop/` (`art/tools/backdrop-fix.cjs`),
   mock-up: `node art/tools/backdrop-mock.cjs` (writes
   `art/review/backdrop-mock.png`, which git ignores).
+  12f-a (2026-12-14): `src/sim/street.ts` has the sidewalk (`isSidewalk`,
+  `STREET_ENDS` 8 tiles each way from `OUTSIDE_DOOR`, `sidewalkPath`) and
+  `streetRoute`, the one way to route to or from the sidewalk: it goes
+  through the door, never the wall. `findPath` refuses a start off the floor
+  (its tile numbers would mix tiles up). A zombie starts at a random end and
+  leaves by `exitEnd` (odd ids NE, even SW; nothing new saved), and is
+  removed there. The layout check ignores walkers off the floor. Workers
+  still appear at the door. Until 12f-b the sidewalk is drawn on the dark
+  background.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

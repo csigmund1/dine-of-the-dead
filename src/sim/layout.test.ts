@@ -3,6 +3,7 @@ import { moveItem, placeItem, turnCheck } from './items';
 import { canPlaceAt, type Placement } from './layout';
 import { itemAt } from './occupancy';
 import { createInitialState } from './state';
+import { createCustomer } from './customers';
 import { firstWorker, itemOfKind, placeAnyway } from './testUtils';
 
 // Starting layout: stove (1,0), counter (3,0), sink (5,0), tables (1,3) and (4,3), chairs (1,4)
@@ -59,6 +60,13 @@ describe('cutting things off', () => {
     placeAnyway(state, 'chair', { col: 0, row: 4 });
     placeAnyway(state, 'chair', { col: 1, row: 5 });
     expect(canPlaceAt(state, chairAt(5, 4))).toBe(false);
+  });
+  it('ignores zombies out on the sidewalk: they are outside already', () => {
+    const state = createInitialState();
+    const chair = itemOfKind(state, 'chair');
+    // Walking past outside the back-left wall, beside (0,2).
+    state.customers.push(createCustomer(1, chair.id, 'brainBurger', [], { col: -1, row: 2 }));
+    expect(canPlaceAt(state, chairAt(0, 2))).toBe(true);
   });
 });
 

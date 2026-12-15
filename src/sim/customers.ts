@@ -2,11 +2,12 @@ import { TICK_MS } from './clock';
 import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
 import { ofKind, type Chair, type Table } from './items';
 import { stockedCounters } from './kitchen';
-import { atTile, itemAt, itemOfKindById, route } from './occupancy';
+import { itemAt, itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
+import { isStreetEnd, STREET_ENDS, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Zombies shamble: tiles per second. */
@@ -26,7 +27,10 @@ export const MAX_TIP_RATE = 0.5;
 /** XP for each serving handed to a zombie. */
 export const SERVE_XP = 1;
 
-/** Walking to its chair, seated waiting for food, eating, or walking out through the door. */
+/**
+ * Walking in along the sidewalk and through the door to its chair, seated waiting for food,
+ * eating, or walking out through the door and away along the sidewalk.
+ */
 export const CUSTOMER_STAGES = ['arriving', 'waiting', 'eating', 'leaving'] as const;
 
 export interface Customer extends Walker {
@@ -68,16 +72,20 @@ export function customerTable(state: GameState, customer: Customer): Table | und
   return chair && tableFaced(state, chair);
 }
 
-/** A zombie just in through the door, about to walk `path` to its chair. */
+/**
+ * A zombie about to walk `path` to its chair from `pos`: a street end when it comes in (see
+ * admitCustomer), the door by default (tests).
+ */
 export function createCustomer(
   id: number,
   chairId: number,
   order: RecipeId,
   path: Tile[] = [],
+  pos: Tile = DOOR_TILE,
 ): Customer {
   return {
     id,
-    pos: { ...DOOR_TILE },
+    pos: { ...pos },
     path,
     facing: 'colPlus',
     stage: 'arriving',
@@ -123,9 +131,7 @@ function advance(
       // The chair was moved (edit mode) or the way was blocked: head for where it is now.
       const end = customer.path.at(-1);
       if (end && sameTile(end, chair.tile)) return;
-      const found = planRoute(customer, (from) =>
-        route(state, from, atTile(chair.tile), chair.tile),
-      );
+      const found = planRoute(customer, (from) => streetRoute(state, from, chair.tile, chair.tile));
       if (!found) leave(state, customer);
       return;
     }
@@ -145,23 +151,27 @@ function advance(
     }
     case 'leaving':
       // Retries each tick if furniture has walled the customer in.
-      if (customer.path.length === 0 && !sameTile(customer.pos, DOOR_TILE))
-        headForDoor(state, customer);
+      if (customer.path.length === 0 && !isStreetEnd(customer.pos)) headOut(state, customer);
       return;
   }
 }
 
 function leave(state: GameState, customer: Customer): void {
   customer.stage = 'leaving';
-  headForDoor(state, customer);
+  headOut(state, customer);
 }
 
-function headForDoor(state: GameState, customer: Customer): void {
-  planRoute(customer, (from) => route(state, from, atTile(DOOR_TILE)));
+/** Out through the door, then along the sidewalk to the customer's exit end. */
+function headOut(state: GameState, customer: Customer): void {
+  planRoute(customer, (from) => streetRoute(state, from, STREET_ENDS[exitEnd(customer)]));
 }
+
+/** Odd ids leave towards the NE end, even ids towards the SW end: no extra state to save. */
+export const exitEnd = (customer: Pick<Customer, 'id'>): StreetEnd =>
+  customer.id % 2 === 1 ? 'ne' : 'sw';
 
 const hasLeft = (c: Customer): boolean =>
-  c.stage === 'leaving' && c.path.length === 0 && sameTile(c.pos, DOOR_TILE);
+  c.stage === 'leaving' && c.path.length === 0 && isStreetEnd(c.pos);
 
 function admitCustomer(state: GameState): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
@@ -169,13 +179,17 @@ function admitCustomer(state: GameState): void {
   state.nextArrivalMs = state.simTimeMs + ADMIT_RETRY_MS;
   const dishes = unclaimedDishes(state); // cheap, so checked before the route searches
   if (dishes.length === 0) return;
+  // It turns up at either end of the street and walks along the sidewalk and in at the door.
+  const start = pickRandom(state, Object.values(STREET_ENDS)) ?? STREET_ENDS.ne;
   const seats = freeSeats(state)
-    .map((chair) => ({ chair, path: route(state, DOOR_TILE, atTile(chair.tile), chair.tile) }))
+    .map((chair) => ({ chair, path: streetRoute(state, start, chair.tile, chair.tile) }))
     .filter((s): s is { chair: Chair; path: Tile[] } => s.path !== null);
   const seat = pickRandom(state, seats);
   const order = seat && pickRandom(state, dishes);
   if (!seat || !order) return;
-  state.customers.push(createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path));
+  state.customers.push(
+    createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path, start),
+  );
   const speedup = 1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1);
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / speedup;
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);

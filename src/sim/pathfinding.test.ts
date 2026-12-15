@@ -21,6 +21,11 @@ function isConnected(start: Tile, path: Tile[]): boolean {
 }
 
 describe('findPath', () => {
+  it('refuses to start off the floor, where its tile numbers would mix up tiles', () => {
+    // (-1, 3) shares a number with (5, 2) on a 6×6 floor, and is beside (0, 3) through the wall.
+    expect(findPath(6, { col: -1, row: 3 }, atTile({ col: 0, row: 3 }), open)).toBeNull();
+  });
+
   it('returns an empty path when already at the goal', () => {
     expect(findPath(6, { col: 2, row: 2 }, atTile({ col: 2, row: 2 }), open)).toEqual([]);
   });
