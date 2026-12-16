@@ -47,15 +47,24 @@ export function reachLevels(state: GameState, events: SimEvent[]): void {
   }
 }
 
-/** A customer pays. */
+/** Keeps sums of fractions such as 0.1 from falling just short of a whole coin. */
+const ROUNDING_SLACK = 1e-6;
+
+/**
+ * A customer pays `amount`, which may be a fraction (tips are). Only whole coins change hands; what
+ * is left over is kept for the next payment, so even the smallest bonus to tips pays out in time.
+ */
 export function earn(
   state: GameState,
   events: SimEvent[],
   amount: number,
   customerId: number,
 ): void {
-  state.coins += amount;
-  events.push({ kind: 'paid', customerId, amount });
+  const owed = amount + state.coinFraction;
+  const coins = Math.floor(owed + ROUNDING_SLACK);
+  state.coinFraction = Math.max(0, owed - coins);
+  state.coins += coins;
+  events.push({ kind: 'paid', customerId, amount: coins });
 }
 
 /** Dev mode only: free coins for testing. */

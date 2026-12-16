@@ -2,10 +2,11 @@ import { TICK_MS } from './clock';
 import { neighbor, type Tile } from './grid';
 import { newItem, ofKind, type ItemKind, type ItemOf, type PlacedItem } from './items';
 import { stockCounter } from './kitchen';
-import { xpForLevel } from './levels';
+import { brainsFor, xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
 import { createCustomer, type Customer } from './customers';
 import { createInitialState, tick, type GameState } from './state';
+import type { NodeId } from './skillNodes';
 import type { Worker } from './workers';
 
 /** Shared helpers for sim unit tests. */
@@ -71,6 +72,31 @@ export function atLevel(state: GameState, level: number): GameState {
   state.xp = xpForLevel(level);
   state.level = level;
   return state;
+}
+
+/** All the brains granted on the way from level 1 to `level`. */
+export function totalBrainsAt(level: number): number {
+  let total = 0;
+  for (let l = 2; l <= level; l++) total += brainsFor(l);
+  return total;
+}
+
+/**
+ * Sim time between the first two zombies coming in at `level` with these skill nodes, with food
+ * and seats for both. The same seed each time, so gaps can be compared.
+ */
+export function arrivalGap(level: number, ownedNodes: readonly NodeId[] = []): number {
+  const state = atLevel(createInitialState(7), level);
+  state.ownedNodes = [...ownedNodes];
+  state.workers = []; // nobody serves, so the food stays
+  stockBrainBites(state, 8);
+  tick(state);
+  return state.nextArrivalMs - state.simTimeMs;
+}
+
+/** Puts a finished pot of Brain Burger on the stove, waiting to be carried to a counter. */
+export function finishedPot(state: GameState): void {
+  stoveOf(state).job = { recipeId: 'brainBurger', servings: 8, remainingMs: 0, totalMs: 3000 };
 }
 
 /** A new game at `level` with plenty of coins, for tests about what can be bought or cooked. */

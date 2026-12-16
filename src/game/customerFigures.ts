@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { CUSTOMER_SPEED, customerSpeed } from '../sim/customers';
 import type { GameState } from '../sim/state';
 import type { Motion } from './motion';
 import {
@@ -40,6 +41,8 @@ export class CustomerFigures {
 
   /** Call once per frame. */
   update(state: GameState): void {
+    // The walk plays faster with the walking, so feet don't slide.
+    const walkPace = customerSpeed(state) / CUSTOMER_SPEED;
     syncSprites(
       this.sprites,
       state.customers,
@@ -52,6 +55,7 @@ export class CustomerFigures {
           .play(this.keys[customerSprite(customer.id)][pose][view], true)
           .setFlipX(flipX)
           .setPosition(foot.x, foot.y);
+        sprite.anims.timeScale = moving ? walkPace : 1;
         setDepthIfChanged(sprite, depth);
       },
     );

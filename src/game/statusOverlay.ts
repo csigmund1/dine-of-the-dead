@@ -141,7 +141,7 @@ export class StatusOverlay {
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const { foot } = this.motion.drawn(customer);
-      const left = patienceLeft(customer.waitedMs);
+      const left = patienceLeft(state, customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
   }

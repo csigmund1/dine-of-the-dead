@@ -8,7 +8,7 @@ import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -52,8 +52,8 @@ function isSaveData(value: unknown): value is SaveData {
 function isGameState(value: unknown): value is GameState {
   if (!isRecord(value)) return false;
   return (
-    (['simTimeMs', 'coins', 'xp', 'brains', 'nextArrivalMs'] as const).every((key) =>
-      isNonNegativeNumber(value[key]),
+    (['simTimeMs', 'coins', 'coinFraction', 'xp', 'brains', 'nextArrivalMs'] as const).every(
+      (key) => isNonNegativeNumber(value[key]),
     ) &&
     isPositiveInteger(value.level) &&
     isPositiveInteger(value.floorSize) &&
@@ -161,10 +161,10 @@ function isDish(value: unknown): boolean {
 function isCookJob(value: unknown): boolean {
   return (
     isRecord(value) &&
-    isOneOf(RECIPE_IDS, value.recipeId) &&
+    isDish(value) &&
     isNonNegativeNumber(value.remainingMs) &&
     isNonNegativeNumber(value.totalMs) &&
-    (value.totalMs as number) > 0
+    value.totalMs > 0
   );
 }
 

@@ -19,10 +19,11 @@ describe('save data', () => {
       recipeId: 'brainBurger',
       remainingMs: 1234,
       totalMs: 3000,
+      servings: 8,
     };
     stockBrainBites(state, 8);
     const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
-    oven.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000 };
+    oven.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000, servings: 8 };
     itemOfKind(state, 'table').dirtyPlates = 2;
     itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };

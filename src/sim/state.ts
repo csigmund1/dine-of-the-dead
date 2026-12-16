@@ -14,6 +14,8 @@ export interface GameState {
   /** Total simulated time in ms since the game was created. */
   simTimeMs: number;
   coins: number;
+  /** The part of a coin (0–1) left over from what zombies paid, added to the next payment. */
+  coinFraction: number;
   xp: number;
   /** The level reached and granted so far (see reachLevels; it follows xp at the end of a tick). */
   level: number;
@@ -45,6 +47,7 @@ export function createInitialState(seed = 1): GameState {
   const state: GameState = {
     simTimeMs: 0,
     coins: STARTING_COINS,
+    coinFraction: 0,
     xp: 0,
     level: 1,
     brains: 0,

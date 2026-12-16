@@ -3,10 +3,12 @@ import { TICK_MS } from './clock';
 import { customerTable, EAT_MS, PATIENCE_MS, payment, SERVE_XP } from './customers';
 import { placeItem } from './items';
 import { startCooking } from './kitchen';
+import { earn, type SimEvent } from './ledger';
 import { RECIPES } from './recipes';
 import { neighbor } from './grid';
 import { createInitialState, runTicks, STARTING_COINS, tick, type GameState } from './state';
 import {
+  finishedPot,
   firstWorker,
   frontOf,
   itemOfKind,
@@ -30,17 +32,28 @@ describe('payment', () => {
   const price = RECIPES.brainBurger.price;
   it.each([
     [0, price + 1], // the full tip: half the price
-    [PATIENCE_MS / 2, price + 1], // half of a 1-coin tip rounds up
-    [PATIENCE_MS * 0.8, price],
+    [PATIENCE_MS / 2, price + 0.5], // half the patience, half the tip
     [PATIENCE_MS, price],
     [PATIENCE_MS * 3, price], // never less than the price
   ])('after waiting %i ms pays %i', (waited, pays) => {
-    expect(payment('brainBurger', waited)).toBe(pays);
+    expect(payment(createInitialState(), 'brainBurger', waited)).toBe(pays);
   });
 
   it('tips shrink with the wait on pricier dishes too', () => {
-    expect(payment('spiderPizzaSlice', 0)).toBe(8); // 5 + 2.5 rounded
-    expect(payment('spiderPizzaSlice', PATIENCE_MS / 2)).toBe(6); // 5 + 1.25 rounded
+    const state = createInitialState();
+    expect(payment(state, 'spiderPizzaSlice', 0)).toBe(7.5);
+    expect(payment(state, 'spiderPizzaSlice', PATIENCE_MS / 2)).toBe(6.25);
+  });
+
+  it('only whole coins are paid; the rest is kept and added to the next payment', () => {
+    const state = createInitialState();
+    const events: SimEvent[] = [];
+    for (let i = 0; i < 10; i++) earn(state, events, 2.1, 1);
+    expect(state.coins).toBe(STARTING_COINS + 21);
+    expect(state.coinFraction).toBeCloseTo(0);
+    expect(events.map((e) => e.kind === 'paid' && e.amount)).toEqual([
+      2, 2, 2, 2, 2, 2, 2, 2, 2, 3,
+    ]);
   });
 });
 
@@ -100,7 +113,7 @@ describe('serving', () => {
     expect(state.coins).toBe(STARTING_COINS);
     const events = tick(state);
     expect(zombie.stage).toBe('leaving');
-    const paid = payment('brainBurger', waited);
+    const paid = Math.floor(payment(state, 'brainBurger', waited));
     expect(state.coins).toBe(STARTING_COINS + paid);
     expect(events).toEqual([{ kind: 'paid', customerId: zombie.id, amount: paid }]);
     expect(itemOfKind(state, 'table').dirtyPlates).toBe(1);
@@ -188,8 +201,7 @@ describe('serving', () => {
 describe('job priority', () => {
   it('serving comes before carrying a finished pot', () => {
     const state = restaurant(8);
-    const stove = itemOfKind(state, 'stove');
-    stove.job = { recipeId: 'brainBurger', remainingMs: 0, totalMs: 3000 };
+    finishedPot(state);
     seatZombie(state);
     tick(state);
     expect(firstWorker(state).task?.kind).toBe('serve');
@@ -198,7 +210,7 @@ describe('job priority', () => {
   it('carrying a finished pot comes before clearing, and clearing before cooking', () => {
     const state = restaurant(0);
     const stove = itemOfKind(state, 'stove');
-    stove.job = { recipeId: 'brainBurger', remainingMs: 0, totalMs: 3000 };
+    finishedPot(state);
     itemOfKind(state, 'table').dirtyPlates = 1;
     tick(state);
     expect(firstWorker(state).task?.kind).toBe('deliver');
@@ -220,7 +232,7 @@ describe('the full loop', () => {
     runUntil(state, () => zombie.stage === 'eating', 1000);
     runUntil(state, () => !state.customers.includes(zombie), 1000);
 
-    const paid = payment('brainBurger', zombie.waitedMs);
+    const paid = Math.floor(payment(state, 'brainBurger', zombie.waitedMs));
     expect(state.coins).toBeGreaterThanOrEqual(STARTING_COINS - RECIPES.brainBurger.cost + paid);
     expect(state.xp).toBeGreaterThanOrEqual(RECIPES.brainBurger.xp + SERVE_XP);
     runUntil(state, () => state.items.every((i) => i.kind !== 'table' || i.dirtyPlates === 0));

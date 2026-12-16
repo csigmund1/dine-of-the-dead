@@ -9,6 +9,7 @@ describe('game state', () => {
       simTimeMs: 0,
       coins: STARTING_COINS,
       xp: 0,
+      coinFraction: 0,
       brains: 0,
       ownedNodes: [],
       floorSize: 6,

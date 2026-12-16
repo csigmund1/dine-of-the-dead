@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { totalBrainsAt } from './levels';
 import {
   neighbours,
   NODE_IDS,
@@ -11,7 +10,7 @@ import {
 } from './skillNodes';
 import { buyNode, buyNodeCheck, nodeCost, resetCheck, resetCost, resetTree } from './skillTree';
 import { createInitialState } from './state';
-import { atLevel } from './testUtils';
+import { atLevel, totalBrainsAt } from './testUtils';
 
 /** A new game with this many brains to spend. */
 function withBrains(brains: number) {

@@ -1,4 +1,3 @@
-import { TICK_MS } from '../sim/clock';
 import { sameTile, tileDistance, type Tile } from '../sim/grid';
 import type { Walker } from '../sim/walking';
 import type { Handling } from '../sim/workers';
@@ -55,9 +54,12 @@ export class Motion {
     };
   }
 
-  /** How far (ms) into handling a load a worker is drawn: one tick behind the sim, like walking. */
-  handlingMs(handling: Handling): number {
-    return handling.elapsedMs - TICK_MS * (1 - this.tickProgress());
+  /**
+   * How far (ms) into handling a load a worker is drawn: one tick behind the sim, like walking.
+   * `perTick` is what a tick adds (see handlingPerTick).
+   */
+  handlingMs(handling: Handling, perTick: number): number {
+    return handling.elapsedMs - perTick * (1 - this.tickProgress());
   }
 
   private pos(walker: Walker): Tile {

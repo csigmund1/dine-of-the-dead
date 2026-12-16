@@ -82,18 +82,18 @@ const SMALL_PERCENT = {
   arrivals: 3,
 } as const;
 
-function small(stat: keyof typeof SMALL_PERCENT): NodeSpec {
-  const percent = SMALL_PERCENT[stat];
-  const text = statText(stat, percent);
-  return { name: STATS[stat].name, text, size: 'small', effect: { stat, percent } };
-}
-
-const medium = (name: string, stat: Stat, percent: number): NodeSpec => ({
+const statNode = (size: NodeSize, name: string, stat: Stat, percent: number): NodeSpec => ({
   name,
   text: statText(stat, percent),
-  size: 'medium',
+  size,
   effect: { stat, percent },
 });
+
+const small = (stat: keyof typeof SMALL_PERCENT): NodeSpec =>
+  statNode('small', STATS[stat].name, stat, SMALL_PERCENT[stat]);
+
+const medium = (name: string, stat: Stat, percent: number): NodeSpec =>
+  statNode('medium', name, stat, percent);
 
 const power = (name: string, size: NodeSize, id: Power, text: string): NodeSpec => ({
   name,

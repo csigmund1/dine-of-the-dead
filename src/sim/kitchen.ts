@@ -3,11 +3,14 @@ import { isStation, ofKind, type Counter, type PlacedItem, type Station } from '
 import { spend } from './ledger';
 import { itemById } from './occupancy';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
+import { boosted } from './bonuses';
 import type { GameState } from './state';
 
-/** A dish being made on a station (stove or oven). It is paid for when queued; a free worker comes to cook it. */
-export interface CookJob {
-  recipeId: RecipeId;
+/**
+ * A dish being made on a station (stove or oven), with the servings its pot will hold. It is paid
+ * for when queued; a free worker comes to cook it.
+ */
+export interface CookJob extends Dish {
   /** Cook time left. Counts down only while a worker is at the station. 0 = pot ready to carry. */
   remainingMs: number;
   /** The full cook time this dish started with. */
@@ -36,23 +39,43 @@ export function stations(state: GameState): Station[] {
   return state.items.filter(isStation);
 }
 
+/** What making a dish takes and gives in this restaurant: the recipe's numbers with its bonuses. */
+export interface DishTerms {
+  cost: number;
+  cookMs: number;
+  servings: number;
+}
+
+/** `cookMs` stands in for the recipe's cook time (dev mode); bonuses count on it too. */
+export function dishTerms(
+  state: GameState,
+  recipeId: RecipeId,
+  cookMs: number | null = null,
+): DishTerms {
+  const recipe: Recipe = RECIPES[recipeId];
+  return {
+    cost: Math.round(boosted(state, 'dishCost', recipe.cost)),
+    cookMs: Math.round(boosted(state, 'cookTime', cookMs ?? recipe.cookMs)),
+    servings: Math.round(boosted(state, 'servings', recipe.servings)),
+  };
+}
+
 export type CookResult =
   'ok' | 'notEquipment' | 'busy' | 'unknownRecipe' | 'wrongEquipment' | 'notEnoughCoins';
 
-/** Whether `recipeId` could be started on `stationId` now: the station and recipe, or why not. */
+/** Whether `recipeId` could be started on `stationId` now: the station, or why not. */
 export function cookCheck(
   state: GameState,
   stationId: number,
   recipeId: RecipeId,
-): Check<CookResult, { station: Station; recipe: Recipe }> {
+): Check<CookResult, { station: Station }> {
   const station = stationById(state, stationId);
   if (!station) return { result: 'notEquipment' };
   if (station.job) return { result: 'busy' };
   if (!state.knownRecipes.includes(recipeId)) return { result: 'unknownRecipe' };
-  const recipe: Recipe = RECIPES[recipeId];
-  if (recipe.equipment !== station.kind) return { result: 'wrongEquipment' };
-  if (state.coins < recipe.cost) return { result: 'notEnoughCoins' };
-  return { result: 'ok', station, recipe };
+  if (RECIPES[recipeId].equipment !== station.kind) return { result: 'wrongEquipment' };
+  if (state.coins < dishTerms(state, recipeId).cost) return { result: 'notEnoughCoins' };
+  return { result: 'ok', station };
 }
 
 /** Pays for a dish and queues it on the station. See cookCheck for why it may refuse. */
@@ -64,10 +87,15 @@ export function startCooking(
 ): CookResult {
   const check = cookCheck(state, stationId, recipeId);
   if (check.result !== 'ok') return check.result;
-  const { station, recipe } = check;
-  spend(state, recipe.cost);
-  const totalMs = cookMs ?? recipe.cookMs;
-  station.job = { recipeId, remainingMs: totalMs, totalMs };
+  const { station } = check;
+  const terms = dishTerms(state, recipeId, cookMs);
+  spend(state, terms.cost);
+  station.job = {
+    recipeId,
+    remainingMs: terms.cookMs,
+    totalMs: terms.cookMs,
+    servings: terms.servings,
+  };
   return 'ok';
 }
 

@@ -18,10 +18,6 @@ const BRAINS = { perLevel: 3, extra: 3, every: 5 } as const;
 export const brainsFor = (level: number): number =>
   BRAINS.perLevel + (level % BRAINS.every === 0 ? BRAINS.extra : 0);
 
-/** All the brains granted from level 1 up to and including `level`. */
-export const totalBrainsAt = (level: number): number =>
-  BRAINS.perLevel * (level - 1) + BRAINS.extra * Math.floor(level / BRAINS.every);
-
 /**
  * The level at which each worker slot opens: the 1st (the starting worker) at level 1, the 2nd at
  * level 2, and so on. Its length is the most workers a restaurant can have.

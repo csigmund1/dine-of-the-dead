@@ -8,7 +8,14 @@ import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
-import { HANDLING_MS, HANDOVER_MS, type HandlingKind, type Task, type Worker } from './workers';
+import {
+  HANDLING_MS,
+  handlingPerTick,
+  HANDOVER_MS,
+  type HandlingKind,
+  type Task,
+  type Worker,
+} from './workers';
 
 /** How a worker carries out the task it took (see jobs.ts for how tasks are handed out). */
 
@@ -43,8 +50,8 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
           ? {
               item: station,
               act: () => {
-                const { servings } = RECIPES[job.recipeId];
-                worker.carrying = { kind: 'pot', dish: { recipeId: job.recipeId, servings } };
+                const { recipeId, servings } = job;
+                worker.carrying = { kind: 'pot', dish: { recipeId, servings } };
                 delete station.job;
               },
             }
@@ -109,7 +116,7 @@ function carry(state: GameState, worker: Worker, pickup: Stop | null, dropoff: S
   const handling = worker.handling;
   if (handling && handling.elapsedMs >= HANDOVER_MS[handling.kind]) {
     // The load has changed hands (the stop may be gone): finish the motion where it stands.
-    handling.elapsedMs += TICK_MS;
+    handling.elapsedMs += handlingPerTick(state);
     if (handling.elapsedMs < HANDLING_MS) return;
     worker.handling = null;
     if (handling.kind === 'dropoff') return finish(worker);
@@ -133,7 +140,7 @@ function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind)
   }
   const handling =
     worker.handling?.kind === kind ? worker.handling : (worker.handling = { kind, elapsedMs: 0 });
-  handling.elapsedMs += TICK_MS;
+  handling.elapsedMs += handlingPerTick(state);
   if (handling.elapsedMs < HANDOVER_MS[kind]) return;
   stop.act?.();
   if (kind === 'dropoff') worker.carrying = null;

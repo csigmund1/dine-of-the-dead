@@ -4,7 +4,7 @@ import { neighbours, NODE_COSTS, skillNode, STEM, type NodeId } from './skillNod
 import type { GameState } from './state';
 
 /** Resetting the tree costs this many coins for each level of the restaurant. */
-export const RESET_COST_PER_LEVEL = 50;
+const RESET_COST_PER_LEVEL = 50;
 
 export const ownsNode = (state: GameState, id: NodeId): boolean => state.ownedNodes.includes(id);
 

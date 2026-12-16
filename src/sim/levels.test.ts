@@ -2,25 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ARRIVAL_GAP_MS } from './customers';
 import { startCooking } from './kitchen';
 import { gainXp, type SimEvent } from './ledger';
-import {
-  brainsFor,
-  levelForXp,
-  totalBrainsAt,
-  unlocksAt,
-  xpForLevel,
-  xpToNextLevel,
-} from './levels';
+import { brainsFor, levelForXp, unlocksAt, xpForLevel, xpToNextLevel } from './levels';
 import { BOOK_IDS, recipesTaught } from './books';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import {
-  atLevel,
+  arrivalGap,
   hasStarted,
   noArrivals,
   runUntil,
-  stockBrainBites,
   stoveOf,
   ticksFor,
+  totalBrainsAt,
 } from './testUtils';
 
 describe('the level curve', () => {
@@ -72,9 +65,6 @@ describe('brains', () => {
     [27, 93],
   ])('by level %i a restaurant has been given %i', (level, total) => {
     expect(totalBrainsAt(level)).toBe(total);
-    let granted = 0;
-    for (let l = 2; l <= level; l++) granted += brainsFor(l);
-    expect(granted).toBe(total);
   });
 });
 
@@ -162,15 +152,6 @@ describe('levelling up', () => {
 });
 
 describe('arrivals', () => {
-  /** Sim time between the first two zombies coming in, with food and seats for both. */
-  function arrivalGap(level: number): number {
-    const state = atLevel(createInitialState(7), level);
-    state.workers = []; // nobody serves, so the food stays
-    stockBrainBites(state, 8);
-    tick(state);
-    return state.nextArrivalMs - state.simTimeMs;
-  }
-
   it('zombies come more often at higher levels', () => {
     const gap1 = arrivalGap(1);
     expect(gap1).toBeGreaterThanOrEqual(ARRIVAL_GAP_MS.min);

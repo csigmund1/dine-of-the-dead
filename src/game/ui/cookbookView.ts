@@ -179,16 +179,16 @@ function recipeRow(entry: CookbookEntry, onCook: (entry: CookbookEntry) => void)
   picture.append(el('img', { src: dishImageUrl(entry.id), alt: '' }));
   const text = el('div', { className: 'recipe-text' });
   if (entry.known) {
-    const earns = recipe.servings * recipe.price;
+    const earns = entry.servings * recipe.price;
     text.append(
       el('strong', { textContent: recipe.name }),
       el('span', {
-        textContent: `Time ${formatDuration(entry.cookMs)} · Servings ${recipe.servings}`,
+        textContent: `Time ${formatDuration(entry.cookMs)} · Servings ${entry.servings}`,
       }),
       el('span', { textContent: `Earns ${earns} coins and ${recipe.xp} XP` }),
       el('span', { className: 'recipe-equipment', textContent: SHOP[recipe.equipment].name }),
     );
-    const cook = button(`Cook · ${recipe.cost} coins`, () => onCook(entry));
+    const cook = button(`Cook · ${entry.cost} coins`, () => onCook(entry));
     cook.disabled = entry.cook !== 'ok';
     const why = cookBlocked(entry.cook, recipe.equipment);
     if (why) cook.title = why;

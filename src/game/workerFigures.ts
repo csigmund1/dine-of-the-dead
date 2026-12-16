@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { GameState } from '../sim/state';
-import type { Worker } from '../sim/workers';
+import { handlingPerTick, WORKER_SPEED, workerSpeed, type Worker } from '../sim/workers';
 import type { Point } from './iso';
 import {
   CARRY_HANDS,
@@ -38,6 +38,14 @@ interface Figure {
   destroy(): void;
 }
 
+/** How fast this restaurant's workers are. */
+interface Pace {
+  /** See handlingPerTick in workers.ts. */
+  handlingPerTick: number;
+  /** Walking speed over the base speed: the walk plays this much faster, so feet don't slide. */
+  walk: number;
+}
+
 /**
  * Draws the workers with their packed sprite: walking while they walk (hands held in front while
  * carrying); standing, a still idle with a fidget every few seconds, or holding a load in front;
@@ -69,6 +77,10 @@ export class WorkerFigures {
 
   /** Call once per frame; `nowMs` is the scene clock (real time, not sim time). */
   update(state: GameState, nowMs: number): void {
+    const pace: Pace = {
+      handlingPerTick: handlingPerTick(state),
+      walk: workerSpeed(state) / WORKER_SPEED,
+    };
     syncSprites(
       this.figures,
       state.workers,
@@ -77,7 +89,7 @@ export class WorkerFigures {
         const timer = newFidgetTimer();
         return { sprite, timer, shown: '', hands: CARRY_HANDS, destroy: () => sprite.destroy() };
       },
-      (figure, worker) => this.place(figure, worker, nowMs),
+      (figure, worker) => this.place(figure, worker, pace, nowMs),
     );
   }
 
@@ -94,13 +106,14 @@ export class WorkerFigures {
     return this.figures.get(id)?.sprite;
   }
 
-  private place(figure: Figure, worker: Worker, nowMs: number): void {
+  private place(figure: Figure, worker: Worker, pace: Pace, nowMs: number): void {
     const { view, flipX } = FIGURE_FACING[worker.facing];
     const drawn = this.motion.drawn(worker);
     const { sprite } = figure;
     let hands = CARRY_HANDS;
     if (worker.handling && !drawn.moving) {
-      const frame = placeFrame(worker.handling.kind, this.motion.handlingMs(worker.handling));
+      const ms = this.motion.handlingMs(worker.handling, pace.handlingPerTick);
+      const frame = placeFrame(worker.handling.kind, ms);
       this.showFrame(figure, this.placeFrames[view][frame] ?? '');
       hands = placeHands(frame);
     } else {
@@ -114,6 +127,7 @@ export class WorkerFigures {
         this.random,
       );
       this.play(figure, this.keys[pose][view]);
+      sprite.anims.timeScale = drawn.moving ? pace.walk : 1;
     }
     figure.hands = flipX ? { x: -hands.x, y: hands.y } : hands;
     sprite.setFlipX(flipX).setPosition(drawn.foot.x, drawn.foot.y);

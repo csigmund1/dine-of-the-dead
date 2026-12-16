@@ -1,5 +1,12 @@
 import { BOOK_IDS, BOOKS, type BookId } from './books';
-import { canTakeOrder, cookCheck, stations, type CookResult } from './kitchen';
+import {
+  canTakeOrder,
+  cookCheck,
+  dishTerms,
+  stations,
+  type CookResult,
+  type DishTerms,
+} from './kitchen';
 import type { Station } from './items';
 import { RECIPES, type RecipeId } from './recipes';
 import { buyBookCheck, type BuyBookResult } from './shop';
@@ -26,13 +33,14 @@ export function cookbookShelf(state: GameState): ShelfBook[] {
 /** Why a recipe can't be cooked from the cookbook: cookCheck's reasons, or no free station. */
 export type CookNowResult = CookResult | 'noFreeStation';
 
-/** One recipe in an open cookbook. Locked recipes are listed too, with the level that teaches them. */
-export interface CookbookEntry {
+/**
+ * One recipe in an open cookbook, with what it takes and gives now. Locked recipes are listed too,
+ * with the level that teaches them.
+ */
+export interface CookbookEntry extends DishTerms {
   id: RecipeId;
   /** Whether the restaurant knows it (and so can cook it). */
   known: boolean;
-  /** How long it takes to cook. */
-  cookMs: number;
   /** Whether it can be started now on the station, and why not. */
   cook: CookNowResult;
   /** The station it would be cooked on, when there is one. */
@@ -55,7 +63,7 @@ export function cookbookPages(
     return {
       id,
       known: state.knownRecipes.includes(id),
-      cookMs: cookMs ?? RECIPES[id].cookMs,
+      ...dishTerms(state, id, cookMs),
       cook: station === null ? 'noFreeStation' : cookCheck(state, station, id).result,
       stationId: station,
     };

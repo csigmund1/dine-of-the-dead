@@ -6,6 +6,7 @@ import { itemAt, itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
+import { bonus, boosted } from './bonuses';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -49,15 +50,33 @@ export interface Customer extends Walker {
   eatingMs: number;
 }
 
+/** How long a zombie waits for food in this restaurant (PATIENCE_MS with its bonuses). */
+export const patienceMs = (state: GameState): number => boosted(state, 'patience', PATIENCE_MS);
+
+/** How fast zombies walk here, in tiles per second. */
+export const customerSpeed = (state: GameState): number =>
+  boosted(state, 'customerSpeed', CUSTOMER_SPEED);
+
+/** How long a zombie takes to eat here. */
+const eatMs = (state: GameState): number => EAT_MS / boosted(state, 'eatSpeed', 1);
+
+/** How many times as often as at level 1 zombies come in. */
+const arrivalRate = (state: GameState): number =>
+  1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals');
+
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
-export function patienceLeft(waitedMs: number): number {
-  return Math.max(0, 1 - waitedMs / PATIENCE_MS);
+export function patienceLeft(state: GameState, waitedMs: number): number {
+  return Math.max(0, 1 - waitedMs / patienceMs(state));
 }
 
-/** What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited. */
-export function payment(recipeId: RecipeId, waitedMs: number): number {
+/**
+ * What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited. The
+ * tip may be a fraction of a coin (see earn).
+ */
+export function payment(state: GameState, recipeId: RecipeId, waitedMs: number): number {
   const { price } = RECIPES[recipeId];
-  return price + Math.round(price * MAX_TIP_RATE * patienceLeft(waitedMs));
+  const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
+  return price + maxTip * patienceLeft(state, waitedMs);
 }
 
 /** A worker hands the zombie its food. */
@@ -101,11 +120,12 @@ export function createCustomer(
  * there is a free seat it can reach and a dish on the counters that no one else has claimed.
  */
 export function updateCustomers(state: GameState, events: SimEvent[]): void {
+  const step = stepPerTick(customerSpeed(state));
   for (const customer of state.customers) {
     // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
     const chair =
       customer.stage === 'arriving' ? itemOfKindById(state, customer.chairId, 'chair') : undefined;
-    walk(state, customer, stepPerTick(CUSTOMER_SPEED), chair?.tile);
+    walk(state, customer, step, chair?.tile);
     advance(state, customer, chair, events);
   }
   if (state.customers.some((c) => hasLeft(state, c)))
@@ -138,14 +158,14 @@ function advance(
     }
     case 'waiting':
       customer.waitedMs += TICK_MS;
-      if (customer.waitedMs >= PATIENCE_MS && !foodOnTheWay(state, customer)) {
+      if (customer.waitedMs >= patienceMs(state) && !foodOnTheWay(state, customer)) {
         leave(state, customer);
       }
       return;
     case 'eating': {
       customer.eatingMs += TICK_MS;
-      if (customer.eatingMs < EAT_MS) return;
-      earn(state, events, payment(customer.order, customer.waitedMs), customer.id);
+      if (customer.eatingMs < eatMs(state)) return;
+      earn(state, events, payment(state, customer.order, customer.waitedMs), customer.id);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += 1;
       return leave(state, customer);
@@ -197,8 +217,7 @@ function admitCustomer(state: GameState): void {
   state.customers.push(
     createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path, start),
   );
-  const speedup = 1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1);
-  const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / speedup;
+  const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }
 

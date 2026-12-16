@@ -1,9 +1,11 @@
 import type { Check } from './check';
+import { TICK_MS } from './clock';
 import { DOOR_TILE, type Tile } from './grid';
 import { spend } from './ledger';
 import { STAFF_SLOT_LEVELS } from './levels';
 import { atTile, route } from './occupancy';
 import type { Dish, RecipeId } from './recipes';
+import { boosted } from './bonuses';
 import type { GameState } from './state';
 import { planRoute, stepPerTick, walk, type Walker } from './walking';
 
@@ -33,7 +35,8 @@ export type HandlingKind = (typeof HANDLING_KINDS)[number];
 
 /**
  * A worker standing at a pick-up or drop-off, handling the load before taking or leaving it.
- * `elapsedMs` counts the sim time spent so far, including the tick it arrived on.
+ * `elapsedMs` counts how much of HANDLING_MS is done, including the tick it arrived on. It grows by
+ * handlingPerTick, so a faster worker runs through the same motion in fewer ticks.
  */
 export interface Handling {
   kind: HandlingKind;
@@ -64,6 +67,13 @@ export const HANDOVER_MS: Record<HandlingKind, number> = {
   dropoff: (PLACE_ANIMATION.handsDownFrame + 1) * PLACE_FRAME_MS,
   pickup: (PLACE_ANIMATION.frames - PLACE_ANIMATION.handsDownFrame) * PLACE_FRAME_MS,
 };
+
+/** How much of HANDLING_MS a worker gets through in one tick (TICK_MS without bonuses). */
+export const handlingPerTick = (state: GameState): number => boosted(state, 'handling', TICK_MS);
+
+/** How fast workers walk here, in tiles per second. */
+export const workerSpeed = (state: GameState): number =>
+  boosted(state, 'workerSpeed', WORKER_SPEED);
 
 export interface Worker extends Walker {
   id: number;
@@ -132,5 +142,6 @@ export function sendWorker(state: GameState, workerId: number, goal: Tile): bool
 
 /** Moves every worker one tick along its path. */
 export function stepWorkers(state: GameState): void {
-  for (const worker of state.workers) walk(state, worker, stepPerTick(WORKER_SPEED));
+  const step = stepPerTick(workerSpeed(state));
+  for (const worker of state.workers) walk(state, worker, step);
 }
