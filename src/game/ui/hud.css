@@ -34,6 +34,21 @@
   gap: 8px;
   align-items: stretch;
 }
+/* On a narrow screen the bar's buttons go on as many lines as they need. */
+.hud-bar > * {
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .hud-bar {
+    left: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #ui .hud-cheats {
+    top: auto;
+    bottom: 8px;
+  }
+}
 .hud-stats {
   padding: 6px 10px;
   background: #1a1420cc;
@@ -111,17 +126,27 @@
   }
 }
 
-/* --- Cookbook: a wooden frame, a shelf of covers, and parchment pages (cookbookView.ts) --- */
-.panel.panel-cookbook {
+/* A panel that fills most of the screen, with Close in its top right corner. */
+.panel.panel-wide {
   top: 50%;
   bottom: auto;
   transform: translate(-50%, -50%);
-  /* 72% of the screen; the shelf or the open book stretches to fill it. */
+  /* 72% of the screen; what is in it stretches to fill it. */
   width: 72vw;
   height: 72vh;
   display: flex;
   flex-direction: column;
   overflow: auto;
+}
+.panel-wide .panel-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  margin: 0;
+}
+
+/* --- Cookbook: a wooden frame, a shelf of covers, and parchment pages (cookbookView.ts) --- */
+.panel.panel-cookbook {
   padding: 12px 16px 16px;
   background: #4a2e1c;
   border: 4px solid #2b190e;
@@ -138,12 +163,6 @@
   background: #6b4226;
   border: 3px solid #c99a4a;
   text-align: center;
-}
-.panel-cookbook .panel-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  margin: 0;
 }
 .cookbook {
   position: relative;
@@ -384,4 +403,182 @@
 }
 #ui .panel-cookbook li button {
   width: auto;
+}
+
+/* --- The brain screen: the skill tree's web over a drawing of a brain (brainView.ts) --- */
+.panel.panel-brain {
+  width: 92vw;
+  height: 82vh;
+  /* Clear of the top bar. */
+  top: 56%;
+  background: #171122;
+  border-color: #c86a8a;
+}
+/* The title and Close share a line with the header between them. */
+.panel-brain > h2 {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  font-size: 20px;
+  color: #eb9cb4;
+}
+.brain {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brain-header,
+.brain-reset,
+.brain-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.brain-header {
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 96px 0 76px;
+}
+.brain-count {
+  font-size: 16px;
+  font-weight: bold;
+  color: #f2d060;
+}
+.brain-map {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  cursor: grab;
+  background: #0f0b17;
+  border: 2px solid #433650;
+  user-select: none;
+  pointer-events: auto;
+}
+.brain-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Where fingers tap, nodes must not get too small: the map scrolls instead. */
+@media (max-width: 800px), (pointer: coarse) {
+  .brain-drawing {
+    min-width: 900px;
+    min-height: 693px;
+  }
+}
+.lobe-kitchen {
+  --lobe: #e07a3f;
+}
+.lobe-service {
+  --lobe: #5fa8d3;
+}
+.lobe-dining {
+  --lobe: #c779d0;
+}
+.lobe-street {
+  --lobe: #8fd16a;
+}
+.brain-lobe {
+  fill: color-mix(in srgb, var(--lobe) 18%, #4a2a40);
+  stroke: color-mix(in srgb, var(--lobe) 45%, #4a2a40);
+  stroke-width: 5;
+}
+.brain-fold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--lobe) 12%, #341c30);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.brain-stem {
+  fill: #eb9cb4;
+  stroke: #f4ead2;
+  stroke-width: 4;
+}
+.brain-label {
+  fill: #e8e2d6;
+  font-size: 19px;
+  font-weight: bold;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.brain-link {
+  stroke: #6a5a78;
+  stroke-width: 4;
+}
+.brain-link[data-state='open'] {
+  stroke: #b8b0c4;
+}
+.brain-link[data-state='owned'] {
+  stroke: #f2d060;
+  stroke-width: 6;
+}
+.brain-node {
+  cursor: pointer;
+  outline: none;
+}
+.brain-tap {
+  fill: transparent;
+}
+/* Out of reach: dark. In reach: a light rim, filled in once there are brains for it. */
+.brain-plate {
+  fill: #241a30;
+  stroke: #5a4f66;
+  stroke-width: 3;
+}
+.brain-icon {
+  fill: #7a7186;
+}
+.brain-node[data-state='notEnoughBrains'] .brain-plate,
+.brain-node[data-state='ok'] .brain-plate {
+  stroke: #f4ead2;
+}
+.brain-node[data-state='notEnoughBrains'] .brain-icon {
+  fill: #b8b0c4;
+}
+.brain-node[data-state='ok'] .brain-plate {
+  fill: color-mix(in srgb, var(--lobe) 45%, #241a30);
+}
+.brain-node[data-state='ok'] .brain-icon {
+  fill: #ffffff;
+}
+.brain-node[data-state='owned'] .brain-plate {
+  fill: var(--lobe);
+  stroke: #f2d060;
+  stroke-width: 4;
+}
+.brain-node[data-state='owned'] .brain-icon {
+  fill: #1a1420;
+}
+.brain-node[aria-pressed='true'] .brain-plate,
+.brain-node:focus-visible .brain-plate {
+  stroke: #ffffff;
+  stroke-width: 6;
+}
+.brain-detail {
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 6px 10px;
+  background: #241a30;
+  border: 2px solid #433650;
+}
+.brain-words {
+  flex: 1 1 220px;
+  display: grid;
+  gap: 2px;
+}
+.brain-words strong {
+  color: #f2d060;
+}
+.brain-buy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brain-why {
+  font-size: 12px;
+  color: #b8b0c4;
 }

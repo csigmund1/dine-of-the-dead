@@ -9,6 +9,7 @@ import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
+import { buyNode, resetTree } from '../../sim/skillTree';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
@@ -28,6 +29,7 @@ import type { Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
+import { BrainView } from '../ui/brainView';
 import { bookView, shelfView } from '../ui/cookbookView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -43,6 +45,8 @@ export class RestaurantScene extends Phaser.Scene {
   private settings!: Settings;
   private view!: View;
   private hud!: Hud;
+  /** The brain screen last opened; only kept up to date while it is on screen. */
+  private brain: BrainView | undefined;
   private overlay!: StatusOverlay;
   private debugText: Phaser.GameObjects.Text | undefined;
   private backdrop!: BackdropView;
@@ -93,6 +97,7 @@ export class RestaurantScene extends Phaser.Scene {
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
       onCookbook: () => this.openCookbook(),
+      onBrain: () => this.openBrain(),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -132,6 +137,7 @@ export class RestaurantScene extends Phaser.Scene {
       brains: state.brains,
     });
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
+    if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
@@ -181,6 +187,16 @@ export class RestaurantScene extends Phaser.Scene {
         },
       }),
     );
+  }
+
+  private openBrain(): void {
+    const state = this.session.state;
+    this.brain = new BrainView(state, {
+      onBuy: (id) => buyNode(state, id),
+      onReset: () => resetTree(state),
+    });
+    this.hud.openBrain(this.brain.root);
+    this.brain.centre();
   }
 
   /** The level-up cheat only adds XP; the next tick grants the level like any other. */

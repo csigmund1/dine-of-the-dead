@@ -6,6 +6,7 @@ import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
+import { countOf } from '../format';
 import { button, el } from './dom';
 
 /** Callbacks for the HUD's buttons. */
@@ -14,6 +15,7 @@ export interface HudActions {
   onHire: () => void;
   onShop: () => void;
   onCookbook: () => void;
+  onBrain: () => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -54,14 +56,15 @@ const ITEM_BLURBS: Record<ItemKind, string> = {
 const BANNER_MS = 4000;
 
 /**
- * The HTML layer over the game: the top bar (shop, cookbook, hire, stats, edit), the shop
- * menu, the cookbook (shelf and open book, see cookbookView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
+ * The HTML layer over the game: the top bar (shop, cookbook, brains, hire, stats, edit), the
+ * shop menu, the brain screen (see brainView.ts), the cookbook (shelf and open book, see cookbookView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
   private readonly stats: HTMLElement;
   private readonly editButton: HTMLButtonElement;
   private readonly hireButton: HTMLButtonElement;
+  private readonly brainButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
@@ -71,11 +74,19 @@ export class Hud {
     const bar = el('div', { className: 'hud-bar' });
     const shopButton = button('Shop', actions.onShop);
     const cookbookButton = button('Cookbook', actions.onCookbook);
+    this.brainButton = button('Brains', actions.onBrain);
     this.hireButton = button('Hire', actions.onHire);
     this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
     this.editButton = button('Edit', actions.onToggleEdit);
     this.editButton.setAttribute('aria-pressed', 'false');
-    bar.append(shopButton, cookbookButton, this.hireButton, this.stats, this.editButton);
+    bar.append(
+      shopButton,
+      cookbookButton,
+      this.brainButton,
+      this.hireButton,
+      this.stats,
+      this.editButton,
+    );
     this.banners = el('div', { className: 'banners' });
     this.root.append(bar, this.banners);
     if (actions.dev) {
@@ -103,13 +114,15 @@ export class Hud {
   }
 
   setStats({ coins, level, xp, nextLevelXp, brains }: HudStats): void {
-    const text = `Lv ${level} · XP ${xp}/${nextLevelXp} · Coins ${coins} · Brains ${brains}`;
+    const text = `Lv ${level} · XP ${xp}/${nextLevelXp} · Coins ${coins}`;
     if (this.stats.textContent !== text) this.stats.textContent = text;
+    const brainText = `Brains ${brains}`;
+    if (this.brainButton.textContent !== brainText) this.brainButton.textContent = brainText;
   }
 
   /** Announces a new level and what it brought. */
   showLevelUp(level: number, unlocks: Unlocks): void {
-    const gains = [`+${unlocks.brains} brain${unlocks.brains === 1 ? '' : 's'}`];
+    const gains = [`+${countOf(unlocks.brains, 'brain')}`];
     for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
     for (const id of unlocks.books) gains.push(`New cookbook for sale: ${BOOKS[id].name}`);
     for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);
@@ -165,7 +178,12 @@ export class Hud {
 
   /** The cookbook: a shelf or an open book, built by cookbookView.ts. */
   openCookbook(content: HTMLElement): void {
-    this.openPanel('Cookbook', 'Cookbook', content, 'panel-cookbook');
+    this.openPanel('Cookbook', 'Cookbook', content, 'panel-wide panel-cookbook');
+  }
+
+  /** The brain screen: the skill tree, built by brainView.ts. */
+  openBrain(content: HTMLElement): void {
+    this.openPanel('Brain', 'Brain', content, 'panel-wide panel-brain');
   }
 
   /** A panel of choices; picking one closes it. `name` is its accessible name. */

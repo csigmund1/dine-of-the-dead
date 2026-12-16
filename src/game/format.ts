@@ -14,3 +14,6 @@ export function formatDuration(ms: number): string {
     .map(([n, unit]) => `${n}${unit}`)
     .join(' ');
 }
+
+/** "1 brain", "3 brains". */
+export const countOf = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;
