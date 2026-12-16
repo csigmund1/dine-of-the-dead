@@ -174,14 +174,7 @@ export class BrainView {
     const root = svg('svg', { viewBox: `${x} ${y} ${width} ${height}`, class: 'brain-drawing' });
     root.append(...LOBES.map(lobeShape));
     for (const [a, b] of NODE_LINKS) {
-      const [from, to] = [placeOf(a), placeOf(b)];
-      const line = svg('line', {
-        class: 'brain-link',
-        x1: from.x,
-        y1: from.y,
-        x2: to.x,
-        y2: to.y,
-      });
+      const line = linkLine(placeOf(a), placeOf(b));
       this.links.push({ line, ends: [a, b] });
       root.append(line);
     }
@@ -197,6 +190,9 @@ export class BrainView {
 }
 
 const placeOf = (end: LinkEnd): Point => NODE_PLACES.get(end) ?? { x: 0, y: 0 };
+
+const linkLine = (from: Point, to: Point): SVGLineElement =>
+  svg('line', { class: 'brain-link', x1: from.x, y1: from.y, x2: to.x, y2: to.y });
 
 function lobeShape(lobe: Lobe): SVGGElement {
   const shape = svg('g', { class: `lobe-${lobe}` });
@@ -219,13 +215,12 @@ function lobeLabel(lobe: Lobe): SVGTextElement {
 /** A dashed "???" joined to the Dinner Bell: something is coming, but it can't be picked. */
 function laterNode(): SVGGElement {
   const { x, y } = LATER_PLACE;
-  const bell = placeOf('street-big');
   const r = NODE_RADIUS.medium;
   const node = svg('g', { class: 'brain-later', 'aria-label': 'Coming later' });
   const mark = svg('text', { x, y });
   mark.textContent = '???';
   node.append(
-    svg('line', { class: 'brain-link', x1: bell.x, y1: bell.y, x2: x, y2: y }),
+    linkLine(placeOf('street-big'), LATER_PLACE),
     svg('rect', { class: 'brain-plate', x: x - r, y: y - r, width: 2 * r, height: 2 * r }),
     mark,
   );

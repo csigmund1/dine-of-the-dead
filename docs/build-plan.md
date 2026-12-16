@@ -167,8 +167,13 @@ still shown, to the sink. Both are the `plates` sprite (`DIRTY_PLATE` in
 lists the plates first and shows each dish in the cookbook and served; each
 cookbook's cover has its own row above its dishes (2026-12-14: the as-made
 picture was dropped, and the /sprites page shows characters only).
-**Next: the skill tree, step T1a (planned 2026-12-15):** designed, nothing built
-yet; the user reviews the design first. Steps T1–T4 come before step 13.
+**The brain skill tree is built (steps T1–T4, 2026-12-15):** 60 nodes bought
+with brains (now 3 per level and 3 more at every 5th), each changing play; the
+brain screen (Brains button) with Buy and Reset; the powers Simmer, Stacked
+Plates, Two Hands and Regulars; and the Dinner Bell with its button. Rules and
+balance notes are in `docs/design.md`, "Skill tree". Save version 19. The user
+has not reviewed it yet. The brain, its icons and the bell button are placeholder
+looks. Next: the user's review, then step 13.
 
 Notes for later steps:
 
@@ -331,26 +336,28 @@ Notes for later steps:
   walk in takes about 30 s (was about 10), and a zombie holds its seat all that
   time: fewer customers per chair, worth a look when balancing.
 
-- Skill tree (user, 2026-12-15; design in `docs/design.md`, "Skill tree"):
-  steps T1–T4, built before step 13. Pointers for building it:
-  - The nodes, their links and their bonuses are one data table in `src/sim`.
-    One function adds up the owned nodes' bonuses, and each rule asks it for its
-    number instead of reading its constant (`WORKER_SPEED`, `PATIENCE_MS`,
-    `MAX_TIP_RATE`, `EAT_MS`, …). The later feeding and dish records add their
-    bonuses in the same function.
-  - `buyNode` and `resetTree` follow the `Check` shape. Brains are spent and
-    refunded through `ledger.ts`.
-  - `BRAINS_PER_LEVEL` becomes a function of the level; `unlocksAt` reports it.
-  - Each change to the saved state (owned nodes, the leftover tip fraction, the
-    bell's times) bumps `SAVE_VERSION`, which discards old saves.
-  - Handling: add `TICK_MS × speed` to `handling.elapsedMs` per tick, so `place`
-    plays faster in step with it. `src/game/motion.ts` assumes `TICK_MS` per
-    tick when it draws between ticks and must use the same speed.
-  - Patience is also what the tip and any patience display are measured against
-    (`patienceLeft`), so they need the upgraded patience too.
-  - Until T3 and T4, Stacked Plates and the four big nodes are shown but can't be
-    bought. That also leaves nodes 9 and 10 in Service out of reach until T3,
-    as they lie between Stacked Plates and Two Hands.
+- Skill tree (user, 2026-12-15): how it fits together.
+  - `src/sim/skillNodes.ts` is the data (nodes, links, texts); `skillTree.ts`
+    buys and resets; `bonuses.ts` answers the rules: `boosted(state, stat, base)`
+    for a number, `bonus` for the share alone, `hasPower` for a rule change. Never
+    read a base constant (`WORKER_SPEED`, `PATIENCE_MS`, …) where a bonus applies.
+    The later feeding and dish records add their bonuses in `bonuses.ts`.
+  - A dish's cost, cook time and servings come from `dishTerms` (`kitchen.ts`),
+    in the cookbook too. A `CookJob` keeps the servings it was started with.
+  - `payment` may be a fraction of a coin; `earn` pays whole coins and keeps the
+    rest in `coinFraction`.
+  - `handling.elapsedMs` grows by `handlingPerTick`, so `place` plays faster with
+    the handling nodes; walk animations speed up with the walking.
+  - `jobKeys` and `takenJobs` (`workers.ts`) are the one place that says which
+    jobs a task covers: a waiter with two servings has two.
+  - What a worker holds after a stop is what the stop's `act` returns
+    (`tasks.ts`). `cargoParts` (`statusOverlay.ts`) draws it.
+  - Offline catch-up (step 13) must count bonuses, simmering dishes and the bell's
+    cooldown; then offline nodes can be added.
+- From the whole-codebase review after T3 (2026-12-15), not done yet: move the
+  browser-test probes and `syncItems` out of `RestaurantScene.ts` (over 400
+  lines); move the destination lookups out of `tasks.ts`; give the e2e tests one
+  typed handle to the scene instead of repeating the lookup.
 
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

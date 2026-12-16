@@ -71,9 +71,6 @@
   background: #f2d060;
   border-color: #f4ead2;
 }
-#ui .bell[hidden] {
-  display: none;
-}
 .panel {
   position: absolute;
   left: 50%;
@@ -603,9 +600,7 @@
   color: #b8b0c4;
 }
 /* Where rare zombies will go in a later version: drawn, but not a node yet. */
-.brain-later .brain-plate {
-  stroke-dasharray: 5 4;
-}
+.brain-later .brain-plate,
 .brain-later .brain-link {
   stroke-dasharray: 5 4;
 }

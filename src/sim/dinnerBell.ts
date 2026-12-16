@@ -10,15 +10,16 @@ export const RUSH_ARRIVALS = 3;
 
 export type BellResult = 'ok' | 'notOwned' | 'cooldown';
 
+/** Sim time left of something lasting `ms` from the last ring (0 once over, or if never rung). */
+const leftSinceRing = ({ bellRungMs, simTimeMs }: GameState, ms: number): number =>
+  bellRungMs === null ? 0 : Math.max(0, bellRungMs + ms - simTimeMs);
+
 /** Sim time left until the bell can be rung again (0 if it can). Runs on even through a reset. */
 export const bellCooldownLeft = (state: GameState): number =>
-  state.bellRungMs === null
-    ? 0
-    : Math.max(0, state.bellRungMs + BELL_COOLDOWN_MS - state.simTimeMs);
+  leftSinceRing(state, BELL_COOLDOWN_MS);
 
 /** Sim time left of the rush the bell started (0 if there is none). */
-export const rushLeft = (state: GameState): number =>
-  state.bellRungMs === null ? 0 : Math.max(0, state.bellRungMs + RUSH_MS - state.simTimeMs);
+export const rushLeft = (state: GameState): number => leftSinceRing(state, RUSH_MS);
 
 /** Whether the bell can be rung now, or why not. */
 export function bellCheck(state: GameState): BellResult {

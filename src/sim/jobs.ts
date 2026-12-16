@@ -7,7 +7,7 @@ import { findPathFromAny } from './pathfinding';
 import type { GameState } from './state';
 import { advanceTask, counterWith, findCounter } from './tasks';
 import { planRoute } from './walking';
-import { takenJobs, type Task, type Worker } from './workers';
+import { jobKeys, takenJobs, type Task, type Worker } from './workers';
 
 /**
  * Who does what. Workers choose their own work (how a task is carried out is in tasks.ts). Each
@@ -47,16 +47,15 @@ interface OpenJob {
 function openJobs(state: GameState): OpenJob[] {
   const jobs: OpenJob[] = [];
   const taken = takenJobs(state);
-  /** Lists a job, unless someone has it. `id` is what it is for: the item, or a zombie to serve. */
-  const offer = (task: Task, at: PlacedItem, id = at.id): void => {
-    if (!taken.has(`${task.kind}:${id}`)) jobs.push({ task, at });
+  const offer = (task: Task, at: PlacedItem): void => {
+    if (!jobKeys(task).some((key) => taken.has(key))) jobs.push({ task, at });
   };
 
   for (const customer of state.customers) {
     if (customer.stage !== 'waiting') continue;
     const counter = counterWith(state, customer.order);
     if (!counter) continue;
-    offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter, customer.id);
+    offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter);
   }
   const cooking = stations(state);
   for (const station of cooking) {

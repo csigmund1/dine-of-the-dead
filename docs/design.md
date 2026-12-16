@@ -254,8 +254,9 @@ Shop table (tunable):
 
 ## Skill tree
 
-Designed 2026-12-15, not built yet (steps T1–T4 in `docs/build-plan.md`). All
-numbers are starting points for tuning.
+Designed and built 2026-12-15 (steps T1–T4 in `docs/build-plan.md`). All numbers
+are starting points for tuning; they live in `src/sim/skillNodes.ts`,
+`src/sim/levels.ts` (brain rewards) and `src/sim/dinnerBell.ts`.
 
 The player spends brains on a web of nodes drawn as a brain. It starts at the
 brain stem and grows into four lobes: Kitchen, Service, Dining Room and
@@ -271,7 +272,8 @@ one of them.
   back. There is no refund of single nodes.
 - A reset or a purchase never interrupts work under way: a worker finishes the
   load it is carrying, and a dish keeps the cook time and servings it was
-  started with. Dinner Bell's cooldown is not cleared by a reset.
+  started with. (A dish left to simmer gets a cook again if a reset takes Simmer
+  away.) Dinner Bell's cooldown is not cleared by a reset.
 
 **Brain rewards**
 
@@ -369,8 +371,22 @@ Opened from a Brains button that shows the unspent brains. The brain can be
 dragged around on small screens. Tapping a node shows its name, effect and cost
 with a Buy button, greyed out with the reason when it can't be bought. Owned
 nodes, nodes that can be bought now and the rest look clearly different. Reset
-shows its price and asks first. Dinner Bell gets its own button on the main
-screen once owned, showing its cooldown.
+shows its price and asks first. Dinner Bell gets its own button at the bottom
+left of the main screen once owned, showing the rush and its cooldown; ringing it
+brings the next zombie at once. The brain and its icons are drawn in code for
+now, until there is real art.
+
+**Balance, first look** (simulated at level 10 over 6 hours, 2026-12-15; not
+yet judged by playing)
+
+- With food always on the counters, 2 free workers and 8 seats, a whole lobe adds
+  to the coins taken: Service 11%, Dining Room 19%, Street 11%; the whole tree
+  adds 66%. With 1 free worker Service adds 58%.
+- Kitchen adds nothing there, but when food or workers run short it is by far the
+  strongest lobe. With 2 workers and 2 stoves always cooking 10-minute dishes it
+  served 12 times as many zombies, because without Simmer both workers are always
+  stuck at a stove. If it crowds out the other lobes, have Simmer start later than
+  half way.
 
 **Later**
 

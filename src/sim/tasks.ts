@@ -287,6 +287,7 @@ function nearestByWalk<T extends PlacedItem>(
   from: Tile,
   items: readonly T[],
 ): T | undefined {
+  if (items.length === 0) return undefined; // rather than search the whole floor
   const usedFrom = items.map((item) => ({ item, at: atWorkTile(item) }));
   const itemUsedFrom = (t: Tile): T | undefined => usedFrom.find(({ at }) => at(t))?.item;
   const end = route(state, from, (t) => itemUsedFrom(t) !== undefined)?.at(-1);

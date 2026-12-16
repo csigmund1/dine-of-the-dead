@@ -9,14 +9,8 @@ import {
 } from './dinnerBell';
 import { deserialize, serialize } from './save';
 import { resetTree } from './skillTree';
-import { createInitialState, runTicks, tick, type GameState } from './state';
-import { noArrivals, stockBrainBites, ticksFor } from './testUtils';
-
-function withBell(): GameState {
-  const state = createInitialState(7);
-  state.ownedNodes = ['street-big'];
-  return state;
-}
+import { createInitialState, runTicks, tick } from './state';
+import { noArrivals, owning, stockBrainBites, ticksFor } from './testUtils';
 
 describe('the dinner bell', () => {
   it('can only be rung once its node is owned', () => {
@@ -26,7 +20,7 @@ describe('the dinner bell', () => {
   });
 
   it('starts a one minute rush, and can be rung again after ten minutes', () => {
-    const state = noArrivals(withBell());
+    const state = owning('street-big');
     runTicks(state, 10);
     expect(ringBell(state)).toBe('ok');
     noArrivals(state);
@@ -43,13 +37,11 @@ describe('the dinner bell', () => {
   it('brings the next zombie in at once, and the rest three times as often', () => {
     /** Time to the arrival after the one now, with food and seats for both. */
     const gapAfterOne = (ring: boolean): number => {
-      const state = withBell();
+      const state = owning('street-big');
       state.workers = [];
       stockBrainBites(state, 8);
-      if (ring) {
-        state.nextArrivalMs = 1e9;
-        ringBell(state);
-      }
+      if (ring) ringBell(state);
+      else state.nextArrivalMs = 0;
       tick(state);
       expect(state.customers).toHaveLength(1);
       return state.nextArrivalMs - state.simTimeMs;
@@ -58,7 +50,7 @@ describe('the dinner bell', () => {
   });
 
   it('the cooldown survives a save and a reset of the tree', () => {
-    const state = withBell();
+    const state = owning('street-big');
     ringBell(state);
     runTicks(state, 50);
     const left = bellCooldownLeft(state);

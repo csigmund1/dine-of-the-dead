@@ -67,7 +67,7 @@ export class Hud {
   private readonly editButton: HTMLButtonElement;
   private readonly hireButton: HTMLButtonElement;
   private readonly brainButton: HTMLButtonElement;
-  /** The dinner bell, under the top bar; hidden until its skill node is owned. */
+  /** The dinner bell, at the bottom left; hidden until its skill node is owned. */
   private readonly bellButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
