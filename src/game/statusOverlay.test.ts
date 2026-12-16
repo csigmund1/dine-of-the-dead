@@ -3,7 +3,7 @@ import { customerTable } from '../sim/customers';
 import { createInitialState } from '../sim/state';
 import { itemOfKind, seatZombie, stockBrainBites } from '../sim/testUtils';
 import { DIRTY_PLATE, DISH_SPRITE } from './dishArt';
-import { cargoLook, propLooks } from './statusOverlay';
+import { cargoParts, propLooks } from './statusOverlay';
 
 const DISHES = new Set(['brainBurger']);
 const BURGER = { texture: DISH_SPRITE, frame: 'brainBurger-0' };
@@ -27,9 +27,24 @@ describe('propLooks', () => {
   });
 });
 
-describe('cargoLook', () => {
-  it('shows a carried serving as its dish, and carried plates as the dirty plate', () => {
-    expect(cargoLook({ kind: 'serving', recipeId: 'brainBurger' }, DISHES)).toEqual(BURGER);
-    expect(cargoLook({ kind: 'plates', count: 2 }, DISHES)).toEqual(DIRTY_PLATE);
+describe('cargoParts', () => {
+  it('shows nothing for empty hands and one picture for one serving', () => {
+    expect(cargoParts(null, DISHES)).toEqual([]);
+    expect(cargoParts({ kind: 'serving', recipeId: 'brainBurger', count: 1 }, DISHES)).toEqual([
+      { look: BURGER, x: 0, y: 0 },
+    ]);
+  });
+
+  it('shows two servings side by side', () => {
+    const parts = cargoParts({ kind: 'serving', recipeId: 'brainBurger', count: 2 }, DISHES);
+    expect(parts.map((p) => p.look)).toEqual([BURGER, BURGER]);
+    expect(parts[0]!.x).toBe(-parts[1]!.x);
+  });
+
+  it('piles dirty plates up, but not without end', () => {
+    const pile = (count: number) => cargoParts({ kind: 'plates', count }, DISHES);
+    expect(pile(1)).toEqual([{ look: DIRTY_PLATE, x: 0, y: 0 }]);
+    expect(pile(3).map((p) => p.y)).toEqual([0, -2, -4]);
+    expect(pile(9)).toHaveLength(4);
   });
 });

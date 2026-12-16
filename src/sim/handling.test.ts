@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { startCooking } from './kitchen';
 import { createInitialState, tick, type GameState } from './state';
 import {
   counterOf,
+  finishedPot,
   firstWorker,
   frontOf,
   itemOfKind,
@@ -19,8 +19,7 @@ import { HANDLING_MS, HANDOVER_MS, type HandlingKind } from './workers';
 /** A finished pot on the stove, waiting to be carried to the counter. */
 function potReady(): GameState {
   const state = noArrivals(createInitialState());
-  startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
-  stoveOf(state).job!.remainingMs = 0;
+  finishedPot(state);
   return state;
 }
 

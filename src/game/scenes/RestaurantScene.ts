@@ -5,10 +5,12 @@ import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
 import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
 import { canTakeOrder, startCooking } from '../../sim/kitchen';
+import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
+import { buyNode, resetTree } from '../../sim/skillTree';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
@@ -24,10 +26,11 @@ import {
 import type { TurnSide } from '../pixels';
 import { createPlaceholderArt } from '../placeholderArt';
 import type { Session } from '../session';
-import type { Settings } from '../settings';
+import { searchForPreset, type Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
+import { BrainView } from '../ui/brainView';
 import { bookView, shelfView } from '../ui/cookbookView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -43,6 +46,8 @@ export class RestaurantScene extends Phaser.Scene {
   private settings!: Settings;
   private view!: View;
   private hud!: Hud;
+  /** The brain screen last opened; only kept up to date while it is on screen. */
+  private brain: BrainView | undefined;
   private overlay!: StatusOverlay;
   private debugText: Phaser.GameObjects.Text | undefined;
   private backdrop!: BackdropView;
@@ -93,6 +98,8 @@ export class RestaurantScene extends Phaser.Scene {
       onHire: () => hireWorker(this.session.state),
       onShop: () => this.openShop(),
       onCookbook: () => this.openCookbook(),
+      onBrain: () => this.openBrain(),
+      onBell: () => ringBell(this.session.state),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -132,6 +139,8 @@ export class RestaurantScene extends Phaser.Scene {
       brains: state.brains,
     });
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
+    this.hud.setBell(bellCheck(state), rushLeft(state), bellCooldownLeft(state));
+    if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
     }
@@ -183,12 +192,24 @@ export class RestaurantScene extends Phaser.Scene {
     );
   }
 
+  private openBrain(): void {
+    const state = this.session.state;
+    this.brain = new BrainView(state, {
+      onBuy: (id) => buyNode(state, id),
+      onReset: () => resetTree(state),
+    });
+    this.hud.openBrain(this.brain.root);
+    this.brain.centre();
+  }
+
   /** The level-up cheat only adds XP; the next tick grants the level like any other. */
   private devCheats(): DevActions {
     const state = this.session.state;
     return {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
+      preset: this.settings.preset,
+      onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
   }
 
@@ -260,6 +281,13 @@ export class RestaurantScene extends Phaser.Scene {
   propLook(itemId: number) {
     const sprite = this.overlay.prop(itemId);
     return sprite ? lookOf(sprite) : null;
+  }
+
+  /** How many pictures the load a worker carries is drawn with (two servings, a pile of plates). */
+  carriedParts(workerId: number): number {
+    let parts = 0;
+    while (this.overlay.carried(workerId, parts)) parts++;
+    return parts;
   }
 
   /** Where the load a worker carries is drawn (its bottom centre, screen px), if any. */

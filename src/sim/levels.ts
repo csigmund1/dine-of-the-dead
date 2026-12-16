@@ -11,8 +11,12 @@ import type { GameState } from './state';
  */
 export const LEVEL_XP_STEP = 10;
 
-/** Brains granted on reaching each new level. */
-export const BRAINS_PER_LEVEL = 1;
+/** Brains granted on reaching each new level, and the extra ones at every `every`th level. */
+const BRAINS = { perLevel: 3, extra: 3, every: 5 } as const;
+
+/** Brains granted on reaching `level`. */
+export const brainsFor = (level: number): number =>
+  BRAINS.perLevel + (level % BRAINS.every === 0 ? BRAINS.extra : 0);
 
 /**
  * The level at which each worker slot opens: the 1st (the starting worker) at level 1, the 2nd at
@@ -56,7 +60,7 @@ export interface Unlocks {
 /** What reaching `level` brings, with recipes from `ownedBooks` only. */
 export function unlocksAt(level: number, ownedBooks: readonly BookId[]): Unlocks {
   return {
-    brains: BRAINS_PER_LEVEL,
+    brains: brainsFor(level),
     recipes: recipesTaught(ownedBooks, level).filter((id) => RECIPES[id].level === level),
     books: BOOK_IDS.filter((id) => BOOKS[id].level === level),
     items: SHOP_KINDS.filter((kind) => SHOP[kind].level === level),

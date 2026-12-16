@@ -167,6 +167,13 @@ still shown, to the sink. Both are the `plates` sprite (`DIRTY_PLATE` in
 lists the plates first and shows each dish in the cookbook and served; each
 cookbook's cover has its own row above its dishes (2026-12-14: the as-made
 picture was dropped, and the /sprites page shows characters only).
+**The brain skill tree is built (steps T1–T4, 2026-12-15):** 60 nodes bought
+with brains (now 3 per level and 3 more at every 5th), each changing play; the
+brain screen (Brains button) with Buy and Reset; the powers Simmer, Stacked
+Plates, Two Hands and Regulars; and the Dinner Bell with its button. Rules and
+balance notes are in `docs/design.md`, "Skill tree". Save version 19. The user
+has not reviewed it yet. The brain, its icons and the bell button are placeholder
+looks. Next: the user's review, then step 13.
 
 Notes for later steps:
 
@@ -329,6 +336,35 @@ Notes for later steps:
   walk in takes about 30 s (was about 10), and a zombie holds its seat all that
   time: fewer customers per chair, worth a look when balancing.
 
+- Skill tree (user, 2026-12-15): how it fits together.
+  - `src/sim/skillNodes.ts` is the data (nodes, links, texts); `skillTree.ts`
+    buys and resets; `bonuses.ts` answers the rules: `boosted(state, stat, base)`
+    for a number, `bonus` for the share alone, `hasPower` for a rule change. Never
+    read a base constant (`WORKER_SPEED`, `PATIENCE_MS`, …) where a bonus applies.
+    The later feeding and dish records add their bonuses in `bonuses.ts`.
+  - A dish's cost, cook time and servings come from `dishTerms` (`kitchen.ts`),
+    in the cookbook too. A `CookJob` keeps the servings it was started with.
+  - `payment` may be a fraction of a coin; `earn` pays whole coins and keeps the
+    rest in `coinFraction`.
+  - `handling.elapsedMs` grows by `handlingPerTick`, so `place` plays faster with
+    the handling nodes; walk animations speed up with the walking.
+  - `jobKeys` and `takenJobs` (`workers.ts`) are the one place that says which
+    jobs a task covers: a waiter with two servings has two.
+  - What a worker holds after a stop is what the stop's `act` returns
+    (`tasks.ts`). `cargoParts` (`statusOverlay.ts`) draws it.
+  - Offline catch-up (step 13) must count bonuses, simmering dishes and the bell's
+    cooldown; then offline nodes can be added.
+- Presets (user, 2026-12-15): ready-made restaurants for testing, dev mode only
+  (Presets button, or `?dev&preset=late`). `src/sim/presets.ts` holds each stage
+  as a small floor map plus level, coins, workers, books and nodes. "Late" is the
+  user's own diner from a screenshot. Presets never touch the player's save and
+  start afresh on reload. When something new unlocks with level, add it to the
+  stages that should have it.
+- From the whole-codebase review after T3 (2026-12-15), not done yet: move the
+  browser-test probes and `syncItems` out of `RestaurantScene.ts` (over 400
+  lines); move the destination lookups out of `tasks.ts`; give the e2e tests one
+  typed handle to the scene instead of repeating the lookup.
+
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0   | Project setup: Vite, TypeScript, Phaser 4, Vitest, Playwright, ESLint, Prettier       | Page loads in the browser; `npm run check` passes                                                                                                                                                                                              |
@@ -344,11 +380,18 @@ Notes for later steps:
 | 10  | Shop, buying equipment, expanding the floor                                           | Expansion keeps existing items in place                                                                                                                                                                                                        |
 | 11  | Cookbook screen                                                                       | Shows exactly what is unlocked                                                                                                                                                                                                                 |
 | 12  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                                                                                                                                                                                   |
+| T1a | Skill tree rules: brain rewards, node table, buying, reset, save                      | Reward totals match the design table; the tree has 60 nodes costing 92; buying and reset tests pass; a save loads back identically                                                                                                             |
+| T1b | Number bonuses: all small nodes and the medium nodes except Stacked Plates            | Each bonus has a test that shows it changes play (every handling node saves a tick, tip fractions add up); the whole tree gives the design's totals                                                                                            |
+| T2  | The brain screen: web, node details, Buy, Reset, Brains button                        | Browser test buys a node and resets; screenshots look right on desktop and an upright phone                                                                                                                                                    |
+| T3  | Stacked Plates, Simmer, Two Hands and Regulars, one sub-step each                     | Tests for each, including a reset while one is in use; whole-codebase review after this step                                                                                                                                                   |
+| T4  | Dinner Bell: the active node, its button and cooldown                                 | Rush and cooldown tests pass; the cooldown survives a save and a reset; browser test rings it                                                                                                                                                  |
 | 13  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
 
 Art can be made alongside the code from step 4 onward.
 
 ## After v1
 
-Rare customers, more monster types, the brains skill tree, decor, burning and
-the upgrade that prevents it, worker traits, iOS (Capacitor).
+Rare customers (with the skill tree's "???" node), more monster types, feeding
+and dish records with passive upgrades (earmarked 2026-12-15, see
+`docs/design.md`), offline bonuses in the skill tree, decor, burning and the
+upgrade that prevents it, worker traits, iOS (Capacitor).

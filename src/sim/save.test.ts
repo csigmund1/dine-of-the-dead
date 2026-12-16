@@ -12,16 +12,19 @@ describe('save data', () => {
     state.coins = 1234;
     state.xp = 56;
     state.brains = 3;
+    state.bellRungMs = 1200;
+    state.ownedNodes = ['kitchen-1', 'kitchen-2'];
     const stove = itemOfKind(state, 'stove');
     stove.tile = { col: 5, row: 5 };
     stove.job = {
       recipeId: 'brainBurger',
       remainingMs: 1234,
       totalMs: 3000,
+      servings: 8,
     };
     stockBrainBites(state, 8);
     const oven = placeItem(state, 'oven', { col: 3, row: 2 })!;
-    oven.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000 };
+    oven.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000, servings: 8 };
     itemOfKind(state, 'table').dirtyPlates = 2;
     itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
@@ -120,6 +123,14 @@ describe('save data', () => {
         version: SAVE_VERSION,
         savedAtMs: 0,
         state: { ...createInitialState(), knownRecipes: ['toast'] },
+      }),
+    ],
+    [
+      'unknown skill node',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), ownedNodes: ['cellar-1'] },
       }),
     ],
     [

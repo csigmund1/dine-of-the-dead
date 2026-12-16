@@ -13,5 +13,8 @@ Address options while developing:
 
 - `?dev` shows the debug readout and dev controls (tap an empty tile to send the worker there).
 - `?speed=N` runs the game clock N times faster, e.g. `?dev&speed=10`.
+- `?dev&preset=late` opens a ready-made restaurant instead of your own game: `new`, `early`, `mid`,
+  `late` or `endgame` (also under the Presets button). Nothing is saved, so a reload starts it
+  afresh. Add or change stages in `src/sim/presets.ts`.
 
 See `docs/` for the design, build plan and art style.

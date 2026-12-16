@@ -4,7 +4,7 @@ import { isStation, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
-import type { Cargo, Worker } from '../sim/workers';
+import type { Cargo } from '../sim/workers';
 import { depthAt, ON_TILE, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
 import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
@@ -20,6 +20,13 @@ const BAR = { width: 40, height: 7, gap: 15 };
 /** How far (world px) a prop sinks into the item's top surface: it stands on the top, not its edge. */
 const PROP_SINK = 4;
 const POT: Look = { texture: TEX.pot };
+/** How far (world px) two servings carried at once are drawn either side of the hands. */
+const SERVING_APART = 8;
+/** How far (world px) each plate of a carried pile is above the one under it, and the most drawn. */
+const PLATE_STEP = 2;
+const MAX_PILE = 4;
+/** More pictures than any load is drawn with; keeps workers' sprite ids apart (see carriedId). */
+const MAX_PARTS = 16;
 
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
@@ -95,16 +102,22 @@ export class StatusOverlay {
       },
     );
 
-    // In a worker's hands: a whole pot, one serving for a zombie, or dirty plates for the sink.
+    // In a worker's hands: a whole pot, a serving or two, or dirty plates for the sink.
     syncSprites(
       this.carrySprites,
-      state.workers.filter((w): w is Worker & { carrying: Cargo } => w.carrying !== null),
+      state.workers.flatMap((worker) =>
+        cargoParts(worker.carrying, this.dishes).map((part, n) => ({
+          id: carriedId(worker.id, n),
+          worker,
+          part,
+        })),
+      ),
       () => this.worldImage(TEX.pot),
-      (sprite, worker) => {
+      (sprite, { worker, part }) => {
         const { foot, depth } = this.motion.drawn(worker);
         const hands = this.hands(worker.id);
-        setLookIfChanged(sprite, cargoLook(worker.carrying, this.dishes));
-        sprite.setPosition(foot.x + hands.x, foot.y + hands.y);
+        setLookIfChanged(sprite, part.look);
+        sprite.setPosition(foot.x + hands.x + part.x, foot.y + hands.y + part.y);
         setDepthIfChanged(sprite, carriedDepth(depth, worker.facing));
       },
     );
@@ -141,7 +154,7 @@ export class StatusOverlay {
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const { foot } = this.motion.drawn(customer);
-      const left = patienceLeft(customer.waitedMs);
+      const left = patienceLeft(state, customer.waitedMs);
       this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
     }
   }
@@ -151,9 +164,9 @@ export class StatusOverlay {
     return this.propSprites.get(itemId);
   }
 
-  /** The load a worker carries, by worker id (for browser tests). */
-  carried(workerId: number): Phaser.GameObjects.Image | undefined {
-    return this.carrySprites.get(workerId);
+  /** The `n`th part of the load a worker carries (see cargoParts; for browser tests). */
+  carried(workerId: number, n = 0): Phaser.GameObjects.Image | undefined {
+    return this.carrySprites.get(carriedId(workerId, n));
   }
 
   /** Floats "+N" over each zombie that paid during the ticks this frame ran. */
@@ -227,8 +240,34 @@ export function propLooks(state: GameState, dishes: ReadonlySet<string>): Map<nu
   return props;
 }
 
-/** What a worker carries is drawn as: a whole pot, one serving of its dish, or dirty plates. */
-export function cargoLook(cargo: Cargo, dishes: ReadonlySet<string>): Look {
-  if (cargo.kind === 'serving') return servingLook(cargo.recipeId, dishes);
-  return cargo.kind === 'pot' ? POT : DIRTY_PLATE;
+/** One picture of a load, and where it is from the hands, in world px. */
+export interface CargoPart extends Point {
+  look: Look;
 }
+
+/**
+ * What a worker carries is drawn as: a whole pot, its servings side by side, or a pile of dirty
+ * plates (bottom one first).
+ */
+export function cargoParts(cargo: Cargo | null, dishes: ReadonlySet<string>): CargoPart[] {
+  switch (cargo?.kind) {
+    case 'pot':
+      return [{ look: POT, x: 0, y: 0 }];
+    case 'serving': {
+      const look = servingLook(cargo.recipeId, dishes);
+      if (cargo.count === 1) return [{ look, x: 0, y: 0 }];
+      return [-SERVING_APART, SERVING_APART].map((x) => ({ look, x, y: 0 }));
+    }
+    case 'plates':
+      return Array.from({ length: Math.min(cargo.count, MAX_PILE) }, (_, n) => ({
+        look: DIRTY_PLATE,
+        x: 0,
+        y: 0 - n * PLATE_STEP,
+      }));
+    default:
+      return [];
+  }
+}
+
+/** The sprite id of the `n`th part of a worker's load. */
+const carriedId = (workerId: number, n: number): number => workerId * MAX_PARTS + n;

@@ -98,7 +98,9 @@ describe('a book’s pages', () => {
     expect(pages[0]).toEqual({
       id: 'brainBurger',
       known: true,
+      cost: 10,
       cookMs: 60_000,
+      servings: 8,
       cook: 'ok',
       stationId: stove.id,
     });
@@ -108,7 +110,7 @@ describe('a book’s pages', () => {
   it('say when every station of the right kind is busy, or there is none', () => {
     const state = createInitialState();
     for (const s of stations(state))
-      s.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1 };
+      s.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill')[0]).toMatchObject({
       cook: 'noFreeStation',
       stationId: null,
@@ -131,7 +133,7 @@ describe('a book opened from a tapped station', () => {
     expect(pages[0]).toMatchObject({ cook: 'ok', stationId: stove.id });
     const pizza = pages.find((e) => e.id === 'spiderPizzaSlice');
     expect(pizza).toMatchObject({ cook: 'wrongEquipment', stationId: stove.id });
-    stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1 };
+    stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill', null, stove.id)[0]?.cook).toBe('busy');
   });
 });

@@ -1,19 +1,22 @@
 import type { Check } from './check';
+import { TICK_MS } from './clock';
 import { DOOR_TILE, type Tile } from './grid';
 import { spend } from './ledger';
 import { STAFF_SLOT_LEVELS } from './levels';
 import { atTile, route } from './occupancy';
 import type { Dish, RecipeId } from './recipes';
+import { boosted } from './bonuses';
 import type { GameState } from './state';
 import { planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Walking speed in tiles per second of sim time. */
 export const WORKER_SPEED = 2;
 
-/** What a worker can carry: a whole pot, one serving for a zombie, or dirty plates. */
+/** What a worker can carry: a whole pot, servings of a dish (one for each zombie served), or
+ * dirty plates. */
 export type Cargo =
   | { kind: 'pot'; dish: Dish }
-  | { kind: 'serving'; recipeId: RecipeId }
+  | { kind: 'serving'; recipeId: RecipeId; count: number }
   | { kind: 'plates'; count: number };
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
@@ -22,10 +25,39 @@ export type Task =
   | { kind: 'cook'; stationId: number }
   /** Carry a finished pot from a station to a counter (chosen on the way). */
   | { kind: 'deliver'; stationId: number; counterId: number | null }
-  /** Carry one serving from a counter to a seated zombie. */
-  | { kind: 'serve'; customerId: number }
-  /** Carry the dirty plates from a table to a sink (the nearest, chosen on the way). */
-  | { kind: 'clear'; tableId: number; sinkId: number | null };
+  /**
+   * Carry a serving from a counter to a seated zombie. With Two Hands the waiter may take one for a
+   * second zombie too (`nextCustomerId`, chosen at the counter), served right after the first.
+   */
+  | { kind: 'serve'; customerId: number; nextCustomerId: number | null }
+  /**
+   * Carry the dirty plates from a table to a sink (the nearest, chosen on the way). `tablesLeft` is
+   * how many tables may still be cleared before going there, this one included: with Stacked Plates
+   * the worker moves on to the next dirty table.
+   */
+  | { kind: 'clear'; tableId: number; sinkId: number | null; tablesLeft: number };
+
+/** Identifies a job: its kind and the station, zombie or table it is for. */
+export type JobKey = `${Task['kind']}:${number}`;
+
+/** The jobs a task covers (a chosen counter or sink doesn't count). */
+export function jobKeys(task: Task): JobKey[] {
+  switch (task.kind) {
+    case 'cook':
+    case 'deliver':
+      return [`${task.kind}:${task.stationId}`];
+    case 'serve': {
+      const first: JobKey = `serve:${task.customerId}`;
+      return task.nextCustomerId === null ? [first] : [first, `serve:${task.nextCustomerId}`];
+    }
+    case 'clear':
+      return [`clear:${task.tableId}`];
+  }
+}
+
+/** Every job some worker has taken. */
+export const takenJobs = (state: GameState): ReadonlySet<JobKey> =>
+  new Set(state.workers.flatMap((w) => (w.task ? jobKeys(w.task) : [])));
 
 /** Taking a load (`pickup`) or leaving it (`dropoff`). */
 export const HANDLING_KINDS = ['pickup', 'dropoff'] as const;
@@ -33,7 +65,8 @@ export type HandlingKind = (typeof HANDLING_KINDS)[number];
 
 /**
  * A worker standing at a pick-up or drop-off, handling the load before taking or leaving it.
- * `elapsedMs` counts the sim time spent so far, including the tick it arrived on.
+ * `elapsedMs` counts how much of HANDLING_MS is done, including the tick it arrived on. It grows by
+ * handlingPerTick, so a faster worker runs through the same motion in fewer ticks.
  */
 export interface Handling {
   kind: HandlingKind;
@@ -64,6 +97,13 @@ export const HANDOVER_MS: Record<HandlingKind, number> = {
   dropoff: (PLACE_ANIMATION.handsDownFrame + 1) * PLACE_FRAME_MS,
   pickup: (PLACE_ANIMATION.frames - PLACE_ANIMATION.handsDownFrame) * PLACE_FRAME_MS,
 };
+
+/** How much of HANDLING_MS a worker gets through in one tick (TICK_MS without bonuses). */
+export const handlingPerTick = (state: GameState): number => boosted(state, 'handling', TICK_MS);
+
+/** How fast workers walk here, in tiles per second. */
+export const workerSpeed = (state: GameState): number =>
+  boosted(state, 'workerSpeed', WORKER_SPEED);
 
 export interface Worker extends Walker {
   id: number;
@@ -132,5 +172,6 @@ export function sendWorker(state: GameState, workerId: number, goal: Tile): bool
 
 /** Moves every worker one tick along its path. */
 export function stepWorkers(state: GameState): void {
-  for (const worker of state.workers) walk(state, worker, stepPerTick(WORKER_SPEED));
+  const step = stepPerTick(workerSpeed(state));
+  for (const worker of state.workers) walk(state, worker, step);
 }

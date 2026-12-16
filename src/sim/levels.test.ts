@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ARRIVAL_GAP_MS } from './customers';
 import { startCooking } from './kitchen';
 import { gainXp, type SimEvent } from './ledger';
-import { BRAINS_PER_LEVEL, levelForXp, unlocksAt, xpForLevel, xpToNextLevel } from './levels';
+import { brainsFor, levelForXp, unlocksAt, xpForLevel, xpToNextLevel } from './levels';
 import { BOOK_IDS, recipesTaught } from './books';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import {
-  atLevel,
+  arrivalGap,
   hasStarted,
   noArrivals,
   runUntil,
-  stockBrainBites,
   stoveOf,
   ticksFor,
+  totalBrainsAt,
 } from './testUtils';
 
 describe('the level curve', () => {
@@ -55,6 +55,19 @@ describe('the level curve', () => {
   });
 });
 
+describe('brains', () => {
+  it.each([
+    [1, 0],
+    [2, 3],
+    [5, 15],
+    [10, 33],
+    [15, 51],
+    [27, 93],
+  ])('by level %i a restaurant has been given %i', (level, total) => {
+    expect(totalBrainsAt(level)).toBe(total);
+  });
+});
+
 describe('levelling up', () => {
   /** Adds XP and runs one tick, where the levels it reaches are granted. */
   function gain(state: GameState, xp: number): SimEvent[] {
@@ -70,12 +83,12 @@ describe('levelling up', () => {
     expect(state.brains).toBe(0);
   });
 
-  it('reaching a level grants a brain, teaches its recipes and is reported', () => {
+  it('reaching a level grants brains, teaches its recipes and is reported', () => {
     const state = createInitialState();
     expect(gain(state, 10)).toEqual([
       { kind: 'levelUp', level: 2, unlocks: unlocksAt(2, ['graveyardGrill']) },
     ]);
-    expect(state.brains).toBe(1);
+    expect(state.brains).toBe(3);
     expect(state.knownRecipes).toEqual(['brainBurger', 'fingerFries', 'wormHotdog']);
   });
 
@@ -83,7 +96,7 @@ describe('levelling up', () => {
     const state = createInitialState();
     const events = gain(state, xpForLevel(6));
     expect(events.map((e) => e.kind === 'levelUp' && e.level)).toEqual([2, 3, 4, 5, 6]);
-    expect(state.brains).toBe(5 * BRAINS_PER_LEVEL);
+    expect(state.brains).toBe(totalBrainsAt(6));
     expect(state.knownRecipes).toEqual(recipesTaught(['graveyardGrill'], 6));
   });
 
@@ -93,7 +106,7 @@ describe('levelling up', () => {
       expect(unlocksAt(RECIPES[id].level, []).recipes).not.toContain(id);
     }
     expect(unlocksAt(3, ['graveyardGrill'])).toEqual({
-      brains: BRAINS_PER_LEVEL,
+      brains: brainsFor(3),
       recipes: ['toenailChips', 'batWingNuggets'],
       books: [],
       items: ['sink'],
@@ -139,15 +152,6 @@ describe('levelling up', () => {
 });
 
 describe('arrivals', () => {
-  /** Sim time between the first two zombies coming in, with food and seats for both. */
-  function arrivalGap(level: number): number {
-    const state = atLevel(createInitialState(7), level);
-    state.workers = []; // nobody serves, so the food stays
-    stockBrainBites(state, 8);
-    tick(state);
-    return state.nextArrivalMs - state.simTimeMs;
-  }
-
   it('zombies come more often at higher levels', () => {
     const gap1 = arrivalGap(1);
     expect(gap1).toBeGreaterThanOrEqual(ARRIVAL_GAP_MS.min);

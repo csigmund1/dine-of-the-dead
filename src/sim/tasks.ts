@@ -1,22 +1,41 @@
-import { TICK_MS } from './clock';
-import { customerTable, serveCustomer } from './customers';
+import { hasPower } from './bonuses';
+import { customerTable, serveCustomer, type Customer } from './customers';
 import type { Tile } from './grid';
-import { ofKind, type Counter, type PlacedItem, type Sink } from './items';
-import { counterAccepts, isDone, stationById, stockCounter, takeServing } from './kitchen';
-import { gainXp } from './ledger';
+import { ofKind, type Counter, type PlacedItem, type Sink, type Table } from './items';
+import {
+  cookOneTick,
+  counterAccepts,
+  isDone,
+  simmers,
+  stationById,
+  stockCounter,
+  takeServing,
+} from './kitchen';
 import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
-import { RECIPES, type RecipeId } from './recipes';
+import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
-import { HANDLING_MS, HANDOVER_MS, type HandlingKind, type Task, type Worker } from './workers';
+import {
+  HANDLING_MS,
+  handlingPerTick,
+  HANDOVER_MS,
+  takenJobs,
+  type Cargo,
+  type HandlingKind,
+  type Task,
+  type Worker,
+} from './workers';
 
 /** How a worker carries out the task it took (see jobs.ts for how tasks are handed out). */
 
 /** An item to walk up to (see workTiles for where the worker stands), and what to do there. */
 interface Stop {
   item: PlacedItem;
-  /** Nothing to do beyond arriving (e.g. a sink, where carried plates are simply gone). */
-  act?: () => void;
+  /**
+   * Done at the handover; returns what the worker then holds. Without it the worker just lets go
+   * (e.g. at a sink, where carried plates are simply gone).
+   */
+  act?: () => Cargo | null;
 }
 
 /** One tick of work on the worker's task. */
@@ -25,13 +44,11 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
     case 'cook': {
       const station = stationById(state, task.stationId);
       const job = station?.job;
-      if (!station || !job || isDone(job)) return finish(worker); // dish gone or already cooked
+      // The dish is gone, already cooked, or no longer needs a cook.
+      if (!station || !job || isDone(job) || simmers(state, job)) return finish(worker);
       if (!goToWork(state, worker, station)) return; // walking; the timer waits for the cook
-      job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
-      if (isDone(job)) {
-        gainXp(state, RECIPES[job.recipeId].xp);
-        finish(worker);
-      }
+      cookOneTick(state, job);
+      if (isDone(job) || simmers(state, job)) finish(worker);
       return;
     }
 
@@ -43,9 +60,9 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
           ? {
               item: station,
               act: () => {
-                const { servings } = RECIPES[job.recipeId];
-                worker.carrying = { kind: 'pot', dish: { recipeId: job.recipeId, servings } };
+                const { recipeId, servings } = job;
                 delete station.job;
+                return { kind: 'pot', dish: { recipeId, servings } };
               },
             }
           : null;
@@ -54,27 +71,50 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       if (counter) task.counterId = counter.id;
       // With no counter free, the worker holds the pot and waits.
       const dropoff: Stop | null =
-        counter && pot ? { item: counter, act: () => stockCounter(counter, pot) } : null;
+        counter && pot
+          ? {
+              item: counter,
+              act: () => {
+                stockCounter(counter, pot);
+                return null;
+              },
+            }
+          : null;
       return carry(state, worker, pickup, dropoff);
     }
 
     case 'serve': {
       const customer = state.customers.find((c) => c.id === task.customerId);
       const chair = customer && itemOfKindById(state, customer.chairId, 'chair');
-      if (!customer || !chair) return dropAndFinish(worker); // it left
+      if (!customer || !chair) {
+        // It left, but there may be a second zombie to take food to.
+        if (!turnToNext(task)) return dropAndFinish(worker);
+        worker.carrying = servingLeft(worker);
+        return;
+      }
       const counter = customer.stage === 'waiting' ? counterWith(state, customer.order) : undefined;
       const pickup: Stop | null = counter
         ? {
             item: counter,
             act: () => {
               const recipeId = takeServing(counter);
-              worker.carrying = recipeId && { kind: 'serving', recipeId };
+              if (!recipeId) return null;
+              const next = hasPower(state, 'twoHands') ? alsoWaiting(state, customer) : undefined;
+              if (!next || !takeServing(counter)) return { kind: 'serving', recipeId, count: 1 };
+              task.nextCustomerId = next.id;
+              return { kind: 'serving', recipeId, count: 2 };
             },
           }
         : null;
       // The food goes on the table, from whichever side is nearest (the chair if the table is gone).
       const table = customerTable(state, customer);
-      const dropoff: Stop = { item: table ?? chair, act: () => serveCustomer(state, customer) };
+      const dropoff: Stop = {
+        item: table ?? chair,
+        act: () => {
+          serveCustomer(state, customer);
+          return turnToNext(task) ? servingLeft(worker) : null;
+        },
+      };
       return carry(state, worker, pickup, dropoff);
     }
 
@@ -85,8 +125,11 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
           ? {
               item: table,
               act: () => {
-                worker.carrying = { kind: 'plates', count: table.dirtyPlates };
+                const held = worker.carrying?.kind === 'plates' ? worker.carrying.count : 0;
+                const count = held + table.dirtyPlates;
                 table.dirtyPlates = 0;
+                moveOnToNextTable(state, worker, task);
+                return { kind: 'plates', count };
               },
             }
           : null;
@@ -94,9 +137,49 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       if (sink) task.sinkId = sink.id;
       // The plates go in the sink and are gone. With no sink, the worker holds them and waits.
       const dropoff: Stop | null = sink ? { item: sink } : null;
-      return carry(state, worker, pickup, dropoff);
+      return carry(state, worker, pickup, dropoff, task.tablesLeft > 0);
     }
   }
+}
+
+/** Turns the waiter to the second zombie it has food for (Two Hands). False if there is none. */
+function turnToNext(task: Task & { kind: 'serve' }): boolean {
+  if (task.nextCustomerId === null) return false;
+  task.customerId = task.nextCustomerId;
+  task.nextCustomerId = null;
+  return true;
+}
+
+/** What a waiter holds once one of its two servings is gone. */
+const servingLeft = ({ carrying }: Worker): Cargo | null =>
+  carrying?.kind === 'serving' ? { ...carrying, count: 1 } : null;
+
+/** Another zombie waiting for the same dish that no worker is serving yet: the longest waiting. */
+function alsoWaiting(state: GameState, customer: Customer): Customer | undefined {
+  const taken = takenJobs(state);
+  return state.customers
+    .filter(
+      (c) => c.stage === 'waiting' && c.order === customer.order && !taken.has(`serve:${c.id}`),
+    )
+    .sort((a, b) => b.waitedMs - a.waitedMs)[0];
+}
+
+/**
+ * After a table is cleared: on to the nearest dirty one that no worker is clearing, if the worker
+ * may take more (Stacked Plates); otherwise the plates go to the sink.
+ */
+function moveOnToNextTable(state: GameState, worker: Worker, task: Task & { kind: 'clear' }): void {
+  const taken = takenJobs(state);
+  const dirty = (t: Table): boolean => t.dirtyPlates > 0 && !taken.has(`clear:${t.id}`);
+  const tables = state.items.filter(ofKind('table')).filter(dirty);
+  const next = task.tablesLeft > 1 ? nearestByWalk(state, worker.pos, tables) : undefined;
+  if (!next) {
+    task.tablesLeft = 0;
+    return;
+  }
+  task.tablesLeft -= 1;
+  task.tableId = next.id;
+  task.sinkId = null; // the sink nearest the last table, not the first
 }
 
 /**
@@ -104,17 +187,25 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
  * to fetch any more (the task ends unless already carrying); a null dropoff means nowhere to take
  * it yet (the worker holds it and waits). At each end the worker stands handling the load for
  * HANDLING_MS; the load changes hands partway (HANDOVER_MS), and the worker goes once it is over.
+ * The task ends with the drop-off that leaves it empty-handed. With `collecting`, a worker already
+ * carrying something goes to `pickup` for more first.
  */
-function carry(state: GameState, worker: Worker, pickup: Stop | null, dropoff: Stop | null): void {
+function carry(
+  state: GameState,
+  worker: Worker,
+  pickup: Stop | null,
+  dropoff: Stop | null,
+  collecting = false,
+): void {
   const handling = worker.handling;
   if (handling && handling.elapsedMs >= HANDOVER_MS[handling.kind]) {
     // The load has changed hands (the stop may be gone): finish the motion where it stands.
-    handling.elapsedMs += TICK_MS;
+    handling.elapsedMs += handlingPerTick(state);
     if (handling.elapsedMs < HANDLING_MS) return;
     worker.handling = null;
-    if (handling.kind === 'dropoff') return finish(worker);
+    if (handling.kind === 'dropoff' && !worker.carrying) return finish(worker);
   }
-  if (!worker.carrying) {
+  if (!worker.carrying || (collecting && pickup)) {
     if (!pickup) return finish(worker);
     return visit(state, worker, pickup, 'pickup');
   }
@@ -122,8 +213,8 @@ function carry(state: GameState, worker: Worker, pickup: Stop | null, dropoff: S
 }
 
 /**
- * Walks up to the stop and handles the load there, acting (`stop.act`, and for a drop-off letting
- * go of the load) at the handover. The handling starts again if the worker has to move on first.
+ * Walks up to the stop and handles the load there, acting (`stop.act`) at the handover. The
+ * handling starts again if the worker has to move on first.
  * The handover always comes before the end of the handling, which `carry` sees to.
  */
 function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind): void {
@@ -133,10 +224,9 @@ function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind)
   }
   const handling =
     worker.handling?.kind === kind ? worker.handling : (worker.handling = { kind, elapsedMs: 0 });
-  handling.elapsedMs += TICK_MS;
+  handling.elapsedMs += handlingPerTick(state);
   if (handling.elapsedMs < HANDOVER_MS[kind]) return;
-  stop.act?.();
-  if (kind === 'dropoff') worker.carrying = null;
+  worker.carrying = stop.act?.() ?? null;
 }
 
 function finish(worker: Worker): void {
@@ -189,18 +279,25 @@ function keepPreferred<T extends { id: number }>(
 }
 
 /**
- * Where dirty plates go: the sink chosen before (see keepPreferred), otherwise the sink with the
- * shortest walk from `from` (ties: lowest id).
+ * The item with the shortest walk from `from` to where it is used (ties: lowest id); undefined if
+ * none can be reached.
  */
+function nearestByWalk<T extends PlacedItem>(
+  state: GameState,
+  from: Tile,
+  items: readonly T[],
+): T | undefined {
+  if (items.length === 0) return undefined; // rather than search the whole floor
+  const usedFrom = items.map((item) => ({ item, at: atWorkTile(item) }));
+  const itemUsedFrom = (t: Tile): T | undefined => usedFrom.find(({ at }) => at(t))?.item;
+  const end = route(state, from, (t) => itemUsedFrom(t) !== undefined)?.at(-1);
+  return end && itemUsedFrom(end);
+}
+
+/** Where dirty plates go: the sink chosen before (see keepPreferred), otherwise the nearest. */
 function findSink(state: GameState, from: Tile, preferredId: number | null): Sink | undefined {
   const sinks = state.items.filter(ofKind('sink'));
-  const usedFrom = sinks.map((sink) => ({ sink, at: atWorkTile(sink) }));
-  const sinkUsedFrom = (t: Tile): Sink | undefined => usedFrom.find(({ at }) => at(t))?.sink;
-  const nearest = (): Sink | undefined => {
-    const end = route(state, from, (t) => sinkUsedFrom(t) !== undefined)?.at(-1);
-    return end && sinkUsedFrom(end);
-  };
-  return keepPreferred(sinks, preferredId) ?? nearest();
+  return keepPreferred(sinks, preferredId) ?? nearestByWalk(state, from, sinks);
 }
 
 /** A counter with servings of this dish (first by id). */

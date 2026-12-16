@@ -23,6 +23,7 @@ describe('startCooking', () => {
       recipeId: 'brainBurger',
       remainingMs: RECIPES.brainBurger.cookMs,
       totalMs: RECIPES.brainBurger.cookMs,
+      servings: RECIPES.brainBurger.servings,
     });
   });
 
@@ -82,7 +83,7 @@ describe('counters', () => {
 
 describe('cookProgress', () => {
   it('runs from 0 to 1 as time remaining falls', () => {
-    const job = { recipeId: 'brainBurger', totalMs: 1000 } as const;
+    const job = { recipeId: 'brainBurger', totalMs: 1000, servings: 8 } as const;
     expect(cookProgress({ ...job, remainingMs: 1000 })).toBe(0);
     expect(cookProgress({ ...job, remainingMs: 250 })).toBe(0.75);
     expect(cookProgress({ ...job, remainingMs: 0 })).toBe(1);
