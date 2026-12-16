@@ -26,7 +26,7 @@ import {
 import type { TurnSide } from '../pixels';
 import { createPlaceholderArt } from '../placeholderArt';
 import type { Session } from '../session';
-import type { Settings } from '../settings';
+import { searchForPreset, type Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
@@ -208,6 +208,8 @@ export class RestaurantScene extends Phaser.Scene {
     return {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
+      preset: this.settings.preset,
+      onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
   }
 

@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { RestaurantScene } from './game/scenes/RestaurantScene';
 import { Session } from './game/session';
 import { readSettings } from './game/settings';
-import { localSaveStore } from './game/storage';
+import { localSaveStore, presetStore } from './game/storage';
 
 const settings = readSettings(window.location.search);
-const session = new Session(localSaveStore, settings.timeScale);
+const store = settings.preset ? presetStore(settings.preset) : localSaveStore;
+const session = new Session(store, settings.timeScale);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

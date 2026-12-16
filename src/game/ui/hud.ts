@@ -1,3 +1,4 @@
+import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import { BOOKS } from '../../sim/books';
@@ -25,6 +26,9 @@ export interface HudActions {
 export interface DevActions {
   onAddCoins: () => void;
   onLevelUp: () => void;
+  /** The ready-made restaurant being played, or null for the player's own. */
+  preset: PresetId | null;
+  onPreset: (preset: PresetId | null) => void;
 }
 
 /** What the top bar shows about the restaurant. */
@@ -96,11 +100,15 @@ export class Hud {
     );
     this.banners = el('div', { className: 'banners' });
     this.root.append(bar, this.bellButton, this.banners);
-    if (actions.dev) {
+    const { dev } = actions;
+    if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
       cheats.append(
-        button('+100 coins', actions.dev.onAddCoins),
-        button('Level up', actions.dev.onLevelUp),
+        button(dev.preset ? `Preset: ${presetInfo(dev.preset).name}` : 'Presets', () =>
+          this.openPresets(dev),
+        ),
+        button('+100 coins', dev.onAddCoins),
+        button('Level up', dev.onLevelUp),
       );
       this.root.append(cheats);
     }
@@ -195,6 +203,23 @@ export class Hud {
         enabled: result === 'ok',
         onPick: () => onPick(kind),
       })),
+    ]);
+  }
+
+  /** Dev mode: the ready-made restaurants, and the way back to the player's own. */
+  private openPresets({ preset, onPreset }: DevActions): void {
+    const option = (id: PresetId | null, name: string, detail: string): MenuOption => ({
+      label: id === preset ? `${name} (playing${id ? ', tap to restart' : ''})` : name,
+      detail,
+      enabled: id !== null || preset !== null,
+      onPick: () => onPreset(id),
+    });
+    this.openMenu('Presets', [
+      option(null, 'My game', 'Your own save; presets never change it'),
+      ...PRESET_IDS.map((id) => {
+        const { name, detail } = presetInfo(id);
+        return option(id, name, detail);
+      }),
     ]);
   }
 

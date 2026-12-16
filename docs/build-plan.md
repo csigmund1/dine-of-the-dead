@@ -354,6 +354,12 @@ Notes for later steps:
     (`tasks.ts`). `cargoParts` (`statusOverlay.ts`) draws it.
   - Offline catch-up (step 13) must count bonuses, simmering dishes and the bell's
     cooldown; then offline nodes can be added.
+- Presets (user, 2026-12-15): ready-made restaurants for testing, dev mode only
+  (Presets button, or `?dev&preset=late`). `src/sim/presets.ts` holds each stage
+  as a small floor map plus level, coins, workers, books and nodes. "Late" is the
+  user's own diner from a screenshot. Presets never touch the player's save and
+  start afresh on reload. When something new unlocks with level, add it to the
+  stages that should have it.
 - From the whole-codebase review after T3 (2026-12-15), not done yet: move the
   browser-test probes and `syncItems` out of `RestaurantScene.ts` (over 400
   lines); move the destination lookups out of `tasks.ts`; give the e2e tests one
