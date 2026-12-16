@@ -6,6 +6,7 @@ import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
 import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
+import type { NodeId } from './skillNodes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
 
 /** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
@@ -16,7 +17,10 @@ export interface GameState {
   xp: number;
   /** The level reached and granted so far (see reachLevels; it follows xp at the end of a tick). */
   level: number;
+  /** Brains not spent yet. */
   brains: number;
+  /** The skill tree nodes bought, in order. */
+  ownedNodes: NodeId[];
   /** The floor is floorSize × floorSize tiles. */
   floorSize: number;
   items: PlacedItem[];
@@ -44,6 +48,7 @@ export function createInitialState(seed = 1): GameState {
     xp: 0,
     level: 1,
     brains: 0,
+    ownedNodes: [],
     floorSize: STARTING_FLOOR_SIZE,
     items: [],
     nextItemId: 1,

@@ -12,6 +12,7 @@ describe('save data', () => {
     state.coins = 1234;
     state.xp = 56;
     state.brains = 3;
+    state.ownedNodes = ['kitchen-1', 'kitchen-2'];
     const stove = itemOfKind(state, 'stove');
     stove.tile = { col: 5, row: 5 };
     stove.job = {
@@ -120,6 +121,14 @@ describe('save data', () => {
         version: SAVE_VERSION,
         savedAtMs: 0,
         state: { ...createInitialState(), knownRecipes: ['toast'] },
+      }),
+    ],
+    [
+      'unknown skill node',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: { ...createInitialState(), ownedNodes: ['cellar-1'] },
       }),
     ],
     [

@@ -17,6 +17,16 @@ export function spend(state: GameState, amount: number): void {
   state.coins -= amount;
 }
 
+/** The player spends brains on the skill tree. Callers check there are enough. */
+export function spendBrains(state: GameState, brains: number): void {
+  state.brains -= brains;
+}
+
+/** Brains come back from a reset of the skill tree. */
+export function refundBrains(state: GameState, brains: number): void {
+  state.brains += brains;
+}
+
 /** Adds XP. Any level it reaches is granted at the end of the tick (see reachLevels). */
 export function gainXp(state: GameState, xp: number): void {
   state.xp += xp;

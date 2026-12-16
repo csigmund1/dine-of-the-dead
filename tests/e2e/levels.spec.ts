@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clickTile, cookbook, cookbookRecipe, itemOfKind, startGame } from './helpers';
 
-test('levelling up shows a banner, grants a brain and teaches a recipe', async ({ page }) => {
+test('levelling up shows a banner, grants brains and teaches a recipe', async ({ page }) => {
   const errors = await startGame(page, '?dev');
   const stats = page.getByTestId('stats');
   await expect(stats).toHaveText('Lv 1 · XP 0/10 · Coins 100 · Brains 0');
@@ -11,7 +11,7 @@ test('levelling up shows a banner, grants a brain and teaches a recipe', async (
   await expect(banner).toContainText('Level 2!');
   await expect(banner).toContainText('New recipe: Finger Fries');
   await expect(banner).toContainText('You can hire another worker');
-  await expect(stats).toHaveText('Lv 2 · XP 10/50 · Coins 100 · Brains 1');
+  await expect(stats).toHaveText('Lv 2 · XP 10/50 · Coins 100 · Brains 3');
   await page.screenshot({ path: 'test-results/level-up.png' });
 
   await clickTile(page, (await itemOfKind(page, 'stove')).tile);

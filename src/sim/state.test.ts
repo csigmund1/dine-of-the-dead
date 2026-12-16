@@ -10,6 +10,7 @@ describe('game state', () => {
       coins: STARTING_COINS,
       xp: 0,
       brains: 0,
+      ownedNodes: [],
       floorSize: 6,
     });
     expect(state.items.length).toBeGreaterThan(0);
