@@ -1,6 +1,6 @@
 import { hasPower } from './bonuses';
 import { customerTable, serveCustomer, type Customer } from './customers';
-import { tileDistance, type Tile } from './grid';
+import type { Tile } from './grid';
 import { ofKind, type Counter, type PlacedItem, type Sink, type Table } from './items';
 import {
   cookOneTick,
@@ -19,6 +19,7 @@ import {
   HANDLING_MS,
   handlingPerTick,
   HANDOVER_MS,
+  takenJobs,
   type Cargo,
   type HandlingKind,
   type Task,
@@ -86,8 +87,9 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       const customer = state.customers.find((c) => c.id === task.customerId);
       const chair = customer && itemOfKindById(state, customer.chairId, 'chair');
       if (!customer || !chair) {
-        // It left. Anyone still waiting for the second serving gets that.
-        if (!serveNext(worker, task)) dropAndFinish(worker);
+        // It left, but there may be a second zombie to take food to.
+        if (!turnToNext(task)) return dropAndFinish(worker);
+        worker.carrying = servingLeft(worker);
         return;
       }
       const counter = customer.stage === 'waiting' ? counterWith(state, customer.order) : undefined;
@@ -110,7 +112,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
         item: table ?? chair,
         act: () => {
           serveCustomer(state, customer);
-          return serveNext(worker, task) ? worker.carrying : null;
+          return turnToNext(task) ? servingLeft(worker) : null;
         },
       };
       return carry(state, worker, pickup, dropoff);
@@ -126,7 +128,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
                 const held = worker.carrying?.kind === 'plates' ? worker.carrying.count : 0;
                 const count = held + table.dirtyPlates;
                 table.dirtyPlates = 0;
-                moveOnToNextTable(state, table, task);
+                moveOnToNextTable(state, worker, task);
                 return { kind: 'plates', count };
               },
             }
@@ -140,44 +142,42 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
   }
 }
 
-/**
- * Turns the waiter to the second zombie it has food for (Two Hands). False if there is none.
- */
-function serveNext(worker: Worker, task: Task & { kind: 'serve' }): boolean {
-  if (task.nextCustomerId === null || worker.carrying?.kind !== 'serving') return false;
+/** Turns the waiter to the second zombie it has food for (Two Hands). False if there is none. */
+function turnToNext(task: Task & { kind: 'serve' }): boolean {
+  if (task.nextCustomerId === null) return false;
   task.customerId = task.nextCustomerId;
   task.nextCustomerId = null;
-  worker.carrying = { ...worker.carrying, count: 1 };
   return true;
 }
 
+/** What a waiter holds once one of its two servings is gone. */
+const servingLeft = ({ carrying }: Worker): Cargo | null =>
+  carrying?.kind === 'serving' ? { ...carrying, count: 1 } : null;
+
 /** Another zombie waiting for the same dish that no worker is serving yet: the longest waiting. */
 function alsoWaiting(state: GameState, customer: Customer): Customer | undefined {
-  const served = new Set(
-    state.workers.flatMap(({ task }) =>
-      task?.kind === 'serve' ? [task.customerId, task.nextCustomerId] : [],
-    ),
-  );
+  const taken = takenJobs(state);
   return state.customers
-    .filter((c) => c.stage === 'waiting' && c.order === customer.order && !served.has(c.id))
+    .filter(
+      (c) => c.stage === 'waiting' && c.order === customer.order && !taken.has(`serve:${c.id}`),
+    )
     .sort((a, b) => b.waitedMs - a.waitedMs)[0];
 }
 
 /**
- * After clearing `table`: on to the dirty table nearest it that no worker is clearing, if the
- * worker may take more (Stacked Plates); otherwise the plates go to the sink.
+ * After a table is cleared: on to the nearest dirty one that no worker is clearing, if the worker
+ * may take more (Stacked Plates); otherwise the plates go to the sink.
  */
-function moveOnToNextTable(state: GameState, table: Table, task: Task & { kind: 'clear' }): void {
-  const taken = new Set(state.workers.map((w) => w.task?.kind === 'clear' && w.task.tableId));
-  const next =
-    task.tablesLeft > 1
-      ? state.items
-          .filter(ofKind('table'))
-          .filter((t) => t.dirtyPlates > 0 && !taken.has(t.id))
-          .sort((a, b) => tileDistance(a.tile, table.tile) - tileDistance(b.tile, table.tile))[0]
-      : undefined;
-  task.tablesLeft = next ? task.tablesLeft - 1 : 0;
-  if (!next) return;
+function moveOnToNextTable(state: GameState, worker: Worker, task: Task & { kind: 'clear' }): void {
+  const taken = takenJobs(state);
+  const dirty = (t: Table): boolean => t.dirtyPlates > 0 && !taken.has(`clear:${t.id}`);
+  const tables = state.items.filter(ofKind('table')).filter(dirty);
+  const next = task.tablesLeft > 1 ? nearestByWalk(state, worker.pos, tables) : undefined;
+  if (!next) {
+    task.tablesLeft = 0;
+    return;
+  }
+  task.tablesLeft -= 1;
   task.tableId = next.id;
   task.sinkId = null; // the sink nearest the last table, not the first
 }
@@ -213,7 +213,8 @@ function carry(
 }
 
 /**
- * Walks up to the stop and handles the load there, acting (`stop.act`) at the handover. The handling starts again if the worker has to move on first.
+ * Walks up to the stop and handles the load there, acting (`stop.act`) at the handover. The
+ * handling starts again if the worker has to move on first.
  * The handover always comes before the end of the handling, which `carry` sees to.
  */
 function visit(state: GameState, worker: Worker, stop: Stop, kind: HandlingKind): void {
@@ -278,18 +279,24 @@ function keepPreferred<T extends { id: number }>(
 }
 
 /**
- * Where dirty plates go: the sink chosen before (see keepPreferred), otherwise the sink with the
- * shortest walk from `from` (ties: lowest id).
+ * The item with the shortest walk from `from` to where it is used (ties: lowest id); undefined if
+ * none can be reached.
  */
+function nearestByWalk<T extends PlacedItem>(
+  state: GameState,
+  from: Tile,
+  items: readonly T[],
+): T | undefined {
+  const usedFrom = items.map((item) => ({ item, at: atWorkTile(item) }));
+  const itemUsedFrom = (t: Tile): T | undefined => usedFrom.find(({ at }) => at(t))?.item;
+  const end = route(state, from, (t) => itemUsedFrom(t) !== undefined)?.at(-1);
+  return end && itemUsedFrom(end);
+}
+
+/** Where dirty plates go: the sink chosen before (see keepPreferred), otherwise the nearest. */
 function findSink(state: GameState, from: Tile, preferredId: number | null): Sink | undefined {
   const sinks = state.items.filter(ofKind('sink'));
-  const usedFrom = sinks.map((sink) => ({ sink, at: atWorkTile(sink) }));
-  const sinkUsedFrom = (t: Tile): Sink | undefined => usedFrom.find(({ at }) => at(t))?.sink;
-  const nearest = (): Sink | undefined => {
-    const end = route(state, from, (t) => sinkUsedFrom(t) !== undefined)?.at(-1);
-    return end && sinkUsedFrom(end);
-  };
-  return keepPreferred(sinks, preferredId) ?? nearest();
+  return keepPreferred(sinks, preferredId) ?? nearestByWalk(state, from, sinks);
 }
 
 /** A counter with servings of this dish (first by id). */

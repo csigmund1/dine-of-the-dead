@@ -11,6 +11,7 @@ describe('game state', () => {
       xp: 0,
       coinFraction: 0,
       brains: 0,
+      bellRungMs: null,
       ownedNodes: [],
       floorSize: 6,
     });

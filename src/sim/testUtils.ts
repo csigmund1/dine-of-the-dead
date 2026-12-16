@@ -67,6 +67,13 @@ export function noArrivals(state: GameState): GameState {
   return state;
 }
 
+/** A new game owning these skill nodes, however they are joined, where no zombies come in. */
+export function owning(...ids: readonly NodeId[]): GameState {
+  const state = noArrivals(createInitialState());
+  state.ownedNodes = [...ids];
+  return state;
+}
+
 /** Puts the game at `level` with exactly the XP it needs (without the brains and recipes). */
 export function atLevel(state: GameState, level: number): GameState {
   state.xp = xpForLevel(level);

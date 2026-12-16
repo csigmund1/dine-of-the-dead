@@ -1,4 +1,5 @@
 import { TICK_MS } from './clock';
+import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
 import { ofKind, type Chair, type Table } from './items';
 import { stockedCounters } from './kitchen';
@@ -10,6 +11,7 @@ import { bonus, boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
+import { jobKeys } from './workers';
 
 /** Zombies shamble: tiles per second. */
 export const CUSTOMER_SPEED = 1;
@@ -64,7 +66,8 @@ const eatMs = (state: GameState): number => EAT_MS / boosted(state, 'eatSpeed', 
 
 /** How many times as often as at level 1 zombies come in. */
 const arrivalRate = (state: GameState): number =>
-  1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals');
+  (1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals')) *
+  (rushLeft(state) > 0 ? RUSH_ARRIVALS : 1);
 
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
 export function patienceLeft(state: GameState, waitedMs: number): number {
@@ -250,10 +253,7 @@ function tableFaced(state: GameState, chair: Chair): Table | undefined {
 /** Whether a worker is already carrying this customer's food to it. */
 function foodOnTheWay(state: GameState, customer: Customer): boolean {
   return state.workers.some(
-    (w) =>
-      w.task?.kind === 'serve' &&
-      w.carrying !== null &&
-      (w.task.customerId === customer.id || w.task.nextCustomerId === customer.id),
+    (w) => w.carrying && w.task && jobKeys(w.task).includes(`serve:${customer.id}`),
   );
 }
 

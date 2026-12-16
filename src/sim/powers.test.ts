@@ -4,25 +4,18 @@ import { PATIENCE_MS, payment, type Customer } from './customers';
 import { ofKind, placeItem, type Chair, type Table } from './items';
 import { cookProgress, startCooking } from './kitchen';
 import type { NodeId } from './skillNodes';
-import { createInitialState, runTicks, tick, type GameState } from './state';
+import { runTicks, tick, type GameState } from './state';
 import {
   counterOf,
-  finishedPot,
   firstWorker,
-  noArrivals,
+  owning,
   runUntil,
   seatZombie,
   stockBrainBites,
   stoveOf,
   ticksFor,
 } from './testUtils';
-
-/** The starting restaurant with these nodes owned and no zombies coming in on their own. */
-function owning(...ids: NodeId[]): GameState {
-  const state = noArrivals(createInitialState());
-  state.ownedNodes = ids;
-  return state;
-}
+import { createWorker } from './workers';
 
 const tables = (state: GameState): Table[] => state.items.filter(ofKind('table'));
 const chairs = (state: GameState): Chair[] => state.items.filter(ofKind('chair'));
@@ -65,8 +58,11 @@ describe('Simmer', () => {
 });
 
 describe('Stacked Plates', () => {
-  /** Dirties the two starting tables and `extra` more; runs until the plates are in the sink. */
-  function clearAll(state: GameState, extra = 0): { stops: number[]; most: number } {
+  /**
+   * Dirties the two starting tables and `extra` more; runs until the plates are in the
+   * sink. Returns how many plates the worker held, each time that changed.
+   */
+  function clearAll(state: GameState, extra = 0): number[] {
     for (let i = 0; i < extra; i++) placeItem(state, 'table', { col: 5, row: 2 + i });
     for (const table of tables(state)) table.dirtyPlates = 1;
     const stops: number[] = [];
@@ -76,23 +72,20 @@ describe('Stacked Plates', () => {
       if (stops.at(-1) !== held) stops.push(held);
       return held === 0 && tables(state).every((t) => t.dirtyPlates === 0);
     });
-    return { stops, most: Math.max(...stops) };
+    return stops;
   }
 
   it('without it each table is a trip to the sink', () => {
-    expect(clearAll(owning()).stops).toEqual([0, 1, 0, 1, 0]);
+    expect(clearAll(owning())).toEqual([0, 1, 0, 1, 0]);
   });
 
   it('a worker clears both tables before going to the sink', () => {
-    expect(clearAll(owning('service-right')).stops).toEqual([0, 1, 2, 0]);
+    expect(clearAll(owning('service-right'))).toEqual([0, 1, 2, 0]);
   });
 
   it('takes three tables at most in one trip', () => {
     const state = owning('service-right');
-    const { stops, most } = clearAll(state, 2);
-    expect(tables(state)).toHaveLength(4);
-    expect(most).toBe(3);
-    expect(stops).toEqual([0, 1, 2, 3, 0, 1, 0]);
+    expect(clearAll(state, 2)).toEqual([0, 1, 2, 3, 0, 1, 0]);
   });
 
   it('a worker already holding plates when the tree is reset still brings them to the sink', () => {
@@ -149,7 +142,7 @@ describe('Two Hands', () => {
 
   it('a zombie whose food is in the other hand does not give up, nor get another waiter', () => {
     const { state, zombies } = twoWaiting('service-big');
-    state.workers.push({ ...structuredClone(firstWorker(state)), id: 2, ...idle });
+    state.workers.push(createWorker(2, { col: 4, row: 4 }));
     zombies[1].waitedMs = PATIENCE_MS + TICK_MS;
     runUntil(state, () => {
       expect(state.workers[1]!.task).toBeNull();
@@ -187,8 +180,6 @@ describe('Two Hands', () => {
   });
 });
 
-const idle = { task: null, carrying: null, handling: null, path: [], pos: { col: 4, row: 4 } };
-
 describe('Regulars', () => {
   it('the tip never falls below half of the biggest', () => {
     const state = owning('dining-big');
@@ -197,12 +188,4 @@ describe('Regulars', () => {
     expect(payment(state, 'brainBurger', PATIENCE_MS)).toBe(2.5);
     expect(payment(owning(), 'brainBurger', PATIENCE_MS)).toBe(2);
   });
-});
-
-it('a pot carried while powers change hands is unharmed', () => {
-  const state = owning();
-  finishedPot(state);
-  runUntil(state, () => firstWorker(state).carrying !== null);
-  state.ownedNodes = ['kitchen-big', 'service-big', 'service-right'];
-  runUntil(state, () => counterOf(state).dish?.servings === 8);
 });

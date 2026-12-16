@@ -192,7 +192,7 @@ const LOBE_NODES: Record<Lobe, Record<LobeSlot | BridgeSlot, NodeSpec>> = {
       'Dinner Bell',
       'big',
       'dinnerBell',
-      'Ring the bell and zombies come 3 times as often for a minute (10 minutes between rings)',
+      'A bell to ring: zombies come 3 times as often for a minute (once every 10 minutes)',
     ),
     bridgeA: small('arrivals'),
     bridgeB: small('dishCost'),

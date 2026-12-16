@@ -8,7 +8,7 @@ import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -71,6 +71,7 @@ function isGameState(value: unknown): value is GameState {
     Array.isArray(value.customers) &&
     value.customers.every(isCustomer) &&
     isPositiveInteger(value.nextCustomerId) &&
+    (value.bellRungMs === null || isNonNegativeNumber(value.bellRungMs)) &&
     isUint32(value.rngState)
   );
 }

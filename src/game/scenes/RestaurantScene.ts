@@ -5,6 +5,7 @@ import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
 import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
 import { canTakeOrder, startCooking } from '../../sim/kitchen';
+import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
@@ -98,6 +99,7 @@ export class RestaurantScene extends Phaser.Scene {
       onShop: () => this.openShop(),
       onCookbook: () => this.openCookbook(),
       onBrain: () => this.openBrain(),
+      onBell: () => ringBell(this.session.state),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -137,6 +139,7 @@ export class RestaurantScene extends Phaser.Scene {
       brains: state.brains,
     });
     this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
+    this.hud.setBell(bellCheck(state), rushLeft(state), bellCooldownLeft(state));
     if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);

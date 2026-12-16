@@ -23,6 +23,7 @@ import type { Point } from '../iso';
 import { ICON_SIZE, iconPath } from './brainIcons';
 import {
   BRAIN_BOX,
+  LATER_PLACE,
   lobeLabelPlace,
   lobeFolds,
   lobeOutline,
@@ -185,6 +186,7 @@ export class BrainView {
       root.append(line);
     }
     root.append(svg('circle', { class: 'brain-stem', r: 34 }), ...LOBES.map(lobeLabel));
+    root.append(laterNode());
     for (const node of SKILL_NODES) {
       const shape = nodeShape(node, () => this.select(node.id));
       this.nodes.set(node.id, shape);
@@ -212,6 +214,22 @@ function lobeLabel(lobe: Lobe): SVGTextElement {
   const label = svg('text', { class: 'brain-label', x, y });
   label.textContent = LOBE_NAMES[lobe];
   return label;
+}
+
+/** A dashed "???" joined to the Dinner Bell: something is coming, but it can't be picked. */
+function laterNode(): SVGGElement {
+  const { x, y } = LATER_PLACE;
+  const bell = placeOf('street-big');
+  const r = NODE_RADIUS.medium;
+  const node = svg('g', { class: 'brain-later', 'aria-label': 'Coming later' });
+  const mark = svg('text', { x, y });
+  mark.textContent = '???';
+  node.append(
+    svg('line', { class: 'brain-link', x1: bell.x, y1: bell.y, x2: x, y2: y }),
+    svg('rect', { class: 'brain-plate', x: x - r, y: y - r, width: 2 * r, height: 2 * r }),
+    mark,
+  );
+  return node;
 }
 
 /** One node: its icon on a square (a diamond for a big one), and a wider area that takes taps. */

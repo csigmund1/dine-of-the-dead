@@ -25,6 +25,8 @@ const SERVING_APART = 8;
 /** How far (world px) each plate of a carried pile is above the one under it, and the most drawn. */
 const PLATE_STEP = 2;
 const MAX_PILE = 4;
+/** More pictures than any load is drawn with; keeps workers' sprite ids apart (see carriedId). */
+const MAX_PARTS = 16;
 
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
@@ -268,4 +270,4 @@ export function cargoParts(cargo: Cargo | null, dishes: ReadonlySet<string>): Ca
 }
 
 /** The sprite id of the `n`th part of a worker's load. */
-const carriedId = (workerId: number, n: number): number => workerId * MAX_PILE + n;
+const carriedId = (workerId: number, n: number): number => workerId * MAX_PARTS + n;

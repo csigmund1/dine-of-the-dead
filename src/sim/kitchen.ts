@@ -36,6 +36,13 @@ export function cookOneTick(state: GameState, job: CookJob): void {
   if (isDone(job)) gainXp(state, RECIPES[job.recipeId].xp);
 }
 
+/** Dishes that simmer cook on with no worker. Call before updateJobs, so no tick counts twice. */
+export function updateKitchen(state: GameState): void {
+  for (const item of state.items) {
+    if (isStation(item) && item.job && simmers(state, item.job)) cookOneTick(state, item.job);
+  }
+}
+
 /** How far along a dish is, from 0 (not started) to 1 (done). */
 export function cookProgress(job: CookJob): number {
   return Math.min(1, 1 - job.remainingMs / job.totalMs);

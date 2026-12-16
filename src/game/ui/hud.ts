@@ -1,12 +1,13 @@
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import { BOOKS } from '../../sim/books';
+import type { BellResult } from '../../sim/dinnerBell';
 import type { ItemKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
-import { countOf } from '../format';
+import { countOf, formatDuration } from '../format';
 import { button, el } from './dom';
 
 /** Callbacks for the HUD's buttons. */
@@ -16,6 +17,7 @@ export interface HudActions {
   onShop: () => void;
   onCookbook: () => void;
   onBrain: () => void;
+  onBell: () => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -65,6 +67,8 @@ export class Hud {
   private readonly editButton: HTMLButtonElement;
   private readonly hireButton: HTMLButtonElement;
   private readonly brainButton: HTMLButtonElement;
+  /** The dinner bell, under the top bar; hidden until its skill node is owned. */
+  private readonly bellButton: HTMLButtonElement;
   private menu: HTMLElement | null = null;
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
@@ -76,6 +80,9 @@ export class Hud {
     const cookbookButton = button('Cookbook', actions.onCookbook);
     this.brainButton = button('Brains', actions.onBrain);
     this.hireButton = button('Hire', actions.onHire);
+    this.bellButton = button('Dinner bell', actions.onBell);
+    this.bellButton.className = 'bell';
+    this.bellButton.hidden = true;
     this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
     this.editButton = button('Edit', actions.onToggleEdit);
     this.editButton.setAttribute('aria-pressed', 'false');
@@ -88,7 +95,7 @@ export class Hud {
       this.editButton,
     );
     this.banners = el('div', { className: 'banners' });
-    this.root.append(bar, this.banners);
+    this.root.append(bar, this.bellButton, this.banners);
     if (actions.dev) {
       const cheats = el('div', { className: 'hud-cheats' });
       cheats.append(
@@ -118,6 +125,21 @@ export class Hud {
     if (this.stats.textContent !== text) this.stats.textContent = text;
     const brainText = `Brains ${brains}`;
     if (this.brainButton.textContent !== brainText) this.brainButton.textContent = brainText;
+  }
+
+  /** The dinner bell: whether it can be rung, and the sim time left of its rush and cooldown. */
+  setBell(result: BellResult, rushMs: number, cooldownMs: number): void {
+    const text =
+      rushMs > 0
+        ? `Dinner rush! ${formatDuration(rushMs)}`
+        : cooldownMs > 0
+          ? `Dinner bell in ${formatDuration(cooldownMs)}`
+          : 'Ring the dinner bell';
+    const bell = this.bellButton;
+    if (bell.textContent !== text) bell.textContent = text;
+    bell.hidden = result === 'notOwned';
+    bell.disabled = result !== 'ok';
+    bell.classList.toggle('rush', rushMs > 0);
   }
 
   /** Announces a new level and what it brought. */

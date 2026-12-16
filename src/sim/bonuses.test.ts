@@ -5,27 +5,20 @@ import { EAT_MS, patienceMs, PATIENCE_MS, payment } from './customers';
 import { dishTerms, startCooking } from './kitchen';
 import { NODE_IDS, SKILL_NODES, type NodeId, type Stat } from './skillNodes';
 import { bonus } from './bonuses';
-import { createInitialState, tick, type GameState } from './state';
+import { tick, type GameState } from './state';
 import {
   arrivalGap,
   counterOf,
   finishedPot,
   firstWorker,
   frontOf,
-  noArrivals,
+  owning,
   runUntil,
   seatZombie,
   stockBrainBites,
   stoveOf,
 } from './testUtils';
 import { sendWorker } from './workers';
-
-/** A new game owning these nodes, however they are joined. */
-function owning(...ids: readonly NodeId[]): GameState {
-  const state = noArrivals(createInitialState());
-  state.ownedNodes = [...ids];
-  return state;
-}
 
 const wholeTree = (): GameState => owning(...NODE_IDS);
 

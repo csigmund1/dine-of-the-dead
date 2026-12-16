@@ -1,13 +1,13 @@
 import { hasPower } from './bonuses';
 import { isOnFloor, sameTile, type Tile } from './grid';
 import { ofKind, type PlacedItem } from './items';
-import { cookOneTick, isDone, simmers, stations } from './kitchen';
+import { isDone, simmers, stations } from './kitchen';
 import { canEnter, isRoomFor, route, workTiles } from './occupancy';
 import { findPathFromAny } from './pathfinding';
 import type { GameState } from './state';
 import { advanceTask, counterWith, findCounter } from './tasks';
 import { planRoute } from './walking';
-import type { Task, Worker } from './workers';
+import { takenJobs, type Task, type Worker } from './workers';
 
 /**
  * Who does what. Workers choose their own work (how a task is carried out is in tasks.ts). Each
@@ -17,8 +17,6 @@ import type { Task, Worker } from './workers';
  * sink, cook.
  */
 export function updateJobs(state: GameState): void {
-  // Dishes that simmer need no worker. This runs before the cooks, so no tick counts twice.
-  for (const { job } of stations(state)) if (job && simmers(state, job)) cookOneTick(state, job);
   if (state.workers.some(isFree)) {
     for (const { task, at } of openJobs(state)) assignNearest(state, at, task);
   }
@@ -48,15 +46,17 @@ interface OpenJob {
 
 function openJobs(state: GameState): OpenJob[] {
   const jobs: OpenJob[] = [];
-  const taken = new Set(state.workers.flatMap((w) => (w.task ? jobKeys(w.task) : [])));
-  const offer = (task: Task, at: PlacedItem): void => {
-    if (!jobKeys(task).some((key) => taken.has(key))) jobs.push({ task, at });
+  const taken = takenJobs(state);
+  /** Lists a job, unless someone has it. `id` is what it is for: the item, or a zombie to serve. */
+  const offer = (task: Task, at: PlacedItem, id = at.id): void => {
+    if (!taken.has(`${task.kind}:${id}`)) jobs.push({ task, at });
   };
 
   for (const customer of state.customers) {
     if (customer.stage !== 'waiting') continue;
     const counter = counterWith(state, customer.order);
-    if (counter) offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter);
+    if (!counter) continue;
+    offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter, customer.id);
   }
   const cooking = stations(state);
   for (const station of cooking) {
@@ -77,19 +77,6 @@ function openJobs(state: GameState): OpenJob[] {
     }
   }
   return jobs;
-}
-
-/** Identifies the jobs a task covers: its kind and what each is for (not a chosen counter or sink). */
-function jobKeys(task: Task): string[] {
-  switch (task.kind) {
-    case 'cook':
-    case 'deliver':
-      return [`${task.kind}:${task.stationId}`];
-    case 'serve':
-      return [task.customerId, task.nextCustomerId].flatMap((id) => (id ? [`serve:${id}`] : []));
-    case 'clear':
-      return [`clear:${task.tableId}`];
-  }
 }
 
 const isFree = (w: Worker): boolean => !w.task && !w.carrying && w.path.length === 0;

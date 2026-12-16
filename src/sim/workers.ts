@@ -37,6 +37,28 @@ export type Task =
    */
   | { kind: 'clear'; tableId: number; sinkId: number | null; tablesLeft: number };
 
+/** Identifies a job: its kind and the station, zombie or table it is for. */
+export type JobKey = `${Task['kind']}:${number}`;
+
+/** The jobs a task covers (a chosen counter or sink doesn't count). */
+export function jobKeys(task: Task): JobKey[] {
+  switch (task.kind) {
+    case 'cook':
+    case 'deliver':
+      return [`${task.kind}:${task.stationId}`];
+    case 'serve': {
+      const first: JobKey = `serve:${task.customerId}`;
+      return task.nextCustomerId === null ? [first] : [first, `serve:${task.nextCustomerId}`];
+    }
+    case 'clear':
+      return [`clear:${task.tableId}`];
+  }
+}
+
+/** Every job some worker has taken. */
+export const takenJobs = (state: GameState): ReadonlySet<JobKey> =>
+  new Set(state.workers.flatMap((w) => (w.task ? jobKeys(w.task) : [])));
+
 /** Taking a load (`pickup`) or leaving it (`dropoff`). */
 export const HANDLING_KINDS = ['pickup', 'dropoff'] as const;
 export type HandlingKind = (typeof HANDLING_KINDS)[number];

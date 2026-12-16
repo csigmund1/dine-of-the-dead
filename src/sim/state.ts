@@ -4,6 +4,7 @@ import { STARTING_FLOOR_SIZE } from './grid';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
 import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
+import { updateKitchen } from './kitchen';
 import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
 import type { NodeId } from './skillNodes';
@@ -36,6 +37,8 @@ export interface GameState {
   nextCustomerId: number;
   /** Sim time from which the next customer may come in (if there is food and a free seat). */
   nextArrivalMs: number;
+  /** Sim time at which the dinner bell was last rung, or null if it never was. */
+  bellRungMs: number | null;
   /** Seeded random generator state (see random.ts). */
   rngState: number;
 }
@@ -61,6 +64,7 @@ export function createInitialState(seed = 1): GameState {
     customers: [],
     nextCustomerId: 1,
     nextArrivalMs: 0,
+    bellRungMs: null,
     rngState: seed >>> 0,
   };
   for (const { kind, tile, facing } of STARTING_LAYOUT) {
@@ -75,6 +79,7 @@ export function tick(state: GameState): SimEvent[] {
   const events: SimEvent[] = [];
   state.simTimeMs += TICK_MS;
   stepWorkers(state);
+  updateKitchen(state);
   updateJobs(state);
   updateCustomers(state, events);
   reachLevels(state, events);

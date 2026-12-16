@@ -127,6 +127,9 @@ export const NODE_PLACES: ReadonlyMap<LinkEnd, Point> = new Map<LinkEnd, Point>(
   }),
 ]);
 
+/** The "???" beside the Dinner Bell, for a later version's rare zombies. */
+export const LATER_PLACE: Point = placeInLobe('street', { out: 262, across: -38 });
+
 /** A lobe's outline as points round it. */
 export function lobeOutline(lobe: Lobe): Point[] {
   const back = OUTLINE.slice(1, -1).reverse();
