@@ -243,15 +243,156 @@ Shop table (tunable):
 
 - XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
 - Each level unlocks content (recipes, equipment, expansions, hiring slots) and
-  grants **1 brain**.
+  grants **brains**: 3 per level, plus 3 extra at every 5th level (tunable).
 - Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
   totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
   Level 2 comes after about one pot of Brain Burgers cooked and served.
 - Zombies arrive 10% more often for each level above 1.
-- **Brains** (placeholder name) are spent on a passive skill tree, for example
-  faster workers, more patient customers, or offline tips. The tree's contents
-  come after v1. In v1, brains are only earned and saved.
+- **Brains** are spent on the skill tree (see "Skill tree"; moved into v1 scope
+  by the user, 2026-12-15).
 - All currency is earned. There are no real-money purchases.
+
+## Skill tree
+
+Designed 2026-12-15, not built yet (steps T1–T4 in `docs/build-plan.md`). All
+numbers are starting points for tuning.
+
+The player spends brains on a web of nodes drawn as a brain. It starts at the
+brain stem and grows into four lobes: Kitchen, Service, Dining Room and
+Street. Bridges join neighbouring lobes, so no choice locks the player into
+one of them.
+
+**Rules**
+
+- The stem is owned from the start and costs nothing. A node can be bought if
+  it is joined to the stem or to an owned node, from either side.
+- A small node costs 1 brain, a medium 3, a big 5. Each is bought once.
+- The player can reset the tree for coins (50 × level). Every brain spent comes
+  back. There is no refund of single nodes.
+- A reset or a purchase never interrupts work under way: a worker finishes the
+  load it is carrying, and a dish keeps the cook time and servings it was
+  started with. Dinner Bell's cooldown is not cleared by a reset.
+
+**Brain rewards**
+
+Total brains at level L: `3 × (L − 1) + 3 × floor(L / 5)`.
+
+| Level | Total brains | Total XP | What that buys                                      |
+| ----: | -----------: | -------: | --------------------------------------------------- |
+|     2 |            3 |       10 | Three small nodes                                   |
+|     5 |           15 |      300 | A first big node (its shortest path costs 14)       |
+|    10 |           33 |    2,850 | One whole lobe (21) and a good start on another     |
+|    15 |           51 |   10,150 | A bit over half the tree; the last new recipes come |
+|    27 |           93 |   62,010 | The whole tree (92)                                 |
+
+**Layout**
+
+60 nodes, 92 brains. Every lobe has the same 13 nodes (10 small, 2 medium,
+1 big: 21 brains), and each of the four bridges has 2 small nodes.
+
+```
+stem ─ 1 ─ 2 ─┬─ 3 ─ 4 ─ [left medium] ── 7 ─ 8 ──┬─ ((big))
+              └─ 5 ─ 6 ─ [right medium] ─ 9 ─ 10 ─┘
+```
+
+Clockwise round the brain: Kitchen, Service, Dining Room, Street. A bridge runs
+from node 6 of one lobe to node 4 of the next: `6 ─ a ─ b ─ 4`.
+
+| Node         | Kitchen            | Service            | Dining Room        | Street             |
+| ------------ | ------------------ | ------------------ | ------------------ | ------------------ |
+| 1            | Cook time −3%      | Worker walking +5% | Patience +5%       | Arrivals +3%       |
+| 2            | Cook time −3%      | Worker walking +5% | Biggest tip +3 pts | Zombie walking +5% |
+| 3, 4         | Cook time −3% each | Handling +15% each | Patience +5% each  | Zombie walking +5% |
+| Left medium  | **Hot Stoves**     | **Quick Hands**    | **Quick Bites**    | **Brisk Shamble**  |
+| 5, 6         | Dish cost −3% each | Worker walking +5% | Biggest tip +3 pts | Arrivals +3% each  |
+| Right medium | **Big Pots**       | **Stacked Plates** | **Big Tippers**    | **Word of Mouth**  |
+| 7, 8         | Cook time −3% each | Worker walking +5% | Patience +5% each  | Zombie walking +5% |
+| 9, 10        | Dish cost −3% each | Worker walking +5% | Biggest tip +3 pts | Arrivals +3% each  |
+| Big          | **Simmer**         | **Two Hands**      | **Regulars**       | **Dinner Bell**    |
+
+In the rows for two nodes, each node gives the bonus shown.
+
+| Bridge                | a                  | b                  |
+| --------------------- | ------------------ | ------------------ |
+| Kitchen → Service     | Cook time −3%      | Worker walking +5% |
+| Service → Dining Room | Worker walking +5% | Patience +5%       |
+| Dining Room → Street  | Biggest tip +3 pts | Zombie walking +5% |
+| Street → Kitchen      | Arrivals +3%       | Dish cost −3%      |
+
+| Medium and big nodes | Effect                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| Hot Stoves           | Cook time −10%                                                                            |
+| Big Pots             | A pot holds 15% more servings                                                             |
+| Simmer               | Once a dish is half done it cooks by itself, and its cook is free for other jobs          |
+| Quick Hands          | Handling +30%                                                                             |
+| Stacked Plates       | A worker clears up to 3 dirty tables before going to the sink                             |
+| Two Hands            | A waiter takes two servings of a dish at once when two waiting zombies ordered it         |
+| Quick Bites          | Zombies eat 25% faster                                                                    |
+| Big Tippers          | Biggest tip +10 pts                                                                       |
+| Regulars             | The tip never falls below half of the biggest tip                                         |
+| Brisk Shamble        | Zombie walking +20%                                                                       |
+| Word of Mouth        | Arrivals +10%                                                                             |
+| Dinner Bell          | Active: the player rings it and zombies arrive 3 times as often for 60 s; 10 min cooldown |
+
+A "???" node hangs off Dinner Bell for rare zombies, a later version's feature.
+It can't be bought and is not one of the 60.
+
+**How bonuses add up**
+
+Bonuses to the same thing are added together, then applied once to the base
+number. Faster walking, handling, eating and arrivals divide the time taken
+(+50% speed takes 1/1.5 of the time); cook time and dish cost are cut directly.
+
+| With the whole tree | Total bonus | Base → result              |
+| ------------------- | ----------: | -------------------------- |
+| Cook time           |        −31% | 1 h → about 41 min         |
+| Dish cost           |        −15% | 100 → 85 coins             |
+| Servings            |        +15% | 100 → 115                  |
+| Worker walking      |        +50% | 2 → 3 tiles per second     |
+| Handling            |        +60% | 0.9 → 0.6 s                |
+| Patience            |        +30% | 60 → 78 s                  |
+| Biggest tip         |     +28 pts | 50% → 78% of the price     |
+| Eating              |        +25% | 10 → 8 s                   |
+| Zombie walking      |        +50% | 1 → 1.5 tiles per second   |
+| Arrivals            |        +28% | added to the 10% per level |
+
+Two base rules keep small bonuses from vanishing in the rounding:
+
+- **Handling** nodes are 15%, not 5%: a pick-up or drop-off takes 9 ticks of
+  0.1 s, and 5% faster would still take 9. At 15% each node saves one tick.
+- **Tips** are paid in whole coins, but the fraction left over is kept and added
+  to the next tip. Otherwise +3 pts on a 2-coin burger would never pay anything.
+
+**The brain screen**
+
+Opened from a Brains button that shows the unspent brains. The brain can be
+dragged around on small screens. Tapping a node shows its name, effect and cost
+with a Buy button, greyed out with the reason when it can't be bought. Owned
+nodes, nodes that can be bought now and the rest look clearly different. Reset
+shows its price and asks first. Dinner Bell gets its own button on the main
+screen once owned, showing its cooldown.
+
+**Later**
+
+- Offline bonuses, once offline play (step 13) exists.
+- Prestige was considered and left out: a reset would wipe a diner the player
+  arranged. A second location that keeps the first could do the same job.
+
+## Feeding and dish records (later version)
+
+Earmarked by the user, 2026-12-15. Not in v1 and not designed in detail.
+
+- The game counts how many zombies of each type have been fed, and how many
+  of each dish have been cooked and served.
+- Passing milestones in a count (for example 100, 1,000 and 10,000) gives
+  passive upgrades tied to it: feeding a type might bring more of them or make
+  them tip better; a dish might cook faster or sell for more.
+- These upgrades come from playing, not from spending brains, and add up with
+  the skill tree's bonuses under the same rules.
+- To decide: whether "cooked" counts pots or servings, the milestones and their
+  upgrades, where the records are shown (the cookbook suits dishes), and what
+  counts as a zombie type. Today's looks are only drawn and the rules don't
+  know them, so per-type counts need real types first.
 
 ## Cookbook
 
@@ -280,8 +421,8 @@ separate cook menu; its layout follows the user's reference
   book; the button is greyed out, with the reason, when there is no free
   station or not enough coins. A locked recipe shows "???", a silhouette of
   the dish and the recipe level that teaches it.
-- Not built (seen in the reference): mastery (chef hats, "cooked 0/3") and a
-  favourite customer per dish.
+- Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
+  "Feeding and dish records") and a favourite customer per dish.
 
 ## Offline play
 
@@ -302,4 +443,4 @@ separate cook menu; its layout follows the user's reference
 
 Social features and raids, combo chains, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, rare
-customers, more monster types, the skill tree's contents, iOS.
+customers, more monster types, feeding and dish records, prestige, iOS.

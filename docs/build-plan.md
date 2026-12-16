@@ -167,6 +167,8 @@ still shown, to the sink. Both are the `plates` sprite (`DIRTY_PLATE` in
 lists the plates first and shows each dish in the cookbook and served; each
 cookbook's cover has its own row above its dishes (2026-12-14: the as-made
 picture was dropped, and the /sprites page shows characters only).
+**Next: the skill tree, step T1a (planned 2026-12-15):** designed, nothing built
+yet; the user reviews the design first. Steps T1–T4 come before step 13.
 
 Notes for later steps:
 
@@ -329,6 +331,27 @@ Notes for later steps:
   walk in takes about 30 s (was about 10), and a zombie holds its seat all that
   time: fewer customers per chair, worth a look when balancing.
 
+- Skill tree (user, 2026-12-15; design in `docs/design.md`, "Skill tree"):
+  steps T1–T4, built before step 13. Pointers for building it:
+  - The nodes, their links and their bonuses are one data table in `src/sim`.
+    One function adds up the owned nodes' bonuses, and each rule asks it for its
+    number instead of reading its constant (`WORKER_SPEED`, `PATIENCE_MS`,
+    `MAX_TIP_RATE`, `EAT_MS`, …). The later feeding and dish records add their
+    bonuses in the same function.
+  - `buyNode` and `resetTree` follow the `Check` shape. Brains are spent and
+    refunded through `ledger.ts`.
+  - `BRAINS_PER_LEVEL` becomes a function of the level; `unlocksAt` reports it.
+  - Each change to the saved state (owned nodes, the leftover tip fraction, the
+    bell's times) bumps `SAVE_VERSION`, which discards old saves.
+  - Handling: add `TICK_MS × speed` to `handling.elapsedMs` per tick, so `place`
+    plays faster in step with it. `src/game/motion.ts` assumes `TICK_MS` per
+    tick when it draws between ticks and must use the same speed.
+  - Patience is also what the tip and any patience display are measured against
+    (`patienceLeft`), so they need the upgraded patience too.
+  - Until T3 and T4, Stacked Plates and the four big nodes are shown but can't be
+    bought. That also leaves nodes 9 and 10 in Service out of reach until T3,
+    as they lie between Stacked Plates and Two Hands.
+
 | #   | Step                                                                                  | Done when                                                                                                                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0   | Project setup: Vite, TypeScript, Phaser 4, Vitest, Playwright, ESLint, Prettier       | Page loads in the browser; `npm run check` passes                                                                                                                                                                                              |
@@ -344,11 +367,18 @@ Notes for later steps:
 | 10  | Shop, buying equipment, expanding the floor                                           | Expansion keeps existing items in place                                                                                                                                                                                                        |
 | 11  | Cookbook screen                                                                       | Shows exactly what is unlocked                                                                                                                                                                                                                 |
 | 12  | Real art: PixelLab sprites that pass the style check                                  | Visual check                                                                                                                                                                                                                                   |
+| T1a | Skill tree rules: brain rewards, node table, buying, reset, save                      | Reward totals match the design table; the tree has 60 nodes costing 92; buying and reset tests pass; a save loads back identically                                                                                                             |
+| T1b | Number bonuses: all small nodes and the medium nodes except Stacked Plates            | Each bonus has a test that shows it changes play (every handling node saves a tick, tip fractions add up); the whole tree gives the design's totals                                                                                            |
+| T2  | The brain screen: web, node details, Buy, Reset, Brains button                        | Browser test buys a node and resets; screenshots look right on desktop and an upright phone                                                                                                                                                    |
+| T3  | Stacked Plates, Simmer, Two Hands and Regulars, one sub-step each                     | Tests for each, including a reset while one is in use; whole-codebase review after this step                                                                                                                                                   |
+| T4  | Dinner Bell: the active node, its button and cooldown                                 | Rush and cooldown tests pass; the cooldown survives a save and a reset; browser test rings it                                                                                                                                                  |
 | 13  | Offline catch-up and the return summary                                               | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
 
 Art can be made alongside the code from step 4 onward.
 
 ## After v1
 
-Rare customers, more monster types, the brains skill tree, decor, burning and
-the upgrade that prevents it, worker traits, iOS (Capacitor).
+Rare customers (with the skill tree's "???" node), more monster types, feeding
+and dish records with passive upgrades (earmarked 2026-12-15, see
+`docs/design.md`), offline bonuses in the skill tree, decor, burning and the
+upgrade that prevents it, worker traits, iOS (Capacitor).
