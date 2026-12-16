@@ -61,6 +61,9 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   mirror `<kind>-sw-0` (into the object drafts by default). The approved set:
   `stove:probe-2 oven:oven-iso counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
   (raw names in `object-drafts/raw/`), with approved frames in `art/final/<kind>/`.
+- `cut-fronts.cjs`: cuts the parts drawn over whoever is in the middle of a
+  piece: the chair's backrest (`chair-back-{ne,nw}-0`) and the doorway's near
+  jamb and lintel (`door-front-0`). Then `npm run sprites:pack chair-back wall-left`.
 - `import-zombie.cjs <export dir> <out dir> [zombie|zombie-blonde]`: brings a
   zombie look's PixelLab export (settings per look in `LOOKS`; the first one's
   shown here, the blonde one's in `docs/pixellab-notes.md`;

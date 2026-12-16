@@ -183,6 +183,10 @@ gate on its back edge, the graveyard from col -5. The back-right wall is solid w
   anchor 25,40), `art/final/trees` (64×96, anchor 32,80: the trunk foot) and
   `art/final/street-props` (gate, fence and lamp, 64×96, anchor 44,76), made from the drafts by
   `art/tools/backdrop-final.cjs`.
+- **Front layers:** where someone sits or walks in the middle of a piece of art, the part nearer
+  the viewer is drawn again over them from a cut-out frame: `art/final/chair-back` (the back views'
+  backrest) and `wall-left/door-front-0` (the near jamb and lintel). Cut by
+  `art/tools/cut-fronts.cjs`, never drawn by hand; run it again when the chair or door changes.
 - Tools and drafts: `art/tools/README.md` ("Backdrop").
 
 ## Tools

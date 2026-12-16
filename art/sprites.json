@@ -120,6 +120,19 @@
       "directions": ["se", "sw"],
       "optionalDirections": ["ne", "nw"]
     },
+    "chair-back": {
+      "kind": "object",
+      "sourceFolders": ["chair-back"],
+      "frame": {
+        "w": 48,
+        "h": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "directions": ["ne", "nw"]
+    },
     "object-drafts": {
       "kind": "object",
       "frame": {

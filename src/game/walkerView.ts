@@ -1,5 +1,7 @@
-import type { Direction, Tile } from '../sim/grid';
-import { depthAt, tileToWorld } from './iso';
+import { DOOR_TILE, type Direction, type Tile } from '../sim/grid';
+import { OUTSIDE_DOOR } from '../sim/street';
+import { wallDepth } from './backdrop';
+import { depthAt, ON_TILE, tileToWorld } from './iso';
 
 /** The drawn directions of a character sprite (worker, zombie): SE faces down-right, NE up-right. */
 export const FIGURE_VIEWS = ['se', 'ne'] as const;
@@ -22,8 +24,25 @@ export const FIGURE_FACING: Record<Direction, Facing> = {
   colMinus: { view: 'ne', flipX: true }, // up-left
 };
 
-/** Just in front of the tile's own depth, so anyone on an item (a chair) draws over it. */
-export const walkerDepth = (pos: Tile): number => depthAt(tileToWorld(pos)) + 0.25;
+/** Puts everyone on the sidewalk behind everything standing on the diner's side of its wall. */
+const OUTSIDE = -100_000;
+
+/**
+ * A walker's draw order. On the floor it is just in front of its tile's own depth, so anyone on an
+ * item (a chair) draws over it. The shopfront is one long wall between the sidewalk and the floor,
+ * but a figure is wider than a wall segment, so going by depth alone would draw a walker outside
+ * over the segment next to it:
+ * - on the sidewalk it is behind the whole wall, showing only through the windows and doorway;
+ * - stepping through the doorway it is over the wall and the doorway's far jamb but behind the near
+ *   jamb and lintel (see wallSegments).
+ */
+export function walkerDepth(pos: Tile): number {
+  const depth = depthAt(tileToWorld(pos)) + ON_TILE.walker;
+  if (pos.col <= OUTSIDE_DOOR.col) return depth + OUTSIDE;
+  // Between sidewalk (col -1) and door tile (col 0): up to a tile's depth short of the near jamb.
+  if (pos.col < DOOR_TILE.col) return wallDepth(DOOR_TILE) + pos.col;
+  return depth;
+}
 
 /**
  * Depth of what a worker carries in front of its belly, from the worker's own depth: over the

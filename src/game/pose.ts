@@ -91,8 +91,6 @@ export function customerPose(stage: Customer['stage'], moving: boolean): Custome
   return 'idle';
 }
 
-export const isSeated = (pose: CustomerPose): boolean => pose === 'sit' || pose === 'eat';
-
 /**
  * The frame of `place` (0 to 6) a worker shows `ms` into handling a load: a drop-off plays it
  * forwards, from holding the load to standing empty-handed; a pick-up plays it backwards.

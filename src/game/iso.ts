@@ -49,5 +49,11 @@ export function depthAt(point: Point): number {
   return point.y;
 }
 
+/**
+ * What is added to depthAt for the things on one tile, back to front: its item (0), whoever is on
+ * it, then what stands on the item or is the item's nearer part (a chair's backrest).
+ */
+export const ON_TILE = { walker: 0.25, itemFront: 0.5 } as const;
+
 /** Depth for floor-level things (tiles, selection markers), always behind standing objects. */
 export const FLOOR_DEPTH = -1_000_000;

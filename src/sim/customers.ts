@@ -7,7 +7,7 @@ import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
 import type { GameState } from './state';
-import { isStreetEnd, STREET_ENDS, streetRoute, type StreetEnd } from './street';
+import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Zombies shamble: tiles per second. */
@@ -108,7 +108,8 @@ export function updateCustomers(state: GameState, events: SimEvent[]): void {
     walk(state, customer, stepPerTick(CUSTOMER_SPEED), chair?.tile);
     advance(state, customer, chair, events);
   }
-  if (state.customers.some(hasLeft)) state.customers = state.customers.filter((c) => !hasLeft(c));
+  if (state.customers.some((c) => hasLeft(state, c)))
+    state.customers = state.customers.filter((c) => !hasLeft(state, c));
   admitCustomer(state);
 }
 
@@ -150,8 +151,9 @@ function advance(
       return leave(state, customer);
     }
     case 'leaving':
-      // Retries each tick if furniture has walled the customer in.
-      if (customer.path.length === 0 && !isStreetEnd(customer.pos)) headOut(state, customer);
+      // Retries each tick if furniture has walled the customer in, and goes on to the street's new
+      // end if the floor grew while it walked to the old one.
+      if (customer.path.length === 0 && !hasLeft(state, customer)) headOut(state, customer);
       return;
   }
 }
@@ -163,15 +165,19 @@ function leave(state: GameState, customer: Customer): void {
 
 /** Out through the door, then along the sidewalk to the customer's exit end. */
 function headOut(state: GameState, customer: Customer): void {
-  planRoute(customer, (from) => streetRoute(state, from, STREET_ENDS[exitEnd(customer)]));
+  planRoute(customer, (from) => streetRoute(state, from, exitTile(state, customer)));
 }
 
 /** Odd ids leave towards the NE end, even ids towards the SW end: no extra state to save. */
-export const exitEnd = (customer: Pick<Customer, 'id'>): StreetEnd =>
+const exitEnd = (customer: Pick<Customer, 'id'>): StreetEnd =>
   customer.id % 2 === 1 ? 'ne' : 'sw';
 
-const hasLeft = (c: Customer): boolean =>
-  c.stage === 'leaving' && c.path.length === 0 && isStreetEnd(c.pos);
+/** The end of the street a customer leaves by. */
+export const exitTile = (state: GameState, customer: Pick<Customer, 'id'>): Tile =>
+  streetEnds(state.floorSize)[exitEnd(customer)];
+
+const hasLeft = (state: GameState, c: Customer): boolean =>
+  c.stage === 'leaving' && c.path.length === 0 && sameTile(c.pos, exitTile(state, c));
 
 function admitCustomer(state: GameState): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
@@ -180,7 +186,8 @@ function admitCustomer(state: GameState): void {
   const dishes = unclaimedDishes(state); // cheap, so checked before the route searches
   if (dishes.length === 0) return;
   // It turns up at either end of the street and walks along the sidewalk and in at the door.
-  const start = pickRandom(state, Object.values(STREET_ENDS)) ?? STREET_ENDS.ne;
+  const ends = streetEnds(state.floorSize);
+  const start = pickRandom(state, Object.values(ends)) ?? ends.ne;
   const seats = freeSeats(state)
     .map((chair) => ({ chair, path: streetRoute(state, start, chair.tile, chair.tile) }))
     .filter((s): s is { chair: Chair; path: Tile[] } => s.path !== null);

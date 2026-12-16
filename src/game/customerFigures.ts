@@ -6,7 +6,6 @@ import {
   CUSTOMER_POSES,
   customerSprite,
   customerPose,
-  isSeated,
   type CustomerSprite,
   type CustomerPose,
 } from './pose';
@@ -16,15 +15,9 @@ import type { View } from './view';
 import { FIGURE_FACING, FIGURE_VIEWS, type FigureView } from './walkerView';
 
 /**
- * How far behind its chair a zombie seated with its back to the viewer draws: the chair's back is
- * nearer the viewer than the zombie, so it covers the zombie's lower back. (Facing the viewer, the
- * zombie draws in front of its chair, as anyone on an item does: see walkerDepth.)
- */
-const BEHIND_CHAIR = 0.5;
-
-/**
  * Draws the zombies with their packed sprite: walking while they move, seated in their chair
- * waiting and then eating, standing otherwise.
+ * waiting and then eating, standing otherwise. A seated one draws over its chair, as anyone on an
+ * item does (walkerDepth); the scene draws a backrest nearer the viewer over it again.
  */
 export class CustomerFigures {
   private readonly sprites = new Map<number, Phaser.GameObjects.Sprite>();
@@ -59,7 +52,7 @@ export class CustomerFigures {
           .play(this.keys[customerSprite(customer.id)][pose][view], true)
           .setFlipX(flipX)
           .setPosition(foot.x, foot.y);
-        setDepthIfChanged(sprite, isSeated(pose) && view === 'ne' ? depth - BEHIND_CHAIR : depth);
+        setDepthIfChanged(sprite, depth);
       },
     );
   }
