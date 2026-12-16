@@ -278,6 +278,13 @@ export class RestaurantScene extends Phaser.Scene {
     return sprite ? lookOf(sprite) : null;
   }
 
+  /** How many pictures the load a worker carries is drawn with (two servings, a pile of plates). */
+  carriedParts(workerId: number): number {
+    let parts = 0;
+    while (this.overlay.carried(workerId, parts)) parts++;
+    return parts;
+  }
+
   /** Where the load a worker carries is drawn (its bottom centre, screen px), if any. */
   carriedLook(workerId: number) {
     const sprite = this.overlay.carried(workerId);

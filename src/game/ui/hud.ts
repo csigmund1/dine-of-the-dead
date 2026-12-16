@@ -165,7 +165,7 @@ export class Hud {
           },
         ]
       : [];
-    this.openMenu('Shop', 'Shop', [
+    this.openMenu('Shop', [
       ...bigger,
       ...options.map(({ kind, name, price, level, result }) => ({
         label: `${name} — ${price} coins`,
@@ -178,16 +178,16 @@ export class Hud {
 
   /** The cookbook: a shelf or an open book, built by cookbookView.ts. */
   openCookbook(content: HTMLElement): void {
-    this.openPanel('Cookbook', 'Cookbook', content, 'panel-wide panel-cookbook');
+    this.openPanel('Cookbook', content, 'panel-wide panel-cookbook');
   }
 
   /** The brain screen: the skill tree, built by brainView.ts. */
   openBrain(content: HTMLElement): void {
-    this.openPanel('Brain', 'Brain', content, 'panel-wide panel-brain');
+    this.openPanel('Brain', content, 'panel-wide panel-brain');
   }
 
-  /** A panel of choices; picking one closes it. `name` is its accessible name. */
-  private openMenu(name: string, title: string, options: MenuOption[]): void {
+  /** A panel of choices; picking one closes it. */
+  private openMenu(title: string, options: MenuOption[]): void {
     const list = el('ul', {});
     for (const option of options) {
       const pick = button('', () => {
@@ -203,14 +203,14 @@ export class Hud {
       item.append(pick);
       list.append(item);
     }
-    this.openPanel(name, title, list);
+    this.openPanel(title, list);
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
-  private openPanel(name: string, title: string, list: HTMLElement, variant = ''): void {
+  private openPanel(title: string, list: HTMLElement, variant = ''): void {
     this.closeMenu();
     const className = variant ? `panel ${variant}` : 'panel';
-    this.menu = el('div', { className, role: 'dialog', 'aria-label': name });
+    this.menu = el('div', { className, role: 'dialog', 'aria-label': title });
     const close = button('Close', () => this.closeMenu());
     close.className = 'panel-close';
     this.menu.append(el('h2', { textContent: title }), list, close);

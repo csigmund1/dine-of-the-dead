@@ -87,10 +87,18 @@ describe('serving', () => {
     const state = restaurant(8);
     const zombie = seatZombie(state);
     tick(state);
-    expect(firstWorker(state).task).toEqual({ kind: 'serve', customerId: zombie.id });
+    expect(firstWorker(state).task).toEqual({
+      kind: 'serve',
+      customerId: zombie.id,
+      nextCustomerId: null,
+    });
 
     runUntil(state, () => firstWorker(state).carrying !== null);
-    expect(firstWorker(state).carrying).toEqual({ kind: 'serving', recipeId: 'brainBurger' });
+    expect(firstWorker(state).carrying).toEqual({
+      kind: 'serving',
+      recipeId: 'brainBurger',
+      count: 1,
+    });
     expect(itemOfKind(state, 'counter').dish?.servings).toBe(7);
 
     runUntil(state, () => zombie.stage === 'eating');

@@ -4,7 +4,7 @@ import {
   NODE_LINKS,
   SKILL_NODES,
   skillNode,
-  STEM,
+  type LinkEnd,
   type Lobe,
   type NodeId,
   type SkillNode,
@@ -18,6 +18,8 @@ import {
   type BuyNodeResult,
 } from '../../sim/skillTree';
 import type { GameState } from '../../sim/state';
+import { countOf } from '../format';
+import type { Point } from '../iso';
 import { ICON_SIZE, iconPath } from './brainIcons';
 import {
   BRAIN_BOX,
@@ -28,7 +30,6 @@ import {
   smoothPath,
 } from './brainLayout';
 import { button, el, svg } from './dom';
-import { countOf } from '../format';
 
 /** How big nodes are drawn, in the drawing's units: half the width of their square. */
 const NODE_RADIUS = { small: 15, medium: 22, big: 30 } as const;
@@ -61,7 +62,7 @@ export function buyBlocked(result: BuyNodeResult, cost: number, brains: number):
 export class BrainView {
   readonly root = el('div', { className: 'brain' });
   private readonly nodes = new Map<NodeId, SVGGElement>();
-  private readonly links: { line: SVGLineElement; ends: readonly NodeId[] }[] = [];
+  private readonly links: { line: SVGLineElement; ends: readonly LinkEnd[] }[] = [];
   private readonly brains = el('span', { className: 'brain-count' });
   private readonly reset = el('div', { className: 'brain-reset' });
   private readonly detail = el('div', { className: 'brain-detail', 'aria-live': 'polite' });
@@ -92,8 +93,9 @@ export class BrainView {
 
   /** Call whenever the game may have changed; does nothing if what it shows has not. */
   refresh(): void {
-    const { brains, coins, level, ownedNodes } = this.state;
-    const now = [brains, coins, level, ownedNodes.length, this.selected, this.confirming].join();
+    const { brains, level, ownedNodes } = this.state;
+    const canReset = resetCheck(this.state).result; // changes with the coins, but not at every sale
+    const now = [brains, level, ownedNodes.length, canReset, this.selected, this.confirming].join();
     if (now === this.shown) return;
     this.shown = now;
     this.brains.textContent = `${countOf(brains, 'brain')} to spend`;
@@ -179,7 +181,7 @@ export class BrainView {
         x2: to.x,
         y2: to.y,
       });
-      this.links.push({ line, ends: [a, b].filter((end) => end !== STEM) });
+      this.links.push({ line, ends: [a, b] });
       root.append(line);
     }
     root.append(svg('circle', { class: 'brain-stem', r: 34 }), ...LOBES.map(lobeLabel));
@@ -192,10 +194,7 @@ export class BrainView {
   }
 }
 
-const placeOf = (end: (typeof NODE_LINKS)[number][number]) =>
-  NODE_PLACES.get(end) ?? { x: 0, y: 0 };
-
-const lobeOf = (id: NodeId): Lobe => LOBES.find((lobe) => id.startsWith(lobe)) ?? LOBES[0];
+const placeOf = (end: LinkEnd): Point => NODE_PLACES.get(end) ?? { x: 0, y: 0 };
 
 function lobeShape(lobe: Lobe): SVGGElement {
   const shape = svg('g', { class: `lobe-${lobe}` });
@@ -216,13 +215,16 @@ function lobeLabel(lobe: Lobe): SVGTextElement {
 }
 
 /** One node: its icon on a square (a diamond for a big one), and a wider area that takes taps. */
-function nodeShape({ id, name, text, size, effect }: SkillNode, onPick: () => void): SVGGElement {
+function nodeShape(
+  { id, lobe, name, text, size, effect }: SkillNode,
+  onPick: () => void,
+): SVGGElement {
   const { x, y } = placeOf(id);
   const r = NODE_RADIUS[size];
   const tap = Math.max(r, TAP_RADIUS);
   const pixel = (r * 1.3) / ICON_SIZE;
   const node = svg('g', {
-    class: `brain-node lobe-${lobeOf(id)} ${size}`,
+    class: `brain-node lobe-${lobe}`,
     transform: `translate(${x} ${y})`,
     role: 'button',
     tabindex: 0,

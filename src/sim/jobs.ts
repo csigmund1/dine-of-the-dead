@@ -1,6 +1,7 @@
+import { hasPower } from './bonuses';
 import { isOnFloor, sameTile, type Tile } from './grid';
 import { ofKind, type PlacedItem } from './items';
-import { isDone, stations } from './kitchen';
+import { cookOneTick, isDone, simmers, stations } from './kitchen';
 import { canEnter, isRoomFor, route, workTiles } from './occupancy';
 import { findPathFromAny } from './pathfinding';
 import type { GameState } from './state';
@@ -9,12 +10,15 @@ import { planRoute } from './walking';
 import type { Task, Worker } from './workers';
 
 /**
- * Who does what. Workers choose their own work (how a task is carried out is in tasks.ts). Each tick the open jobs are listed most urgent first, and each
- * goes to the free worker with the shortest walk to it; then every worker carries on with its task.
+ * Who does what. Workers choose their own work (how a task is carried out is in tasks.ts). Each
+ * tick the open jobs are listed most urgent first, and each goes to the free worker with the
+ * shortest walk to it; then every worker carries on with its task.
  * Priority: serve a waiting zombie, carry a finished pot to a counter, carry dirty plates to the
  * sink, cook.
  */
 export function updateJobs(state: GameState): void {
+  // Dishes that simmer need no worker. This runs before the cooks, so no tick counts twice.
+  for (const { job } of stations(state)) if (job && simmers(state, job)) cookOneTick(state, job);
   if (state.workers.some(isFree)) {
     for (const { task, at } of openJobs(state)) assignNearest(state, at, task);
   }
@@ -33,6 +37,9 @@ function spreadOut(state: GameState): void {
   }
 }
 
+/** With Stacked Plates, how many tables a worker clears before going to the sink. */
+const STACKED_TABLES = 3;
+
 /** A job no worker has taken yet: the task, and the item the worker must go to first. */
 interface OpenJob {
   task: Task;
@@ -41,15 +48,15 @@ interface OpenJob {
 
 function openJobs(state: GameState): OpenJob[] {
   const jobs: OpenJob[] = [];
-  const taken = new Set(state.workers.map((w) => w.task && jobKey(w.task)));
+  const taken = new Set(state.workers.flatMap((w) => (w.task ? jobKeys(w.task) : [])));
   const offer = (task: Task, at: PlacedItem): void => {
-    if (!taken.has(jobKey(task))) jobs.push({ task, at });
+    if (!jobKeys(task).some((key) => taken.has(key))) jobs.push({ task, at });
   };
 
   for (const customer of state.customers) {
     if (customer.stage !== 'waiting') continue;
     const counter = counterWith(state, customer.order);
-    if (counter) offer({ kind: 'serve', customerId: customer.id }, counter);
+    if (counter) offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter);
   }
   const cooking = stations(state);
   for (const station of cooking) {
@@ -58,29 +65,30 @@ function openJobs(state: GameState): OpenJob[] {
     offer({ kind: 'deliver', stationId: station.id, counterId: null }, station);
   }
   const hasSink = state.items.some(ofKind('sink')); // otherwise plates stay on the tables
+  const tablesLeft = hasPower(state, 'stackedPlates') ? STACKED_TABLES : 1;
   for (const table of state.items.filter(ofKind('table'))) {
     if (hasSink && table.dirtyPlates > 0) {
-      offer({ kind: 'clear', tableId: table.id, sinkId: null }, table);
+      offer({ kind: 'clear', tableId: table.id, sinkId: null, tablesLeft }, table);
     }
   }
   for (const station of cooking) {
-    if (station.job && !isDone(station.job)) {
+    if (station.job && !isDone(station.job) && !simmers(state, station.job)) {
       offer({ kind: 'cook', stationId: station.id }, station);
     }
   }
   return jobs;
 }
 
-/** Identifies a job: its kind and what it is for (a deliver's chosen counter doesn't matter). */
-function jobKey(task: Task): string {
+/** Identifies the jobs a task covers: its kind and what each is for (not a chosen counter or sink). */
+function jobKeys(task: Task): string[] {
   switch (task.kind) {
     case 'cook':
     case 'deliver':
-      return `${task.kind}:${task.stationId}`;
+      return [`${task.kind}:${task.stationId}`];
     case 'serve':
-      return `serve:${task.customerId}`;
+      return [task.customerId, task.nextCustomerId].flatMap((id) => (id ? [`serve:${id}`] : []));
     case 'clear':
-      return `clear:${task.tableId}`;
+      return [`clear:${task.tableId}`];
   }
 }
 

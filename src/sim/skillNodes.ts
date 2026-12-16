@@ -55,6 +55,7 @@ export const NODE_COSTS: Record<NodeSize, number> = { small: 1, medium: 3, big: 
 
 export interface SkillNode {
   id: NodeId;
+  lobe: Lobe;
   name: string;
   /** What it does, in a line. */
   text: string;
@@ -67,7 +68,7 @@ const statText = (stat: Stat, percent: number): string => {
   return `${effect} ${sign < 0 ? '−' : '+'}${percent}${unit}`;
 };
 
-type NodeSpec = Omit<SkillNode, 'id'>;
+type NodeSpec = Omit<SkillNode, 'id' | 'lobe'>;
 
 /** How much one small node gives of each stat that has small nodes. */
 const SMALL_PERCENT = {
@@ -202,7 +203,7 @@ const SLOTS = [...LOBE_SLOTS, ...BRIDGE_SLOTS] as const;
 
 /** Every node, lobe by lobe. */
 export const SKILL_NODES: readonly SkillNode[] = LOBES.flatMap((lobe) =>
-  SLOTS.map((slot) => ({ id: `${lobe}-${slot}` as const, ...LOBE_NODES[lobe][slot] })),
+  SLOTS.map((slot) => ({ id: `${lobe}-${slot}` as const, lobe, ...LOBE_NODES[lobe][slot] })),
 );
 
 export const NODE_IDS: readonly NodeId[] = SKILL_NODES.map((n) => n.id);

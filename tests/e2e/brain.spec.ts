@@ -1,16 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { NodeId } from '../../src/sim/skillNodes';
-import { coins, startGame } from './helpers';
+import { coins, drag, startGame } from './helpers';
 
 const brain = (page: Page) => page.getByRole('dialog', { name: 'Brain' });
 const node = (page: Page, id: NodeId) => brain(page).locator(`[data-node="${id}"]`);
-
-async function levelUp(page: Page, times: number): Promise<void> {
-  for (let i = 0; i < times; i++) {
-    await page.getByRole('button', { name: 'Level up' }).click();
-    await page.waitForFunction((l) => window.__session!.state.level === l, i + 2);
-  }
-}
 
 const openBrain = (page: Page) => page.getByRole('button', { name: /^Brains/ }).click();
 
@@ -23,7 +16,7 @@ test('the brain screen buys nodes along the web, then resets them for coins', as
   await page.screenshot({ path: 'test-results/brain-empty.png' });
 
   // Levelling up with the screen open brings its brains at once.
-  await levelUp(page, 1);
+  await page.getByRole('button', { name: 'Level up' }).click();
   await expect(brain(page)).toContainText('3 brains to spend');
   await node(page, 'kitchen-2').click();
   await expect(brain(page)).toContainText('Buy a node next to it first');
@@ -84,10 +77,7 @@ test.describe('on an upright phone', () => {
     await page.screenshot({ path: 'test-results/brain-phone.png' });
 
     const box = (await map.boundingBox())!;
-    await page.mouse.move(box.x + 60, box.y + 200);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 160, box.y + 200, { steps: 5 });
-    await page.mouse.up();
+    await drag(page, { x: box.x + 60, y: box.y + 200 }, { x: box.x + 160, y: box.y + 200 });
     expect(await left()).toBeCloseTo(start - 100, -1);
 
     // A node out of view can be tapped once it is scrolled to.

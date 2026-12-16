@@ -1,12 +1,14 @@
 import type { Check } from './check';
 import { refundBrains, spend, spendBrains } from './ledger';
-import { neighbours, NODE_COSTS, skillNode, STEM, type NodeId } from './skillNodes';
+import { neighbours, NODE_COSTS, skillNode, STEM, type LinkEnd, type NodeId } from './skillNodes';
 import type { GameState } from './state';
 
 /** Resetting the tree costs this many coins for each level of the restaurant. */
 const RESET_COST_PER_LEVEL = 50;
 
-export const ownsNode = (state: GameState, id: NodeId): boolean => state.ownedNodes.includes(id);
+/** Whether a node is owned; the stem always is. */
+export const ownsNode = (state: GameState, id: LinkEnd): boolean =>
+  id === STEM || state.ownedNodes.includes(id);
 
 /** What a node costs, in brains. */
 export const nodeCost = (id: NodeId): number => NODE_COSTS[skillNode(id).size];
@@ -16,7 +18,7 @@ export type BuyNodeResult = 'ok' | 'owned' | 'notJoined' | 'notEnoughBrains';
 /** Whether a node can be bought now: its cost, or why not. It must be joined to an owned one. */
 export function buyNodeCheck(state: GameState, id: NodeId): Check<BuyNodeResult, { cost: number }> {
   if (ownsNode(state, id)) return { result: 'owned' };
-  if (!neighbours(id).some((n) => n === STEM || ownsNode(state, n))) return { result: 'notJoined' };
+  if (!neighbours(id).some((n) => ownsNode(state, n))) return { result: 'notJoined' };
   const cost = nodeCost(id);
   return state.brains < cost ? { result: 'notEnoughBrains' } : { result: 'ok', cost };
 }

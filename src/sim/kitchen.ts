@@ -1,9 +1,10 @@
 import type { Check } from './check';
 import { isStation, ofKind, type Counter, type PlacedItem, type Station } from './items';
-import { spend } from './ledger';
+import { TICK_MS } from './clock';
+import { gainXp, spend } from './ledger';
 import { itemById } from './occupancy';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
-import { boosted } from './bonuses';
+import { boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
 
 /**
@@ -11,13 +12,29 @@ import type { GameState } from './state';
  * for when queued; a free worker comes to cook it.
  */
 export interface CookJob extends Dish {
-  /** Cook time left. Counts down only while a worker is at the station. 0 = pot ready to carry. */
+  /**
+   * Cook time left. Counts down only while a worker is at the station, or by itself while it
+   * simmers (see simmers). 0 = pot ready to carry.
+   */
   remainingMs: number;
   /** The full cook time this dish started with. */
   totalMs: number;
 }
 
 export const isDone = (job: CookJob): boolean => job.remainingMs <= 0;
+
+/** With Simmer, a dish needs no cook once this share of its cook time is done. */
+const SIMMER_FROM = 0.5;
+
+/** Whether a dish is cooking by itself, with no worker at the station (the Simmer node). */
+export const simmers = (state: GameState, job: CookJob): boolean =>
+  !isDone(job) && cookProgress(job) >= SIMMER_FROM && hasPower(state, 'simmer');
+
+/** One tick of cooking; its XP comes when the dish is done. */
+export function cookOneTick(state: GameState, job: CookJob): void {
+  job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
+  if (isDone(job)) gainXp(state, RECIPES[job.recipeId].xp);
+}
 
 /** How far along a dish is, from 0 (not started) to 1 (done). */
 export function cookProgress(job: CookJob): number {

@@ -6,7 +6,7 @@ import { itemAt, itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
-import { bonus, boosted } from './bonuses';
+import { bonus, boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -25,6 +25,8 @@ const ADMIT_RETRY_MS = 1_000;
 export const EAT_MS = 10_000;
 /** The biggest tip, as a share of the price, for food served without any wait. */
 export const MAX_TIP_RATE = 0.5;
+/** With Regulars, the tip never falls below this share of the biggest tip. */
+export const REGULARS_TIP_SHARE = 0.5;
 /** XP for each serving handed to a zombie. */
 export const SERVE_XP = 1;
 
@@ -76,7 +78,8 @@ export function patienceLeft(state: GameState, waitedMs: number): number {
 export function payment(state: GameState, recipeId: RecipeId, waitedMs: number): number {
   const { price } = RECIPES[recipeId];
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
-  return price + maxTip * patienceLeft(state, waitedMs);
+  const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
+  return price + maxTip * Math.max(least, patienceLeft(state, waitedMs));
 }
 
 /** A worker hands the zombie its food. */
@@ -247,7 +250,10 @@ function tableFaced(state: GameState, chair: Chair): Table | undefined {
 /** Whether a worker is already carrying this customer's food to it. */
 function foodOnTheWay(state: GameState, customer: Customer): boolean {
   return state.workers.some(
-    (w) => w.task?.kind === 'serve' && w.task.customerId === customer.id && w.carrying !== null,
+    (w) =>
+      w.task?.kind === 'serve' &&
+      w.carrying !== null &&
+      (w.task.customerId === customer.id || w.task.nextCustomerId === customer.id),
   );
 }
 

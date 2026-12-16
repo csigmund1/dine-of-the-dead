@@ -8,7 +8,7 @@ import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -122,7 +122,7 @@ function isCargo(value: unknown): boolean {
     case 'pot':
       return isDish(value.dish);
     case 'serving':
-      return isOneOf(RECIPE_IDS, value.recipeId);
+      return isOneOf(RECIPE_IDS, value.recipeId) && isPositiveInteger(value.count);
     case 'plates':
       return isPositiveInteger(value.count);
     default:
@@ -136,16 +136,14 @@ function isTask(value: unknown): boolean {
     case 'cook':
       return isPositiveInteger(value.stationId);
     case 'deliver':
-      return (
-        isPositiveInteger(value.stationId) &&
-        (value.counterId === null || isPositiveInteger(value.counterId))
-      );
+      return isPositiveInteger(value.stationId) && isIdOrNull(value.counterId);
     case 'serve':
-      return isPositiveInteger(value.customerId);
+      return isPositiveInteger(value.customerId) && isIdOrNull(value.nextCustomerId);
     case 'clear':
       return (
         isPositiveInteger(value.tableId) &&
-        (value.sinkId === null || isPositiveInteger(value.sinkId))
+        isIdOrNull(value.sinkId) &&
+        isNonNegativeNumber(value.tablesLeft)
       );
     default:
       return false;
@@ -202,6 +200,8 @@ function isOneOf<T>(list: readonly T[], value: unknown): value is T {
 function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 1;
 }
+
+const isIdOrNull = (value: unknown): boolean => value === null || isPositiveInteger(value);
 
 function isUint32(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffffff;
