@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { NodeId } from '../../src/sim/skillNodes';
-import { coins, drag, startGame } from './helpers';
+import { coins, cookbook, drag, startGame } from './helpers';
 
 const brain = (page: Page) => page.getByRole('dialog', { name: 'Brain' });
 const node = (page: Page, id: NodeId) => brain(page).locator(`[data-node="${id}"]`);
@@ -42,6 +42,15 @@ test('the brain screen buys nodes along the web, then resets them for coins', as
   await expect(brain(page)).toContainText('3 brains to spend');
   expect(await coins(page)).toBe(before - 100);
   expect(errors).toEqual([]);
+});
+
+test('the brain screen is the same size as the cookbook', async ({ page }) => {
+  await startGame(page);
+  await page.getByRole('button', { name: 'Cookbook' }).click();
+  const size = await cookbook(page).boundingBox();
+  await cookbook(page).getByRole('button', { name: 'Close' }).click();
+  await openBrain(page);
+  expect(await brain(page).boundingBox()).toEqual(size);
 });
 
 /** Owns a good part of the tree, to see every look of a node. */
