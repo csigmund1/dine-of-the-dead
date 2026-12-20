@@ -1,5 +1,5 @@
 // Imports a zombie customer's PixelLab export into 48×52 frames for art/final/<look>.
-// Usage: node art/tools/import-zombie.cjs <export dir> <out dir> [zombie|zombie-blonde|zombie-cop]
+// Usage: node art/tools/import-zombie.cjs <export dir> <out dir> [look: a key of LOOKS]
 // zombie (export `Zombie_customer_48`): the walk is two PixelLab animations (user's pick,
 // 2026-12-09): the sluggish rhythmic one facing the viewer (SE), the lurch dragging the trailing
 // leg walking away (NE). The eat loop keeps 8 frames per view: NE's 9th repeats the start of the
@@ -24,12 +24,15 @@ if (!src || !out) throw new Error('Usage: import-zombie.cjs <export dir> <out di
 const H = 52;
 const DROP = 4; // the 48×48 rotation's place in the taller frame
 const FEET_LINE = 50; // anchor y: feet end on row 49
+const OUTLINE = [0x0e, 0x0b, 0x14, 255]; // the palette's outline black
 const DIRS = { se: 'south-east', ne: 'north-east' };
 /**
  * Per look: the blank columns added on each side of the 48 px wide rotation (the frame is
  * 48 + 2 × pad wide, anchor x 24 + pad), the walk's state folder and the start of each view's
  * walk animation folder name, how far the walk moves right to centre its feet on the anchor,
- * and the eat animation and its length.
+ * and each view's eat animation. `walkFrames` and `eatFrames` cut those short (default: every
+ * frame); `walkNudge` moves single walk frames sideways (view → frame → px); `outline` lists
+ * pixels of a finished frame to paint outline black (frame name → [x, y]s).
  */
 const LOOKS = {
   zombie: {
@@ -37,7 +40,7 @@ const LOOKS = {
     walks: { se: 'The_zombie_moves', ne: 'Lurch_forward' },
     pad: 0,
     walkDx: 1,
-    eat: 'Reach',
+    eats: { se: 'Reach', ne: 'Reach' },
     eatFrames: 8,
   },
   'zombie-blonde': {
@@ -45,8 +48,7 @@ const LOOKS = {
     walks: { se: 'Lurch_forward', ne: 'Lurch_forward' },
     pad: 4, // its walk reaches far forward: 56 px frames, so the centred walk keeps its hands
     walkDx: 4,
-    eat: 'Pull_both_hands',
-    eatFrames: 13,
+    eats: { se: 'Pull_both_hands', ne: 'Pull_both_hands' },
   },
   // Police officer (2026-12-13, made through the MCP the blonde's way; export rebuilt from the
   // character zip in art/review/zombie-cop-export): lurch walk and pull-to-the-mouth eat, 13 each.
@@ -56,8 +58,37 @@ const LOOKS = {
     walks: { se: 'Walking_forward', ne: 'Walking_forward' },
     pad: 4,
     walkDx: 3,
-    eat: 'Pull_both_hands',
-    eatFrames: 13,
+    eats: { se: 'Pull_both_hands', ne: 'Pull_both_hands' },
+  },
+  // Dentist (2026-12-15, made through the MCP from the blonde's Idle, recoloured by the user;
+  // export in art/review/zombie-dentist-export-final).
+  'zombie-dentist': {
+    walkState: 'Lurch_forward_with_a',
+    // The back views are second tries (2026-12-15): the first eat kicked a leg out behind.
+    walks: { se: 'walk', ne: 'back-walk' },
+    walkFrames: 11, // the step is over by then: later frames replay its start and the loop jumps
+    pad: 4,
+    walkDx: 5,
+    walkNudge: { ne: { 2: -1, 5: 1, 9: -1 } }, // half a pixel past the feet check without it
+    eats: { se: 'eat', ne: 'back-eat' },
+    // PixelLab left gaps in the outline at the waist, pale specks that flashed as she walked.
+    outline: {
+      'walk-ne-0': [
+        [35, 29],
+        [35, 30],
+        [35, 31],
+      ],
+      'walk-ne-8': [[35, 29]],
+      'walk-ne-9': [
+        [34, 30],
+        [34, 31],
+        [34, 32],
+      ],
+      'walk-ne-10': [
+        [35, 32],
+        [35, 33],
+      ],
+    },
   },
 };
 const LOOK = LOOKS[look];
@@ -113,6 +144,7 @@ const lowestRow = (p) => {
 };
 
 function write(name, frame) {
+  for (const [x, y] of LOOK.outline?.[name] ?? []) frame.data.set(OUTLINE, (y * W + x) * 4);
   fs.writeFileSync(path.join(out, `${name}.png`), PNG.sync.write(frame));
 }
 
@@ -145,13 +177,15 @@ fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
   const idle = read(path.join(src, 'Idle', 'rotations', `${DIRS[dir]}.png`));
   standing(`idle-${dir}-0`, { canvas: idle, ox: 0, oy: 0 }, 0);
-  animation(LOOK.walkState, LOOK.walks[dir], dir).forEach((f, i) =>
-    standing(`walk-${dir}-${i}`, f, LOOK.walkDx),
-  );
+  animation(LOOK.walkState, LOOK.walks[dir], dir)
+    .slice(0, LOOK.walkFrames)
+    .forEach((f, i) =>
+      standing(`walk-${dir}-${i}`, f, LOOK.walkDx + (LOOK.walkNudge?.[dir]?.[i] ?? 0)),
+    );
   // Seated: the rotation is the still `sit`; `eat` is the reach to the mouth, looped.
   const sit = read(path.join(src, 'sitting_down_as_if_s', 'rotations', `${DIRS[dir]}.png`));
   write(`sit-${dir}-0`, place(sit, 0, 0, 0, DROP, `sit-${dir}`));
-  animation('sitting_down_as_if_s', LOOK.eat, dir)
+  animation('sitting_down_as_if_s', LOOK.eats[dir], dir)
     .slice(0, LOOK.eatFrames)
     .forEach(({ canvas, ox, oy }, i) =>
       write(`eat-${dir}-${i}`, place(canvas, ox, oy, 0, DROP, `eat-${dir}-${i}`)),

@@ -104,6 +104,18 @@ the same 13-frame lurch walk and two-handed eat. Four navy colours were added
 for his uniform (`#191c37`, `#373e5d`, `#455f87`, `#779abd`); without them it
 snapped grey.
 
+The dentist zombie (`zombie-dentist`, 2026-12-16) is a fourth look on the same
+frame: ceil blue scrubs, a head mirror, brown curls and a white grin. She was
+made from the blonde's Idle so she keeps the cast's proportions; a first try
+from scratch (a big head on a small body) was rejected as goofy. Her walk is 11
+frames: PixelLab's 12th and 13th replayed the start of the step. Her `eat` is 13. No palette colours were added; snapping gives her the blonde's skin.
+
+**Every new look must match the cast (user, 2026-12-15):** adult proportions
+(head and hair about a third of the height, hair or hat no wider than the
+shoulders), hunched, long heavy arms, small grim face, muted grimy colours, dark
+shoes. Not goofy, cute or chibi. The joke is in the outfit, never in the
+proportions.
+
 | Sprite                    | Animation (key)                                                                                                  |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Worker (cooks and serves) | standing still (`idle`, 1 frame)                                                                                 |

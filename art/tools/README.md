@@ -64,7 +64,7 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
 - `cut-fronts.cjs`: cuts the parts drawn over whoever is in the middle of a
   piece: the chair's backrest (`chair-back-{ne,nw}-0`) and the doorway's near
   jamb and lintel (`door-front-0`). Then `npm run sprites:pack chair-back wall-left`.
-- `import-zombie.cjs <export dir> <out dir> [zombie|zombie-blonde]`: brings a
+- `import-zombie.cjs <export dir> <out dir> [look]`: brings a
   zombie look's PixelLab export (settings per look in `LOOKS`; the first one's
   shown here, the blonde one's in `docs/pixellab-notes.md`;
   `Zombie_customer_48`) into 48×52 frames: `idle` and `sit` from the Idle and
