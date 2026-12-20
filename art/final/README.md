@@ -4,17 +4,12 @@ Each asset has its own folder. The folder holds its approved PNG frames and any
 editable source files approved with them. Keep contact sheets and experiments
 under `art/review/`.
 
-| Asset   | Approved frames     |
-| ------- | ------------------- |
-| Worker  | [worker](worker/)   |
-| Chair   | [chair](chair/)     |
-| Counter | [counter](counter/) |
-| Oven    | [oven](oven/)       |
-| Sink    | [sink](sink/)       |
-| Stove   | [stove](stove/)     |
-| Table   | [table](table/)     |
-| Zombie  | [zombie](zombie/)   |
-| Dishes  | [dishes](dishes/)   |
+One folder per asset: characters (`worker`, `zombie`, `zombie-blonde`,
+`zombie-cop`, `zombie-dentist`), furniture (`stove`, `oven`, `counter`, `sink`,
+`table`, `chair`, `chair-back`), food (`dishes`, `plates`, `dish-library`,
+`cookbooks`) and the backdrop (`ground`, `wall-left`, `wall-right`,
+`headstones`, `trees`, `street-props`). `art/sprites.json` is the full list of
+what is packed.
 
 The `sourceFolders` entries in [the manifest](../sprites.json) link these
 folders to the game's atlases. An atlas may draw from multiple folders, as

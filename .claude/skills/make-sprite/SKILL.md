@@ -11,8 +11,9 @@ A brand-new zombie customer look from a blurb, end to end: use the
 The user names what they want (`/make-sprite zombie`, `/make-sprite zombie eat`).
 You interview them, then follow the process that made the approved worker.
 Read first: `CLAUDE.md` (PixelLab and derived-art rules), `docs/art-style.md`,
-`docs/pixellab-notes.md`, `art/tools/README.md`, and the Progress notes in
-`docs/build-plan.md` (what the game expects from the sprite).
+`docs/pixellab-notes.md`, `art/tools/README.md`, and
+`docs/architecture/rendering.md` and `docs/architecture/art-pipeline.md` (what
+the game expects from the sprite).
 
 ## What you already know (don't ask)
 
@@ -73,7 +74,7 @@ What didn't work (don't repeat): generated idles (too bouncy or far too big),
 template clips (drift to a side view), custom v3 walks (one step, no loop),
 object words anywhere in a prompt (they draw props), `edit_image_pixen` for a
 new pose (redraws the figure), back-view descriptions of hidden hands, start
-poses with a foot in the air. Full log: `docs/handoff-worker-animations.md`.
+poses with a foot in the air. Full log: `docs/plans/completed/handoff-worker-animations.md`.
 
 ## 3. Run it (approval first)
 

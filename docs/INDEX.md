@@ -1,0 +1,59 @@
+# Documentation index
+
+Read only what your task needs. Paths are from the repo root.
+
+## Start here
+
+| Document                              | What it is                                                   | Read it when                                                           |
+| ------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [CLAUDE.md](../CLAUDE.md)             | Rules, commands, process (loaded automatically)              | Always                                                                 |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | Layers, dependency rules, state, main flows, where code goes | A change spans sim and game, or you don't know where something belongs |
+| [build-plan.md](build-plan.md)        | Current status, the step table with acceptance criteria      | Starting or finishing a step                                           |
+
+## Product
+
+| Document                         | What it is                                                             | Read it when                                                             |
+| -------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [design.md](design.md)           | The v1 game design: rules, numbers, recipes, skill tree, VIPs, scope   | Changing anything the player sees or any tunable number                  |
+| [future-work.md](future-work.md) | Ideas for after v1 (encyclopedia, tower, events, decor, chefs, orders) | Only when the user asks about post-v1 ideas; never build from it unasked |
+
+## Code
+
+| Document                                                     | What it is                                                   | Read it when                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------- |
+| [architecture/sim.md](architecture/sim.md)                   | `src/sim`: modules, check/act, jobs and tasks, bonuses, save | Changing game rules                          |
+| [architecture/rendering.md](architecture/rendering.md)       | `src/game`: scene, figures, depth, motion, camera, HUD       | Changing drawing, input or the HUD           |
+| [architecture/art-pipeline.md](architecture/art-pipeline.md) | From draft to atlas: manifest, scripts, generated assets     | Adding or changing sprites, dishes or covers |
+| [guides/testing.md](guides/testing.md)                       | Commands, targeted runs, test helpers, screenshots           | Writing or running tests                     |
+| [TECH_DEBT.md](TECH_DEBT.md)                                 | Deferred clean-ups and known weak spots                      | Refactor passes and whole-codebase reviews   |
+| [decisions/](decisions/)                                     | Why the big choices were made (records 0001–0005)            | Before changing one of them                  |
+
+Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
+[0002 ticks and drawing between them](decisions/0002-fixed-ticks-and-interpolated-drawing.md) ·
+[0003 save versions](decisions/0003-saves-discarded-on-version-change.md) ·
+[0004 48 px scale](decisions/0004-48px-art-scale.md) ·
+[0005 furniture from iso boxes](decisions/0005-furniture-from-exact-iso-boxes.md).
+
+## Art
+
+| Document                                                      | What it is                                                                          | Read it when                    |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------- |
+| [art-style.md](art-style.md)                                  | Art rules (scale, anchors, palette, animation), each asset's notes, sprite commands | Any art work                    |
+| [pixellab-notes.md](pixellab-notes.md)                        | PixelLab costs, character and object recipes, ids, what worked                      | Planning PixelLab calls         |
+| [guides/blender-pipeline.md](guides/blender-pipeline.md)      | The experimental Blender render pipeline (Codex)                                    | Making art with Blender         |
+| [art/tools/README.md](../art/tools/README.md)                 | One-off art helper scripts                                                          | Before writing a new art script |
+| `.claude/skills/make-sprite`, `make-character`, `make-object` | Step-by-step art workflows                                                          | Invoked as skills               |
+| `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work       |
+
+## History
+
+| Document                             | What it is                                                                                                  | Read it when                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [build-log.md](build-log.md)         | Dated record of steps 0–12 and T1–T4, with the user's decisions                                             | You need the reason or date behind something        |
+| [plans/completed/](plans/completed/) | Old session handoffs for step 12 art; `handoff-worker-animations.md` logs every failed worker-animation try | Before retrying the worker's `cook` or `walk-carry` |
+
+## Path-scoped rules (loaded automatically)
+
+`.claude/rules/sim.md` (`src/sim`), `game.md` (`src/game`, `src/preview`),
+`art.md` (`art/`, sprite and object scripts, `public/assets`), `e2e.md`
+(`tests/e2e`).

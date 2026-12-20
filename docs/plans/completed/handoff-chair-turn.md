@@ -1,5 +1,9 @@
 # Handoff: chairs turn all 4 ways, then the props (12e)
 
+> **Completed handoff (archived 2026-12-20).** Kept for its history and lessons.
+> The paths and step notes it mentions may have moved: `docs/build-plan.md`'s
+> old Progress notes are now in `docs/build-log.md`.
+
 **Done (2026-12-07):** steps 1–3 below are wired in (the back view took two
 PixelLab tries and a hand fix; see `docs/pixellab-notes.md`). Step 4 too (user,
 2026-12-07): the starting chairs face their tables, and a zombie sits only on

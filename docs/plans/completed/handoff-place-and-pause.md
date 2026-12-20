@@ -1,5 +1,9 @@
 # Handoff: the worker's `place` animation and the handling pause (step 12b)
 
+> **Completed handoff (archived 2026-12-20).** Kept for its history and lessons.
+> The paths and step notes it mentions may have moved: `docs/build-plan.md`'s
+> old Progress notes are now in `docs/build-log.md`.
+
 Written 2026-12-07, after `walk-carry` was approved and wired in (`19ba213`).
 
 **Status (2026-12-07): done.** The `place` and `stand-carry` art is approved
@@ -12,7 +16,7 @@ generations remain. Kept for the history of how it was made.
 > Continue Dine of the Dead in ~/Desktop/projects/dine-of-the-dead on branch
 > v1-build. Follow CLAUDE.md. Read docs/build-plan.md (Progress and notes),
 > docs/art-style.md, docs/pixellab-notes.md, art/tools/README.md and
-> docs/handoff-place-and-pause.md first.
+> docs/plans/completed/handoff-place-and-pause.md first.
 >
 > Do these one at a time, asking me before starting each:
 >

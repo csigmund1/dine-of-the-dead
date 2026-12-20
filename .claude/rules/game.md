@@ -1,0 +1,31 @@
+---
+paths:
+  - 'src/game/**/*'
+  - 'src/preview/**/*'
+  - 'src/main.ts'
+---
+
+# Working in src/game
+
+Map of the parts and their contracts: `docs/architecture/rendering.md`.
+
+- No game rules here: read the sim's state and call its checks and actions.
+  Randomness that only changes looks may live here.
+- The HUD (`ui/hud.ts`) shows what it is given and reports clicks. Every panel
+  goes through `openPanel`, which gives it a Close button.
+- Pointer gestures are in `gestures.ts`.
+- Anything drawn on or over a walker uses `motion.drawn(walker)`, never
+  `walker.pos`.
+- Put pure logic (geometry, poses, placement) in Phaser-free helpers with unit
+  tests; anything the player sees gets a Playwright test and a screenshot that
+  you open and look at.
+
+## Standing UI rules (the user's decisions; ask before changing)
+
+- Furniture moves only by dragging, and turns only with the curved arrows round
+  its foot (left and right; only the turns it has art for show), all only in
+  Edit mode.
+- Tapping empty floor sends a worker there only with `?dev`.
+- Plates from departing zombies go to the sink.
+- Locked cookbook recipes show as "???" (with real art: a silhouette of the
+  dish).

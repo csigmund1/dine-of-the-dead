@@ -4,7 +4,7 @@ How to use the PixelLab MCP server for this project: what works, what doesn't,
 and the exact steps. Read this instead of calling `search_help`; call
 `search_help` only for a tool or option not covered here, then add what you
 learn. Art rules (sizes, palette, anchor) are in `docs/art-style.md`. The full
-log of the step-12b worker tries is in `docs/handoff-worker-animations.md`
+log of the step-12b worker tries is in `docs/plans/completed/handoff-worker-animations.md`
 Part 2.
 
 PixelLab work runs in the `pixellab` subagent (`.claude/agents/pixellab.md`),
@@ -49,7 +49,7 @@ session.
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
-and NE, 8 frames). Our packed copy: `art/sprites/worker/walk-{se,ne}-{0..7}.png`.
+and NE, 8 frames). Our packed copy: `art/final/worker/walk-{se,ne}-{0..7}.png`.
 
 Zombie (2026-12-07, 2 generations, job `11c86e3c-98e9-4bef-a579-da835f3cb107`):
 `create_character` v3 with the usual settings and this description, text only:
@@ -226,8 +226,8 @@ include_preview=false)`. Each animation lists one URL template per direction,
   Custom animations may come on another canvas (cook came on 48×64 at (0, 8)).
   `node art/tools/crop-to-window.cjs <ref.png> <matchIndex> <outPrefix> <frames…>`
   finds the 48×48 window by matching a frame to a reference pose (e.g.
-  `art/sprites/worker/idle-se-0.png`) and crops every frame there, writing
-  `<outPrefix>-<n>.png` (e.g. outPrefix `art/sprites/worker-drafts/cook-ai3-se`).
+  `art/final/worker/idle-se-0.png`) and crops every frame there, writing
+  `<outPrefix>-<n>.png` (e.g. outPrefix `art/sprites/worker-drafts/<name>-se`).
 - Drafts go in `art/sprites/worker-drafts/` as `<name>-<se|ne>-<n>.png` (shown
   on /sprites.html, never loaded by the game). Then `npm run sprites:snap --
 worker-drafts` and `npm run sprites:pack`.

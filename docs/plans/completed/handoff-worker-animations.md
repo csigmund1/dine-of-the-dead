@@ -1,7 +1,12 @@
 # Handoff: the worker's walk-carry and cook animations (step 12b)
 
+> **Archived handoff (2026-12-20).** walk-carry was finished another way; `cook`
+> is still shelved. Read Part 2 before trying `cook` again.
+> The paths and step notes it mentions may have moved: `docs/build-plan.md`'s
+> old Progress notes are now in `docs/build-log.md`.
+
 **Historical (2026-12-07):** walk-carry is done and wired in, and cook is
-shelved. The next session starts from `docs/handoff-place-and-pause.md`. This
+shelved. The next session starts from `docs/plans/completed/handoff-place-and-pause.md`. This
 file stays as the log of the PixelLab calls tried.
 
 Written 2026-12-07 at the end of a long session, to retry these animations in a
@@ -14,7 +19,7 @@ the prompts seem to go wrong.
 > Continue Dine of the Dead in ~/Desktop/projects/dine-of-the-dead on branch
 > v1-build. Follow CLAUDE.md. Read docs/build-plan.md (Progress and the step-12
 > notes), docs/art-style.md (Rules, Generation settings, PixelLab notes) and
-> docs/handoff-worker-animations.md (all of it, especially Part 2: the exact
+> docs/plans/completed/handoff-worker-animations.md (all of it, especially Part 2: the exact
 > PixelLab calls tried so far and why they failed) before starting.
 >
 > Goal: two worker animations for review, SE and NE (SW and NW are mirrors).

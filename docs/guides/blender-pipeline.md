@@ -1,7 +1,58 @@
-# Dine of the Dead art direction
+# Blender-to-pixel-art pipeline
+
+An alternative to PixelLab for making sprites: model in Blender, render with a
+fixed camera, and finish to the palette with Pillow. It is used from Codex
+(see [AGENTS.md](../../AGENTS.md) for the Codex skills) and is still
+experimental: the refrigerator, stove and worker below are drafts in
+`art/review/`. The game's art rules are in
+[art-style.md](../art-style.md); this guide adds only what is specific to
+Blender.
 
 The approved stove, oven, sink, counter, and worker set the scale and finish for
 new assets. The refrigerator is a Blender pipeline draft staged in `art/review/`.
+
+## Setup and a first render
+
+Use the installed Blender application and a Python virtual environment for
+Pillow (verified with Python 3.14, Pillow 13.0.0 and Blender 5.3.0). From the
+repo root:
+
+```sh
+python3 -m venv .venv-sprites
+.venv-sprites/bin/python -m pip install -r art/tools/requirements-sprites.txt
+```
+
+Render a two-frame test crate in two directions, then finish it. Both commands
+take a fresh output directory. List frames in sheet order (one row per
+direction here), and list them explicitly in numeric order when there are 10 or
+more.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
+  --disable-autoexec --python-exit-code 1 --python art/tools/render-sprites.py -- \
+  art/review/crate/raw --demo --animation open --directions se ne --frames 1 2
+
+.venv-sprites/bin/python art/tools/postprocess-sprites.py art/review/crate/finished \
+  art/review/crate/raw/open-se-0.png art/review/crate/raw/open-se-1.png \
+  art/review/crate/raw/open-ne-0.png art/review/crate/raw/open-ne-1.png \
+  --size 48 64 --columns 2 --zoom 4
+```
+
+For a real model, open its `.blend` before `--python`, omit `--demo`, and choose
+the profile, directions, animation key and source frames. The active scene holds
+only the asset hierarchy and rig; the renderer brings its own camera and light
+and writes `<animation>-<direction>-<n>.png` from zero (one source frame for a
+static asset). It renders at 3×; pass the profile's native size to Pillow, which
+writes `frames/`, a native `sheet.png` and, on request, `sheet-zoom.png`.
+
+Keep drafts in `art/review/` and show them for approval. After approval, put the
+frames in `art/final/<asset>/`, list the folder in the manifest's
+`sourceFolders`, and run `npm run sprites:check` and
+`npm run sprites:pack -- <sprite>` (see
+[art-pipeline.md](../architecture/art-pipeline.md)). Review playback at
+`/sprites.html`. Aim for a 44 px footprint on full-tile furniture, keep
+character shadows separate, and keep the directions and frame counts that
+`art/sprites.json` expects.
 
 ## Projection, scale, and anchors
 
@@ -35,7 +86,7 @@ consistent with the model.
 
 ## Palette, light, and detail
 
-- Use the 39 colors in `art/palette.hex`. The steel references use blue-grey
+- Use only the colors in `art/palette.hex` . The steel references use blue-grey
   (`6c7992`, `8b9ab1`, `abbecf`) with pale highlights (`d9e0e4`, `f3f6ef`) and
   deep recesses (`272f3b`, `4c545d`). Wood uses warmer browns. Use accent colors
   sparingly. The refrigerator uses the existing `4f7f7a` teal for its indicator.
@@ -53,8 +104,8 @@ consistent with the model.
 
 ## Build and render
 
-Use Blender 5.3 and the Pillow environment documented in [AGENTS.md](AGENTS.md).
-The editable refrigerator is [art/models/refrigerator.blend](art/models/refrigerator.blend).
+Use Blender 5.3 and the Pillow environment from "Setup" below.
+The editable refrigerator is [art/models/refrigerator.blend](../../art/models/refrigerator.blend).
 To regenerate the source model in a fresh location from Blender Python:
 
 ```sh
@@ -127,7 +178,7 @@ clusters that need direct control at the game's resolution.
    the same crop offset applied to each pin. The finisher checks the palette,
    alpha and cell bounds. Inspect the result in motion at 1×.
 
-The [worker recipe](art/tools/pixel-finish/worker.json) redraws each facing's
+The [worker recipe](../../art/tools/pixel-finish/worker.json) redraws each facing's
 toque and face and adds jacket detail. `generate-worker.py` uses that recipe by
 default. To compare with the unpainted render, call `postprocess-sprites.py` on
 the same `raw/render-job.json` without `--pixel-finish`. For a visually edited
@@ -152,15 +203,15 @@ box-topped props, the repository's angle check measures the top perimeter:
 node art/tools/iso-angles.cjs art/review/refrigerator/finished/frames/*.png
 ```
 
-Keep drafts under `art/review/` for approval. Use [art/final/](art/final/) for
+Keep drafts under `art/review/` for approval. Use [art/final/](../../art/final/) for
 approved art, with one folder per asset. `sourceFolders` in `art/sprites.json`
 feeds those folders into `npm run sprites:check` and `npm run sprites:pack` as
-described in [docs/art-style.md](docs/art-style.md). The preview inserts a Phaser
+described in [docs/art-style.md](../art-style.md). The preview inserts a Phaser
 image in the open browser page for capture and never adds an item to game state.
 
 ## Stove draft
 
-The [editable stove](art/models/stove.blend) targets the installed stove's
+The [editable stove](../../art/models/stove.blend) targets the installed stove's
 44×48 px visible silhouette within the 48×64 px cell. The cooktop deck sits
 24 px above the furniture anchor, with the rolled rim and cast grates rising
 slightly above it. The game's existing 20 px placement offset is a separate

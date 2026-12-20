@@ -1,0 +1,79 @@
+# The game layer (`src/game/`)
+
+Phaser 4 drawing, camera, input and HUD. It reads `GameState`, calls sim
+checks and actions, and holds no game rules ([sim.md](sim.md)). Art sizes and
+anchors are in [docs/art-style.md](../art-style.md).
+
+## Entry points
+
+- `src/main.ts`: reads the URL settings (`settings.ts`: `?dev`, `?speed=N`,
+  `?dev&preset=…`), makes the `Session` (`session.ts`: clock + state + save
+  store from `storage.ts`) and starts `RestaurantScene`.
+- `scenes/RestaurantScene.ts`: `preload` loads the packed sprites
+  (`spriteArt.ts`); `create` builds the views; `update` runs the session and
+  redraws. It is also where HUD clicks and gestures turn into sim calls.
+
+## Parts
+
+| Part                | Files                                                                                                                    | Job                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                         | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground      |
+| Input               | `gestures.ts`, `itemEditor.ts`                                                                                           | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused |
+| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                        | Which animation and frame each walker shows; drawing between ticks                        |
+| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `spriteSync.ts`                                                     | Item frames per kind and facing; dishes, plates, pots, progress and patience bars         |
+| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                         | Ground, street, walls, graveyard props (pure placement in the first two)                  |
+| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                           | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry       |
+| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                         | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl)                   |
+| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/cookbookView.ts`, `ui/brainView.ts`, `ui/brainLayout.ts`, `ui/brainIcons.ts`, `ui/dom.ts` | HTML over the canvas: stats, buttons, panels                                              |
+| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                | Real time → ticks; localStorage or preset; save every 5 s and on hide                     |
+
+## Contracts and invariants
+
+- **The HUD shows what it is given and reports clicks.** It never reads
+  `GameState` or decides anything (it may use the sim's static tables for names
+  and prices). Every panel goes through `openPanel`, which
+  gives it a Close button.
+- **Draw walkers through `Motion`.** The sim moves walkers once per 100 ms tick;
+  `Motion` interpolates between ticks. Anything drawn on or over a walker uses
+  `motion.drawn(walker)` (position, feet, depth, moving), never `walker.pos`.
+- **Depth** sorts by the screen Y of each thing's foot point (`depthAt` in
+  `iso.ts`). Special cases: a carried load draws behind a worker walking away
+  (`carriedDepth`); people on the sidewalk are behind the shopfront and someone
+  in the doorway is between its jambs (`walkerDepth`, `wallSegments`); a chair
+  seen from behind draws its backrest (`chair-back` sprite) over the sitter.
+  The front cut-outs come from `art/tools/cut-fronts.cjs`: run it again if the
+  chair or door art changes.
+- **Animations play at real speed**, not the dev time scale (walks speed up only
+  with the walking bonuses). The worker's `place` is stepped frame by frame from
+  the sim's handling progress; the carried prop follows `PLACE_HANDS`.
+- **Looks are only drawn.** `customerSprite(id)` (`pose.ts`) picks a zombie's
+  look from its id by Fibonacci hashing; nothing about looks is saved or known to
+  the sim. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
+- **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
+  depends on the window (`widestZoom`); the camera centre stays on the ground
+  diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.
+- **Measured offsets:** `HEAD_HEIGHT` (44, bars over heads) in
+  `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `ITEM_TOP`
+  (each item's top surface) in `furnitureArt.ts`. They were measured on the
+  real art; re-measure them when that art changes.
+
+## Standing UI rules
+
+How the player edits furniture, taps the floor and sees locked recipes was
+decided by the user: see `.claude/rules/game.md` (loaded automatically when
+working in `src/game/`) and `docs/design.md`. Don't change them without asking.
+
+## Tests
+
+Pure helpers (`iso`, `camera`, `pose`, `backdrop`, `graveyard`, `motion`,
+`brainLayout`, …) have unit tests; everything the player sees has a Playwright
+test in `tests/e2e/` with a screenshot ([testing.md](../guides/testing.md)).
+
+## Pitfalls
+
+- `RestaurantScene.ts` is over 400 lines; new features should go in their own
+  view classes rather than grow it ([TECH_DEBT.md](../TECH_DEBT.md)).
+- Browser tests click by screen position: changing an anchor, origin, zoom or
+  the camera moves their targets.
+- On an upright tablet at the largest floor the view is slightly wider than the
+  screen at 2×; widen `GROUND_MARGIN` if that matters on iOS.
