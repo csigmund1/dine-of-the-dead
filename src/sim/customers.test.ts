@@ -5,6 +5,7 @@ import {
   customerChair,
   DOOR_PAUSE_MS,
   exitTile,
+  isPausingAtTheDoor,
   PATIENCE_MS,
   unclaimedDishes,
   type Customer,
@@ -52,6 +53,7 @@ function standThroughThePause(state: GameState, zombie: Customer): void {
     expect(zombie.pos).toEqual(DOOR_TILE);
     expect(zombie.chairId).toBeNull();
     expect(zombie.stage).toBe('arriving');
+    expect(isPausingAtTheDoor(zombie)).toBe(true);
   }
 }
 
@@ -114,10 +116,24 @@ describe('customer arrival', () => {
     tick(state);
     expect(zombie.pos).toEqual(DOOR_TILE);
     expect(zombie.chairId).toBe(itemOfKind(state, 'chair').id);
+    expect(isPausingAtTheDoor(zombie)).toBe(false); // its pause is over: it walks on
     tick(state);
     expect(zombie.pos).not.toEqual(DOOR_TILE);
     runUntil(state, seated(state));
     expect(zombie.pos).toEqual(itemOfKind(state, 'chair').tile);
+  });
+
+  it('is pausing at the door only while it stands there with no chair', () => {
+    const state = oneSeat(stocked());
+    tick(state);
+    const zombie = first(state);
+    expect(isPausingAtTheDoor(zombie)).toBe(false); // on the sidewalk
+    reachDoor(state, zombie);
+    expect(isPausingAtTheDoor(zombie)).toBe(true);
+    pickChair(state, zombie);
+    expect(isPausingAtTheDoor(zombie)).toBe(false);
+    runUntil(state, seated(state));
+    expect(isPausingAtTheDoor(zombie)).toBe(false);
   });
 
   it('picks its chair at random among the free ones', () => {
@@ -161,6 +177,7 @@ describe('customer arrival', () => {
     standThroughThePause(state, zombie);
     tick(state);
     expect(zombie.stage).toBe('leaving');
+    expect(isPausingAtTheDoor(zombie)).toBe(false);
     expect(zombie.chairId).toBeNull();
     expect(unclaimedDishes(state)).toEqual(['brainBurger']); // its serving is free again
     const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));

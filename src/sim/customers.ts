@@ -216,6 +216,16 @@ function atTheDoor(state: GameState, customer: Customer): void {
   customer.path = seat.path;
 }
 
+/**
+ * Whether a customer is standing just inside the door, through its pause before it picks its
+ * chair (see atTheDoor).
+ */
+export const isPausingAtTheDoor = (customer: Customer): boolean =>
+  customer.stage === 'arriving' &&
+  customer.chairId === null &&
+  customer.path.length === 0 &&
+  sameTile(customer.pos, DOOR_TILE);
+
 function leave(state: GameState, customer: Customer): void {
   customer.stage = 'leaving';
   headOut(state, customer);

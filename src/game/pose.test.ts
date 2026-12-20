@@ -120,21 +120,29 @@ describe('placeHands', () => {
 });
 
 describe('customerPose', () => {
+  const pose = (...args: Parameters<typeof customerPose>) => customerPose(...args).pose;
+
   it('walks while moving, whatever the stage', () => {
-    expect(customerPose('arriving', true)).toBe('walk');
-    expect(customerPose('leaving', true)).toBe('walk');
+    expect(pose('arriving', true)).toBe('walk');
+    expect(pose('leaving', true)).toBe('walk');
     // Still gliding onto its chair on the tick it sat down.
-    expect(customerPose('waiting', true)).toBe('walk');
+    expect(pose('waiting', true)).toBe('walk');
+    // Still gliding onto the door tile: the walk plays on.
+    expect(customerPose('arriving', true, true)).toEqual({ pose: 'walk', held: false });
   });
 
   it('sits in its chair while waiting, then eats', () => {
-    expect(customerPose('waiting', false)).toBe('sit');
-    expect(customerPose('eating', false)).toBe('eat');
+    expect(pose('waiting', false)).toBe('sit');
+    expect(pose('eating', false)).toBe('eat');
   });
 
   it('stands when held up on its way in or about to leave', () => {
-    expect(customerPose('arriving', false)).toBe('idle');
-    expect(customerPose('leaving', false)).toBe('idle');
+    expect(customerPose('arriving', false)).toEqual({ pose: 'idle', held: false });
+    expect(pose('leaving', false)).toBe('idle');
+  });
+
+  it('keeps the walk frame it stopped on while pausing at the door', () => {
+    expect(customerPose('arriving', false, true)).toEqual({ pose: 'walk', held: true });
   });
 });
 

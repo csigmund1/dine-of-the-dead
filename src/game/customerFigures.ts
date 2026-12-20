@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { CUSTOMER_SPEED, customerSpeed } from '../sim/customers';
+import { CUSTOMER_SPEED, customerSpeed, isPausingAtTheDoor } from '../sim/customers';
 import type { GameState } from '../sim/state';
 import type { Motion } from './motion';
 import {
@@ -17,8 +17,9 @@ import { FIGURE_FACING, FIGURE_VIEWS, type FigureView } from './walkerView';
 
 /**
  * Draws the zombies with their packed sprite: walking while they move, seated in their chair
- * waiting and then eating, standing otherwise. A seated one draws over its chair, as anyone on an
- * item does (walkerDepth); the scene draws a backrest nearer the viewer over it again.
+ * waiting and then eating, standing otherwise; pausing at the door, on the walk frame it stopped
+ * on. A seated one draws over its chair, as anyone on an item does (walkerDepth); the scene draws a
+ * backrest nearer the viewer over it again.
  */
 export class CustomerFigures {
   private readonly sprites = new Map<number, Phaser.GameObjects.Sprite>();
@@ -50,11 +51,9 @@ export class CustomerFigures {
       (sprite, customer) => {
         const { foot, depth, moving } = this.motion.drawn(customer);
         const { view, flipX } = FIGURE_FACING[customer.facing];
-        const pose = customerPose(customer.stage, moving);
-        sprite
-          .play(this.keys[customerSprite(customer.id)][pose][view], true)
-          .setFlipX(flipX)
-          .setPosition(foot.x, foot.y);
+        const { pose, held } = customerPose(customer.stage, moving, isPausingAtTheDoor(customer));
+        play(sprite, this.keys[customerSprite(customer.id)][pose][view], held);
+        sprite.setFlipX(flipX).setPosition(foot.x, foot.y);
         sprite.anims.timeScale = moving ? walkPace : 1;
         setDepthIfChanged(sprite, depth);
       },
@@ -65,4 +64,20 @@ export class CustomerFigures {
   sprite(id: number): Phaser.GameObjects.Sprite | undefined {
     return this.sprites.get(id);
   }
+}
+
+/**
+ * Plays `key` on the sprite, carrying on from its current frame if it is already showing; `held`
+ * stops it on the frame it is on (a new animation starts held on its first frame).
+ */
+function play(sprite: Phaser.GameObjects.Sprite, key: string, held: boolean): void {
+  const { anims } = sprite;
+  if (held && anims.currentAnim?.key === key) {
+    anims.pause();
+    return;
+  }
+  // A paused animation counts as not playing: resume it so play() carries on from its frame.
+  if (anims.isPaused) anims.resume();
+  sprite.play(key, true);
+  if (held) anims.pause();
 }

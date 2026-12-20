@@ -201,11 +201,13 @@ export interface CustomerFrame {
   chairId: number | null;
   stage: Customer['stage'];
   anim: string | null;
+  /** The frame of that animation shown. */
+  frame: string | number | null;
 }
 
 /**
  * Records the first customer every animation frame (sim time, position, chair, stage and the
- * animation drawn) until it sits down or leaves; resolves with the whole record.
+ * animation and frame drawn) until it sits down or leaves; resolves with the whole record.
  */
 export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
   return page.evaluate(
@@ -222,6 +224,7 @@ export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
             chairId: zombie.chairId,
             stage: zombie.stage,
             anim: scene.customerLook(zombie.id)?.anim ?? null,
+            frame: scene.customerLook(zombie.id)?.frame ?? null,
           });
           if (zombie.stage === 'arriving') requestAnimationFrame(look);
           else resolve(seen);

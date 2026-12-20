@@ -181,7 +181,9 @@ the user changed it from 0.5 s), then picks a free chair at random and walks
 to it. If none is free by then it turns round and leaves (user's choice over
 waiting at the door). `Customer.chairId` is null until it picks, and
 `Customer.doorMs` times the pause; save version 20. The pause stays in the
-`arriving` stage, so the drawing code needed no change.
+`arriving` stage. Follow-up (user, same day): during the pause the zombie
+keeps the walk frame it stopped on instead of switching to idle
+(`isPausingAtTheDoor`, `customerPose`'s `held`).
 
 ## Notes for later steps (as written during steps 7–T4)
 

@@ -85,15 +85,28 @@ export function customerSprite(id: number): CustomerSprite {
 export const CUSTOMER_POSES = ['idle', 'walk', 'sit', 'eat'] as const;
 export type CustomerPose = (typeof CUSTOMER_POSES)[number];
 
+/** How a zombie is drawn: its pose, and whether that animation is held on its current frame. */
+export interface CustomerLook {
+  pose: CustomerPose;
+  /** Hold the frame showing (no advancing); playing again resumes from it. */
+  held: boolean;
+}
+
 /**
  * A zombie walks while it moves; in its chair it sits waiting, then eats (looped) until it pays;
- * otherwise (held up on its way, or getting up to leave) it stands.
+ * otherwise (held up on its way, or getting up to leave) it stands. Pausing just inside the door
+ * (`atTheDoor`), it keeps the walk frame it stopped on.
  */
-export function customerPose(stage: Customer['stage'], moving: boolean): CustomerPose {
-  if (moving) return 'walk';
-  if (stage === 'waiting') return 'sit';
-  if (stage === 'eating') return 'eat';
-  return 'idle';
+export function customerPose(
+  stage: Customer['stage'],
+  moving: boolean,
+  atTheDoor = false,
+): CustomerLook {
+  if (moving) return { pose: 'walk', held: false };
+  if (atTheDoor) return { pose: 'walk', held: true };
+  if (stage === 'waiting') return { pose: 'sit', held: false };
+  if (stage === 'eating') return { pose: 'eat', held: false };
+  return { pose: 'idle', held: false };
 }
 
 /**

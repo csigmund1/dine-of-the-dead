@@ -186,7 +186,8 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 - **Choosing a seat at the door** (user, 2026-12-20). A zombie sets off along
   the sidewalk only if a seat is free, and holds one seat in the count so the
   restaurant is never overbooked, but it does not pick which chair yet. Once
-  through the door it stands still for 1 s (user, 2026-12-20: was 0.5 s), then
+  through the door it stands still for 1 s (user, 2026-12-20: was 0.5 s),
+  held on the walk frame it stopped on rather than standing idle, then
   picks a free chair and walks to it. If no chair is free by then (the seat it
   counted on got dirty plates or was moved while it walked), it turns round
   and leaves, paying nothing; its serving is free again.

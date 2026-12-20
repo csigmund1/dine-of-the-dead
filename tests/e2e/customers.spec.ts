@@ -146,13 +146,14 @@ test('a zombie stands still just inside the door for a second, then picks its ch
     })
     .toBeLessThan(3);
   await page.evaluate(() => (window.__session!.clock.timeScale = 1));
-  // Standing on the door tile with no chair yet, drawn standing and facing into the room.
+  // Standing on the door tile with no chair yet, facing into the room, held on a walk frame.
   const atTheDoor = async () => {
     const [zombie] = await customers(page);
     const anim = (await customerLook(page))?.anim;
     return sameTile(zombie!.pos, DOOR_TILE) && zombie!.chairId === null ? anim : null;
   };
-  await expect.poll(atTheDoor, { timeout: 10_000, intervals: [20] }).toMatch(/:idle-se$/);
+  await expect.poll(atTheDoor, { timeout: 10_000, intervals: [20] }).toMatch(/:walk-se$/);
+  await page.waitForTimeout(300); // its last step in has been drawn: it stands still
   await shotAround(page, DOOR_TILE, 'test-results/v1-door-pause.png');
 
   const seen = await track;
@@ -161,10 +162,12 @@ test('a zombie stands still just inside the door for a second, then picks its ch
   // About a second of sim time (it counts from the tick it stepped onto the door tile).
   expect(span).toBeGreaterThanOrEqual(800);
   expect(span).toBeLessThanOrEqual(1100);
-  // Drawn walking only while its last step in is still being drawn; standing from then on.
-  const firstIdle = paused.findIndex((f) => f.anim?.includes(':idle-'));
-  expect(paused[firstIdle]!.simMs - paused[0]!.simMs).toBeLessThanOrEqual(200);
-  expect(paused.slice(firstIdle).every((f) => f.anim?.includes(':idle-'))).toBe(true);
+  // Drawn walking all through the pause, never standing idle.
+  expect(paused.every((f) => f.anim?.endsWith(':walk-se'))).toBe(true);
+  // Its last step in is drawn for at most a tick; from then on the walk frame it stopped on stays.
+  const held = paused.filter((f) => f.simMs - paused[0]!.simMs >= 200);
+  expect(held.length).toBeGreaterThan(10);
+  expect(new Set(held.map((f) => f.frame)).size).toBe(1);
   // Then it has a chair and walks on into the room to sit there.
   const after = seen.slice(seen.indexOf(paused.at(-1)!) + 1);
   expect(after[0]!.chairId).not.toBeNull();
