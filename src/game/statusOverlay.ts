@@ -14,6 +14,7 @@ import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } f
 import type { View } from './view';
 import type { Motion } from './motion';
 import { OrderBubbles, type BubbleAt } from './orderBubbles';
+import { seatedHeadTop } from './pose';
 import { carriedDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
@@ -32,15 +33,16 @@ const MAX_PARTS = 16;
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
-/** Height (world px) of a figure's head above its feet, for what is drawn over heads. */
+/** Height (world px) of a figure's head above its feet, for the payment amounts floated over it. */
 const HEAD_HEIGHT = 44;
-/** Gap (world px) from the top of a zombie's head to its order bubble's tail: clear of its frame. */
-const BUBBLE_GAP = 8;
 
-/** Where a zombie's order bubble ends its tail (world px): just above its head. */
-export const orderBubbleTip = (foot: Point): Point => ({
-  x: foot.x,
-  y: foot.y - HEAD_HEIGHT - BUBBLE_GAP,
+/**
+ * Where a zombie's order bubble ends its tail (world px): the bottom of its smallest dot rests on
+ * the top of the seated zombie's head, centred on it (`head`: seatedHeadTop, from the feet).
+ */
+export const orderBubbleTip = (foot: Point, head: Point): Point => ({
+  x: foot.x + head.x,
+  y: foot.y + head.y,
 });
 const BAR_COLORS = {
   frame: 0x1a1420,
@@ -162,7 +164,7 @@ export class StatusOverlay {
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const { foot } = this.motion.drawn(customer);
-      const tip = orderBubbleTip(foot);
+      const tip = orderBubbleTip(foot, seatedHeadTop(customer.id, customer.facing));
       bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }
     this.orderBubbles.update(bubbles);
@@ -170,7 +172,8 @@ export class StatusOverlay {
 
   /**
    * A zombie's order bubble, or undefined if it has none (for browser tests): the dish shown, the
-   * bubble's bottom, the middle of its box and the middle of the dish picture (screen px).
+   * end of its tail (the bottom of the smallest dot), the middle of its box and the middle of the
+   * dish picture (screen px).
    */
   orderBubble(customerId: number) {
     const parts = this.orderBubbles.parts(customerId);
@@ -180,7 +183,7 @@ export class StatusOverlay {
     const { content } = THOUGHT_BUBBLE_ART;
     return {
       dish: lookOf(parts.dish),
-      bottom: this.view.worldToScreen({ x: bubble.centerX, y: bubble.bottom }),
+      tail: this.view.worldToScreen({ x: parts.bubble.x, y: parts.bubble.y }),
       boxMiddle: this.view.worldToScreen({ x: bubble.left + content.x, y: bubble.top + content.y }),
       dishMiddle: this.view.worldToScreen({ x: dish.centerX, y: dish.centerY }),
     };

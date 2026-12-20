@@ -1,6 +1,8 @@
 import type { Customer } from '../sim/customers';
 import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/workers';
+import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
+import { FIGURE_FACING, type FigureView } from './walkerView';
 
 /**
  * Which animation a figure with real art shows (no Phaser here). The randomness of the idle fidget
@@ -79,6 +81,28 @@ export function customerSprite(id: number): CustomerSprite {
   const hash = Math.imul(id, 0x9e3779b1) >>> 0;
   const look = Math.floor((hash * CUSTOMER_SPRITES.length) / 2 ** 32);
   return CUSTOMER_SPRITES[look] ?? CUSTOMER_SPRITES[0];
+}
+
+/**
+ * The top centre of each look's head in its `sit` pose (first frame), per drawn view, in px from the
+ * sprite's anchor. Measured on art/final/<look>/sit-<view>-0.png (pose.test.ts measures it again and
+ * fails if the art changes). The middle of a head's top 10 rows, as drawn unmirrored.
+ */
+export const SEATED_HEAD_TOP: Record<CustomerSprite, Record<FigureView, Point>> = {
+  zombie: { se: { x: 0.5, y: -44 }, ne: { x: 1.5, y: -44 } },
+  'zombie-blonde': { se: { x: 2, y: -43 }, ne: { x: 2.5, y: -43 } },
+  'zombie-cop': { se: { x: 0.5, y: -45 }, ne: { x: 0.5, y: -45 } },
+  'zombie-dentist': { se: { x: 1, y: -44 }, ne: { x: -0.5, y: -44 } },
+};
+
+/**
+ * Where the top centre of a seated zombie's head is drawn, in px from its feet. A mirrored view
+ * flips about the frame's centre, which is where every zombie's anchor is, so x just changes sign.
+ */
+export function seatedHeadTop(customerId: number, facing: Direction): Point {
+  const { view, flipX } = FIGURE_FACING[facing];
+  const head = SEATED_HEAD_TOP[customerSprite(customerId)][view];
+  return { x: flipX ? -head.x : head.x, y: head.y };
 }
 
 /** The zombie's animations (keys from docs/art-style.md): `sit` and `eat` are seated. */

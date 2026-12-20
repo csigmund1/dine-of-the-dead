@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DISH_SPRITE } from '../../src/game/dishArt';
+import { seatedHeadTop } from '../../src/game/pose';
 import type { Worker } from '../../src/sim/workers';
 import {
   cameraZoom,
@@ -35,12 +36,17 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
   const [zombie] = await customers(page);
   await expect.poll(async () => (await orderBubble(page, zombie!.id))?.dish).toEqual(BURGER);
 
-  // The bubble is over the zombie's head (no patience bar), with the dish in the middle of its box
-  // (the dish's frame sits 1 art px high: dishes sit low in their frames).
+  // The smallest dot rests on the top centre of the seated zombie's head (no patience bar), and the
+  // dish is in the middle of the box (its frame 1 art px high: dishes sit low in their frames).
   const bubble = (await orderBubble(page, zombie!.id))!;
   const look = (await customerLook(page))!;
-  expect(bubble.bottom.y).toBeLessThan(look.top.y);
   const zoom = await cameraZoom(page);
+  // The frame's bottom is 2 px below the feet (52 px frames anchored at y 50).
+  const foot = { x: look.bottom.x, y: look.bottom.y - 2 * zoom };
+  const head = seatedHeadTop(zombie!.id, zombie!.facing);
+  // Within an art pixel: the bubble is drawn at whole art pixels, some heads centre on a half.
+  expect(Math.abs(bubble.tail.x - (foot.x + head.x * zoom))).toBeLessThanOrEqual(zoom);
+  expect(Math.abs(bubble.tail.y - (foot.y + head.y * zoom))).toBeLessThanOrEqual(zoom);
   expect(Math.abs(bubble.dishMiddle.x - bubble.boxMiddle.x)).toBeLessThanOrEqual(zoom);
   expect(bubble.boxMiddle.y - bubble.dishMiddle.y).toBeCloseTo(zoom, 0);
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;

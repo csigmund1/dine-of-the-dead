@@ -52,7 +52,8 @@ anchors are in [docs/art-style.md](../art-style.md).
 - **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
   depends on the window (`widestZoom`); the camera centre stays on the ground
   diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.
-- **Measured offsets:** `HEAD_HEIGHT` (44, order bubbles over heads) in
+- **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads), `SEATED_HEAD_TOP` (each look's
+  seated head, where the order bubble's tail rests; `pose.test.ts` re-measures it) in
   `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `ITEM_TOP`
   (each item's top surface) in `furnitureArt.ts`. They were measured on the
   real art; re-measure them when that art changes.

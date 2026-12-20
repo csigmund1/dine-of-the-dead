@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { readPng } from '../../scripts/sprites/image';
 import { PLACE_ANIMATION } from '../sim/workers';
 import {
   CARRY_HANDS,
@@ -12,6 +14,8 @@ import {
   placeFrame,
   placeHands,
   PLACE_HANDS,
+  SEATED_HEAD_TOP,
+  seatedHeadTop,
   type FidgetTimer,
   type WalkPose,
 } from './pose';
@@ -160,5 +164,42 @@ describe('customerSprite', () => {
       expect(looks.filter((l) => l === sprite).length).toBeGreaterThan(ids.length / (2 * n));
     }
     expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
+  });
+});
+
+describe('seated heads', () => {
+  const anchors = JSON.parse(readFileSync('art/sprites.json', 'utf8')) as {
+    sprites: Record<string, { anchor: { x: number; y: number } }>;
+  };
+
+  it.each(CUSTOMER_SPRITES.flatMap((look) => (['se', 'ne'] as const).map((view) => [look, view])))(
+    '%s %s: SEATED_HEAD_TOP matches the top centre of the head in the art',
+    (look, view) => {
+      const img = readPng(`art/final/${look}/sit-${view}-0.png`);
+      const opaque = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3]! > 0;
+      const rows = Array.from({ length: img.height }, (_, y) =>
+        Array.from({ length: img.width }, (_, x) => x).filter((x) => opaque(x, y)),
+      );
+      const top = rows.findIndex((xs) => xs.length > 0);
+      const head = rows.slice(top, top + 10).flat();
+      const anchor = anchors.sprites[look]!.anchor;
+      expect(
+        SEATED_HEAD_TOP[look as (typeof CUSTOMER_SPRITES)[number]][view as 'se' | 'ne'],
+      ).toEqual({
+        x: (Math.min(...head) + Math.max(...head) + 1) / 2 - anchor.x,
+        y: top - anchor.y,
+      });
+    },
+  );
+
+  it('mirrors the head for the two flipped facings', () => {
+    const look = customerSprite(1);
+    const se = SEATED_HEAD_TOP[look].se;
+    expect(seatedHeadTop(1, 'colPlus')).toEqual(se);
+    expect(seatedHeadTop(1, 'rowPlus')).toEqual({ x: -se.x, y: se.y });
+    expect(seatedHeadTop(1, 'colMinus')).toEqual({
+      x: -SEATED_HEAD_TOP[look].ne.x,
+      y: SEATED_HEAD_TOP[look].ne.y,
+    });
   });
 });
