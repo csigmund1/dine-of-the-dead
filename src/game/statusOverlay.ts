@@ -10,9 +10,10 @@ import { aboveItem } from './furnitureArt';
 import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
 import { TEX } from './placeholderArt';
 import type { SpriteIndex } from './spriteIndex';
-import { setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
+import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
+import { OrderBubbles, type BubbleAt } from './orderBubbles';
 import { carriedDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
@@ -33,6 +34,22 @@ const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
 /** Height (world px) of a figure's head above its feet, for the patience bar. */
 const HEAD_HEIGHT = 44;
+/** Where a patience bar is drawn (its bottom centre, world px) over a zombie with feet at `foot`. */
+const patienceBarAt = (foot: Point): Point => ({
+  x: foot.x,
+  y: foot.y - HEAD_HEIGHT - BAR.gap / 2,
+});
+/** Gap (world px) between the top of a patience bar and the tail of the order bubble above it. */
+const BUBBLE_GAP = 1;
+
+/**
+ * Where a zombie's order bubble ends its tail (world px): just above its patience bar, whose height
+ * (and 1 px frame) is in screen px, so fewer world px at a closer `zoom`.
+ */
+export function orderBubbleTip(foot: Point, zoom: number): Point {
+  const bar = patienceBarAt(foot);
+  return { x: bar.x, y: bar.y - (BAR.height + 1) / zoom - BUBBLE_GAP };
+}
 const BAR_COLORS = {
   frame: 0x1a1420,
   empty: 0x433650,
@@ -53,6 +70,7 @@ export class StatusOverlay {
   private readonly carrySprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
+  private readonly orderBubbles: OrderBubbles;
   /** The recipes with a serving picture; the rest show the placeholder bowl. */
   private readonly dishes: ReadonlySet<string>;
   /**
@@ -71,6 +89,7 @@ export class StatusOverlay {
   ) {
     this.bars = view.screen(scene.add.graphics());
     this.dishes = drawnDishes(sprites);
+    this.orderBubbles = new OrderBubbles(scene, view, this.dishes);
     this.labelGap = (sprites.sprites[DISH_SPRITE]?.frame.h ?? 0) - PROP_SINK + 3;
   }
 
@@ -151,12 +170,31 @@ export class StatusOverlay {
       if (!station.job || isDone(station.job)) continue;
       this.drawBar(above(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
     }
+    // A zombie waiting for food: its patience bar, and over it a thought bubble with its dish.
+    const bubbles: BubbleAt[] = [];
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const { foot } = this.motion.drawn(customer);
       const left = patienceLeft(state, customer.waitedMs);
-      this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
+      this.drawBar(patienceBarAt(foot), left, patienceColor(left));
+      const tip = orderBubbleTip(foot, this.view.zoom);
+      bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }
+    this.orderBubbles.update(bubbles);
+  }
+
+  /**
+   * A zombie's order bubble: the dish shown in it and the bubble's bottom (screen px), or undefined
+   * if it has none (for browser tests).
+   */
+  orderBubble(customerId: number): { dish: Look; bottom: Point } | undefined {
+    const parts = this.orderBubbles.parts(customerId);
+    if (!parts) return undefined;
+    const bounds = parts.bubble.getBounds();
+    return {
+      dish: lookOf(parts.dish),
+      bottom: this.view.worldToScreen({ x: bounds.centerX, y: bounds.bottom }),
+    };
   }
 
   /** What sits on top of an item, by item id (for browser tests). */

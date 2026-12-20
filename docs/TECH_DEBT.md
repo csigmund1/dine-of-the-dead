@@ -12,6 +12,10 @@ Product ideas belong in [future-work.md](future-work.md), not here.
   of `src/sim/tasks.ts`.
 - Give the e2e tests one typed handle to the scene instead of repeating the
   `getScene('Restaurant') as RestaurantScene` lookup in `tests/e2e/helpers.ts`.
+- Depth layers are scattered: `OVERLAY_DEPTH` lives in `itemEditor.ts`, and the
+  order bubbles borrow `OVERLAY_DEPTH / 2` from it. A small table of layers
+  (floor, world, bubbles, dragged, overlay) next to `FLOOR_DEPTH` in `iso.ts`
+  would keep them in one place (from V2's `/simplify`, 2026-12-20).
 
 ## Sim
 

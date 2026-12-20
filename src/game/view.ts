@@ -55,6 +55,11 @@ export class View {
     this.lookAt({ x: midPoint.x - dx / zoom, y: midPoint.y - dy / zoom });
   }
 
+  /** Screen px per world px (a whole number). */
+  get zoom(): number {
+    return this.main.zoom;
+  }
+
   /** Steps the zoom in (+1) or out (-1), as wide as the ground allows. */
   zoomBy(step: number): void {
     this.lookAt(this.main.midPoint, this.main.zoom + step);

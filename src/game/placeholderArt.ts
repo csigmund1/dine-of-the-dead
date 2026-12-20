@@ -5,6 +5,8 @@ import {
   mirrored,
   outlined,
   parsePixels,
+  originOf,
+  thoughtBubblePixels,
   TURN_ARC,
   turnArrowPixels,
   type PixelGrid,
@@ -26,7 +28,16 @@ export const TEX = {
   bowl: 'ph-bowl',
   /** Floor tile at the door. */
   doorMat: 'ph-door-mat',
+  /** Over a seated zombie waiting for food: holds a picture of the dish it wants. */
+  thoughtBubble: 'ph-thought-bubble',
 } as const;
+
+/** The thought bubble's grid, with where its picture is centred and where its tail ends. */
+export const THOUGHT_BUBBLE_ART = thoughtBubblePixels();
+/** The bubble texture's origin: the end of its tail. */
+export const THOUGHT_BUBBLE_ORIGIN = originOf(THOUGHT_BUBBLE_ART.grid, THOUGHT_BUBBLE_ART.tip);
+/** Palette colours (art/palette.hex): a dark outline round an off-white bubble. */
+const BUBBLE_COLORS = { 1: '#2a1f33', 2: '#f3f6ef' };
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
 const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
@@ -68,9 +79,8 @@ const TURN_RIGHT = ((): { grid: PixelGrid; pivot: Point } => {
  * sits on the point it is drawn at: the right arrow as drawn, the left one mirrored.
  */
 export function turnArrowOrigin(side: TurnSide): Point {
-  const { grid, pivot } = TURN_RIGHT;
-  const x = pivot.x / (grid[0]?.length ?? 1);
-  return { x: side === 'right' ? x : 1 - x, y: pivot.y / grid.length };
+  const { x, y } = originOf(TURN_RIGHT.grid, TURN_RIGHT.pivot);
+  return { x: side === 'right' ? x : 1 - x, y };
 }
 
 export function createPlaceholderArt(scene: Phaser.Scene): void {
@@ -82,6 +92,7 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   const arrowColors = { 1: '#8fd16a', 2: '#16210f' };
   makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, TURN_ARROW_SCALE);
   makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, TURN_ARROW_SCALE);
+  makePixels(scene, TEX.thoughtBubble, THOUGHT_BUBBLE_ART.grid, BUBBLE_COLORS);
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],

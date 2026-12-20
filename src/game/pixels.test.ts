@@ -5,6 +5,8 @@ import {
   outlined,
   parsePixels,
   arcPoint,
+  THOUGHT_BUBBLE,
+  thoughtBubblePixels,
   TURN_ARC,
   turnArrowPixels,
 } from './pixels';
@@ -81,5 +83,24 @@ describe('parsePixels', () => {
 
   it('keeps multi-colour shapes when outlining', () => {
     expect(outlined([[1, 3]], 9)[1]).toEqual([9, 1, 3, 9]);
+  });
+});
+
+describe('thoughtBubblePixels', () => {
+  const { grid, content, tip } = thoughtBubblePixels();
+  const at = (x: number, y: number): number => grid[y]?.[x] ?? 0;
+
+  it('has a filled body big enough for a 22×22 picture round its centre', () => {
+    for (let y = content.y - 11; y < content.y + 11; y++)
+      for (let x = content.x - 11; x < content.x + 11; x++) expect(at(x, y)).toBe(2);
+  });
+
+  it('ends its tail at the bottom of the grid, left of the body, under two separate dots', () => {
+    expect(tip.y).toBe(grid.length);
+    expect(tip.x).toBeLessThan(content.x);
+    // Below the body's outline, the rows holding something come in two runs: the two dots.
+    const below = grid.slice(THOUGHT_BUBBLE.body.h + 2).map((row) => row.some((v) => v));
+    const runs = below.filter((filled, y) => filled && !below[y - 1]).length;
+    expect(runs).toBe(2);
   });
 });

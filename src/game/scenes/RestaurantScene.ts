@@ -283,6 +283,11 @@ export class RestaurantScene extends Phaser.Scene {
     return sprite ? lookOf(sprite) : null;
   }
 
+  /** A zombie's order bubble: its dish and bottom (screen px), or undefined if it has none. */
+  orderBubble(customerId: number) {
+    return this.overlay.orderBubble(customerId);
+  }
+
   /** How many pictures the load a worker carries is drawn with (two servings, a pile of plates). */
   carriedParts(workerId: number): number {
     let parts = 0;

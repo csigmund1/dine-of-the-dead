@@ -3,10 +3,24 @@ import { customerTable } from '../sim/customers';
 import { createInitialState } from '../sim/state';
 import { itemOfKind, seatZombie, stockBrainBites } from '../sim/testUtils';
 import { DIRTY_PLATE, DISH_SPRITE } from './dishArt';
-import { cargoParts, propLooks } from './statusOverlay';
+import { cargoParts, orderBubbleTip, propLooks } from './statusOverlay';
 
 const DISHES = new Set(['brainBurger']);
 const BURGER = { texture: DISH_SPRITE, frame: 'brainBurger-0' };
+
+describe('orderBubbleTip', () => {
+  const foot = { x: 100, y: 200 };
+
+  it('ends the tail straight above the zombie, clear of its head', () => {
+    const tip = orderBubbleTip(foot, 2);
+    expect(tip.x).toBe(foot.x);
+    expect(tip.y).toBeLessThan(foot.y - 44); // HEAD_HEIGHT
+  });
+
+  it('stays just above the patience bar, which is fewer world px tall when zoomed in', () => {
+    expect(orderBubbleTip(foot, 1).y).toBeLessThan(orderBubbleTip(foot, 3).y);
+  });
+});
 
 describe('propLooks', () => {
   it('shows the dish on its counter and in front of the zombie eating it', () => {

@@ -185,6 +185,13 @@ waiting at the door). `Customer.chairId` is null until it picks, and
 keeps the walk frame it stopped on instead of switching to idle
 (`isPausingAtTheDoor`, `customerPose`'s `held`).
 
+**V2, order bubble (2026-12-20).** A zombie seated waiting for its food shows a
+thought bubble over its patience bar with a picture of its dish (the serving
+picture from the counter); it goes when the food arrives. Drawing only: the
+order is still chosen at set-off. The bubble is placeholder art drawn in code
+(`thoughtBubblePixels`, `OrderBubbles`); the user may change its look. Room is
+left for the Glutton's ×N (V5).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

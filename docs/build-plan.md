@@ -22,11 +22,13 @@ police officer, dentist); all furniture, turning all ways for chairs (12d);
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
-fallback bowl; also the brain screen's icons and the bell button.
+fallback bowl, the order bubble; also the brain screen's icons and the bell
+button.
 
-**VIP steps:** V1 (seat at the door) is done (2026-12-20).
+**VIP steps:** V1 (seat at the door) and V2 (order bubble) are done
+(2026-12-20).
 
-**Next:** VIP steps V2–V8, then step 13 (user, 2026-12-20: VIPs first). The
+**Next:** VIP steps V3–V8 (whole-codebase review after V3), then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 

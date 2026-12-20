@@ -234,10 +234,18 @@ export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
   );
 }
 
-/** A screenshot of the area around a tile, big enough for a standing figure. */
-export async function shotAround(page: Page, tile: Tile, path: string): Promise<void> {
+/**
+ * A screenshot of the area around a tile, big enough for a standing figure (taller with `height`,
+ * for what is drawn over a head).
+ */
+export async function shotAround(
+  page: Page,
+  tile: Tile,
+  path: string,
+  height = 200,
+): Promise<void> {
   const p = await tileScreenPos(page, tile);
-  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
+  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y + 50 - height, width: 240, height } });
 }
 
 /** The walls, then the trees by the diner, as drawn: sprite (texture), frame and depth. */
@@ -264,6 +272,15 @@ export function propLook(page: Page, itemId: number) {
   return page.evaluate(
     (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propLook(id),
     itemId,
+  );
+}
+
+/** A zombie's order bubble: the dish in it and the bubble's top and bottom on screen, or null. */
+export function orderBubble(page: Page, customerId: number) {
+  return page.evaluate(
+    (id) =>
+      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).orderBubble(id) ?? null,
+    customerId,
   );
 }
 
