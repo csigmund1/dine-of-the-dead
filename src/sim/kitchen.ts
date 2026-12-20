@@ -136,11 +136,14 @@ export function stockCounter(counter: Counter, dish: Dish): void {
   };
 }
 
-/** Takes one serving off a counter (clearing it when the last one goes); returns its dish. */
-export function takeServing(counter: Counter): RecipeId | null {
+/**
+ * Takes `count` servings off a counter (clearing it when the last one goes); returns its dish, or
+ * null if it held none.
+ */
+export function takeServings(counter: Counter, count = 1): RecipeId | null {
   const dish = counter.dish;
   if (!dish) return null;
-  dish.servings -= 1;
+  dish.servings -= count;
   if (dish.servings <= 0) delete counter.dish;
   return dish.recipeId;
 }
@@ -148,8 +151,9 @@ export function takeServing(counter: Counter): RecipeId | null {
 /** A counter with food on it. */
 export type StockedCounter = Counter & { dish: Dish };
 
+export const isStocked = (counter: Counter): counter is StockedCounter =>
+  counter.dish !== undefined;
+
 export function stockedCounters(state: GameState): StockedCounter[] {
-  return state.items
-    .filter(ofKind('counter'))
-    .filter((c): c is StockedCounter => c.dish !== undefined);
+  return state.items.filter(ofKind('counter')).filter(isStocked);
 }

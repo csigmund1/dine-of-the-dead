@@ -123,9 +123,12 @@ export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile:
   return item;
 }
 
-/** Puts a zombie in the first chair, already waiting for `waitedMs`. */
-export function seatZombie(state: GameState, waitedMs = 0): Customer {
-  const chair = itemOfKind(state, 'chair');
+/** Puts a zombie wanting Brain Burger in a chair (the first), already waiting for `waitedMs`. */
+export function seatZombie(
+  state: GameState,
+  waitedMs = 0,
+  chair = itemOfKind(state, 'chair'),
+): Customer {
   const zombie: Customer = {
     ...createCustomer(state.nextCustomerId++, chair.id, 'brainBurger'),
     pos: { ...chair.tile },

@@ -8,6 +8,7 @@ import {
   customers,
   items,
   shotAround,
+  simTime,
   startGame,
   stockCounter,
   trackFirstCustomer,
@@ -15,7 +16,7 @@ import {
 
 test('no zombies come while there is no food', async ({ page }) => {
   await startGame(page, '?dev&speed=20');
-  await page.waitForTimeout(1000); // 20 s of sim time
+  await expect.poll(() => simTime(page)).toBeGreaterThanOrEqual(20_000);
   expect(await customers(page)).toEqual([]);
 });
 

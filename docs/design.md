@@ -287,6 +287,12 @@ All numbers are starting points for tuning.
 - Tapping a counter that holds food, in normal play, offers "Throw out", which
   asks first. It throws away the servings nobody has ordered. Servings already
   ordered stay until they are served, and then the counter is free.
+- As built (V3, 2026-12-20): orders hold a dish, not a counter, so a counter
+  keeps only what the dish's other counters can't cover for the zombies already
+  coming for it. The counter's panel shows the dish, its servings and how many
+  are ordered; Throw out is greyed out ("Every serving is ordered") when none
+  could go, and asks "Throw out N servings of <dish>?" (Yes / No) in the same
+  panel. It never throws out more than it asked about.
 
 **Secret dishes**
 

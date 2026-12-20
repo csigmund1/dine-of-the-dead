@@ -25,10 +25,10 @@ tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
 fallback bowl, the order bubble; also the brain screen's icons and the bell
 button.
 
-**VIP steps:** V1 (seat at the door) and V2 (order bubble) are done
-(2026-12-20).
+**VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
+done (2026-12-20), with the whole-codebase review after V3.
 
-**Next:** VIP steps V3–V8 (whole-codebase review after V3), then step 13 (user, 2026-12-20: VIPs first). The
+**Next:** VIP steps V4–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 

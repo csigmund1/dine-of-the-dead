@@ -78,7 +78,7 @@ const arrivalRate = (state: GameState): number =>
   (rushLeft(state) > 0 ? RUSH_ARRIVALS : 1);
 
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
-export function patienceLeft(state: GameState, waitedMs: number): number {
+function patienceLeft(state: GameState, waitedMs: number): number {
   return Math.max(0, 1 - waitedMs / patienceMs(state));
 }
 
@@ -326,18 +326,24 @@ function foodOnTheWay(state: GameState, customer: Customer): boolean {
 }
 
 /**
- * Dishes on the counters with more servings than customers already waiting for them. (A serving
- * a worker has picked up is off the counter and no longer counted against its customer.)
+ * For each dish on the counters, its servings there minus the customers still coming for it or
+ * waiting for it: what no one has ordered yet (0 or less when every serving is claimed). A serving
+ * a worker has picked up is off the counter and no longer counted against its customer.
  */
-export function unclaimedDishes(state: GameState): RecipeId[] {
-  const servings = new Map<RecipeId, number>();
+export function spareServings(state: GameState): Map<RecipeId, number> {
+  const spare = new Map<RecipeId, number>();
   for (const { dish } of stockedCounters(state)) {
-    servings.set(dish.recipeId, (servings.get(dish.recipeId) ?? 0) + dish.servings);
+    spare.set(dish.recipeId, (spare.get(dish.recipeId) ?? 0) + dish.servings);
   }
   for (const c of state.customers) {
     const stillNeedsServing =
       (c.stage === 'arriving' || c.stage === 'waiting') && !foodOnTheWay(state, c);
-    if (stillNeedsServing) servings.set(c.order, (servings.get(c.order) ?? 0) - 1);
+    if (stillNeedsServing) spare.set(c.order, (spare.get(c.order) ?? 0) - 1);
   }
-  return [...servings].filter(([, left]) => left > 0).map(([id]) => id);
+  return spare;
+}
+
+/** Dishes on the counters with more servings than customers already coming for them. */
+export function unclaimedDishes(state: GameState): RecipeId[] {
+  return [...spareServings(state)].filter(([, left]) => left > 0).map(([id]) => id);
 }

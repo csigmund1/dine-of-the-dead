@@ -7,7 +7,7 @@ import {
   counterAccepts,
   startCooking,
   stockCounter,
-  takeServing,
+  takeServings,
 } from './kitchen';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, STARTING_COINS } from './state';
@@ -74,10 +74,10 @@ describe('counters', () => {
     const counter = counterOf(createInitialState());
     stockCounter(counter, { recipeId: 'brainBurger', servings: 1 });
     expect(counterAccepts(counter, 'fingerFries')).toBe(false);
-    expect(takeServing(counter)).toBe('brainBurger');
+    expect(takeServings(counter)).toBe('brainBurger');
     expect(counter.dish).toBeUndefined();
     expect(counterAccepts(counter, 'fingerFries')).toBe(true);
-    expect(takeServing(counter)).toBeNull();
+    expect(takeServings(counter)).toBeNull();
   });
 });
 

@@ -74,9 +74,7 @@ test('a moved item is redrawn at its new depth and survives a reload', async ({ 
   const before = await itemDepth(page, chair.id);
 
   await dragBetweenTiles(page, chair.tile, { col: 0, row: 0 });
-  await page.waitForTimeout(50);
-  const after = await itemDepth(page, chair.id);
-  expect(after!).toBeLessThan(before!);
+  await expect.poll(async () => (await itemDepth(page, chair.id))!).toBeLessThan(before!);
 
   await page.evaluate(() => window.__session!.save(Date.now()));
   await page.reload();

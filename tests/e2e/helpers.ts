@@ -93,6 +93,10 @@ export function workerFootPerFrame(page: Page, frames: number): Promise<number[]
   );
 }
 
+/** The game's sim time (ms). */
+export const simTime = (page: Page): Promise<number> =>
+  page.evaluate(() => window.__session!.state.simTimeMs);
+
 export function cameraZoom(page: Page): Promise<number> {
   return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
 }

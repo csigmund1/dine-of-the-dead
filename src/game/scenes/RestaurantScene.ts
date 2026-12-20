@@ -4,13 +4,14 @@ import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
 import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
-import { canTakeOrder, startCooking } from '../../sim/kitchen';
+import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { xpForLevel, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
 import { buyNode, resetTree } from '../../sim/skillTree';
+import { throwOut, throwOutSplit } from '../../sim/throwOut';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
@@ -32,6 +33,7 @@ import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../sp
 import { StatusOverlay } from '../statusOverlay';
 import { BrainView } from '../ui/brainView';
 import { bookView, shelfView } from '../ui/cookbookView';
+import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { Motion } from '../motion';
@@ -59,7 +61,10 @@ export class RestaurantScene extends Phaser.Scene {
   private motion!: Motion;
   /** The first book in view on the cookbook shelf, so Back and buying show the shelf where it was. */
   private shelfStart = 0;
-  /** Play mode: tapping a free stove or oven opens the cookbook for it. Edit mode: tapping/dragging moves furniture. */
+  /**
+   * Play mode: tapping a free stove or oven opens the cookbook for it, a counter with food its
+   * panel. Edit mode: tapping/dragging moves furniture.
+   */
   private editMode = false;
   editor!: ItemEditor;
 
@@ -394,11 +399,27 @@ export class RestaurantScene extends Phaser.Scene {
       this.openCookbook(item);
       return;
     }
+    if (item?.kind === 'counter' && isStocked(item)) {
+      this.openCounter(item);
+      return;
+    }
     this.hud.closeMenu();
     if (!this.settings.dev || item) return;
     // Dev only: tapping empty floor sends an idle worker there (handy for testing paths).
     const worker = state.workers.find((w) => !w.task);
     if (worker) sendWorker(state, worker.id, tile);
+  }
+
+  /** A counter's food, and Throw out (which asks first). */
+  private openCounter(counter: StockedCounter): void {
+    const state = this.session.state;
+    const info = { dish: { ...counter.dish }, split: throwOutSplit(state, counter) };
+    this.hud.openCounter(
+      counterView(info, () => {
+        throwOut(state, counter.id, info.split.thrown); // no more than the player agreed to
+        this.hud.closeMenu();
+      }),
+    );
   }
 
   /** A bought item lands on a free tile, selected in edit mode so the player can move it. */

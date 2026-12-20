@@ -9,7 +9,7 @@ import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
 import { countOf, formatDuration } from '../format';
-import { button, el } from './dom';
+import { button, choiceList, el } from './dom';
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions {
@@ -228,6 +228,11 @@ export class Hud {
     this.openPanel('Cookbook', content, 'panel-wide panel-cookbook');
   }
 
+  /** A counter's food and Throw out, built by counterView.ts. */
+  openCounter(content: HTMLElement): void {
+    this.openPanel('Counter', content);
+  }
+
   /** The brain screen: the skill tree, built by brainView.ts. */
   openBrain(content: HTMLElement): void {
     this.openPanel('Brain', content, 'panel-wide panel-brain');
@@ -235,8 +240,7 @@ export class Hud {
 
   /** A panel of choices; picking one closes it. */
   private openMenu(title: string, options: MenuOption[]): void {
-    const list = el('ul', {});
-    for (const option of options) {
+    const picks = options.map((option) => {
       const pick = button('', () => {
         this.closeMenu();
         option.onPick();
@@ -246,11 +250,9 @@ export class Hud {
         option.label,
         el('span', { className: 'option-detail', textContent: option.detail }),
       );
-      const item = el('li', {});
-      item.append(pick);
-      list.append(item);
-    }
-    this.openPanel(title, list);
+      return pick;
+    });
+    this.openPanel(title, choiceList(...picks));
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */

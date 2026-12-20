@@ -196,6 +196,17 @@ order is still chosen at set-off. The bubble is placeholder art drawn in code
 (`thoughtBubblePixels`, `OrderBubbles`); the user may change its look. Room is
 left for the Glutton's ×N (V5).
 
+**V3, throw out (2026-12-20).** Tapping a counter with food in play opens its
+panel (dish, servings, how many ordered) with Throw out, which asks "Throw out
+N servings of <dish>?". Orders hold a dish across counters, so a counter keeps
+only what the dish's other counters can't cover (`throwOutSplit`, reading the
+new `spareServings`); the rest go, never more than the player confirmed.
+Check/act pair `throwOutCheck`/`throwOut` in `src/sim/throwOut.ts`; the panel
+is `ui/counterView.ts`. The whole-codebase review after V3 found no contract
+breaks; its small fixes went in (patience-bar leftovers, fixed waits in three
+browser tests) and the larger ones, mostly preparation for V4–V8, are in
+`TECH_DEBT.md`.
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

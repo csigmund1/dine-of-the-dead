@@ -25,7 +25,7 @@ about how the code is arranged.
 | State, time, save   | `state.ts`, `clock.ts`, `save.ts`, `random.ts`, `presets.ts`                                    | `tick()` order: `stepWorkers`, `updateKitchen`, `updateJobs`, `updateCustomers`, `reachLevels` |
 | Floor and furniture | `grid.ts`, `items.ts`, `occupancy.ts`, `layout.ts`, `pathfinding.ts`, `walking.ts`, `street.ts` | Tiles, items and facings, where people stand, the "cut off from the door" rule, routes         |
 | Workers             | `workers.ts`, `jobs.ts`, `tasks.ts`                                                             | `jobs.ts` decides who takes which job; `tasks.ts` carries a task out                           |
-| Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`                                           | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
+| Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
 | Customers           | `customers.ts`, `street.ts`                                                                     | Arrival, seating, patience, eating, paying, leaving                                            |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |
@@ -35,8 +35,8 @@ about how the code is arranged.
 
 Every player action is a pair sharing the `Check` type (`check.ts`):
 `cookCheck`/`startCooking`, `hireCheck`/`hireWorker`, `buyCheck`/`buyItem`,
-`expandCheck`/`expandFloor`, `turnCheck`/`turnItem`, `bellCheck`/`ringBell`, and
-so on. The check changes nothing and returns `{ result: 'ok', ...whatTheActionNeeds }`
+`expandCheck`/`expandFloor`, `turnCheck`/`turnItem`, `bellCheck`/`ringBell`,
+`throwOutCheck`/`throwOut`, and so on. The check changes nothing and returns `{ result: 'ok', ...whatTheActionNeeds }`
 or `{ result: reason }`; menus read `.result` to grey out a button and show why.
 The action uses what the check found instead of looking it up again. New
 actions follow the same shape.
@@ -91,6 +91,9 @@ actions follow the same shape.
   way with `chairId` null). At the door it stands `DOOR_PAUSE_MS`, then picks
   its chair (`atTheDoor`), or leaves if none is free. Read a zombie's chair
   through `customerChair`, which allows for one not picked yet.
+- Demand: `spareServings` (`customers.ts`) is the one count of a dish's servings
+  on the counters minus the zombies still coming for it. `unclaimedDishes`
+  (who may come in) and `throwOutSplit` (what Throw out may take) both read it.
 
 ## Money, levels and unlocks
 

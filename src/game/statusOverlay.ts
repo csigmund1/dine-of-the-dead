@@ -47,7 +47,7 @@ export const orderBubbleTip = (foot: Point, head: Point): Point => ({
 const BAR_COLORS = {
   frame: 0x1a1420,
   empty: 0x433650,
-  good: 0x8fd16a,
+  filled: 0x8fd16a,
 } as const;
 
 /**
@@ -153,11 +153,11 @@ export class StatusOverlay {
       },
     );
 
-    // Progress bars over stations with an unfinished dish; patience bars over waiting zombies.
+    // Progress bars over stations with an unfinished dish.
     this.bars.clear();
     for (const station of stations(state)) {
       if (!station.job || isDone(station.job)) continue;
-      this.drawBar(above(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
+      this.drawBar(above(station, BAR.gap), cookProgress(station.job));
     }
     // A zombie waiting for food: a thought bubble with its dish over its head.
     const bubbles: BubbleAt[] = [];
@@ -235,7 +235,7 @@ export class StatusOverlay {
   }
 
   /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */
-  private drawBar(at: Point, fraction: number, color: number): void {
+  private drawBar(at: Point, fraction: number): void {
     const p = this.view.worldToScreen(at);
     const x = Math.round(p.x - BAR.width / 2);
     const y = Math.round(p.y - BAR.height);
@@ -243,7 +243,7 @@ export class StatusOverlay {
     g.fillStyle(BAR_COLORS.frame).fillRect(x - 1, y - 1, BAR.width + 2, BAR.height + 2);
     g.fillStyle(BAR_COLORS.empty).fillRect(x, y, BAR.width, BAR.height);
     const filled = Math.round(BAR.width * fraction);
-    if (filled > 0) g.fillStyle(color).fillRect(x, y, filled, BAR.height);
+    if (filled > 0) g.fillStyle(BAR_COLORS.filled).fillRect(x, y, filled, BAR.height);
   }
 
   private worldImage(texture: string): Phaser.GameObjects.Image {
