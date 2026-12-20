@@ -190,7 +190,8 @@ thought bubble over its head with a picture of its dish (the serving picture
 from the counter, centred in the box); it goes when the food arrives. The user
 removed the patience bar over waiting zombies (same day), and asked for the
 bubble's smallest dot to rest on the top centre of the seated zombie's head
-(`SEATED_HEAD_TOP`, measured per look and view). Drawing only: the
+(`SEATED_HEAD_TOP`, measured per look and view); it shows only once the zombie is drawn
+seated, so it appears where it stays. Drawing only: the
 order is still chosen at set-off. The bubble is placeholder art drawn in code
 (`thoughtBubblePixels`, `OrderBubbles`); the user may change its look. Room is
 left for the Glutton's ×N (V5).

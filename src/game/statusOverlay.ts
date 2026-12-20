@@ -159,11 +159,13 @@ export class StatusOverlay {
       if (!station.job || isDone(station.job)) continue;
       this.drawBar(above(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
     }
-    // A zombie waiting for food: its patience bar, and over it a thought bubble with its dish.
+    // A zombie waiting for food: a thought bubble with its dish over its head.
     const bubbles: BubbleAt[] = [];
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
-      const { foot } = this.motion.drawn(customer);
+      // Only once it is drawn sitting, so the bubble appears where it stays, not gliding in.
+      const { foot, moving } = this.motion.drawn(customer);
+      if (moving) continue;
       const tip = orderBubbleTip(foot, seatedHeadTop(customer.id, customer.facing));
       bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }

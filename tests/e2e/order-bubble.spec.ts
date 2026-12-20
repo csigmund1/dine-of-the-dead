@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DISH_SPRITE } from '../../src/game/dishArt';
+import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import { seatedHeadTop } from '../../src/game/pose';
 import type { Worker } from '../../src/sim/workers';
 import {
@@ -29,6 +30,22 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('arriving');
   const [arriving] = await customers(page);
   expect(await orderBubble(page, arriving!.id)).toBeNull();
+  // Every frame from now until 30 frames after the bubble first shows, where its tail is drawn.
+  const tails = page.evaluate(
+    (id) =>
+      new Promise<{ x: number; y: number }[]>((resolve) => {
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const seen: { x: number; y: number }[] = [];
+        const look = () => {
+          const bubble = scene.orderBubble(id);
+          if (bubble) seen.push(bubble.tail);
+          if (seen.length < 30) requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+      }),
+    arriving!.id,
+  );
 
   await expect
     .poll(async () => (await customers(page))[0]?.stage, { timeout: 20_000 })
@@ -39,6 +56,8 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
   // The smallest dot rests on the top centre of the seated zombie's head (no patience bar), and the
   // dish is in the middle of the box (its frame 1 art px high: dishes sit low in their frames).
   const bubble = (await orderBubble(page, zombie!.id))!;
+  // It shows up where it stays: no gliding in with the zombie as it settles on its chair.
+  expect(new Set((await tails).map((t) => `${t.x},${t.y}`)).size).toBe(1);
   const look = (await customerLook(page))!;
   const zoom = await cameraZoom(page);
   // The frame's bottom is 2 px below the feet (52 px frames anchored at y 50).
