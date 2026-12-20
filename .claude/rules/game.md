@@ -27,5 +27,7 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
   Edit mode.
 - Tapping empty floor sends a worker there only with `?dev`.
 - Plates from departing zombies go to the sink.
+- No patience bar over waiting zombies (user, 2026-12-20): a seated zombie shows
+  only its order bubble.
 - Locked cookbook recipes show as "???" (with real art: a silhouette of the
   dish).

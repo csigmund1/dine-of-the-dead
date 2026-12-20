@@ -34,6 +34,10 @@ Product ideas belong in [future-work.md](future-work.md), not here.
   several tables") fails under parallel load, before V1 too (7 of 8 with 4
   workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
   2 times out. Give it a longer timeout or run it at a higher `?speed`.
+- `tests/e2e/clock-and-save.spec.ts` ("?speed runs the clock faster") failed
+  once in the full parallel run (2026-12-20; 5 of 5 pass alone): it measures
+  500 ms of wall-clock time, so a busy machine runs fewer frames. Poll for the
+  sim time instead of waiting a fixed time.
 
 ## Art pipeline
 

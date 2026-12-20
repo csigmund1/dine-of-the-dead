@@ -22,10 +22,14 @@ export interface BubbleAt {
  */
 const BUBBLE_DEPTH = OVERLAY_DEPTH / 2;
 
-/** Where the dish picture is centred, from the tip of the bubble's tail (world px). */
+/**
+ * Where the dish picture's frame is centred, from the tip of the bubble's tail (world px). Dishes
+ * sit a little low in their frames (their middles 0.5–3 px below the frame's), so the frame goes 1 px
+ * above the bubble's middle.
+ */
 const DISH_FROM_TIP = {
   x: THOUGHT_BUBBLE_ART.content.x - THOUGHT_BUBBLE_ART.tip.x,
-  y: THOUGHT_BUBBLE_ART.content.y - THOUGHT_BUBBLE_ART.tip.y,
+  y: THOUGHT_BUBBLE_ART.content.y - THOUGHT_BUBBLE_ART.tip.y - 1,
 };
 
 /** One thought bubble, and the picture of the dish in it, per zombie waiting for food. */
@@ -58,7 +62,8 @@ export class OrderBubbles {
     syncSprites(
       this.dishes,
       shown,
-      ({ recipeId }) => this.image(servingLook(recipeId, this.drawnDishes)),
+      // Centred: dish frames carry a bottom-centre anchor, which Phaser takes as the origin.
+      ({ recipeId }) => this.image(servingLook(recipeId, this.drawnDishes)).setOrigin(0.5, 0.5),
       (sprite, { tip, depth }) => {
         sprite.setPosition(
           Math.round(tip.x) + DISH_FROM_TIP.x,

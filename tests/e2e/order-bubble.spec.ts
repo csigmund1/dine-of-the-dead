@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DISH_SPRITE } from '../../src/game/dishArt';
 import type { Worker } from '../../src/sim/workers';
 import {
+  cameraZoom,
   customerLook,
   customers,
   items,
@@ -34,10 +35,14 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
   const [zombie] = await customers(page);
   await expect.poll(async () => (await orderBubble(page, zombie!.id))?.dish).toEqual(BURGER);
 
-  // The bubble is over the zombie's head, clear of its patience bar (bar top ≈ 7 + 1 px above).
+  // The bubble is over the zombie's head (no patience bar), with the dish in the middle of its box
+  // (the dish's frame sits 1 art px high: dishes sit low in their frames).
   const bubble = (await orderBubble(page, zombie!.id))!;
   const look = (await customerLook(page))!;
-  expect(bubble.bottom.y).toBeLessThan(look.top.y - 8);
+  expect(bubble.bottom.y).toBeLessThan(look.top.y);
+  const zoom = await cameraZoom(page);
+  expect(Math.abs(bubble.dishMiddle.x - bubble.boxMiddle.x)).toBeLessThanOrEqual(zoom);
+  expect(bubble.boxMiddle.y - bubble.dishMiddle.y).toBeCloseTo(zoom, 0);
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId)!;
   await shotAround(page, chair.tile, 'test-results/v2-order-bubble.png', 380);
 

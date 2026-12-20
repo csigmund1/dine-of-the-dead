@@ -9,16 +9,12 @@ const DISHES = new Set(['brainBurger']);
 const BURGER = { texture: DISH_SPRITE, frame: 'brainBurger-0' };
 
 describe('orderBubbleTip', () => {
-  const foot = { x: 100, y: 200 };
-
-  it('ends the tail straight above the zombie, clear of its head', () => {
-    const tip = orderBubbleTip(foot, 2);
+  it('ends the tail straight above the zombie, just clear of its head', () => {
+    const foot = { x: 100, y: 200 };
+    const tip = orderBubbleTip(foot);
     expect(tip.x).toBe(foot.x);
     expect(tip.y).toBeLessThan(foot.y - 44); // HEAD_HEIGHT
-  });
-
-  it('stays just above the patience bar, which is fewer world px tall when zoomed in', () => {
-    expect(orderBubbleTip(foot, 1).y).toBeLessThan(orderBubbleTip(foot, 3).y);
+    expect(tip.y).toBeGreaterThan(foot.y - 44 - 12);
   });
 });
 

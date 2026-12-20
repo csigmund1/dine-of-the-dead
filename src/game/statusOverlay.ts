@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { customerTable, patienceLeft } from '../sim/customers';
+import { customerTable } from '../sim/customers';
 import { isStation, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
@@ -8,7 +8,7 @@ import type { Cargo } from '../sim/workers';
 import { depthAt, ON_TILE, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
 import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
-import { TEX } from './placeholderArt';
+import { TEX, THOUGHT_BUBBLE_ART } from './placeholderArt';
 import type { SpriteIndex } from './spriteIndex';
 import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
 import type { View } from './view';
@@ -32,34 +32,21 @@ const MAX_PARTS = 16;
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
-/** Height (world px) of a figure's head above its feet, for the patience bar. */
+/** Height (world px) of a figure's head above its feet, for what is drawn over heads. */
 const HEAD_HEIGHT = 44;
-/** Where a patience bar is drawn (its bottom centre, world px) over a zombie with feet at `foot`. */
-const patienceBarAt = (foot: Point): Point => ({
-  x: foot.x,
-  y: foot.y - HEAD_HEIGHT - BAR.gap / 2,
-});
-/** Gap (world px) between the top of a patience bar and the tail of the order bubble above it. */
-const BUBBLE_GAP = 1;
+/** Gap (world px) from the top of a zombie's head to its order bubble's tail: clear of its frame. */
+const BUBBLE_GAP = 8;
 
-/**
- * Where a zombie's order bubble ends its tail (world px): just above its patience bar, whose height
- * (and 1 px frame) is in screen px, so fewer world px at a closer `zoom`.
- */
-export function orderBubbleTip(foot: Point, zoom: number): Point {
-  const bar = patienceBarAt(foot);
-  return { x: bar.x, y: bar.y - (BAR.height + 1) / zoom - BUBBLE_GAP };
-}
+/** Where a zombie's order bubble ends its tail (world px): just above its head. */
+export const orderBubbleTip = (foot: Point): Point => ({
+  x: foot.x,
+  y: foot.y - HEAD_HEIGHT - BUBBLE_GAP,
+});
 const BAR_COLORS = {
   frame: 0x1a1420,
   empty: 0x433650,
   good: 0x8fd16a,
-  warn: 0xe0b040,
-  bad: 0xd14a4a,
 } as const;
-/** Patience bar colour by how much is left: green, then amber, then red. */
-const patienceColor = (left: number): number =>
-  left > 0.5 ? BAR_COLORS.good : left > 0.25 ? BAR_COLORS.warn : BAR_COLORS.bad;
 
 /**
  * Shows what the kitchen is doing: pots and food drawn in the world, plus screen-space progress
@@ -175,25 +162,27 @@ export class StatusOverlay {
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
       const { foot } = this.motion.drawn(customer);
-      const left = patienceLeft(state, customer.waitedMs);
-      this.drawBar(patienceBarAt(foot), left, patienceColor(left));
-      const tip = orderBubbleTip(foot, this.view.zoom);
+      const tip = orderBubbleTip(foot);
       bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }
     this.orderBubbles.update(bubbles);
   }
 
   /**
-   * A zombie's order bubble: the dish shown in it and the bubble's bottom (screen px), or undefined
-   * if it has none (for browser tests).
+   * A zombie's order bubble, or undefined if it has none (for browser tests): the dish shown, the
+   * bubble's bottom, the middle of its box and the middle of the dish picture (screen px).
    */
-  orderBubble(customerId: number): { dish: Look; bottom: Point } | undefined {
+  orderBubble(customerId: number) {
     const parts = this.orderBubbles.parts(customerId);
     if (!parts) return undefined;
-    const bounds = parts.bubble.getBounds();
+    const bubble = parts.bubble.getBounds();
+    const dish = parts.dish.getBounds();
+    const { content } = THOUGHT_BUBBLE_ART;
     return {
       dish: lookOf(parts.dish),
-      bottom: this.view.worldToScreen({ x: bounds.centerX, y: bounds.bottom }),
+      bottom: this.view.worldToScreen({ x: bubble.centerX, y: bubble.bottom }),
+      boxMiddle: this.view.worldToScreen({ x: bubble.left + content.x, y: bubble.top + content.y }),
+      dishMiddle: this.view.worldToScreen({ x: dish.centerX, y: dish.centerY }),
     };
   }
 

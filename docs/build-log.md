@@ -186,8 +186,9 @@ keeps the walk frame it stopped on instead of switching to idle
 (`isPausingAtTheDoor`, `customerPose`'s `held`).
 
 **V2, order bubble (2026-12-20).** A zombie seated waiting for its food shows a
-thought bubble over its patience bar with a picture of its dish (the serving
-picture from the counter); it goes when the food arrives. Drawing only: the
+thought bubble over its head with a picture of its dish (the serving picture
+from the counter, centred in the box); it goes when the food arrives. The user
+removed the patience bar over waiting zombies (same day). Drawing only: the
 order is still chosen at set-off. The bubble is placeholder art drawn in code
 (`thoughtBubblePixels`, `OrderBubbles`); the user may change its look. Room is
 left for the Glutton's ×N (V5).
