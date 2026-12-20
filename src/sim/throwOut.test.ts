@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unclaimedDishes } from './customers';
+import { unclaimedDishes } from './orders';
 import { ofKind, type Counter } from './items';
 import { counterAccepts, stockCounter } from './kitchen';
 import { createInitialState, tick, type GameState } from './state';

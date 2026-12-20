@@ -7,9 +7,9 @@ import {
   exitTile,
   isPausingAtTheDoor,
   PATIENCE_MS,
-  unclaimedDishes,
   type Customer,
 } from './customers';
+import { unclaimedDishes } from './orders';
 import { DOOR_TILE, nearestTile, sameTile, type Tile } from './grid';
 import { moveItem, turnItem } from './items';
 import { createInitialState, runTicks, tick, type GameState } from './state';

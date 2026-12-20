@@ -1,5 +1,5 @@
 import type { Check } from './check';
-import { spareServings } from './customers';
+import { spareServings } from './orders';
 import { isStocked, takeServings, type StockedCounter } from './kitchen';
 import { itemOfKindById } from './occupancy';
 import type { GameState } from './state';

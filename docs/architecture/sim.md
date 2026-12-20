@@ -26,7 +26,7 @@ about how the code is arranged.
 | Floor and furniture | `grid.ts`, `items.ts`, `occupancy.ts`, `layout.ts`, `pathfinding.ts`, `walking.ts`, `street.ts` | Tiles, items and facings, where people stand, the "cut off from the door" rule, routes         |
 | Workers             | `workers.ts`, `jobs.ts`, `tasks.ts`                                                             | `jobs.ts` decides who takes which job; `tasks.ts` carries a task out                           |
 | Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
-| Customers           | `customers.ts`, `street.ts`                                                                     | Arrival, seating, patience, eating, paying, leaving                                            |
+| Customers           | `customers.ts`, `seating.ts`, `orders.ts`, `street.ts`                                          | Arrival, seating, patience, eating, paying, leaving                                            |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |
 | Shared              | `check.ts`, `testUtils.ts`                                                                      | The `Check` result type; helpers for unit tests only                                           |
@@ -87,11 +87,11 @@ actions follow the same shape.
 - A zombie sets off only when a seat is free and food is on a counter; it starts
   at a random end, leaves by `exitEnd`, and is removed there.
 - Until it is through the door a zombie holds a seat only in the count
-  (`aSeatIsFree`: free seats reachable from the door, minus zombies on their
+  (`aSeatIsFree` in `seating.ts`: free seats reachable from the door, minus zombies on their
   way with `chairId` null). At the door it stands `DOOR_PAUSE_MS`, then picks
   its chair (`atTheDoor`), or leaves if none is free. Read a zombie's chair
   through `customerChair`, which allows for one not picked yet.
-- Demand: `spareServings` (`customers.ts`) is the one count of a dish's servings
+- Demand: `spareServings` (`orders.ts`) is the one count of a dish's servings
   on the counters minus the zombies still coming for it. `unclaimedDishes`
   (who may come in) and `throwOutSplit` (what Throw out may take) both read it.
 

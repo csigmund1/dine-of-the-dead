@@ -1,17 +1,17 @@
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
-import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
-import { ofKind, type Chair, type Table } from './items';
-import { stockedCounters } from './kitchen';
-import { itemAt, itemOfKindById } from './occupancy';
+import { DOOR_TILE, sameTile, type Tile } from './grid';
+import type { Chair, Table } from './items';
+import { itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
+import { foodOnTheWay, unclaimedDishes } from './orders';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
 import { bonus, boosted, hasPower } from './bonuses';
+import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
-import { jobKeys } from './workers';
 
 /** Zombies shamble: tiles per second. */
 export const CUSTOMER_SPEED = 1;
@@ -268,82 +268,4 @@ function admitCustomer(state: GameState): void {
   state.customers.push(createCustomer(state.nextCustomerId++, null, order, path, start));
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
-}
-
-/**
- * A seat is a chair facing a clean table (no dirty plates). It is free if no customer is coming
- * to or sitting on it.
- */
-function freeSeats(state: GameState): Chair[] {
-  return state.items
-    .filter(ofKind('chair'))
-    .filter(
-      (chair) => tableFaced(state, chair)?.dirtyPlates === 0 && !isChairTaken(state, chair.id),
-    );
-}
-
-/** The way from the door to a chair, or null if it can't be reached. */
-const wayToSeat = (state: GameState, chair: Chair): Tile[] | null =>
-  streetRoute(state, DOOR_TILE, chair.tile, chair.tile);
-
-/** The free seats a zombie can walk to from the door, each with its way there. */
-function seatsFromTheDoor(state: GameState): { chair: Chair; path: Tile[] }[] {
-  return freeSeats(state)
-    .map((chair) => ({ chair, path: wayToSeat(state, chair) }))
-    .filter((s): s is { chair: Chair; path: Tile[] } => s.path !== null);
-}
-
-/**
- * Whether more seats reachable from the door are free than zombies on their way without a chair.
- * Counts free chairs first and searches routes only as far as it must: it runs every second while
- * zombies walk in.
- */
-function aSeatIsFree(state: GameState): boolean {
-  const held = state.customers.filter((c) => c.stage === 'arriving' && c.chairId === null).length;
-  const free = freeSeats(state);
-  if (free.length <= held) return false;
-  let reachable = 0;
-  for (const chair of free) if (wayToSeat(state, chair) && ++reachable > held) return true;
-  return false;
-}
-
-/** Whether a zombie is heading for this chair or sitting on it (one leaving no longer counts). */
-function isChairTaken(state: GameState, chairId: number): boolean {
-  return state.customers.some((c) => c.chairId === chairId && c.stage !== 'leaving');
-}
-
-/** The table on the tile a chair faces, if any: the only table a zombie on that chair eats at. */
-function tableFaced(state: GameState, chair: Chair): Table | undefined {
-  const item = itemAt(state, neighbor(chair.tile, chair.facing));
-  return item?.kind === 'table' ? item : undefined;
-}
-
-/** Whether a worker is already carrying this customer's food to it. */
-function foodOnTheWay(state: GameState, customer: Customer): boolean {
-  return state.workers.some(
-    (w) => w.carrying && w.task && jobKeys(w.task).includes(`serve:${customer.id}`),
-  );
-}
-
-/**
- * For each dish on the counters, its servings there minus the customers still coming for it or
- * waiting for it: what no one has ordered yet (0 or less when every serving is claimed). A serving
- * a worker has picked up is off the counter and no longer counted against its customer.
- */
-export function spareServings(state: GameState): Map<RecipeId, number> {
-  const spare = new Map<RecipeId, number>();
-  for (const { dish } of stockedCounters(state)) {
-    spare.set(dish.recipeId, (spare.get(dish.recipeId) ?? 0) + dish.servings);
-  }
-  for (const c of state.customers) {
-    const stillNeedsServing =
-      (c.stage === 'arriving' || c.stage === 'waiting') && !foodOnTheWay(state, c);
-    if (stillNeedsServing) spare.set(c.order, (spare.get(c.order) ?? 0) - 1);
-  }
-  return spare;
-}
-
-/** Dishes on the counters with more servings than customers already coming for them. */
-export function unclaimedDishes(state: GameState): RecipeId[] {
-  return [...spareServings(state)].filter(([, left]) => left > 0).map(([id]) => id);
 }

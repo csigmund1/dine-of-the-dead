@@ -21,10 +21,6 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- Before V4: split `src/sim/customers.ts` (about 350 lines): seating
-  (`freeSeats`, `wayToSeat`, `seatsFromTheDoor`, `aSeatIsFree`, `isChairTaken`,
-  `tableFaced`) to `seating.ts`; demand (`spareServings`, `unclaimedDishes`,
-  `foodOnTheWay`) to `orders.ts`.
 - V4: a zombie's look comes from its id (`customerSprite(id)`,
   `seatedHeadTop(id, …)`); make them take the `Customer` (kind first, then the
   hash), and update rendering.md's "looks are only drawn". `createCustomer` has
