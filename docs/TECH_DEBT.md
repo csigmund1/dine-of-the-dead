@@ -26,6 +26,10 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 - `tests/e2e/zombie-sprite.spec.ts` ("a zombie walks in, sits on its chair
   behind the backrest…") failed once in the full parallel `npm run check`
   (2026-12-20) and passed 3 times alone: timing-sensitive under load.
+- `tests/e2e/powers.spec.ts` ("with Stacked Plates a worker carries a pile from
+  several tables") fails under parallel load, before V1 too (7 of 8 with 4
+  workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
+  2 times out. Give it a longer timeout or run it at a higher `?speed`.
 
 ## Art pipeline
 
@@ -37,7 +41,7 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 ## Balance (to judge by playing)
 
-- A zombie's walk in from the street takes about 30 s and holds its seat all
-  that time: fewer customers per chair.
+- A zombie's walk in from the street takes about 30 s and holds a seat in the
+  count all that time: fewer customers per chair.
 - If the Kitchen lobe crowds out the others, start Simmer later than half way
   (`docs/design.md`, "Balance, first look").

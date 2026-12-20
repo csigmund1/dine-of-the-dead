@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DOOR_TILE, nearestTile, neighbor, sameTile, type Tile } from '../../src/sim/grid';
+import { DOOR_TILE, nearestTile, neighbor, sameTile } from '../../src/sim/grid';
 import { isSidewalk, OUTSIDE_DOOR } from '../../src/sim/street';
 import {
   coins,
@@ -10,6 +10,7 @@ import {
   shotAround,
   startGame,
   stockCounter,
+  trackFirstCustomer,
 } from './helpers';
 
 test('no zombies come while there is no food', async ({ page }) => {
@@ -106,19 +107,7 @@ test('a zombie turns up at an end of the street and walks along the sidewalk in 
   expect(isSidewalk(nearestTile(arriving!.pos))).toBe(true);
 
   // Note where it is, every frame, until it sits down.
-  const walked = page.evaluate(
-    () =>
-      new Promise<Tile[]>((resolve) => {
-        const seen: Tile[] = [];
-        const zombie = window.__session!.state.customers[0]!;
-        const look = () => {
-          seen.push({ ...zombie.pos });
-          if (zombie.stage === 'arriving') requestAnimationFrame(look);
-          else resolve(seen);
-        };
-        look();
-      }),
-  );
+  const walked = trackFirstCustomer(page);
   await expect
     .poll(
       async () => {
@@ -131,11 +120,57 @@ test('a zombie turns up at an end of the street and walks along the sidewalk in 
   expect((await customerLook(page))?.anim).toMatch(/:walk-(se|ne)$/);
   await shotAround(page, OUTSIDE_DOOR, 'test-results/zombie-sidewalk.png');
   const seen = (await walked)
-    .map(nearestTile)
+    .map((f) => nearestTile(f.pos))
     .filter((tile, i, all) => i === 0 || !sameTile(tile, all[i - 1]!));
   expect((await customers(page))[0]!.stage).toBe('waiting');
   const door = seen.findIndex((t) => sameTile(t, DOOR_TILE));
   expect(seen.slice(0, door).every(isSidewalk)).toBe(true);
   expect(seen[door - 1]).toEqual(OUTSIDE_DOOR);
+  expect(errors).toEqual([]);
+});
+
+test('a zombie stands still just inside the door for a second, then picks its chair and walks on', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=8');
+  await page.evaluate(() => (window.__session!.state.workers = [])); // it stays seated
+  await stockCounter(page, 1);
+  await expect.poll(async () => (await customers(page)).length).toBe(1);
+  const track = trackFirstCustomer(page);
+
+  // Walk the sidewalk fast, then watch the door at normal speed.
+  await expect
+    .poll(async () => Math.abs((await customers(page))[0]!.pos.row - OUTSIDE_DOOR.row), {
+      timeout: 20_000,
+      intervals: [20],
+    })
+    .toBeLessThan(3);
+  await page.evaluate(() => (window.__session!.clock.timeScale = 1));
+  // Standing on the door tile with no chair yet, drawn standing and facing into the room.
+  const atTheDoor = async () => {
+    const [zombie] = await customers(page);
+    const anim = (await customerLook(page))?.anim;
+    return sameTile(zombie!.pos, DOOR_TILE) && zombie!.chairId === null ? anim : null;
+  };
+  await expect.poll(atTheDoor, { timeout: 10_000, intervals: [20] }).toMatch(/:idle-se$/);
+  await shotAround(page, DOOR_TILE, 'test-results/v1-door-pause.png');
+
+  const seen = await track;
+  const paused = seen.filter((f) => sameTile(f.pos, DOOR_TILE) && f.chairId === null);
+  const span = paused.at(-1)!.simMs - paused[0]!.simMs;
+  // About a second of sim time (it counts from the tick it stepped onto the door tile).
+  expect(span).toBeGreaterThanOrEqual(800);
+  expect(span).toBeLessThanOrEqual(1100);
+  // Drawn walking only while its last step in is still being drawn; standing from then on.
+  const firstIdle = paused.findIndex((f) => f.anim?.includes(':idle-'));
+  expect(paused[firstIdle]!.simMs - paused[0]!.simMs).toBeLessThanOrEqual(200);
+  expect(paused.slice(firstIdle).every((f) => f.anim?.includes(':idle-'))).toBe(true);
+  // Then it has a chair and walks on into the room to sit there.
+  const after = seen.slice(seen.indexOf(paused.at(-1)!) + 1);
+  expect(after[0]!.chairId).not.toBeNull();
+  expect(after.some((f) => f.anim?.includes(':walk-') && !sameTile(f.pos, DOOR_TILE))).toBe(true);
+  const [zombie] = await customers(page);
+  expect(zombie!.stage).toBe('waiting');
+  expect(zombie!.pos).toEqual((await items(page)).find((i) => i.id === zombie!.chairId)!.tile);
   expect(errors).toEqual([]);
 });

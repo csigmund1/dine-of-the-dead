@@ -172,6 +172,17 @@ balance notes are in `docs/design.md`, "Skill tree". Save version 19. The user
 has not reviewed it yet. The brain, its icons and the bell button are placeholder
 looks. Next: the user's review, then step 13.
 
+## VIP steps (V1–V8)
+
+**V1, seat at the door (2026-12-20).** A zombie sets off with a seat held only
+in the count (free seats reachable from the door, minus zombies on their way
+with no chair yet), walks to the door tile, stands there 1 s (`DOOR_PAUSE_MS`;
+the user changed it from 0.5 s), then picks a free chair at random and walks
+to it. If none is free by then it turns round and leaves (user's choice over
+waiting at the door). `Customer.chairId` is null until it picks, and
+`Customer.doorMs` times the pause; save version 20. The pause stays in the
+`arriving` stage, so the drawing code needed no change.
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

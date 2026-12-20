@@ -24,7 +24,9 @@ graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
 fallback bowl; also the brain screen's icons and the bell button.
 
-**Next:** VIP steps V1–V8, then step 13 (user, 2026-12-20: VIPs first). The
+**VIP steps:** V1 (seat at the door) is done (2026-12-20).
+
+**Next:** VIP steps V2–V8, then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 
@@ -51,7 +53,7 @@ user's review of the skill tree is still open. Open review items are in
 | T3  | Stacked Plates, Simmer, Two Hands and Regulars, one sub-step each                           | Tests for each, including a reset while one is in use; whole-codebase review after this step                                                                                                                                                   |
 | T4  | Dinner Bell: the active node, its button and cooldown                                       | Rush and cooldown tests pass; the cooldown survives a save and a reset; browser test rings it                                                                                                                                                  |
 | 13  | Offline catch-up and the return summary                                                     | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
-| V1  | Seat at the door: a zombie picks its chair once through the door, pauses 0.5 s, walks on    | Tests: a seat is held from the sidewalk but the chair is picked at the door; never overbooked; browser test shows the pause                                                                                                                    |
+| V1  | Seat at the door: a zombie picks its chair once through the door, pauses 1 s, walks on      | Tests: a seat is held from the sidewalk but the chair is picked at the door; never overbooked; browser test shows the pause                                                                                                                    |
 | V2  | Order bubble: a seated zombie shows a thought bubble with its dish                          | Browser test and screenshot show the bubble; it goes when the food arrives                                                                                                                                                                     |
 | V3  | Throw out: tap a counter with food, confirm, unordered servings are thrown away             | Rule tests: ordered servings stay and the counter frees once they are served; browser test throws a dish out                                                                                                                                   |
 | V4  | VIP roll and the High Roller: zombie kinds in the sim, the roll table, 100× tip, coin burst | Roll, level-gate and "comes only if" tests; kind survives a save; High Roller tip test; browser test (forced VIP in dev mode)                                                                                                                  |

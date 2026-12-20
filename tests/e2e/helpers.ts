@@ -194,6 +194,43 @@ export function customers(page: Page): Promise<Customer[]> {
   return page.evaluate(() => window.__session!.state.customers);
 }
 
+/** One animation frame of trackFirstCustomer. */
+export interface CustomerFrame {
+  simMs: number;
+  pos: Tile;
+  chairId: number | null;
+  stage: Customer['stage'];
+  anim: string | null;
+}
+
+/**
+ * Records the first customer every animation frame (sim time, position, chair, stage and the
+ * animation drawn) until it sits down or leaves; resolves with the whole record.
+ */
+export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
+  return page.evaluate(
+    () =>
+      new Promise<CustomerFrame[]>((resolve) => {
+        const session = window.__session!;
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const zombie = session.state.customers[0]!;
+        const seen: CustomerFrame[] = [];
+        const look = () => {
+          seen.push({
+            simMs: session.state.simTimeMs,
+            pos: { ...zombie.pos },
+            chairId: zombie.chairId,
+            stage: zombie.stage,
+            anim: scene.customerLook(zombie.id)?.anim ?? null,
+          });
+          if (zombie.stage === 'arriving') requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+      }),
+  );
+}
+
 /** A screenshot of the area around a tile, big enough for a standing figure. */
 export async function shotAround(page: Page, tile: Tile, path: string): Promise<void> {
   const p = await tileScreenPos(page, tile);

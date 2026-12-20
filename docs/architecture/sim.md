@@ -86,6 +86,11 @@ actions follow the same shape.
   start off the floor.
 - A zombie sets off only when a seat is free and food is on a counter; it starts
   at a random end, leaves by `exitEnd`, and is removed there.
+- Until it is through the door a zombie holds a seat only in the count
+  (`aSeatIsFree`: free seats reachable from the door, minus zombies on their
+  way with `chairId` null). At the door it stands `DOOR_PAUSE_MS`, then picks
+  its chair (`atTheDoor`), or leaves if none is free. Read a zombie's chair
+  through `customerChair`, which allows for one not picked yet.
 
 ## Money, levels and unlocks
 
@@ -125,5 +130,6 @@ shows they change play, not only that a number is set.
 
 - `assignNearest` ignores crowding, so a worker sent to a taken tile re-plans
   on its first step ([TECH_DEBT.md](../TECH_DEBT.md)).
-- The walk in from the street takes about 30 s, and the zombie holds its seat
-  all that time: fewer customers per chair. Worth a look when balancing.
+- The walk in from the street takes about 30 s, and the zombie holds a seat in
+  the count all that time: fewer customers per chair. Worth a look when
+  balancing.

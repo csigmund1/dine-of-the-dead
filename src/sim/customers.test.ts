@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { ARRIVAL_GAP_MS, exitTile, PATIENCE_MS, unclaimedDishes, type Customer } from './customers';
+import {
+  ARRIVAL_GAP_MS,
+  customerChair,
+  DOOR_PAUSE_MS,
+  exitTile,
+  PATIENCE_MS,
+  unclaimedDishes,
+  type Customer,
+} from './customers';
 import { DOOR_TILE, nearestTile, sameTile, type Tile } from './grid';
 import { moveItem, turnItem } from './items';
-import { itemById } from './occupancy';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import { isSidewalk, OUTSIDE_DOOR, streetEnds } from './street';
-import { itemOfKind, oneSeat, runUntil, stockBrainBites, ticksFor, placeAnyway } from './testUtils';
+import { itemOfKind, oneSeat, placeAnyway, runUntil, stockBrainBites, ticksFor } from './testUtils';
 
 /**
  * The starting restaurant with `servings` of Brain Burger on the counter and no workers, so no one
@@ -26,6 +33,27 @@ const first = (state: GameState): Customer => {
 };
 
 const seated = (state: GameState) => () => state.customers[0]?.stage === 'waiting';
+
+/** Runs until the zombie has walked in and is standing on the door tile. */
+const reachDoor = (state: GameState, zombie: Customer): number =>
+  runUntil(state, () => sameTile(zombie.pos, DOOR_TILE) && zombie.path.length === 0);
+
+/** Runs until the zombie has picked its chair at the door. */
+const pickChair = (state: GameState, zombie: Customer): number =>
+  runUntil(state, () => zombie.chairId !== null);
+
+/**
+ * Ticks through the door pause up to its last tick (the tick it arrived on counts), checking that
+ * the zombie stands on the door tile all along with no chair yet.
+ */
+function standThroughThePause(state: GameState, zombie: Customer): void {
+  for (let t = 1; t < ticksFor(DOOR_PAUSE_MS); t++) {
+    tick(state);
+    expect(zombie.pos).toEqual(DOOR_TILE);
+    expect(zombie.chairId).toBeNull();
+    expect(zombie.stage).toBe('arriving');
+  }
+}
 
 /** Every tile a customer stands on, in order (a new entry each time it reaches another tile). */
 function trackTiles(state: GameState, zombie: Customer, done: () => boolean): Tile[] {
@@ -60,15 +88,92 @@ describe('customer arrival', () => {
     const zombie = first(state);
     expect(zombie.stage).toBe('arriving');
     expect(zombie.order).toBe('brainBurger');
-    expect(itemById(state, zombie.chairId)?.kind).toBe('chair');
     expect(Object.values(streetEnds(state.floorSize))).toContainEqual(nearestTile(zombie.pos));
+  });
+
+  it('holds a seat from the sidewalk but picks its chair only once through the door', () => {
+    const state = oneSeat(stocked(50));
+    tick(state);
+    const zombie = first(state);
+    expect(zombie.chairId).toBeNull();
+    expect(zombie.path.at(-1)).toEqual(DOOR_TILE); // it walks to the door, not to a chair
+    // Its seat is held in the count: no second zombie sets off for the one chair meanwhile.
+    reachDoor(state, zombie);
+    expect(zombie.chairId).toBeNull();
+    expect(state.customers).toHaveLength(1);
+  });
+
+  it('stands still just inside the door for DOOR_PAUSE_MS, then picks a chair and walks to it', () => {
+    const state = oneSeat(stocked());
+    tick(state);
+    const zombie = first(state);
+    reachDoor(state, zombie);
+    expect(zombie.facing).toBe('colPlus'); // into the room
+    // The tick it arrived on counts; it picks on the last tick of the pause and walks on after it.
+    standThroughThePause(state, zombie);
+    tick(state);
+    expect(zombie.pos).toEqual(DOOR_TILE);
+    expect(zombie.chairId).toBe(itemOfKind(state, 'chair').id);
+    tick(state);
+    expect(zombie.pos).not.toEqual(DOOR_TILE);
+    runUntil(state, seated(state));
+    expect(zombie.pos).toEqual(itemOfKind(state, 'chair').tile);
+  });
+
+  it('picks its chair at random among the free ones', () => {
+    const picked = new Set<number | null>();
+    for (let seed = 1; seed <= 8; seed++) {
+      const state = stocked(1, seed);
+      tick(state);
+      const zombie = first(state);
+      pickChair(state, zombie);
+      picked.add(zombie.chairId);
+    }
+    expect(picked.size).toBe(2);
+  });
+
+  it('is never overbooked: one free chair lets only one zombie set off', () => {
+    const state = oneSeat(stocked(50));
+    // Many chances to come in (a retry every second, a gap of at most 16 s) while it walks in.
+    runTicks(state, ticksFor(40_000));
+    expect(state.customers).toHaveLength(1);
+    expect(first(state).stage).toBe('waiting');
+  });
+
+  it('two free chairs: two zombies set off, and each picks its own chair', () => {
+    const state = stocked(50);
+    runTicks(state, ticksFor(60_000));
+    const present = state.customers.filter((c) => c.stage !== 'leaving');
+    expect(present).toHaveLength(2);
+    expect(present.every((c) => c.stage === 'waiting')).toBe(true);
+    expect(new Set(present.map((c) => c.chairId)).size).toBe(2);
+  });
+
+  it('if its seat is gone when it reaches the door, it waits there, then leaves without paying', () => {
+    const state = oneSeat(stocked(1));
+    tick(state);
+    const zombie = first(state);
+    const coins = state.coins;
+    expect(unclaimedDishes(state)).toEqual([]); // its order holds the one serving
+    itemOfKind(state, 'table').dirtyPlates = 1; // the only seat is no longer free
+    const ticks = reachDoor(state, zombie);
+    expect(ticks).toBeGreaterThan(ticksFor(20_000)); // it walked the whole sidewalk in
+    standThroughThePause(state, zombie);
+    tick(state);
+    expect(zombie.stage).toBe('leaving');
+    expect(zombie.chairId).toBeNull();
+    expect(unclaimedDishes(state)).toEqual(['brainBurger']); // its serving is free again
+    const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));
+    expect(tiles[1]).toEqual(OUTSIDE_DOOR); // turned round and out
+    expect(tiles.at(-1)).toEqual(exitTile(state, zombie));
+    expect(state.coins).toBe(coins);
   });
 
   it('walks to its chair and sits facing the table', () => {
     const state = stocked();
     runUntil(state, seated(state));
     const zombie = first(state);
-    expect(zombie.pos).toEqual(itemById(state, zombie.chairId)!.tile);
+    expect(zombie.pos).toEqual(customerChair(state, zombie)!.tile);
     expect(zombie.facing).toBe('rowMinus'); // both starting tables are behind their chairs
   });
 
@@ -79,14 +184,6 @@ describe('customer arrival', () => {
     }
     runTicks(state, ticksFor(30_000));
     expect(state.customers).toEqual([]);
-  });
-
-  it('never seats two zombies on one chair', () => {
-    const state = stocked(50);
-    runTicks(state, ticksFor(55_000));
-    const present = state.customers.filter((c) => c.stage !== 'leaving');
-    expect(present.length).toBe(2);
-    expect(new Set(present.map((c) => c.chairId)).size).toBe(2);
   });
 
   it('never lets in more zombies than there are servings left', () => {
@@ -131,7 +228,8 @@ describe('customer arrival', () => {
     const state = oneSeat(stocked());
     tick(state);
     const zombie = first(state);
-    const chair = itemById(state, zombie.chairId)!;
+    pickChair(state, zombie);
+    const chair = customerChair(state, zombie)!;
     expect(moveItem(state, chair.id, { col: 2, row: 3 })).toBe(true);
     expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true); // to face the table again
     runUntil(state, seated(state));
@@ -175,9 +273,10 @@ describe('customer patience', () => {
     const zombie = first(state);
     runTicks(state, ticksFor(PATIENCE_MS + ARRIVAL_GAP_MS.max));
     // The next zombie came in for the same chair and serving while the first walked out.
-    const next = state.customers.find((c) => c !== zombie);
-    expect(next?.chairId).toBe(zombie.chairId);
-    expect(next?.order).toBe('brainBurger');
+    const next = state.customers.find((c) => c !== zombie)!;
+    pickChair(state, next);
+    expect(next.chairId).toBe(zombie.chairId);
+    expect(next.order).toBe('brainBurger');
   });
 
   it('only counts time while seated', () => {
@@ -238,21 +337,36 @@ describe('the street', () => {
     expect(onlyThroughTheDoor(tiles)).toBe(true);
   });
 
-  it('leaves along the sidewalk without coming in if its chair goes while it is outside', () => {
+  it('turns round at the door if the only chair goes while it is outside', () => {
     const state = oneSeat(stocked());
     tick(state);
     const zombie = first(state);
-    state.items = state.items.filter((i) => i.id !== zombie.chairId);
+    const chair = itemOfKind(state, 'chair');
+    state.items = state.items.filter((i) => i !== chair);
     const tiles = trackTiles(state, zombie, () => !state.customers.includes(zombie));
-    expect(tiles.every(isSidewalk)).toBe(true);
+    const door = tiles.findIndex((t) => sameTile(t, DOOR_TILE));
+    const inside = tiles.filter((t) => !isSidewalk(t));
+    expect(inside).toHaveLength(1); // no further in than the door
+    expect(sameTile(inside[0]!, DOOR_TILE)).toBe(true);
+    expect(tiles[door + 1]).toEqual(OUTSIDE_DOOR);
     expect(tiles.at(-1)).toEqual(exitTile(state, zombie));
+  });
+
+  it('leaves its chair if the chair goes after it picked it', () => {
+    const state = oneSeat(stocked());
+    tick(state);
+    const zombie = first(state);
+    pickChair(state, zombie);
+    state.items = state.items.filter((i) => i.id !== zombie.chairId);
+    tick(state);
+    expect(zombie.stage).toBe('leaving');
   });
 
   it('comes in through the door to a chair moved while it is still outside', () => {
     const state = oneSeat(stocked());
     tick(state);
     const zombie = first(state);
-    const chair = itemById(state, zombie.chairId)!;
+    const chair = itemOfKind(state, 'chair');
     expect(moveItem(state, chair.id, { col: 2, row: 3 })).toBe(true);
     expect(turnItem(state, chair.id, 'counterclockwise')).toBe(true);
     const tiles = trackTiles(state, zombie, seated(state));

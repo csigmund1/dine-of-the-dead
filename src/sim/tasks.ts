@@ -1,5 +1,5 @@
 import { hasPower } from './bonuses';
-import { customerTable, serveCustomer, type Customer } from './customers';
+import { customerChair, customerTable, serveCustomer, type Customer } from './customers';
 import type { Tile } from './grid';
 import { ofKind, type Counter, type PlacedItem, type Sink, type Table } from './items';
 import {
@@ -85,7 +85,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
 
     case 'serve': {
       const customer = state.customers.find((c) => c.id === task.customerId);
-      const chair = customer && itemOfKindById(state, customer.chairId, 'chair');
+      const chair = customer && customerChair(state, customer);
       if (!customer || !chair) {
         // It left, but there may be a second zombie to take food to.
         if (!turnToNext(task)) return dropAndFinish(worker);

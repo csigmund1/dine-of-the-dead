@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
+import { createCustomer } from '../../src/sim/customers';
 import type { NodeId } from '../../src/sim/skillNodes';
-import { noArrivals, shotAround, startGame, stockCounter, workers } from './helpers';
+import { items, noArrivals, shotAround, startGame, stockCounter, workers } from './helpers';
 
 const own = (page: Page, ids: NodeId[]) =>
   page.evaluate((nodes) => {
@@ -26,23 +27,18 @@ test('with Two Hands a waiter carries two dishes, one for each zombie', async ({
   await noArrivals(page);
   await own(page, ['service-big']);
   await stockCounter(page, 8);
-  await page.evaluate(() => {
+  // A zombie seated on every chair (ids are given in the page).
+  const seated = (await items(page))
+    .filter((item) => item.kind === 'chair')
+    .map((chair) => ({
+      ...createCustomer(0, chair.id, 'brainBurger', [], chair.tile),
+      facing: chair.facing,
+      stage: 'waiting' as const,
+    }));
+  await page.evaluate((zombies) => {
     const { state } = window.__session!;
-    for (const item of state.items) {
-      if (item.kind !== 'chair') continue;
-      state.customers.push({
-        id: state.nextCustomerId++,
-        pos: { ...item.tile },
-        path: [],
-        facing: item.facing,
-        stage: 'waiting',
-        chairId: item.id,
-        order: 'brainBurger',
-        waitedMs: 0,
-        eatingMs: 0,
-      });
-    }
-  });
+    for (const z of zombies) state.customers.push({ ...z, id: state.nextCustomerId++ });
+  }, seated);
   await expect.poll(() => carriedParts(page), { intervals: [50] }).toBe(2);
   await shotOfWorker(page, 'test-results/two-hands.png');
   await expect.poll(() => carriedParts(page), { intervals: [50] }).toBe(1);
