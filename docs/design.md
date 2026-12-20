@@ -178,11 +178,22 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 
 ## Customers
 
-- v1 has one customer type: the standard zombie. It comes in two looks (the
-  first zombie and the blonde one), fixed per zombie by its id; looks are only
-  drawn and change nothing in play.
+- The standard zombie comes in several looks (first, blonde, police officer,
+  dentist), fixed per zombie by its id; looks are only drawn and change nothing
+  in play. Rare VIP zombies are real types the rules know (see "VIP customers").
 - Zombies arrive at a rate that rises with level. They only come when there is
   a free table and food on a counter.
+- **Choosing a seat at the door** (user, 2026-12-20). A zombie sets off along
+  the sidewalk only if a seat is free, and holds one seat in the count so the
+  restaurant is never overbooked, but it does not pick which chair yet. Once
+  through the door it picks a free chair, stands still for 0.5 s, then walks
+  to it.
+- **Order bubble** (user, 2026-12-20; the first iteration of "Taking orders"
+  in `docs/future-work.md`). The order is still chosen, and its serving set
+  aside, when the zombie sets off, so it never sits down to a dish that has
+  run out. Once seated it shows a thought bubble with a picture of the dish it
+  wants (a Glutton's also shows ×N). A worker then brings it as before. There
+  is no order-taking trip yet.
 - A zombie waits at its table for up to its **patience** time (starting value:
   60 s). If it has not been served by then, it leaves without paying.
 - Payment per serving:
@@ -190,9 +201,137 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
   `tip = price × maxTipRate × max(0, 1 − wait / patience)` and maxTipRate = 0.5.
 - Serving gives XP: 1 per serving.
 - **Later versions:** more monster types that unlock with level, each with its
-  own patience, payment and XP. Rare special customers similar to TinyTower's
-  special visitors: a glutton who buys out a dish, a big tipper, a wandering chef
-  who teaches a recipe.
+  own patience, payment and XP, so that levelling up keeps bringing new zombies
+  to discover.
+
+## VIP customers
+
+Moved into scope by the user, 2026-12-20, after the special visitors in Tiny
+Tower. VIPs are rare zombies that help the player: they sell food faster, pay
+big or speed up cooking. They are never a handicap, and never a wasted visit.
+All numbers are starting points for tuning.
+
+**How they come**
+
+- Each time a zombie sets off for the restaurant, one roll decides whether it
+  is a VIP:
+
+  | VIP            | Chance | From level | Comes only if                                        |
+  | -------------- | -----: | ---------: | ---------------------------------------------------- |
+  | Glutton        |     2% |          1 | Some counter has at least 5 servings not yet ordered |
+  | High Roller    |     2% |          3 | —                                                    |
+  | Sous-Chef      |   0.5% |          1 | A dish is cooking                                    |
+  | Wandering Chef |   0.5% |          4 | —                                                    |
+
+  If the roll lands on a VIP that can't come yet, or whose effect would do
+  nothing, a normal zombie comes instead.
+
+- Otherwise a VIP acts like every other zombie: it takes a free seat, orders,
+  waits with the same patience, eats, pays (price plus tip) and leaves. Every
+  serving gives XP as usual.
+- No VIPs come while the game is closed (offline catch-up).
+- The VIP kind is part of the zombie in the rules (the first zombie types the
+  sim knows), ready for the zombie encyclopedia in `docs/future-work.md`.
+
+**The Glutton**
+
+- It orders one dish, 5–20 servings (random), capped at what that counter
+  holds that nobody has ordered yet. All of them are set aside at once, like
+  any order.
+- The bubble shows the dish and ×N. One worker brings all N in one trip, as a
+  stack of plates. A stack is one order, so it is one load: Two Hands does not
+  add a second order to it.
+- It eats each plate in 3 s (a normal zombie takes 10 s for its one serving).
+  The ×N counts down as it eats.
+- It pays every serving at the normal price, and the tip for its one wait is
+  paid on every serving. It sells food faster, nothing more.
+- It leaves a stack of dirty plates. A table's plates are one load, however
+  many: one trip to the sink, or one of the three tables Stacked Plates lets a
+  worker clear.
+
+**The High Roller**
+
+- Orders one serving like a normal zombie.
+- Its tip is 100× the normal tip, worked out the normal way: it shrinks the
+  longer the zombie waits, so serving it fast pays. Regulars' floor applies.
+  About 100–550 coins. A burst of gold coins shows it.
+
+**The Sous-Chef**
+
+- When it sits down it takes 2 h off the dish cooking with the most time left.
+  A dish with less than 2 h left finishes at once.
+- A short message names the dish: "The Sous-Chef cut 2 h off Fanged Burger."
+- It then orders, eats and pays like a normal zombie.
+
+**The Wandering Chef**
+
+- It walks in carrying a pot of a secret dish, picked at random from every
+  secret dish unlocked at the current level. Discovered or not makes no
+  difference to the pick.
+- Its pot holds 10–80 servings (random). The dish shows as discovered in the
+  cookbook from then on.
+- When it sits down, the pot goes on a free counter and sells like any other
+  food. If no counter is free, a bubble over the Chef shows its pot, and the pot
+  goes on the first counter that frees up (the player can use food up or throw
+  it out to make room). The Chef stays up to 5 minutes after it finishes eating
+  to wait for a counter, then leaves and takes the pot. The dish stays
+  discovered.
+- The player can tap the Chef to send it away early, taking its pot.
+- It orders, eats and pays like a normal zombie.
+
+**Throwing food out**
+
+- Tapping a counter that holds food, in normal play, offers "Throw out", which
+  asks first. It throws away the servings nobody has ordered. Servings already
+  ordered stay until they are served, and then the counter is free.
+
+**Secret dishes**
+
+- A seventh book, **Necronomicuisine**, holds 10 secret dishes. It is never
+  sold and its dishes can't be cooked: they come only with the Wandering Chef.
+  Its cover sits on the shelf with the others.
+- A secret dish unlocks for the Chef's pick at its level. In the open book a
+  dish not yet discovered shows "???" and its silhouette, like other locked
+  recipes; a discovered one shows its picture and price per serving, and
+  "Brought by the Wandering Chef" where the Cook button would be.
+- Placeholder dishes and numbers (art comes later):
+
+  | Secret dish             | Unlocks at level | Price/serving |
+  | ----------------------- | ---------------: | ------------: |
+  | Brain Wellington        |                4 |            15 |
+  | Coq au Vein             |                6 |            16 |
+  | Foie Grave              |                8 |            17 |
+  | Eyeball Caviar          |               10 |            18 |
+  | Duck à l'Organ          |               12 |            19 |
+  | Heart Tartare           |               14 |            20 |
+  | Marrow Crème Brûlée     |               16 |            21 |
+  | Black Lung Risotto      |               18 |            22 |
+  | Gold-Leaf Skull Soufflé |               20 |            23 |
+  | Bouillabones            |               22 |            24 |
+
+  A pot brought by the Chef gives no cooking XP (nobody cooked it); its
+  servings give the usual 1 XP each.
+
+**Looks** (briefs for the sprite sessions; draft, to be agreed with the user)
+
+All four are zombies at the same scale as the others (`docs/art-style.md`),
+with idle, walk (SE/NE), sit and eat (SE/NE), as made by `/make-character`.
+
+- **Glutton:** about one and a half times as wide as a normal zombie, a little
+  taller. Grey-green belly bulging out of a torn, stained vest; a bib tied at
+  the neck; tiny head, double chin. It waddles. Seated, it overflows the chair.
+  It eats by shovelling. Extra art: a worker carrying a stack of plates (walk
+  SE/NE) and a stack of dirty plates on a table.
+- **High Roller:** a slick zombie in a purple pinstripe suit, gold chain,
+  sunglasses, gold tooth and slicked-back hair, with a cigar. It swaggers.
+  Extra art: a gold coin burst when it pays.
+- **Sous-Chef:** a short, wiry line cook. White jacket with rolled sleeves and
+  burn stains, a dark bandana (no toque, so it can't be mistaken for the chef
+  worker or the Wandering Chef), a towel over one shoulder, a ladle in its
+  belt. It walks briskly.
+- **Wandering Chef:** a tall, gaunt master chef: a very tall, crooked toque,
+  a long chef's coat, a neckerchief, a curled moustache. It walks in carrying
+  its pot under a silver dome, which the worker-chef never has.
 
 ## Restaurant and expansion
 
@@ -228,6 +367,9 @@ Shop table (tunable):
 | Sink    |   100 |     3 |
 | Oven    |   600 |     6 |
 
+- In edit mode the player moves furniture by dragging it, and turns it with
+  the curved arrows round its foot (left and right; an arrow shows only if that
+  turn reaches a drawn view).
 - In edit mode the player can turn any piece to face down-left or down-right
   (the two front views); a chair also turns to face up-left or up-right (its
   back views), so it can face a table on any side. A zombie sits only on a chair
@@ -458,5 +600,7 @@ separate cook menu; its layout follows the user's reference
 ## Out of scope for v1
 
 Social features and raids, combo chains, star ratings, decor effects, worker
-traits and the hiring board, dish variations, ingredients, burning, rare
-customers, more monster types, feeding and dish records, prestige, iOS.
+traits and the hiring board, dish variations, ingredients, burning, more
+monster types (VIPs aside), feeding and dish records, prestige, iOS.
+
+Ideas for after v1 are collected in `docs/future-work.md`.
