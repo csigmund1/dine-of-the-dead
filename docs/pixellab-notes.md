@@ -38,13 +38,14 @@ session.
 
 ## Characters
 
-| Character          | PixelLab id                            | Notes                                                                |
-| ------------------ | -------------------------------------- | -------------------------------------------------------------------- |
-| Worker cook 48     | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                               |
-| Zombie customer 48 | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.            |
-| Zombie, walking    | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                   |
-| Zombie, sitting    | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                 |
-| Police zombie 48   | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`. |
+| Character          | PixelLab id                            | Notes                                                                                                   |
+| ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Worker cook 48     | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                                                                  |
+| Zombie customer 48 | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.                                               |
+| Zombie, walking    | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                                                      |
+| Zombie, sitting    | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                                                    |
+| Police zombie 48   | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`.                                    |
+| Dentist zombie 48  | `8af474a8-485e-4fe5-ac27-c04324b09fd5` | Idle "Dentist 2" (2026-12-15), in the blonde's group. Walking state `aae0fc3d-…`, sitting `4cd8347b-…`. |
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
@@ -137,6 +138,35 @@ body kept its facing. Give the arms no motion in walk text; "walk", not
 rebuilt version: "Walk forward with a sluggish gait while the torso bobs
 slightly; keep both arms held stiffly straight out in front, still, the whole
 time." (untested as worded).
+
+Dentist zombie (2026-12-15, 72 generations in all, 46 of them on the used one):
+
+1. Rejected: `create_character` from scratch, "A short, petite female zombie
+   dentist, small body under a big round halo of hair … head held up" plus all
+   poses and animations (26). It came back as a cartoon child, its head half its
+   height, and its walking state was mirrored (south-east faced left). Now only
+   the standing sprite is made until the user approves it.
+2. `create_character_state` "Dentist" on the blonde's Idle
+   (`8aa85ee0-197d-4198-964a-2fc69ad2bcde`): "The same zombie woman with the same
+   body, adult proportions, small head, hunched slumped pose, grim face and
+   grey-green skin, now a dentist. Replace the blonde hair with … Replace the
+   clothes with …" (10). Kept the figure to the pixel (22×44); the way to make a
+   look that matches the cast.
+3. `create_character_state` "Dentist 2" on that: "… Change only the mouth, hair
+   and skin. Mouth: a wide, clearly visible mouth …" (10), then recoloured by the
+   user in the web UI. Curls stay a texture at 48 px, whatever the prompt says.
+4. Walking and sitting states with the usual texts (20), walk and eat SE and NE
+   (4). The NE eat kicked a leg back and lunged the head; redone with "Stay seated
+   and still from the waist down, both feet planted, legs not moving. Head stays
+   upright, seen from behind. Only the arms move: …" (1), which fixed it. The NE
+   walk was redone too ("… Head steady, upright and still … Both feet take turns
+   stepping, staying low to the ground …", 1).
+5. Unlike the blonde's and cop's, her 13-frame walks don't end on the first pose:
+   the step is over at frame 10–11 and then replays. Compare every frame with
+   frame 0 and cut there.
+6. Nine pale pixels in the waist outline of four `walk-ne` frames are painted
+   black by the importer (`outline` in its `LOOKS`). The export is in
+   `art/review/zombie-dentist-export-final/`.
 
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.

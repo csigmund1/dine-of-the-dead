@@ -62,7 +62,12 @@ export function choosePose(
 }
 
 /** The zombies' looks: one packed sprite each, all with the same poses. */
-export const CUSTOMER_SPRITES = ['zombie', 'zombie-blonde', 'zombie-cop'] as const;
+export const CUSTOMER_SPRITES = [
+  'zombie',
+  'zombie-blonde',
+  'zombie-cop',
+  'zombie-dentist',
+] as const;
 export type CustomerSprite = (typeof CUSTOMER_SPRITES)[number];
 
 /**

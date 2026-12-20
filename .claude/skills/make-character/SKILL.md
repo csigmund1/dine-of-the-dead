@@ -1,23 +1,29 @@
 ---
 name: make-character
-description: Make a brand-new zombie customer for Dine of the Dead from a short blurb, end to end. Interviews the user about look and movement, writes the PixelLab prompts from the recipe that made the police officer zombie, runs it through the pixellab subagent after one cost approval, imports idle, walk (SE/NE), sit and eat (SE/NE), shows it on /sprites.html, then pauses for tweaks or approval and only then wires it into the game as a new customer look. Use for "/make-character a zombie chef who …", "make a new zombie customer", "add a new character". For a single new animation on an existing character, or the worker, use make-sprite instead.
+description: Make a brand-new zombie customer for Dine of the Dead from a short blurb, end to end. Interviews the user about look and movement, writes the PixelLab prompts from the recipe that made the police officer zombie, makes only the standing sprite first through the pixellab subagent and shows it beside the existing characters, then (once the design is approved) makes the poses and animations, imports idle, walk (SE/NE), sit and eat (SE/NE), shows it on /sprites.html, then pauses for tweaks or approval and only then wires it into the game as a new customer look. Use for "/make-character a zombie chef who …", "make a new zombie customer", "add a new character". For a single new animation on an existing character, or the worker, use make-sprite instead.
 ---
 
 # Make a new character (a zombie customer look)
 
 The user invokes this with a blurb (`/make-character a zombie mail carrier, lanky,
 limps`). You turn it into a finished customer look the same way the police
-officer zombie (`zombie-cop`) was made, in four stages with two stops for the
-user:
+officer zombie (`zombie-cop`) was made, with three stops for the user:
 
-1. Interview → 2. Generate (**stop: approve the calls and cost**) →
-2. Import and show on /sprites.html (**stop: tweaks or approval**) →
-3. Wire into the game.
+- 1 Interview → 2a Base sprite only (**stop: approve the call and cost**)
+- 2b Show it beside the existing characters, with the calls and cost of the rest
+  (**stop: approve the design and those calls together**) → 2c Poses and
+  animations
+- 3 Import and show on /sprites.html (**stop: tweaks or approval**) → 4 Wire into
+  the game
+
+Never make a walking or seated pose, or an animation, of a base sprite the
+user hasn't seen and approved (user, 2026-12-15: the first dentist zombie spent
+26 generations on a design that was rejected on sight).
 
 Read first: `CLAUDE.md` (PixelLab and derived-art rules, step process),
 `docs/pixellab-notes.md` (the police zombie section has every id and prompt),
 `docs/art-style.md`. Never call PixelLab tools from the main session: the
-`pixellab` subagent runs every call. Never skip either stop.
+`pixellab` subagent runs every call. Never skip a stop.
 
 ## What you already know (don't ask)
 
@@ -29,13 +35,17 @@ Read first: `CLAUDE.md` (PixelLab and derived-art rules, step process),
 - **Name:** `zombie-<slug>` (e.g. `zombie-mailman`); drafts are
   `zombie-<slug>-drafts`. Ask only if the blurb gives no obvious slug.
 - **Frames:** 56×52, anchor (28, 50), like `zombie-blonde` and `zombie-cop`;
-  walk and eat keep all 13 frames, 6 fps; `sit` and `eat` are `seated`.
+  walk and eat come as 13 frames, 6 fps (cut a walk that replays its start, see
+  3.7); `sit` and `eat` are `seated`.
 - **Style:** the look of the existing zombies: grey-green decaying skin,
   hunched, exaggerated zombie features, black outline, chunky 48 px pixel art.
   Hands are always empty: never name an object in any prompt (object words
   make PixelLab draw props: a badge is clothing, a gun or radio is a prop).
-- **Cost:** 26 generations for a whole character (below). Check the balance in
-  the brief's report; the plan has 2000 a month.
+- **Match the existing cast:** a new look must pass for one of the same set (the
+  rule is in `docs/art-style.md`, "Every new look must match the cast").
+- **Cost:** base sprite 2 (from scratch) or 10 (from an approved zombie), then
+  24 for the poses and animations. Check the balance in the brief's report; the
+  plan has 2000 a month.
 
 ## 1. Interview (AskUserQuestion, 1–2 rounds of 1–4 questions)
 
@@ -43,8 +53,9 @@ Restate the blurb in one line, then ask only what the blurb leaves open, each
 with concrete options, a recommendation first:
 
 - **Build and silhouette** (it must read at 48 px against the other looks:
-  the plain zombie, the blonde, the heavyset cop): e.g. lanky, stocky, tiny,
-  hulking.
+  the plain zombie, the blonde, the heavyset cop): e.g. lanky, stocky, stooped,
+  hulking. Only offer adult builds: "short, petite, big round hair" came back as
+  a cartoon child with a head half its height (dentist, 2026-12-15).
 - **Outfit and colours**, and the one or two details that make it readable
   (a cap, an apron, a scarf, a colour block). Warn when a colour family isn't
   in the palette (it costs palette additions later).
@@ -54,21 +65,48 @@ with concrete options, a recommendation first:
   and the eat (one hand to the mouth, both hands, gobbling). Keep it to the
   legs, head and torso; arms stay as the state holds them (see recipe).
 
-Then show the three prompts you'll use (character, walk, eat), filled in, and
-let the user edit them in the same question round as the approval below.
+Then show the base sprite's prompt, filled in, and let the user edit it along
+with the approval below.
 
-## 2. Generate (stop 1: approval)
+## 2. Generate (two stops: the base sprite, then the rest)
 
-Show the exact calls and their cost, then ask "Run these 7 calls (26
-generations) to make <name>?" as its own paragraph. On an OK, brief the
-`pixellab` subagent with the calls verbatim, ids filled in as they come back.
+**2a. Base sprite only.** Pick the route and say why:
+
+- **From an approved zombie** (10): `create_character_state` on the Idle of the
+  zombie nearest in build (ids in `docs/pixellab-notes.md`), with text that
+  keeps "the same body, adult proportions, small head, hunched slumped pose,
+  grim face and grey-green skin" and replaces only hair, clothes and details.
+  The choice when the build is close to an existing look.
+- **From scratch** (2): step 1 of the recipe. For a build no existing zombie
+  has (how the cop was made). Cheaper, but the style can drift.
+
+Show the exact call and its cost, then ask to run that 1 call as its own
+paragraph. On an OK, brief the `pixellab` subagent with that call only: no
+states, no animations.
+
+**2b. Show it and stop.** Build a lineup at 6×: the SE idles of the worker and
+every approved zombie with the new one last, the NE idles below, feet aligned.
+Look at it yourself first against "Match the existing cast" and the blurb's
+details, and compare figure size and head height with the others. Say plainly
+what is off; if it clearly fails, say so and propose a new prompt rather than
+recommending it. Show the user the lineup and, if it is worth keeping, the
+remaining 6 calls (steps 2–5, 24 generations) with the walk and eat prompts
+filled in. Ask for an OK on the design and those calls as its own paragraph.
+**Stop and wait.**
+
+**2c. Poses and animations.** On an OK, brief the subagent with the calls
+verbatim, ids filled in as they come back. Have it check after steps 2
+and 3 that each state's south-east rotation faces screen right, like the base
+(the first dentist's walking state came back mirrored), and stop and report
+before animating if not.
 
 The recipe (the police zombie's, with the user's better walk):
 
-1. `create_character` (2): `mode="v3", size=48, view="high top-down",
+1. The base sprite (2a), from scratch: `create_character` (2): `mode="v3", size=48, view="high top-down",
 outline="single color black outline", detail="medium detail",
 name="<Name>"`, description in the long style:
-   > "A <build> zombie <who>, <silhouette words>, <outfit with colours>,
+   > "A <build> adult zombie <who>, realistic adult proportions with a small head,
+   > <silhouette words>, <outfit with colours>,
    > <one or two details>, grey-green decaying skin, <face: eyes, teeth,
    > hair>. <lower body: trousers/skirt, shoes>. Slumped shoulders, head
    > tilted slightly forward, arms hanging loosely a little in front of the
@@ -77,7 +115,7 @@ name="<Name>"`, description in the long style:
    > palette, clean pixel clusters, and minimal shading. Full-body character
    > in a 2:1 isometric perspective, standing in a neutral idle pose.
    > Transparent background, no ground shadow."
-2. `create_character_state` (10) on it, `state_name="Lurch forward with a"`:
+2. `create_character_state` (10) on the approved base, `state_name="Lurch forward with a"`:
 
    > "Lurch forward with a sluggish gait, dragging the trailing leg heavily
    > while the torso <and its build word, e.g. heavy belly> bob rhythmically.
@@ -108,7 +146,8 @@ animation_name="walk", action_description=…)`, then `north-east` into the
 
 **Brief for the subagent** (besides the calls): write the character's zip,
 unpacked, to `art/review/<name>-export/` (git-ignored), keeping its state
-folders (`Idle`, `Lurch_forward_with_a`, `sitting_down_as_if_s`) and its
+folders (`Idle`, `Lurch_forward_with_a`, `sitting_down_as_if_s`; a base made
+from another zombie has its own state name, so call its folder `Idle`) and its
 animation folders (`walk`, `eat`); build one raw contact sheet
 `art/review/<name>-raw.png` (idle SE/NE / walk SE+frame 0 / walk NE+frame 0 /
 sit SE + eat SE+frame 0 / sit NE + eat NE+frame 0); report ids, group ids,
@@ -129,12 +168,11 @@ straight out and the body facing its way. The difference:
   the state supplies the zombie look.
 - **Motion only in the animation text.** Pose belongs in the state text.
 
-## 3. Import and show (stop 2: tweaks or approval)
+## 3. Import and show (last stop: tweaks or approval)
 
 1. Add the look to `LOOKS` in `art/tools/import-zombie.cjs`, with a comment
    (date, how it was made): `walkState: 'Lurch_forward_with_a'`,
-   `walks: { se: 'walk', ne: 'walk' }`, `pad: 4`, `walkDx: 0`, `eat: 'eat'`,
-   `eatFrames: 13`.
+   `walks: { se: 'walk', ne: 'walk' }`, `pad: 4`, `walkDx: 0`, `eats: { se: 'eat', ne: 'eat' }`.
 2. `node art/tools/import-zombie.cjs art/review/<name>-export art/sprites/<name>-drafts <name>`.
 3. Add `<name>-drafts` to `art/sprites.json` after the last zombie: copy
    `zombie-cop`'s entry, without `sourceFolders`, with `"draft": true`.
@@ -153,7 +191,10 @@ straight out and the body facing its way. The difference:
    `npm run sprites:check` (no errors).
 7. Review the draft contact sheet yourself (SE then NE rows, each ending with
    frame 0): seam, facing (SE toward the viewer, NE away), feet on the line,
-   nothing held, no stray pixels, the arms steady in the walk. Then screenshot
+   nothing held, no stray pixels (pale ones on the outline), the arms steady in
+   the walk. Compare every walk frame with frame 0: if the pose comes back
+   before the last frame, cut the walk there (`walkFrames`; both views must
+   keep the same count). Then screenshot
    `/sprites.html` at the new section and look at it.
 8. Show the user: what was made, generations spent and left, anything off,
    and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop
@@ -163,7 +204,7 @@ straight out and the body facing its way. The difference:
 and cost, approve, run through the subagent into the same export, re-import);
 or the user makes one in the PixelLab web UI and points at the download:
 copy its `south-east`/`north-east` folders into the export's animation folder
-under a new name, point `walks` (or `eat`) at it, re-import, snap, pack,
+under a new name, point `walks` (or `eats`) at it, re-import, snap, pack,
 check, show again. Record what changed and why in `docs/pixellab-notes.md`.
 
 ## 4. Wire into the game (after approval)

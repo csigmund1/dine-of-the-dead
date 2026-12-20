@@ -128,6 +128,10 @@ palette gained four navy colours for his uniform. `customerSprite` now picks a
 look from the hash's top bits (Fibonacci hashing), which spreads ids evenly
 over any number of looks; the old remainder gave 3 looks a 8/16/16 split over
 40 ids.
+**A fourth look, the dentist zombie, is wired in (2026-12-16):** made through
+the MCP from the blonde's Idle and recoloured by the user (ids and prompts in
+`docs/pixellab-notes.md`), in `art/final/zombie-dentist/` (56×52, anchor
+(28, 50), 11-frame walk, 13-frame eat).
 **Brain Bites has its serving art (2026-12-09):** the user's PixelLab brain
 burger (20×20: the user's redone 24 px drawing scaled down to 5/6, see
 `docs/art-style.md`; `art/final/dishes/brainBites-0.png`, so it
