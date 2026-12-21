@@ -32,6 +32,19 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `tests/e2e/worker.spec.ts` ("clicking furniture does not send the worker")
   waits 200 ms to check nothing happened; a negative check, so kept.
 
+## From the whole-codebase review after V6 (2026-12-21)
+
+- `RestaurantScene.ts` is 478 lines. Its test probes (`tileToScreen` through
+  `carriedLook`, about 100 lines) read private maps; move them to a probe class
+  with the fields made readable, before V8 adds more to the scene.
+- `src/game/ui/hud.css` is 663 lines. Move the cookbook rules (`book-*`,
+  `cookbook-*`, `dish-*`, `recipe-*`) into a `cookbook.css` the cookbook view imports.
+- `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
+  button. Extract it when a third kind of cover appears.
+- Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
+  `seating`, `tasks`, `walking`, `check`. They are covered through other suites;
+  add focused unit tests the next time one of them changes.
+
 ## Sim
 
 - `assignNearest` (`src/sim/jobs.ts`) ignores crowding, so a worker sent to a

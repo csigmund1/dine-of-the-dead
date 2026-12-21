@@ -4,8 +4,6 @@ import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
-
-const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 import type { BookId } from '../../sim/books';
 import { cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
 import { SECRET_BOOK_ID } from '../../sim/secretDishes';
@@ -46,6 +44,8 @@ import { CustomerFigures } from '../customerFigures';
 import { customerSprite } from '../pose';
 import type { Customer } from '../../sim/customers';
 import { WorkerFigures } from '../workerFigures';
+
+const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 
 /** Dev mode: what the "+coins" cheat gives. */
 const CHEAT_COINS = 100;

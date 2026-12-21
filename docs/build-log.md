@@ -254,6 +254,16 @@ browser (`secret-book.spec.ts`: the seventh cover, ??? and a found dish, no Cook
 three pages). Placeholders until art is approved: the cover is a plain panel, a found
 dish shows a plate emoji in the picture frame (`TECH_DEBT.md`).
 
+**Sous-Chef idle (2026-12-21).** The idle frames of `zombie-sous-chef` (SE and NE)
+are now copies of walk frames, chosen by the user: `walk-se-9` and `walk-ne-1`, the
+closest silhouettes to the old idle. Checked pixel for pixel: 0 differing pixels for
+each. Packed; the sprites page shows it.
+
+**Whole-codebase review after V6 (2026-12-21).** Metrics: no unused exports; no
+`eslint-disable`, `any` or TODOs in `src`; `RestaurantScene.ts` at 478 lines. Fixed:
+a constant declared between the scene's imports. Findings logged in `TECH_DEBT.md`
+(probes, `hud.css`, the cover button, untested sim modules).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in
