@@ -12,6 +12,9 @@ export const DISH_SPRITE = 'dishes';
 /** The packed sprite of plates (art/final/plates): the clean one under every serving, and dirty. */
 export const PLATE_SPRITE = 'plates';
 
+/** An empty plate: under the top serving of a pile. */
+export const CLEAN_PLATE: Look = { texture: PLATE_SPRITE, frame: 'clean-0' };
+
 /** The plate a zombie leaves on its table when it has eaten, and that a worker takes to the sink. */
 export const DIRTY_PLATE: Look = { texture: PLATE_SPRITE, frame: 'dirty-0' };
 

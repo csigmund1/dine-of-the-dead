@@ -1,19 +1,21 @@
 import type Phaser from 'phaser';
-import { customerTable, type Customer } from '../sim/customers';
-import { isStation, type PlacedItem } from '../sim/items';
+import type { Customer } from '../sim/customers';
+import type { PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
-import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
+import { cookProgress, isDone, stations } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
-import type { Cargo } from '../sim/workers';
+import { isServingTwo } from '../sim/workers';
 import { depthAt, ON_TILE, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
-import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
+import { DISH_SPRITE, drawnDishes } from './dishArt';
+import { countText, newCountLabel } from './countLabel';
 import { TEX, THOUGHT_BUBBLE_ART } from './placeholderArt';
 import type { SpriteIndex } from './spriteIndex';
-import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
+import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
 import { OrderBubbles, type BubbleAt } from './orderBubbles';
+import { cargoParts, itemParts, PLATE_STEP, servingCounts } from './props';
 import { Payments } from './payments';
 import { seatedHeadTop, type ZombieSprite } from './pose';
 import { carriedDepth } from './walkerView';
@@ -22,13 +24,7 @@ import { carriedDepth } from './walkerView';
 const BAR = { width: 40, height: 7, gap: 15 };
 /** How far (world px) a prop sinks into the item's top surface: it stands on the top, not its edge. */
 const PROP_SINK = 4;
-const POT: Look = { texture: TEX.pot };
-/** How far (world px) two servings carried at once are drawn either side of the hands. */
-const SERVING_APART = 8;
-/** How far (world px) each plate of a carried pile is above the one under it, and the most drawn. */
-const PLATE_STEP = 2;
-const MAX_PILE = 4;
-/** More pictures than any load is drawn with; keeps workers' sprite ids apart (see carriedId). */
+/** More pictures than any prop is drawn with; keeps their sprite ids apart (see partId). */
 const MAX_PARTS = 16;
 
 /**
@@ -90,31 +86,31 @@ export class StatusOverlay {
     itemFoot: (item: PlacedItem) => Point,
     events: readonly SimEvent[],
   ): void {
-    const stocked = stockedCounters(state);
     const above = (item: PlacedItem, gap: number): Point =>
       aboveItem(itemFoot(item), item.kind, gap);
 
     // What sits on top of items: food on counters, finished pots, meals and dirty plates.
-    const props = propLooks(state, this.dishes);
+    const props = itemParts(state, this.dishes);
     syncSprites(
       this.propSprites,
-      state.items.filter((item) => props.has(item.id)),
+      state.items.flatMap((item) =>
+        (props.get(item.id) ?? []).map((part, n) => ({ id: partId(item.id, n), item, part })),
+      ),
       () => this.worldImage(TEX.bowl),
-      (sprite, item) => {
+      (sprite, { item, part }) => {
         const p = above(item, -PROP_SINK);
-        const look = props.get(item.id);
-        if (look) setLookIfChanged(sprite, look);
-        sprite.setPosition(p.x, p.y);
+        setLookIfChanged(sprite, part.look);
+        sprite.setPosition(p.x + part.x, p.y + part.y);
         setDepthIfChanged(sprite, depthAt(itemFoot(item)) + ON_TILE.itemFront);
       },
     );
 
-    // In a worker's hands: a whole pot, a serving or two, or dirty plates for the sink.
+    // In a worker's hands: a whole pot, servings, or dirty plates for the sink.
     syncSprites(
       this.carrySprites,
       state.workers.flatMap((worker) =>
-        cargoParts(worker.carrying, this.dishes).map((part, n) => ({
-          id: carriedId(worker.id, n),
+        cargoParts(worker.carrying, isServingTwo(worker), this.dishes).map((part, n) => ({
+          id: partId(worker.id, n),
           worker,
           part,
         })),
@@ -131,24 +127,16 @@ export class StatusOverlay {
 
     this.payments.show(state, events);
 
+    // ×N over the counters, and over a Glutton's pile as it eats its way down.
+    const counts = servingCounts(state);
     syncSprites(
       this.servingLabels,
-      stocked,
-      () =>
-        this.view.screen(
-          this.scene.add
-            .text(0, 0, '', {
-              fontFamily: 'monospace',
-              fontSize: '13px',
-              color: '#e8e2d6',
-              backgroundColor: '#1a1420cc',
-              padding: { x: 3, y: 1 },
-            })
-            .setOrigin(0.5, 1),
-        ),
+      state.items.filter((item) => counts.has(item.id)),
+      () => newCountLabel(this.scene, this.view).setOrigin(0.5, 1),
       (label, item) => {
-        const p = this.view.worldToScreen(above(item, this.labelGap));
-        label.setText(`×${item.dish?.servings ?? 0}`).setPosition(p.x, p.y);
+        const pileHeight = ((props.get(item.id)?.length ?? 1) - 1) * PLATE_STEP;
+        const p = this.view.worldToScreen(above(item, this.labelGap + pileHeight));
+        label.setText(countText(counts.get(item.id) ?? 0)).setPosition(p.x, p.y);
       },
     );
 
@@ -166,14 +154,15 @@ export class StatusOverlay {
       const { foot, moving } = this.motion.drawn(customer);
       if (moving) continue;
       const tip = orderBubbleTip(foot, seatedHeadTop(this.spriteOf(customer), customer.facing));
-      bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
+      const { id, order, servings } = customer;
+      bubbles.push({ id, recipeId: order, servings, tip, depth: depthAt(foot) });
     }
     this.orderBubbles.update(bubbles);
   }
 
   /**
-   * A zombie's order bubble, or undefined if it has none (for browser tests): the dish shown, the
-   * end of its tail (the bottom of the smallest dot), the middle of its box and the middle of the
+   * A zombie's order bubble, or undefined if it has none (for browser tests): the dish shown, its
+   * ×N, the end of its tail (the bottom of the smallest dot), the middle of its box and the middle of the
    * dish picture (screen px).
    */
   orderBubble(customerId: number) {
@@ -184,20 +173,26 @@ export class StatusOverlay {
     const { content } = THOUGHT_BUBBLE_ART;
     return {
       dish: lookOf(parts.dish),
+      count: parts.count?.text ?? null,
       tail: this.view.worldToScreen({ x: parts.bubble.x, y: parts.bubble.y }),
       boxMiddle: this.view.worldToScreen({ x: bubble.left + content.x, y: bubble.top + content.y }),
       dishMiddle: this.view.worldToScreen({ x: dish.centerX, y: dish.centerY }),
     };
   }
 
-  /** What sits on top of an item, by item id (for browser tests). */
-  prop(itemId: number): Phaser.GameObjects.Image | undefined {
-    return this.propSprites.get(itemId);
+  /** The `n`th picture of what sits on top of an item (see itemParts; for browser tests). */
+  prop(itemId: number, n = 0): Phaser.GameObjects.Image | undefined {
+    return this.propSprites.get(partId(itemId, n));
   }
 
-  /** The `n`th part of the load a worker carries (see cargoParts; for browser tests). */
+  /** The ×N over an item (for browser tests). */
+  countOver(itemId: number): string | undefined {
+    return this.servingLabels.get(itemId)?.text;
+  }
+
+  /** The `n`th picture of the load a worker carries (see cargoParts; for browser tests). */
   carried(workerId: number, n = 0): Phaser.GameObjects.Image | undefined {
-    return this.carrySprites.get(carriedId(workerId, n));
+    return this.carrySprites.get(partId(workerId, n));
   }
 
   /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */
@@ -217,55 +212,5 @@ export class StatusOverlay {
   }
 }
 
-/**
- * What is drawn on top of each item that has something on it, by item id: a serving of the dish on
- * a stocked counter, a finished pot on a station, the meal in front of an eating zombie, or dirty
- * plates. `dishes` lists the recipes with a serving picture.
- */
-export function propLooks(state: GameState, dishes: ReadonlySet<string>): Map<number, Look> {
-  const props = new Map<number, Look>();
-  for (const item of state.items) {
-    if (item.kind === 'counter' && item.dish)
-      props.set(item.id, servingLook(item.dish.recipeId, dishes));
-    if (isStation(item) && item.job && isDone(item.job)) props.set(item.id, POT);
-    if (item.kind === 'table' && item.dirtyPlates > 0) props.set(item.id, DIRTY_PLATE);
-  }
-  for (const customer of state.customers) {
-    if (customer.stage !== 'eating') continue;
-    const table = customerTable(state, customer);
-    if (table) props.set(table.id, servingLook(customer.order, dishes));
-  }
-  return props;
-}
-
-/** One picture of a load, and where it is from the hands, in world px. */
-export interface CargoPart extends Point {
-  look: Look;
-}
-
-/**
- * What a worker carries is drawn as: a whole pot, its servings side by side, or a pile of dirty
- * plates (bottom one first).
- */
-export function cargoParts(cargo: Cargo | null, dishes: ReadonlySet<string>): CargoPart[] {
-  switch (cargo?.kind) {
-    case 'pot':
-      return [{ look: POT, x: 0, y: 0 }];
-    case 'serving': {
-      const look = servingLook(cargo.recipeId, dishes);
-      if (cargo.count === 1) return [{ look, x: 0, y: 0 }];
-      return [-SERVING_APART, SERVING_APART].map((x) => ({ look, x, y: 0 }));
-    }
-    case 'plates':
-      return Array.from({ length: Math.min(cargo.count, MAX_PILE) }, (_, n) => ({
-        look: DIRTY_PLATE,
-        x: 0,
-        y: 0 - n * PLATE_STEP,
-      }));
-    default:
-      return [];
-  }
-}
-
-/** The sprite id of the `n`th part of a worker's load. */
-const carriedId = (workerId: number, n: number): number => workerId * MAX_PARTS + n;
+/** The sprite id of the `n`th picture of a prop (see Part) on an item or in a worker's hands. */
+const partId = (ownerId: number, n: number): number => ownerId * MAX_PARTS + n;

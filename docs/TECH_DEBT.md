@@ -21,9 +21,6 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- V5b: `cargoParts` (`statusOverlay.ts`) draws 1 or 2 servings, not a Glutton's
-  stack. `statusOverlay.ts` still does several jobs: move `propLooks` and
-  `cargoParts` to a `props.ts`.
 - V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
   code in `advance` into an `onSeated(state, customer, events)`; add a message
   `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).

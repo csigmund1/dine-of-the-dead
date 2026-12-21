@@ -297,6 +297,13 @@ export class RestaurantScene extends Phaser.Scene {
     return sprite ? lookOf(sprite) : null;
   }
 
+  /** How many pictures what is on an item is drawn with, and the ×N over it. */
+  propPile(itemId: number) {
+    let parts = 0;
+    while (this.overlay.prop(itemId, parts)) parts++;
+    return { parts, count: this.overlay.countOver(itemId) ?? null };
+  }
+
   /** A zombie's order bubble: its dish, tail and middles (screen px), or undefined if none. */
   orderBubble(customerId: number) {
     return this.overlay.orderBubble(customerId);

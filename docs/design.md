@@ -246,7 +246,8 @@ All numbers are starting points for tuning.
   stack of plates. A stack is one order, so it is one load: Two Hands does not
   add a second order to it.
 - It eats each plate in 3 s (a normal zombie takes 10 s for its one serving).
-  The ×N counts down as it eats.
+  No bubble while it eats: the ×N
+  over its table counts down as its pile goes down.
 - It pays every serving at the normal price, and the tip for its one wait is
   paid on every serving. It sells food faster, nothing more.
 - It leaves a stack of dirty plates. A table's plates are one load, however
@@ -332,8 +333,9 @@ with idle, walk (SE/NE), sit and eat (SE/NE), as made by `/make-character`.
   times as wide as a normal zombie, a little taller. A huge bare sage-green belly
   under a short, torn maroon vest; a white bib with food spots; tiny head, thin
   hair, bare feet. It waddles. Seated, it overflows the chair.
-  It eats by shovelling. Extra art: a worker carrying a stack of plates (walk
-  SE/NE) and a stack of dirty plates on a table.
+  It eats by shovelling. The stacks of plates, carried and on the table, are drawn in
+  code from the dish and plate pictures (user, 2026-12-20): at most 6 plates on a
+  table and 4 in the worker's hands, so its head still shows.
 - **High Roller:** an uptight, snooty 1940s old-money tycoon in a dishevelled,
   torn tan-brown double-breasted suit, white collar and grey striped tie, with
   slicked-back dark hair, a moustache and a gaunt, sour face. It walks stiffly,

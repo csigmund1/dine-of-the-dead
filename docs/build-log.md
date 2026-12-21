@@ -228,6 +228,13 @@ stack. It eats a plate in 3 s, pays, gives XP and leaves a dirty plate for every
 serving. The Glutton is in `BUILT`, so it comes in normal games. Browser tests
 let only ordinary zombies in unless they ask for a kind (`startGame`).
 
+**V5b, drawing the Glutton's order (2026-12-20).** ×N in the corner of its order
+bubble, then over its table, counting down as it eats. Piles are built in code
+from the clean plate, dirty plate and dish pictures (the user's choice over new
+art): 6 plates at most on a table, 4 in a worker's hands, because 6 hid the whole
+head. What pots, food and plates look like moved from `statusOverlay.ts` to
+`props.ts`.
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

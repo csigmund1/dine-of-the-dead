@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createCustomer, EAT_MS } from '../../src/sim/customers';
+import { createCustomer, EAT_MS, type Customer } from '../../src/sim/customers';
 import type { Tile } from '../../src/sim/grid';
-import type { CustomerKind } from '../../src/sim/vips';
+import { MAX_PILE } from '../../src/game/props';
+import { xpForLevel } from '../../src/sim/levels';
+import { GLUTTON_PLATE_MS } from '../../src/sim/vips';
 import {
+  carriedParts,
   coins,
   coinsFlying,
   freezeMidBurst,
@@ -13,7 +16,9 @@ import {
   customerSprites,
   items,
   orderBubble,
+  propPile,
   shotAround,
+  shotOfWorker,
   startGame,
   stockCounter,
   workers,
@@ -74,21 +79,81 @@ test('a Glutton orders a pile, is served it in one trip, pays for it all and lea
   expect(errors).toEqual([]);
 });
 
-/** Seats a zombie of this kind that has just finished its Brain Burger, served without any wait. */
-async function seatDoneEating(page: Page, kind: CustomerKind): Promise<Tile> {
+/** Puts a zombie wanting Brain Burger on the first chair, the only one in; gives the chair's tile. */
+async function seat(
+  page: Page,
+  zombie: Partial<Customer> & Pick<Customer, 'kind' | 'stage'>,
+): Promise<Tile> {
   const chair = await itemOfKind(page, 'chair');
-  const zombie = {
-    ...createCustomer({ id: 0, chairId: chair.id, order: 'brainBurger', kind, pos: chair.tile }),
+  const seated = {
+    ...createCustomer({ id: 0, chairId: chair.id, order: 'brainBurger', pos: chair.tile }),
     facing: chair.facing,
-    stage: 'eating' as const,
-    eatingMs: EAT_MS,
+    ...zombie,
   };
   await page.evaluate((z) => {
     const { state } = window.__session!;
     state.customers = [{ ...z, id: state.nextCustomerId++ }];
-  }, zombie);
+  }, seated);
   return chair.tile;
 }
+
+test("a Glutton's order shows ×N and is carried, eaten and left as piles", async ({ page }) => {
+  const errors = await startGame(page);
+  await noArrivals(page);
+  await stockCounter(page, 12);
+  const table = await itemOfKind(page, 'table');
+  const slow = { timeout: 15_000, intervals: [50] };
+
+  // Waiting, with no one to serve it yet: ×12 on its bubble.
+  const staff = await workers(page);
+  await page.evaluate((xp) => {
+    const { state } = window.__session!;
+    state.workers = [];
+    // Far from the next level: the level-up banner would hide the table.
+    Object.assign(state, { level: 5, xp });
+  }, xpForLevel(5));
+  const tile = await seat(page, { kind: 'glutton', stage: 'waiting', servings: 12 });
+  const [glutton] = await customers(page);
+  await expect.poll(async () => (await orderBubble(page, glutton!.id))?.count).toBe('×12');
+  await shotAround(page, tile, 'test-results/vip-glutton-bubble.png', 380);
+
+  // Carried as a pile, eaten plate by plate.
+  await page.evaluate((all) => {
+    window.__session!.state.workers = all;
+  }, staff);
+  await expect.poll(() => carriedParts(page), slow).toBe(MAX_PILE.hands);
+  await expect
+    .poll(async () => (await workers(page))[0]?.handling === null, slow) // picked up: on its way
+    .toBe(true);
+  await shotOfWorker(page, 'test-results/vip-glutton-carried.png');
+  await expect
+    .poll(() => propPile(page, table.id), slow)
+    .toEqual({ parts: MAX_PILE.table, count: '×12' });
+  await shotAround(page, tile, 'test-results/vip-glutton-pile.png', 380);
+  expect(await orderBubble(page, glutton!.id)).toBeNull();
+  const eat = (plates: number) =>
+    page.evaluate((ms) => {
+      window.__session!.state.customers[0]!.eatingMs = ms;
+    }, plates * GLUTTON_PLATE_MS);
+  await eat(9);
+  await expect.poll(() => propPile(page, table.id)).toEqual({ parts: 3, count: '×3' });
+  await shotAround(page, tile, 'test-results/vip-glutton-pile-3.png', 380);
+
+  // The dirty plates: a pile on the table, then in the worker's hands.
+  await page.evaluate(() => {
+    window.__session!.state.workers = [];
+  });
+  await eat(12);
+  await expect.poll(() => propPile(page, table.id)).toEqual({ parts: MAX_PILE.table, count: null });
+  await shotAround(page, tile, 'test-results/vip-glutton-dirty.png', 380);
+  await page.evaluate((all) => {
+    window.__session!.state.workers = all;
+  }, staff);
+  await expect.poll(() => carriedParts(page), slow).toBe(MAX_PILE.hands);
+  await expect.poll(async () => (await workers(page))[0]?.handling === null, slow).toBe(true);
+  await shotOfWorker(page, 'test-results/vip-glutton-dirty-carried.png');
+  expect(errors).toEqual([]);
+});
 
 test('a High Roller pays 100 times the tip in a burst of coins; others do not', async ({
   page,
@@ -97,12 +162,12 @@ test('a High Roller pays 100 times the tip in a burst of coins; others do not', 
   await noArrivals(page);
   const start = await coins(page);
 
-  await seatDoneEating(page, 'normal');
+  await seat(page, { kind: 'normal', stage: 'eating', eatingMs: EAT_MS });
   await expect.poll(() => coins(page)).toBe(start + 3);
   expect(await coinsFlying(page)).toBe(0);
 
   const paying = freezeMidBurst(page);
-  const tile = await seatDoneEating(page, 'high-roller');
+  const tile = await seat(page, { kind: 'high-roller', stage: 'eating', eatingMs: EAT_MS });
   expect(await paying).toBeGreaterThan(0);
   expect(await coins(page)).toBe(start + 3 + 102);
   await shotAround(page, tile, 'test-results/vip-coin-burst.png', 380);

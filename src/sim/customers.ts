@@ -84,6 +84,12 @@ export const customerSpeed = (state: GameState): number =>
 const eatMs = (state: GameState, { kind, servings }: Customer): number =>
   (kind === 'glutton' ? servings * GLUTTON_PLATE_MS : EAT_MS) / boosted(state, 'eatSpeed', 1);
 
+/** How many servings an eating zombie still has in front of it (a Glutton's go one by one). */
+export function servingsLeft(state: GameState, customer: Customer): number {
+  const eaten = Math.floor((customer.eatingMs * customer.servings) / eatMs(state, customer));
+  return Math.max(1, customer.servings - eaten);
+}
+
 /** How many times as often as at level 1 zombies come in. */
 const arrivalRate = (state: GameState): number =>
   (1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals')) *

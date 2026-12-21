@@ -55,6 +55,10 @@ export function jobKeys(task: Task): JobKey[] {
   }
 }
 
+/** Whether a waiter holds food for two zombies (Two Hands), not one zombie's whole order. */
+export const isServingTwo = ({ task }: Worker): boolean =>
+  task?.kind === 'serve' && task.nextCustomerId !== null;
+
 /** Every job some worker has taken. */
 export const takenJobs = (state: GameState): ReadonlySet<JobKey> =>
   new Set(state.workers.flatMap((w) => (w.task ? jobKeys(w.task) : [])));

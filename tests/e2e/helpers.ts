@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
-import type { Tile } from '../../src/sim/grid';
+import { nearestTile, type Tile } from '../../src/sim/grid';
 import type { Point } from '../../src/game/iso';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
@@ -285,6 +285,28 @@ export function propLook(page: Page, itemId: number) {
     (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propLook(id),
     itemId,
   );
+}
+
+/** What is on an item: how many pictures it is drawn with (a pile has several) and the ×N over it. */
+export function propPile(page: Page, itemId: number) {
+  return page.evaluate(
+    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propPile(id),
+    itemId,
+  );
+}
+
+/** How many pictures the first worker's load is drawn with. */
+export const carriedParts = (page: Page) =>
+  page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).carriedParts(
+      window.__session!.state.workers[0]!.id,
+    ),
+  );
+
+/** Pictures the first worker and what is near it. */
+export async function shotOfWorker(page: Page, path: string): Promise<void> {
+  const { pos } = (await workers(page))[0]!;
+  await shotAround(page, nearestTile(pos), path);
 }
 
 /** A zombie's order bubble: the dish in it and the bubble's top and bottom on screen, or null. */

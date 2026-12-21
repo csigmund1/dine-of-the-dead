@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { RecipeId } from '../sim/recipes';
+import { countText, newCountLabel } from './countLabel';
 import { servingLook } from './dishArt';
 import type { Point } from './iso';
 import { OVERLAY_DEPTH } from './itemEditor';
@@ -11,6 +12,8 @@ import type { View } from './view';
 export interface BubbleAt {
   id: number;
   recipeId: RecipeId;
+  /** How many servings it wants: more than one also shows ×N. */
+  servings: number;
   tip: Point;
   /** The zombie's own depth; the bubble is lifted above all furniture and walkers. */
   depth: number;
@@ -32,10 +35,17 @@ const DISH_FROM_TIP = {
   y: THOUGHT_BUBBLE_ART.content.y - THOUGHT_BUBBLE_ART.tip.y - 1,
 };
 
-/** One thought bubble, and the picture of the dish in it, per zombie waiting for food. */
+/** The bottom right corner of the bubble's box, from the tip of its tail (world px). */
+const CORNER_FROM_TIP = {
+  x: (THOUGHT_BUBBLE_ART.grid[0]?.length ?? 0) - THOUGHT_BUBBLE_ART.tip.x,
+  y: THOUGHT_BUBBLE_ART.content.y * 2 - THOUGHT_BUBBLE_ART.tip.y,
+};
+
+/** One thought bubble, with the picture of the dish in it (and ×N for a big order), per zombie waiting for food. */
 export class OrderBubbles {
   private readonly bubbles = new Map<number, Phaser.GameObjects.Image>();
   private readonly dishes = new Map<number, Phaser.GameObjects.Image>();
+  private readonly counts = new Map<number, Phaser.GameObjects.Text>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -72,15 +82,32 @@ export class OrderBubbles {
         setDepthIfChanged(sprite, BUBBLE_DEPTH + depth + 0.5);
       },
     );
+    syncSprites(
+      this.counts,
+      shown.filter(({ servings }) => servings > 1),
+      ({ servings }) =>
+        newCountLabel(this.scene, this.view).setText(countText(servings)).setOrigin(1, 1),
+      (label, { tip }) => {
+        const corner = this.view.worldToScreen({
+          x: Math.round(tip.x) + CORNER_FROM_TIP.x,
+          y: Math.round(tip.y) + CORNER_FROM_TIP.y,
+        });
+        label.setPosition(corner.x, corner.y);
+      },
+    );
   }
 
-  /** A zombie's bubble and the dish in it, if it has one (for browser tests). */
-  parts(
-    customerId: number,
-  ): { bubble: Phaser.GameObjects.Image; dish: Phaser.GameObjects.Image } | undefined {
+  /** A zombie's bubble, the dish in it and its ×N, if it has one (for browser tests). */
+  parts(customerId: number):
+    | {
+        bubble: Phaser.GameObjects.Image;
+        dish: Phaser.GameObjects.Image;
+        count: Phaser.GameObjects.Text | undefined;
+      }
+    | undefined {
     const bubble = this.bubbles.get(customerId);
     const dish = this.dishes.get(customerId);
-    return bubble && dish && { bubble, dish };
+    return bubble && dish && { bubble, dish, count: this.counts.get(customerId) };
   }
 
   private image({ texture, frame }: Look): Phaser.GameObjects.Image {
