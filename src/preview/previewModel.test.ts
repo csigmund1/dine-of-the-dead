@@ -8,6 +8,7 @@ import {
   pageFromSearch,
   previewRows,
   standingFrame,
+  vipNote,
 } from './previewModel';
 
 /** An animation of `base` facing `direction`; loops unless `loop` says otherwise. */
@@ -147,5 +148,19 @@ describe('pageFromSearch / characterSearch', () => {
       sprite: 'zombie',
       animation: null,
     });
+  });
+});
+
+describe('vipNote', () => {
+  it('names a VIP look and says it is in the game, for every built VIP', () => {
+    expect(vipNote('zombie-wandering-chef')).toBe('VIP: Wandering Chef, in the game');
+    expect(vipNote('zombie-sous-chef')).toBe('VIP: Sous-Chef, in the game');
+    expect(vipNote('zombie-high-roller')).toBe('VIP: High Roller, in the game');
+    expect(vipNote('zombie-glutton')).toBe('VIP: Glutton, in the game');
+  });
+
+  it('gives no note to an ordinary look', () => {
+    expect(vipNote('zombie')).toBeUndefined();
+    expect(vipNote('zombie-cop')).toBeUndefined();
   });
 });

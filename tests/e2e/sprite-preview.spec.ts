@@ -72,3 +72,18 @@ test('the sprite gallery shows each character standing, and a page per character
   await expect(cards).toHaveCount(characters.length);
   expect(errors).toEqual([]);
 });
+
+test('the Wandering Chef is marked as a VIP in the game, on its card and its page', async ({
+  page,
+}) => {
+  await page.goto('/sprites.html');
+  await expect(page.locator('#status')).toHaveText(/characters, loaded/);
+  const card = page.getByRole('link', { name: 'zombie-wandering-chef' });
+  await expect(card.locator('.vip')).toHaveText('VIP: Wandering Chef, in the game');
+  await card.locator('.vip').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/sprite-page-chef-card.png', fullPage: false });
+
+  await page.goto('/sprites.html?sprite=zombie-wandering-chef&anim=idle');
+  await expect(page.locator('#characterName')).toContainText('VIP: Wandering Chef, in the game');
+  await expect(page.locator('#characterName')).not.toContainText('not in the game');
+});

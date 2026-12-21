@@ -16,6 +16,7 @@ import {
   standingFrame,
   type PreviewRow,
   type PreviewView,
+  vipNote,
 } from './previewModel';
 
 interface AtlasJson {
@@ -144,6 +145,8 @@ function showGallery(characters: Array<[name: string, sheet: Sheet]>): void {
       );
       if (sheet.entry.draft)
         link.append(el('div', { className: 'draft', textContent: 'draft, not in the game' }));
+      const vip = vipNote(name);
+      if (vip) link.append(el('div', { className: 'vip', textContent: vip }));
       return link;
     }),
   );
@@ -156,7 +159,9 @@ function showCharacter(name: string, sheet: Sheet, wanted: string | null): void 
   document.title = `${name} — Sprites — Dine of the Dead`;
   const { entry } = sheet;
   const draft = entry.draft ? ' (drafts for review, not in the game)' : '';
-  byId('characterName').textContent = `${name} — ${entry.frame.w}×${entry.frame.h}${draft}`;
+  const vip = vipNote(name);
+  byId('characterName').textContent =
+    `${name} — ${entry.frame.w}×${entry.frame.h}${draft}` + (vip ? ` (${vip})` : '');
   const rows = previewRows(entry);
   const buttons = rows.map((row) =>
     button(`${row.base} (${row.frameCount} fr)`, () => select(row)),
