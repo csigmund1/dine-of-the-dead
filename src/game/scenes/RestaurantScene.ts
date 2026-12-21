@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import type { Tile } from '../../sim/grid';
 import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
 import { RECIPES } from '../../sim/recipes';
@@ -19,6 +18,7 @@ import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../.
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { BackdropView } from '../backdropView';
+import { SceneProbe } from './sceneProbe';
 import { depthAt, ON_TILE, tileToWorld, worldToTile, type Point } from '../iso';
 import { BLOCKED_TINT, ItemEditor, OVERLAY_DEPTH } from '../itemEditor';
 import {
@@ -27,12 +27,11 @@ import {
   FURNITURE_SPRITE,
   furnitureFrame,
 } from '../furnitureArt';
-import type { TurnSide } from '../pixels';
 import { createPlaceholderArt } from '../placeholderArt';
 import type { Session } from '../session';
 import { searchForPreset, type Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
-import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
+import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { BrainView } from '../ui/brainView';
 import { bookView, secretBookView, shelfView } from '../ui/cookbookView';
@@ -42,7 +41,7 @@ import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
 import { customerSprite } from '../pose';
-import type { Customer } from '../../sim/customers';
+import { sendAway, type Customer } from '../../sim/customers';
 import { WorkerFigures } from '../workerFigures';
 
 const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
@@ -66,6 +65,8 @@ export class RestaurantScene extends Phaser.Scene {
   private workers!: WorkerFigures;
   private customers!: CustomerFigures;
   private motion!: Motion;
+  /** Read-only views for the browser tests (see sceneProbe.ts). */
+  probe!: SceneProbe;
   /** The first book in view on the cookbook shelf, so Back and buying show the shelf where it was. */
   private shelfStart = 0;
   /**
@@ -107,6 +108,16 @@ export class RestaurantScene extends Phaser.Scene {
       spriteOf,
       sprites,
     );
+    this.probe = new SceneProbe({
+      view: this.view,
+      editor: this.editor,
+      backdrop: this.backdrop,
+      itemSprites: this.itemSprites,
+      chairBacks: this.chairBacks,
+      workers: this.workers,
+      customers: this.customers,
+      overlay: this.overlay,
+    });
     this.hud = new Hud(document.body, {
       onToggleEdit: () => this.setEditMode(!this.editMode),
       onHire: () => hireWorker(this.session.state),
@@ -244,106 +255,6 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
-  // --- Used by browser tests ---
-
-  tileToScreen(tile: Tile): Point {
-    return this.view.tileToScreen(tile);
-  }
-
-  /** Screen position of a point on a turn arrow, or null if it is hidden. */
-  turnArrowToScreen(side: TurnSide): Point | null {
-    const p = this.editor.turnArrowWorldPos(side);
-    return p && this.view.worldToScreen(p);
-  }
-
-  /** The walls, then the trees by the diner: sprite, frame and depth. */
-  backdropLooks() {
-    return this.backdrop.standingLooks();
-  }
-
-  itemDepth(id: number): number | undefined {
-    return this.itemSprites.get(id)?.depth;
-  }
-
-  /** The backrest drawn over whoever sits on a chair: its frame and depth, if it has one. */
-  chairBackLook(id: number) {
-    const sprite = this.chairBacks.get(id);
-    return sprite && { ...lookOf(sprite), depth: sprite.depth };
-  }
-
-  /** What an item's sprite shows: its texture and frame. */
-  itemLook(id: number) {
-    const sprite = this.itemSprites.get(id);
-    return sprite && lookOf(sprite);
-  }
-
-  /** What a worker's sprite shows: its animation, mirroring, depth and screen bounds. */
-  workerLook(id: number) {
-    return this.figureLook(this.workers.sprite(id));
-  }
-
-  /** What a customer's sprite shows, as workerLook. */
-  customerLook(id: number) {
-    return this.figureLook(this.customers.sprite(id));
-  }
-
-  /** The texture a customer's sprite is drawn with (for browser tests). */
-  customerSprite(id: number): string | undefined {
-    return this.customers.sprite(id)?.texture.key;
-  }
-
-  private figureLook(sprite: Phaser.GameObjects.Sprite | undefined) {
-    if (!sprite) return undefined;
-    const bounds = sprite.getBounds();
-    const top = this.view.worldToScreen({ x: bounds.centerX, y: bounds.top });
-    const bottom = this.view.worldToScreen({ x: bounds.centerX, y: bounds.bottom });
-    return {
-      anim: sprite.anims.currentAnim?.key ?? null,
-      /** The frame shown: an animation's, or one of `place` while handling a load. */
-      frame: sprite.frame.name,
-      flipX: sprite.flipX,
-      depth: sprite.depth,
-      top,
-      bottom,
-    };
-  }
-
-  /** How many coins of a High Roller's burst are in the air. */
-  coinsFlying(): number {
-    return this.overlay.payments.coinsFlying;
-  }
-
-  /** What is drawn on top of an item (a serving, a pot, plates): its texture and frame. */
-  propLook(itemId: number) {
-    const sprite = this.overlay.prop(itemId);
-    return sprite ? lookOf(sprite) : null;
-  }
-
-  /** How many pictures what is on an item is drawn with, and the ×N over it. */
-  propPile(itemId: number) {
-    let parts = 0;
-    while (this.overlay.prop(itemId, parts)) parts++;
-    return { parts, count: this.overlay.countOver(itemId) ?? null };
-  }
-
-  /** A zombie's order bubble: its dish, tail and middles (screen px), or undefined if none. */
-  orderBubble(customerId: number) {
-    return this.overlay.orderBubble(customerId);
-  }
-
-  /** How many pictures the load a worker carries is drawn with (two servings, a pile of plates). */
-  carriedParts(workerId: number): number {
-    let parts = 0;
-    while (this.overlay.carried(workerId, parts)) parts++;
-    return parts;
-  }
-
-  /** Where the load a worker carries is drawn (its bottom centre, screen px), if any. */
-  carriedLook(workerId: number) {
-    const sprite = this.overlay.carried(workerId);
-    return sprite && this.view.worldToScreen({ x: sprite.x, y: sprite.y });
-  }
-
   // --- Drawing ---
 
   /** Where an item is drawn right now (follows a drag in progress). */
@@ -431,6 +342,11 @@ export class RestaurantScene extends Phaser.Scene {
       return;
     }
     const state = this.session.state;
+    const chef = this.chefAt(world);
+    if (chef !== undefined) {
+      sendAway(state, chef); // a Wandering Chef leaves, taking its pot if it has not been put down
+      return;
+    }
     const tile = worldToTile(world);
     const item = itemAt(state, tile);
     if (isStation(item) && canTakeOrder(item)) {
@@ -446,6 +362,15 @@ export class RestaurantScene extends Phaser.Scene {
     // Dev only: tapping empty floor sends an idle worker there (handy for testing paths).
     const worker = state.workers.find((w) => !w.task);
     if (worker) sendWorker(state, worker.id, tile);
+  }
+
+  /** The id of the Wandering Chef under the pointer, if one is. */
+  private chefAt(world: Point): number | undefined {
+    return this.session.state.customers.find(
+      (c) =>
+        c.kind === 'wandering-chef' &&
+        this.customers.sprite(c.id)?.getBounds().contains(world.x, world.y),
+    )?.id;
   }
 
   /** A counter's food, and Throw out (which asks first). */

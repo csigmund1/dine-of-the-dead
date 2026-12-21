@@ -1,6 +1,7 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
+import { DISH_IDS } from './dishes';
 import { RECIPE_IDS } from './recipes';
 import { SECRET_DISH_IDS } from './secretDishes';
 import { NODE_IDS } from './skillNodes';
@@ -10,7 +11,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -116,11 +117,19 @@ function isCustomer(value: unknown): value is Customer {
     isOneOf(CUSTOMER_KINDS, value.kind) &&
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isIdOrNull(value.chairId) &&
-    isOneOf(RECIPE_IDS, value.order) &&
+    isOneOf(DISH_IDS, value.order) &&
     isPositiveInteger(value.servings) &&
     isNonNegativeNumber(value.waitedMs) &&
     isNonNegativeNumber(value.eatingMs) &&
-    isNonNegativeNumber(value.doorMs)
+    isNonNegativeNumber(value.doorMs) &&
+    (value.pot === null || isPot(value.pot)) &&
+    isNonNegativeNumber(value.potWaitMs)
+  );
+}
+
+function isPot(value: unknown): boolean {
+  return (
+    isRecord(value) && isOneOf(SECRET_DISH_IDS, value.dish) && isPositiveInteger(value.servings)
   );
 }
 
@@ -130,7 +139,7 @@ function isCargo(value: unknown): boolean {
     case 'pot':
       return isDish(value.dish);
     case 'serving':
-      return isOneOf(RECIPE_IDS, value.recipeId) && isPositiveInteger(value.count);
+      return isOneOf(DISH_IDS, value.recipeId) && isPositiveInteger(value.count);
     case 'plates':
       return isPositiveInteger(value.count);
     default:
@@ -159,9 +168,7 @@ function isTask(value: unknown): boolean {
 }
 
 function isDish(value: unknown): boolean {
-  return (
-    isRecord(value) && isOneOf(RECIPE_IDS, value.recipeId) && isPositiveInteger(value.servings)
-  );
+  return isRecord(value) && isOneOf(DISH_IDS, value.recipeId) && isPositiveInteger(value.servings);
 }
 
 function isCookJob(value: unknown): boolean {

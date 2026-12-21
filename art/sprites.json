@@ -194,8 +194,9 @@
       },
       "seated": ["sit", "eat"]
     },
-    "zombie-wandering-chef-drafts": {
+    "zombie-wandering-chef": {
       "kind": "character",
+      "sourceFolders": ["zombie-wandering-chef"],
       "frame": {
         "w": 64,
         "h": 60
@@ -214,8 +215,7 @@
         "eat": 6
       },
       "seated": ["sit", "eat"],
-      "anchorSlackX": 4,
-      "draft": true
+      "anchorSlackX": 4
     },
     "furniture": {
       "kind": "object",

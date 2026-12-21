@@ -37,7 +37,7 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
         const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
         const seen: { x: number; y: number }[] = [];
         const look = () => {
-          const bubble = scene.orderBubble(id);
+          const bubble = scene.probe.orderBubble(id);
           if (bubble) seen.push(bubble.tail);
           if (seen.length < 30) requestAnimationFrame(look);
           else resolve(seen);
