@@ -24,19 +24,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
   code in `advance` into an `onSeated(state, customer, events)`; add a message
   `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).
-- V8: `onTap` finds only items (tapping the Chef needs a customer under the
-  pointer); waiting with a pot needs a stage or a `carrying` field.
-  `RestaurantScene.ts` is about 440 lines: move its test probes to a probe
-  class and the counter and cookbook openers to a small panel controller
-  before adding more.
+- The counter and cookbook openers are still in `RestaurantScene.ts` (about 400
+  lines after the probes moved, 2026-12-21). Move them to a small panel
+  controller when the next step adds to the scene.
 - `tests/e2e/worker.spec.ts` ("clicking furniture does not send the worker")
   waits 200 ms to check nothing happened; a negative check, so kept.
 
 ## From the whole-codebase review after V6 (2026-12-21)
 
-- `RestaurantScene.ts` is 478 lines. Its test probes (`tileToScreen` through
-  `carriedLook`, about 100 lines) read private maps; move them to a probe class
-  with the fields made readable, before V8 adds more to the scene.
 - `src/game/ui/hud.css` is 663 lines. Move the cookbook rules (`book-*`,
   `cookbook-*`, `dish-*`, `recipe-*`) into a `cookbook.css` the cookbook view imports.
 - `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
@@ -58,6 +53,9 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `tests/e2e/zombie-sprite.spec.ts` ("a zombie walks in, sits on its chair
   behind the backrest…") failed once in the full parallel `npm run check`
   (2026-12-20) and passed 3 times alone: timing-sensitive under load.
+- `tests/e2e/zombie-sprite.spec.ts` ("zombie-high-roller (a VIP) walks in…") timed
+  out once in the full parallel run (2026-12-21, a NE sit and eat missing); it passed
+  6 of 6 alone. The same kind of timing as the item above.
 - `tests/e2e/powers.spec.ts` ("with Stacked Plates a worker carries a pile from
   several tables") fails under parallel load, before V1 too (7 of 8 with 4
   workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
@@ -77,6 +75,16 @@ Mostly preparation for the next VIP steps; do each with the step named.
   count all that time: fewer customers per chair.
 - If the Kitchen lobe crowds out the others, start Simmer later than half way
   (`docs/design.md`, "Balance, first look").
+
+## The Wandering Chef (V8)
+
+- Its look: `art/sprites/zombie-wandering-chef-drafts` is a draft, not packed or
+  in `VIP_SPRITES`, so the Chef is drawn in an ordinary zombie's look. Needs the
+  user's approval, then a pack and a `VIP_SPRITES` entry.
+- Walking in, the Chef carries no pot in its hands: only its bubble shows it.
+  Needs a pot prop for the walk.
+- The Chef needs food on the counters to come in at all (a zombie orders when it
+  sets off), so with an empty restaurant it does not come.
 
 ## Necronomicuisine art (V7)
 
