@@ -16,6 +16,7 @@ import {
   gluttonOrder,
   HIGH_ROLLER_TIP,
   rollKind,
+  vipSeated,
   type CustomerKind,
 } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -199,6 +200,7 @@ function advance(
       if (customer.path.length === 0 && sameTile(customer.pos, goal)) {
         if (!chair) return atTheDoor(state, customer);
         customer.stage = 'waiting';
+        vipSeated(state, customer.kind, events);
         const table = tableFaced(state, chair);
         if (table) faceToward(customer, table.tile);
         return;

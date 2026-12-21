@@ -72,10 +72,11 @@ export const CUSTOMER_SPRITES = [
   'zombie-dentist',
 ] as const;
 
-/** The VIPs' looks, by kind (the Chefs' are still to be made). Never picked at random. */
+/** The VIPs' looks, by kind (the Wandering Chef's is still to be made). Never picked at random. */
 export const VIP_SPRITES = {
   glutton: 'zombie-glutton',
   'high-roller': 'zombie-high-roller',
+  'sous-chef': 'zombie-sous-chef',
 } as const satisfies Partial<Record<VipKind, string>>;
 
 /** Every sprite a zombie can be drawn with. */
@@ -110,6 +111,7 @@ export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = 
   'zombie-dentist': { se: { x: 1, y: -44 }, ne: { x: -0.5, y: -44 } },
   'zombie-glutton': { se: { x: 0, y: -47 }, ne: { x: -2, y: -46 } },
   'zombie-high-roller': { se: { x: 0.5, y: -45 }, ne: { x: 0, y: -45 } },
+  'zombie-sous-chef': { se: { x: -0.5, y: -44 }, ne: { x: 1.5, y: -42 } },
 };
 
 /**

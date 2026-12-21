@@ -163,6 +163,16 @@ export class Hud {
       el('strong', { textContent: `Level ${level}!` }),
       ...gains.map((text) => el('span', { textContent: text })),
     );
+    this.pushBanner(banner);
+  }
+
+  /** A short notice, such as a VIP's effect, in the same stack as the level-up banners. */
+  showNotice(text: string): void {
+    this.pushBanner(el('div', { className: 'notice-banner', role: 'status', textContent: text }));
+  }
+
+  /** Shows a banner in the stack for BANNER_MS, then removes it. */
+  private pushBanner(banner: HTMLElement): void {
     this.banners.append(banner);
     setTimeout(() => banner.remove(), BANNER_MS);
   }

@@ -12,7 +12,8 @@ import {
   stoveOf,
   ticksFor,
 } from './testUtils';
-import { canCome, HIGH_ROLLER_TIP, rollKind, vipForRoll, type VipKind } from './vips';
+import type { SimEvent } from './ledger';
+import { canCome, HIGH_ROLLER_TIP, rollKind, vipForRoll, vipSeated, type VipKind } from './vips';
 
 describe('the VIP roll', () => {
   it.each([
@@ -124,11 +125,9 @@ describe('zombies setting off', () => {
   });
 
   it('a forced VIP that is not built yet comes as a normal zombie', () => {
-    for (const forcedKind of ['sous-chef', 'wandering-chef'] as const) {
-      const state = stocked(10);
-      tick(state, { forcedKind });
-      expect(firstKind(state)).toBe('normal');
-    }
+    const state = stocked(10);
+    tick(state, { forcedKind: 'wandering-chef' });
+    expect(firstKind(state)).toBe('normal');
   });
 });
 
@@ -164,5 +163,46 @@ describe("the High Roller's tip", () => {
     const before = state.coins;
     runUntil(state, () => zombie.stage === 'leaving');
     expect(state.coins - before).toBe(2 + 100);
+  });
+});
+
+describe("the Sous-Chef's cut", () => {
+  const H = 60 * 60_000;
+  const cooking = (
+    remainingMs: number,
+    recipeId: 'brainBurger' | 'spiderPizzaSlice' = 'brainBurger',
+  ) => ({
+    recipeId,
+    servings: 8,
+    remainingMs,
+    totalMs: 10 * H,
+  });
+  const sit = (state: GameState) => {
+    const events: SimEvent[] = [];
+    vipSeated(state, 'sous-chef', events);
+    return events;
+  };
+
+  it('takes 2 h off the dish cooking with the most time left, and says which', () => {
+    const state = createInitialState();
+    stoveOf(state).job = cooking(5 * H);
+    const second = { ...stoveOf(state), id: 9_999 };
+    state.items.push({ ...second, job: cooking(3 * H, 'spiderPizzaSlice') });
+    const events = sit(state);
+    expect(stoveOf(state).job?.remainingMs).toBe(3 * H);
+    expect(state.items.at(-1)).toMatchObject({ job: { remainingMs: 3 * H } });
+    expect(events).toEqual([{ kind: 'sousChefCut', recipeId: 'brainBurger' }]);
+  });
+
+  it('a dish with less than 2 h left finishes at once', () => {
+    const state = createInitialState();
+    stoveOf(state).job = cooking(H / 2);
+    sit(state);
+    expect(stoveOf(state).job?.remainingMs).toBe(0);
+  });
+
+  it('does nothing when no dish is cooking', () => {
+    const state = createInitialState();
+    expect(sit(state)).toEqual([]);
   });
 });

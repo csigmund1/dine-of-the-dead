@@ -132,7 +132,18 @@ const LOOKS = {
     walkNudge: { se: { 10: 1 }, ne: { 5: 1 } }, // half a pixel past the feet check without it
     eats: { se: 'eat', ne: 'eat' },
   },
+  // The Sous-Chef, a VIP (2026-12-21; see docs/pixellab-notes.md). Its states' folders end `_2`.
+  'zombie-sous-chef': {
+    walkState: 'walking_briskly_with_a_2',
+    sitState: 'sitting_down_as_if_s_2',
+    walks: { se: 'walk', ne: 'walk' },
+    pad: 4,
+    walkDx: 0,
+    walkNudge: { ne: { 5: 3 } }, // its feet sit 3.5 px left of the anchor without it
+    eats: { se: 'eat', ne: 'eat' },
+  },
 };
+
 const LOOK = LOOKS[look];
 if (!LOOK) throw new Error(`Unknown look ${look}: ${Object.keys(LOOKS).join(', ')}`);
 const SIZE = LOOK.size ?? 48;
@@ -253,6 +264,8 @@ function standing(name, { canvas, ox, oy }, dx) {
   write(name, place(canvas, ox, oy, dx, dy, name));
 }
 
+// The seated state's folder: a look made from another zombie's state names its own (2026-12-20).
+const SIT_STATE = LOOK.sitState ?? 'sitting_down_as_if_s';
 fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
   const idle = rotation('Idle', dir);
@@ -263,9 +276,9 @@ for (const dir of Object.keys(DIRS)) {
       standing(`walk-${dir}-${i}`, f, LOOK.walkDx + (LOOK.walkNudge?.[dir]?.[i] ?? 0)),
     );
   // Seated: the rotation is the still `sit`; `eat` is the reach to the mouth, looped.
-  const sit = rotation('sitting_down_as_if_s', dir);
+  const sit = rotation(SIT_STATE, dir);
   write(`sit-${dir}-0`, place(sit, 0, 0, 0, DROP, `sit-${dir}`));
-  animation('sitting_down_as_if_s', LOOK.eats[dir], dir)
+  animation(SIT_STATE, LOOK.eats[dir], dir)
     .slice(0, LOOK.eatFrames)
     .forEach(({ canvas, ox, oy }, i) =>
       write(`eat-${dir}-${i}`, place(canvas, ox, oy, 0, DROP, `eat-${dir}-${i}`)),

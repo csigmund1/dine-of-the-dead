@@ -172,6 +172,28 @@
       },
       "seated": ["sit", "eat"]
     },
+    "zombie-sous-chef": {
+      "kind": "character",
+      "sourceFolders": ["zombie-sous-chef"],
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "figure": {
+        "w": [22, 40],
+        "h": [41, 48]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"]
+    },
     "furniture": {
       "kind": "object",
       "sourceFolders": ["chair", "counter", "oven", "sink", "stove", "table"],

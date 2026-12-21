@@ -147,6 +147,14 @@
   font-size: 20px;
   color: #f2d060;
 }
+.notice-banner {
+  padding: 6px 14px;
+  background: #1a1420ee;
+  border: 2px solid #f2d060;
+  color: #f2e6c8;
+  font-size: 15px;
+  animation: banner-fade 4s ease-in forwards;
+}
 @keyframes banner-fade {
   0%,
   75% {
