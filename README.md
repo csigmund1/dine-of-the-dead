@@ -16,6 +16,7 @@ Address options while developing:
 - `?dev&preset=late` opens a ready-made restaurant instead of your own game: `new`, `early`, `mid`,
   `late` or `endgame` (also under the Presets button). Nothing is saved, so a reload starts it
   afresh. Add or change stages in `src/sim/presets.ts`.
+- `?dev&look=zombie-glutton` draws every zombie with that sprite, to see a look in the game.
 
 ## Documentation
 

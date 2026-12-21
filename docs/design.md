@@ -326,13 +326,16 @@ All numbers are starting points for tuning.
 All four are zombies at the same scale as the others (`docs/art-style.md`),
 with idle, walk (SE/NE), sit and eat (SE/NE), as made by `/make-character`.
 
-- **Glutton:** about one and a half times as wide as a normal zombie, a little
-  taller. Grey-green belly bulging out of a torn, stained vest; a bib tied at
-  the neck; tiny head, double chin. It waddles. Seated, it overflows the chair.
+- **Glutton** (approved by the user, 2026-12-20; `zombie-glutton`): about 1.4
+  times as wide as a normal zombie, a little taller. A huge bare sage-green belly
+  under a short, torn maroon vest; a white bib with food spots; tiny head, thin
+  hair, bare feet. It waddles. Seated, it overflows the chair.
   It eats by shovelling. Extra art: a worker carrying a stack of plates (walk
   SE/NE) and a stack of dirty plates on a table.
-- **High Roller:** a slick zombie in a purple pinstripe suit, gold chain,
-  sunglasses, gold tooth and slicked-back hair, with a cigar. It swaggers.
+- **High Roller:** an uptight, snooty 1940s old-money tycoon in a dishevelled,
+  torn tan-brown double-breasted suit, white collar and grey striped tie, with
+  slicked-back dark hair, a moustache and a gaunt, sour face. It walks stiffly,
+  chin up (user, 2026-12-20, replacing the purple pinstripe and gold).
   Extra art: a gold coin burst when it pays.
 - **Sous-Chef:** a short, wiry line cook. White jacket with rolled sleeves and
   burn stains, a dark bandana (no toque, so it can't be mistaken for the chef

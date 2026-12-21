@@ -21,9 +21,6 @@ const path = require('path');
 
 const [src, out, look = 'zombie'] = process.argv.slice(2);
 if (!src || !out) throw new Error('Usage: import-zombie.cjs <export dir> <out dir> [look]');
-const H = 52;
-const DROP = 4; // the 48×48 rotation's place in the taller frame
-const FEET_LINE = 50; // anchor y: feet end on row 49
 const OUTLINE = [0x0e, 0x0b, 0x14, 255]; // the palette's outline black
 const DIRS = { se: 'south-east', ne: 'north-east' };
 /**
@@ -32,7 +29,13 @@ const DIRS = { se: 'south-east', ne: 'north-east' };
  * walk animation folder name, how far the walk moves right to centre its feet on the anchor,
  * and each view's eat animation. `walkFrames` and `eatFrames` cut those short (default: every
  * frame); `walkNudge` moves single walk frames sideways (view → frame → px); `outline` lists
- * pixels of a finished frame to paint outline black (frame name → [x, y]s).
+ * pixels of a finished frame to paint outline black (frame name → [x, y]s); `mirroredBacks`
+ * lists the state folders whose `north-east` came back facing left: their back view is
+ * `north-west`, flipped. `greens` repaints greenish pixels by brightness (r + g + b) to the
+ * first entry whose limit is above it, for skin and hair that don't come in the cast's colours;
+ * `browns` does the same for brownish pixels, so a suit's shades don't snap to stray colours.
+ * A look drawn on a bigger canvas than 48 px gives its rotations' `size`, its frames' `height`
+ * (default 52; the anchor is 2 px up) and `drop`, how far down seated frames go (default 4).
  */
 const LOOKS = {
   zombie: {
@@ -90,23 +93,85 @@ const LOOKS = {
       ],
     },
   },
+  // The High Roller, a VIP (2026-12-20, made through the MCP in `pro` mode from the user's
+  // render; the NE walk and SE eat redone by the user in the web UI; export in
+  // art/review/zombie-high-roller-user-export).
+  'zombie-high-roller': {
+    walkState: 'Lurch_forward_with_a',
+    walks: { se: 'walk', ne: 'walk' },
+    pad: 4,
+    walkDx: 0,
+    eats: { se: 'eat', ne: 'eat' },
+    mirroredBacks: ['Idle', 'sitting_down_as_if_s'],
+    greens: [
+      { below: 100, to: OUTLINE.slice(0, 3) },
+      { below: 190, to: [0x27, 0x2f, 0x3b] }, // hair: it would snap to bottle green
+      { below: 285, to: [0x3a, 0x36, 0x32] }, // hair shine, the deepest shadow on the skin
+      { below: 410, to: [0x73, 0x7a, 0x5f] }, // the cast's three sage skin colours
+      { below: 520, to: [0x9a, 0xa6, 0x7b] },
+      { below: 570, to: [0xb4, 0xbc, 0x8c] },
+      { below: 766, to: [0xf3, 0xf6, 0xef] }, // the whites of the eyes
+    ],
+    browns: [
+      { below: 110, to: OUTLINE.slice(0, 3) },
+      { below: 211, to: [0x47, 0x38, 0x31] }, // the suit's three browns
+      { below: 302, to: [0x66, 0x54, 0x3c] },
+      { below: 766, to: [0x95, 0x7e, 0x54] },
+    ],
+  },
+  // The Glutton, a VIP (2026-12-20, made through the MCP in `pro` mode at 56 px; the walk and the
+  // NE eat redone by the user in the web UI; export in art/review/zombie-glutton-user-export).
+  'zombie-glutton': {
+    size: 56,
+    height: 56,
+    drop: 3,
+    walkState: 'Lurch_forward_with_a',
+    walks: { se: 'walk', ne: 'walk' },
+    pad: 8,
+    walkDx: 0,
+    walkNudge: { se: { 10: 1 }, ne: { 5: 1 } }, // half a pixel past the feet check without it
+    eats: { se: 'eat', ne: 'eat' },
+  },
 };
 const LOOK = LOOKS[look];
 if (!LOOK) throw new Error(`Unknown look ${look}: ${Object.keys(LOOKS).join(', ')}`);
-const W = 48 + 2 * LOOK.pad;
+const SIZE = LOOK.size ?? 48;
+const W = SIZE + 2 * LOOK.pad;
+const H = LOOK.height ?? 52;
+const DROP = LOOK.drop ?? 4; // the rotation's place in the taller frame, when seated
+const FEET_LINE = H - 2; // anchor y: feet end on the row above
 
 const read = (f) => PNG.sync.read(fs.readFileSync(f));
+
+function flip(p) {
+  const flipped = new PNG({ width: p.width, height: p.height });
+  for (let x = 0; x < p.width; x++) PNG.bitblt(p, flipped, x, 0, 1, p.height, p.width - 1 - x, 0);
+  return flipped;
+}
+
+/** A state's PixelLab direction folder for one of our views, and how to read its pictures. */
+function view(state, dir) {
+  return dir === 'ne' && LOOK.mirroredBacks?.includes(state)
+    ? { direction: 'north-west', readView: (f) => flip(read(f)) }
+    : { direction: DIRS[dir], readView: read };
+}
+
+/** A state's still picture for one of our views. */
+function rotation(state, dir) {
+  const { direction, readView } = view(state, dir);
+  return readView(path.join(src, state, 'rotations', `${direction}.png`));
+}
 const opaque = (p, x, y) =>
   x >= 0 && y >= 0 && x < p.width && y < p.height && p.data[(y * p.width + x) * 4 + 3] > 127;
 
-/** The offset of the 48×48 window of `canvas` whose silhouette best matches `ref`. */
-function window48(ref, canvas) {
+/** The offset of the SIZE×SIZE window of `canvas` whose silhouette best matches `ref`. */
+function rotationWindow(ref, canvas) {
   let best = { score: -1, ox: 0, oy: 0 };
-  for (let oy = 0; oy <= canvas.height - 48; oy++)
-    for (let ox = 0; ox <= canvas.width - 48; ox++) {
+  for (let oy = 0; oy <= canvas.height - SIZE; oy++)
+    for (let ox = 0; ox <= canvas.width - SIZE; ox++) {
       let score = 0;
-      for (let y = 0; y < 48; y++)
-        for (let x = 0; x < 48; x++)
+      for (let y = 0; y < SIZE; y++)
+        for (let x = 0; x < SIZE; x++)
           if (opaque(ref, x, y) === opaque(canvas, x + ox, y + oy)) score++;
       if (score > best.score) best = { score, ox, oy };
     }
@@ -143,7 +208,21 @@ const lowestRow = (p) => {
   return -1;
 };
 
+/** Repaints a frame's greenish and brownish pixels with the look's `greens` and `browns`. */
+function repaint(frame) {
+  for (let i = 0; i < frame.data.length; i += 4) {
+    const [r, g, b, a] = frame.data.subarray(i, i + 4);
+    if (a <= 127) continue;
+    const greenish = g >= r && g >= b && g - Math.min(r, b) >= 5;
+    const brownish = r > g && r - b >= 8;
+    const shades = greenish ? LOOK.greens : brownish ? LOOK.browns : undefined;
+    const shade = shades?.find(({ below }) => r + g + b < below);
+    if (shade) frame.data.set(shade.to, i);
+  }
+}
+
 function write(name, frame) {
+  repaint(frame);
   for (const [x, y] of LOOK.outline?.[name] ?? []) frame.data.set(OUTLINE, (y * W + x) * 4);
   fs.writeFileSync(path.join(out, `${name}.png`), PNG.sync.write(frame));
 }
@@ -153,14 +232,15 @@ function animation(state, prefix, dir) {
   const anims = path.join(src, state, 'animations');
   const folder = fs.readdirSync(anims).find((f) => f.startsWith(prefix));
   if (!folder) throw new Error(`No ${prefix}* animation in ${anims}`);
-  const dirPath = path.join(anims, folder, DIRS[dir]);
+  const { direction, readView } = view(state, dir);
+  const dirPath = path.join(anims, folder, direction);
   const frames = fs
     .readdirSync(dirPath)
     .filter((f) => f.endsWith('.png'))
     .sort()
-    .map((f) => read(path.join(dirPath, f)));
-  const ref = read(path.join(src, state, 'rotations', `${DIRS[dir]}.png`));
-  const { ox, oy } = window48(ref, frames[0]);
+    .map((f) => readView(path.join(dirPath, f)));
+  const ref = rotation(state, dir);
+  const { ox, oy } = rotationWindow(ref, frames[0]);
   return frames.map((canvas) => ({ canvas, ox, oy }));
 }
 
@@ -175,7 +255,7 @@ function standing(name, { canvas, ox, oy }, dx) {
 
 fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
-  const idle = read(path.join(src, 'Idle', 'rotations', `${DIRS[dir]}.png`));
+  const idle = rotation('Idle', dir);
   standing(`idle-${dir}-0`, { canvas: idle, ox: 0, oy: 0 }, 0);
   animation(LOOK.walkState, LOOK.walks[dir], dir)
     .slice(0, LOOK.walkFrames)
@@ -183,7 +263,7 @@ for (const dir of Object.keys(DIRS)) {
       standing(`walk-${dir}-${i}`, f, LOOK.walkDx + (LOOK.walkNudge?.[dir]?.[i] ?? 0)),
     );
   // Seated: the rotation is the still `sit`; `eat` is the reach to the mouth, looped.
-  const sit = read(path.join(src, 'sitting_down_as_if_s', 'rotations', `${DIRS[dir]}.png`));
+  const sit = rotation('sitting_down_as_if_s', dir);
   write(`sit-${dir}-0`, place(sit, 0, 0, 0, DROP, `sit-${dir}`));
   animation('sitting_down_as_if_s', LOOK.eats[dir], dir)
     .slice(0, LOOK.eatFrames)

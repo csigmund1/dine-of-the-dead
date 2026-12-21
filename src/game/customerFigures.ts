@@ -1,14 +1,13 @@
 import type Phaser from 'phaser';
-import { CUSTOMER_SPEED, customerSpeed, isPausingAtTheDoor } from '../sim/customers';
+import { CUSTOMER_SPEED, customerSpeed, isPausingAtTheDoor, type Customer } from '../sim/customers';
 import type { GameState } from '../sim/state';
 import type { Motion } from './motion';
 import {
-  CUSTOMER_SPRITES,
   CUSTOMER_POSES,
-  customerSprite,
   customerPose,
-  type CustomerSprite,
+  ZOMBIE_SPRITES,
   type CustomerPose,
+  type ZombieSprite,
 } from './pose';
 import { animationKeys, spriteEntry, type SpriteIndex } from './spriteIndex';
 import { setDepthIfChanged, syncSprites } from './spriteSync';
@@ -24,16 +23,18 @@ import { FIGURE_FACING, FIGURE_VIEWS, type FigureView } from './walkerView';
 export class CustomerFigures {
   private readonly sprites = new Map<number, Phaser.GameObjects.Sprite>();
   /** Phaser animation key per sprite, pose and drawn view. */
-  private readonly keys: Record<CustomerSprite, Record<CustomerPose, Record<FigureView, string>>>;
+  private readonly keys: Record<ZombieSprite, Record<CustomerPose, Record<FigureView, string>>>;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly view: View,
     private readonly motion: Motion,
+    /** The sprite each zombie is drawn with. */
+    private readonly spriteOf: (customer: Customer) => ZombieSprite,
     index: SpriteIndex,
   ) {
     this.keys = Object.fromEntries(
-      CUSTOMER_SPRITES.map((sprite) => [
+      ZOMBIE_SPRITES.map((sprite) => [
         sprite,
         animationKeys(sprite, spriteEntry(index, sprite), CUSTOMER_POSES, FIGURE_VIEWS),
       ]),
@@ -47,12 +48,12 @@ export class CustomerFigures {
     syncSprites(
       this.sprites,
       state.customers,
-      (customer) => this.view.world(this.scene.add.sprite(0, 0, customerSprite(customer.id))),
+      (customer) => this.view.world(this.scene.add.sprite(0, 0, this.spriteOf(customer))),
       (sprite, customer) => {
         const { foot, depth, moving } = this.motion.drawn(customer);
         const { view, flipX } = FIGURE_FACING[customer.facing];
         const { pose, held } = customerPose(customer.stage, moving, isPausingAtTheDoor(customer));
-        play(sprite, this.keys[customerSprite(customer.id)][pose][view], held);
+        play(sprite, this.keys[this.spriteOf(customer)][pose][view], held);
         sprite.setFlipX(flipX).setPosition(foot.x, foot.y);
         sprite.anims.timeScale = moving ? walkPace : 1;
         setDepthIfChanged(sprite, depth);

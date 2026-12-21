@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { customerTable } from '../sim/customers';
+import { customerTable, type Customer } from '../sim/customers';
 import { isStation, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
@@ -14,7 +14,7 @@ import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } f
 import type { View } from './view';
 import type { Motion } from './motion';
 import { OrderBubbles, type BubbleAt } from './orderBubbles';
-import { seatedHeadTop } from './pose';
+import { seatedHeadTop, type ZombieSprite } from './pose';
 import { carriedDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
@@ -74,6 +74,8 @@ export class StatusOverlay {
     private readonly motion: Motion,
     /** Where a worker's hands hold its load this frame, from its feet (WorkerFigures.hands). */
     private readonly hands: (workerId: number) => Point,
+    /** The sprite each zombie is drawn with (its bubble rests on that head). */
+    private readonly spriteOf: (customer: Customer) => ZombieSprite,
     sprites: SpriteIndex,
   ) {
     this.bars = view.screen(scene.add.graphics());
@@ -166,7 +168,7 @@ export class StatusOverlay {
       // Only once it is drawn sitting, so the bubble appears where it stays, not gliding in.
       const { foot, moving } = this.motion.drawn(customer);
       if (moving) continue;
-      const tip = orderBubbleTip(foot, seatedHeadTop(customer.id, customer.facing));
+      const tip = orderBubbleTip(foot, seatedHeadTop(this.spriteOf(customer), customer.facing));
       bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }
     this.orderBubbles.update(bubbles);

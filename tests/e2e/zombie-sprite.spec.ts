@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER_SPRITES, customerSprite } from '../../src/game/pose';
+import { CUSTOMER_SPRITES, customerSprite, VIP_SPRITES } from '../../src/game/pose';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
@@ -16,6 +16,10 @@ import {
   tileScreenPos,
 } from './helpers';
 
+/** Beside the diner or in it, so on screen. */
+const besideDiner = (pos: Tile) =>
+  pos.col >= OUTSIDE_DOOR.col && nearestTile(pos).row >= 0 && nearestTile(pos).row <= 5;
+
 test('a zombie walks in, sits on its chair behind the backrest, its back to us, and eats', async ({
   page,
 }) => {
@@ -23,8 +27,6 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
   await stockCounter(page, 1);
 
   // Walking in with its real sprite (its look's), once it is beside the diner and on screen.
-  const besideDiner = (pos: Tile) =>
-    pos.col >= OUTSIDE_DOOR.col && nearestTile(pos).row >= 0 && nearestTile(pos).row <= 5;
   await expect
     .poll(
       async () => {
@@ -118,3 +120,45 @@ test('zombies come in with different looks', async ({ page }) => {
   await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
   expect(errors).toEqual([]);
 });
+
+for (const look of VIP_SPRITES) {
+  test(`${look} (a VIP) walks in, sits and eats, seen from both sides`, async ({ page }) => {
+    const errors = await startGame(page, `?dev&speed=4&look=${look}`);
+    // Two chairs, so both views show: its back (NE), and facing the viewer (SE) across the table.
+    await page.evaluate(() => {
+      const [, second] = window.__session!.state.items.filter((i) => i.kind === 'chair');
+      second!.tile = { col: 1, row: 2 };
+      second!.facing = 'rowPlus';
+    });
+    await stockCounter(page, 6);
+
+    const seen = new Set<string>();
+    await expect
+      .poll(
+        async () => {
+          const all = await customers(page);
+          const chairs = await items(page);
+          for (const [i, zombie] of all.entries()) {
+            const anim = (await customerLook(page, i))?.anim;
+            if (!anim || seen.has(anim) || !besideDiner(zombie.pos)) continue;
+            const chair = chairs.find((item) => item.id === zombie.chairId);
+            const tile = anim.includes('walk') || !chair ? nearestTile(zombie.pos) : chair.tile;
+            seen.add(anim);
+            const name = anim.replace(':', '-');
+            await shotAround(page, tile, `test-results/${name}.png`);
+          }
+          return [...seen];
+        },
+        { timeout: 60_000, intervals: [50] },
+      )
+      .toEqual(
+        expect.arrayContaining(
+          ['walk-se', 'walk-ne', 'sit-se', 'sit-ne', 'eat-se', 'eat-ne'].map(
+            (pose) => `${look}:${pose}`,
+          ),
+        ),
+      );
+    await page.screenshot({ path: `test-results/${look}-game.png` });
+    expect(errors).toEqual([]);
+  });
+}

@@ -1,4 +1,5 @@
 import { isPresetId, type PresetId } from '../sim/presets';
+import { isZombieSprite, type ZombieSprite } from './pose';
 
 export interface Settings {
   /** Clock speed multiplier. Set with ?speed=N in the URL. */
@@ -9,19 +10,24 @@ export interface Settings {
   cookMs: number | null;
   /** Dev mode: the ready-made restaurant to play instead of the player's own (?preset=late). */
   preset: PresetId | null;
+  /** Dev mode: draws every zombie with this sprite, to see it in the game (?look=zombie-glutton). */
+  look: ZombieSprite | null;
 }
 
 const DEV_COOK_MS = 3000;
 
 export function readSettings(search: string): Settings {
   const params = new URLSearchParams(search);
+  const dev = params.has('dev');
   const speed = Number(params.get('speed'));
   const preset = params.get('preset');
+  const look = params.get('look');
   return {
     timeScale: Number.isFinite(speed) && speed > 0 ? speed : 1,
-    dev: params.has('dev'),
-    cookMs: params.has('dev') ? DEV_COOK_MS : null,
-    preset: params.has('dev') && isPresetId(preset) ? preset : null,
+    dev,
+    cookMs: dev ? DEV_COOK_MS : null,
+    preset: dev && isPresetId(preset) ? preset : null,
+    look: dev && isZombieSprite(look) ? look : null,
   };
 }
 

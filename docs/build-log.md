@@ -399,3 +399,20 @@ The lasting parts of these notes are now in
   browser-test probes and `syncItems` out of `RestaurantScene.ts` (over 400
   lines); move the destination lookups out of `tasks.ts`; give the e2e tests one
   typed handle to the scene instead of repeating the lookup.
+
+## VIP sprites
+
+- **The Glutton's sprite** (2026-12-20): `zombie-glutton`, the first VIP look
+  (idle, walk, sit, eat; SE and NE; 56 frames of 72×56). The user chose the third
+  of four designs and redid the walk and the NE eat in the PixelLab web UI. VIP
+  looks are in `VIP_SPRITES` (`pose.ts`), apart from the random looks. **Left for
+  V4:** the sim has no zombie kinds yet, so in a normal game no Glutton comes in;
+  V4 maps the kind to this sprite in `spriteOf` (`RestaurantScene.create`). Until
+  then `?dev&look=zombie-glutton` draws every zombie with it. Left for V5: the ×N
+  order, the worker's stack of plates and the stack of dirty plates.
+
+- VIP sprite: the High Roller (2026-12-20). `zombie-high-roller` is packed and in
+  `VIP_SPRITES` with its seated head. The user replaced the purple pinstripe brief
+  with a torn 1940s suit, chose the third base sprite and redid two animations.
+  Kind → sprite is left to V4; until then only `?dev&look=zombie-high-roller` shows
+  him. The coin burst is separate work.

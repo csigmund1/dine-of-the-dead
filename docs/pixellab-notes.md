@@ -38,14 +38,16 @@ session.
 
 ## Characters
 
-| Character          | PixelLab id                            | Notes                                                                                                   |
-| ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Worker cook 48     | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                                                                  |
-| Zombie customer 48 | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.                                               |
-| Zombie, walking    | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                                                      |
-| Zombie, sitting    | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                                                    |
-| Police zombie 48   | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`.                                    |
-| Dentist zombie 48  | `8af474a8-485e-4fe5-ac27-c04324b09fd5` | Idle "Dentist 2" (2026-12-15), in the blonde's group. Walking state `aae0fc3d-…`, sitting `4cd8347b-…`. |
+| Character                | PixelLab id                            | Notes                                                                                                   |
+| ------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Worker cook 48           | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                                                                  |
+| Zombie customer 48       | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.                                               |
+| Zombie, walking          | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                                                      |
+| Zombie, sitting          | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                                                    |
+| Police zombie 48         | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`.                                    |
+| Dentist zombie 48        | `8af474a8-485e-4fe5-ac27-c04324b09fd5` | Idle "Dentist 2" (2026-12-15), in the blonde's group. Walking state `aae0fc3d-…`, sitting `4cd8347b-…`. |
+| Glutton zombie 48 C      | `d8575a04-ccf9-4bc7-83f7-777fc74c13db` | Idle (2026-12-20), a VIP, 56 px canvas. Walking state `cd4c1749-…`, sitting `fc792e98-…`.               |
+| High Roller zombie 48 v3 | `bf385672-f99e-44a6-a6a6-d56f39a9e2c8` | Idle (2026-12-20), a VIP. Walking state `64c53b38-…`, sitting `a295b7fa-…`.                             |
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
@@ -167,6 +169,45 @@ Dentist zombie (2026-12-15, 72 generations in all, 46 of them on the used one):
 6. Nine pale pixels in the waist outline of four `walk-ne` frames are painted
    black by the importer (`outline` in its `LOOKS`). The export is in
    `art/review/zombie-dentist-export-final/`.
+
+Glutton zombie (2026-12-20, 56 generations of ours, plus the user's redos in the
+web UI):
+
+1. Four base sprites. A: v3 from text at 48 (2), muscular with blue-grey skin and
+   the belly covered. B: `mode="pro"`, size 72 (10), the right look but 62 px tall
+   with a lime belly. **C: the same at size 56 (10), used.** D: size 48 (10),
+   muddy face and dark skin.
+2. The pro call takes three things v3 can't, all accepted together:
+   `concept_image_url` (the user's reference), `style_character_id` (the plain
+   zombie) and `palette`. The figure comes out about 87% of `size` tall.
+3. To keep skin on the cast's colours, pass `art/palette.hex` without `#35552f
+#5a7f3a #8aaa4a #c1d26a #4f7f7a #fde3a0 #f0cf4e #d3c1ad #f3aa75`. States take
+   the palette too; animations don't, so snap them.
+4. Walking and sitting states with the usual texts (20), walk and eat (4). The
+   walking state laid one arm on the belly, and the walk text "keep both arms held
+   stiffly straight out" then grew a third arm (SE). **Check that the walking
+   state holds both arms out before animating it.** The user redid the walk (SE,
+   NE) and the NE eat in the web UI, under the same animation groups; the SE eat is
+   ours. The export in use is `art/review/zombie-glutton-user-export/`.
+5. The importer takes `size`, `height` and `drop` for a look on a canvas bigger
+   than 48 px.
+
+High Roller zombie (2026-12-20, 46 generations of ours, plus the user's redos in
+the web UI):
+
+1. Three base sprites. v1: v3 from text (2), too clean, narrow and pale. v2 and
+   v3: the same `mode="pro"`, size 48 call twice (10 each), with the user's render
+   (golf club and background cut out, skin tinted sage) as `concept_image_url` and
+   `art/final/zombie/idle-se-0.png` as `style_image_url`. **v3 is used**; v2's eyes
+   and moustache were lost.
+2. **Check the back view of a pro sprite:** v3's `north-east` came back facing left,
+   a second `north-west`. Its walking state came back right, its sitting state did
+   not. The importer's `mirroredBacks` flips `north-west` for those states instead;
+   animate `north-west` there. Judge facing by which side of the head the face is on.
+3. Walking and sitting states (20), walk and eat (4), with a stiff-gait walk text.
+   The user redid the NE walk and SE eat in the web UI, under the same animation
+   groups. The export in use is `art/review/zombie-high-roller-user-export/`.
+4. A tiny pocket square, moustache and suit tears barely survive at 48 px.
 
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.

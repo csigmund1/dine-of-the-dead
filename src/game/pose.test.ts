@@ -16,8 +16,11 @@ import {
   PLACE_HANDS,
   SEATED_HEAD_TOP,
   seatedHeadTop,
+  VIP_SPRITES,
+  ZOMBIE_SPRITES,
   type FidgetTimer,
   type WalkPose,
+  type ZombieSprite,
 } from './pose';
 
 const FIDGET_MS = 1000;
@@ -165,6 +168,11 @@ describe('customerSprite', () => {
     }
     expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
   });
+
+  it('never picks a VIP look: those go by the kind of zombie', () => {
+    const looks = new Set<string>(ids.map(customerSprite));
+    for (const vip of VIP_SPRITES) expect(looks.has(vip)).toBe(false);
+  });
 });
 
 describe('seated heads', () => {
@@ -172,7 +180,7 @@ describe('seated heads', () => {
     sprites: Record<string, { anchor: { x: number; y: number } }>;
   };
 
-  it.each(CUSTOMER_SPRITES.flatMap((look) => (['se', 'ne'] as const).map((view) => [look, view])))(
+  it.each(ZOMBIE_SPRITES.flatMap((look) => (['se', 'ne'] as const).map((view) => [look, view])))(
     '%s %s: SEATED_HEAD_TOP matches the top centre of the head in the art',
     (look, view) => {
       const img = readPng(`art/final/${look}/sit-${view}-0.png`);
@@ -183,9 +191,7 @@ describe('seated heads', () => {
       const top = rows.findIndex((xs) => xs.length > 0);
       const head = rows.slice(top, top + 10).flat();
       const anchor = anchors.sprites[look]!.anchor;
-      expect(
-        SEATED_HEAD_TOP[look as (typeof CUSTOMER_SPRITES)[number]][view as 'se' | 'ne'],
-      ).toEqual({
+      expect(SEATED_HEAD_TOP[look as ZombieSprite][view as 'se' | 'ne']).toEqual({
         x: (Math.min(...head) + Math.max(...head) + 1) / 2 - anchor.x,
         y: top - anchor.y,
       });
@@ -193,11 +199,11 @@ describe('seated heads', () => {
   );
 
   it('mirrors the head for the two flipped facings', () => {
-    const look = customerSprite(1);
+    const look = 'zombie';
     const se = SEATED_HEAD_TOP[look].se;
-    expect(seatedHeadTop(1, 'colPlus')).toEqual(se);
-    expect(seatedHeadTop(1, 'rowPlus')).toEqual({ x: -se.x, y: se.y });
-    expect(seatedHeadTop(1, 'colMinus')).toEqual({
+    expect(seatedHeadTop(look, 'colPlus')).toEqual(se);
+    expect(seatedHeadTop(look, 'rowPlus')).toEqual({ x: -se.x, y: se.y });
+    expect(seatedHeadTop(look, 'colMinus')).toEqual({
       x: -SEATED_HEAD_TOP[look].ne.x,
       y: SEATED_HEAD_TOP[look].ne.y,
     });

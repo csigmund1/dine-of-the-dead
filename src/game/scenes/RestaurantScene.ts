@@ -38,6 +38,8 @@ import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
+import { customerSprite } from '../pose';
+import type { Customer } from '../../sim/customers';
 import { WorkerFigures } from '../workerFigures';
 
 /** Dev mode: what the "+coins" cheat gives. */
@@ -89,13 +91,15 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    this.customers = new CustomerFigures(this, this.view, this.motion, sprites);
+    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer.id);
+    this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(
       this,
       this.view,
       this.motion,
       (id) => this.workers.hands(id),
+      spriteOf,
       sprites,
     );
     this.hud = new Hud(document.body, {

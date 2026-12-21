@@ -3,7 +3,13 @@ import { readSettings, searchForPreset } from './settings';
 
 describe('readSettings', () => {
   it('defaults to normal speed, dev off', () => {
-    expect(readSettings('')).toEqual({ timeScale: 1, dev: false, cookMs: null, preset: null });
+    expect(readSettings('')).toEqual({
+      timeScale: 1,
+      dev: false,
+      cookMs: null,
+      preset: null,
+      look: null,
+    });
   });
 
   it('reads speed and dev from the URL', () => {
@@ -12,6 +18,7 @@ describe('readSettings', () => {
       dev: true,
       cookMs: 3000,
       preset: null,
+      look: null,
     });
   });
 
@@ -23,6 +30,12 @@ describe('readSettings', () => {
     expect(readSettings('?dev&preset=late').preset).toBe('late');
     expect(readSettings('?preset=late').preset).toBeNull();
     expect(readSettings('?dev&preset=nope').preset).toBeNull();
+  });
+
+  it('reads a zombie look in dev mode only, and ignores unknown ones', () => {
+    expect(readSettings('?dev&look=zombie-glutton').look).toBe('zombie-glutton');
+    expect(readSettings('?look=zombie-glutton').look).toBeNull();
+    expect(readSettings('?dev&look=nope').look).toBeNull();
   });
 });
 
