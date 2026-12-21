@@ -485,4 +485,16 @@ Dish ids are now `DishId` (recipes and secret dishes) on counters, orders and in
 save; cooking jobs stay recipe-only. Save version 24. Tests: `wanderingChef.test.ts`
 (pot, placement, the wait, patience, the 5 minutes, send-away); `wandering-chef.spec.ts`
 (browser). Probes moved to `SceneProbe` (`scene.probe`) before this step, as the
-whole-codebase review asked. The Chef's look is an ordinary zombie until approved.
+whole-codebase review asked.
+
+**The Wandering Chef's look (2026-12-21).** Approved by the user: the draft frames
+(`art/sprites/zombie-wandering-chef-drafts`) are now `art/final/zombie-wandering-chef`
+(56 frames, 64×60), packed as `zombie-wandering-chef` and in `VIP_SPRITES`. Its seated
+head offsets are measured as the other looks'. `sprites:pack` now also drops index
+entries and files for sprites the manifest no longer lists (the draft's stale entry).
+
+**The Chef's NE sit and eat mirrored (2026-12-21).** The user saw the NE eat facing NW.
+Its frames (`eat-ne-0..12`, and `sit-ne-0`, which must match the eat when the Chef
+switches to it) are mirrored from the approved frames; each mirrored frame checked
+pixel for pixel against its original. The seated head offset for NE is measured again.
+The NE walk and idle were not re-checked for facing.

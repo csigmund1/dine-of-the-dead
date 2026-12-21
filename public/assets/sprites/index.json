@@ -2455,9 +2455,9 @@
         }
       ]
     },
-    "zombie-wandering-chef-drafts": {
-      "image": "zombie-wandering-chef-drafts.png",
-      "atlas": "zombie-wandering-chef-drafts.json",
+    "zombie-wandering-chef": {
+      "image": "zombie-wandering-chef.png",
+      "atlas": "zombie-wandering-chef.json",
       "frame": {
         "w": 64,
         "h": 60
@@ -2467,7 +2467,6 @@
         "y": 58
       },
       "kind": "character",
-      "draft": true,
       "animations": [
         {
           "key": "eat-ne",

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   customerLook,
+  customerSprites,
   customers,
   items,
   orderBubble,
@@ -86,5 +87,28 @@ test('a Chef holding its pot shows it in a bubble; a tap sends it away, pot and 
   });
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('leaving');
   expect((await counterDish(page))?.recipeId).toBe('brainBurger');
+  expect(errors).toEqual([]);
+});
+
+test('the Wandering Chef is drawn in its own look, sitting and eating', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=4&vip=wandering-chef');
+  await page.evaluate(() => {
+    window.__session!.state.workers = [];
+  });
+  await toLevel4(page);
+  await stockCounter(page, 8);
+
+  await expect
+    .poll(async () => (await customers(page))[0]?.stage, { timeout: 30_000 })
+    .toBe('waiting');
+  for (const { kind, sprite } of await customerSprites(page)) {
+    expect({ kind, sprite }).toEqual({ kind: 'wandering-chef', sprite: 'zombie-wandering-chef' });
+  }
+  await expect
+    .poll(async () => (await customerLook(page))?.anim)
+    .toMatch(/^zombie-wandering-chef:sit-/);
+  const [chef] = await customers(page);
+  const chair = (await items(page)).find((i) => i.id === chef!.chairId)!;
+  await shotAround(page, chair.tile, 'test-results/wandering-chef-seated.png', 380);
   expect(errors).toEqual([]);
 });

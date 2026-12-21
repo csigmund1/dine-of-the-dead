@@ -63,9 +63,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## Art pipeline
 
-- `sprites:pack` merges into the old `public/assets/sprites/index.json`, so a
-  sprite removed from `art/sprites.json` leaves its files and entry behind.
-  Derive the index from the manifest if that bites.
 - Consider packing all sprites into one atlas (frame names `<sprite>/<frame>`)
   instead of a sheet each (deferred from the 12a review).
 
@@ -78,9 +75,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The Wandering Chef (V8)
 
-- Its look: `art/sprites/zombie-wandering-chef-drafts` is a draft, not packed or
-  in `VIP_SPRITES`, so the Chef is drawn in an ordinary zombie's look. Needs the
-  user's approval, then a pack and a `VIP_SPRITES` entry.
 - Walking in, the Chef carries no pot in its hands: only its bubble shows it.
   Needs a pot prop for the walk.
 - The Chef needs food on the counters to come in at all (a zombie orders when it

@@ -115,6 +115,15 @@ switch (command) {
       writeFileSync(join(OUT, `${name}.json`), JSON.stringify(atlas, null, 2) + '\n');
       console.log(`${name}: packed ${Object.keys(atlas.frames).length} frames`);
     }
+    // Drop what the manifest no longer has (a renamed draft, say), files and index entry both.
+    for (const name of Object.keys(index.sprites)) {
+      if (manifest[name]) continue;
+      for (const ext of ['png', 'json']) rmSync(join(OUT, `${name}.${ext}`), { force: true });
+      console.log(`${name}: not in art/sprites.json, removed`);
+    }
+    index.sprites = Object.fromEntries(
+      Object.entries(index.sprites).filter(([name]) => manifest[name]),
+    );
     writeFileSync(indexFile, JSON.stringify(index, null, 2) + '\n');
     break;
   }
