@@ -31,9 +31,9 @@ function sampleHandling(page: Page): Promise<Sample[]> {
             out.push({
               handling: worker.handling?.kind ?? null,
               carrying: worker.carrying !== null,
-              frame: scene.workerLook(worker.id)!.frame,
+              frame: scene.probe.workerLook(worker.id)!.frame,
               pos: { ...worker.pos },
-              loadY: scene.carriedLook(worker.id)?.y ?? null,
+              loadY: scene.probe.carriedLook(worker.id)?.y ?? null,
             });
           }
           if (idleFrames > 30) {
@@ -51,7 +51,7 @@ function handlingLook(page: Page): Promise<string> {
   return page.evaluate(() => {
     const worker = window.__session!.state.workers[0]!;
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
-    return `${worker.handling?.kind ?? 'none'}:${scene.workerLook(worker.id)!.frame}`;
+    return `${worker.handling?.kind ?? 'none'}:${scene.probe.workerLook(worker.id)!.frame}`;
   });
 }
 
