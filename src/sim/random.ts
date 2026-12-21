@@ -23,6 +23,11 @@ export function pickRandom<T>(source: RandomSource, list: readonly T[]): T | und
   return list[Math.floor(nextRandom(source) * list.length)];
 }
 
+/** A random whole number from `min` to `max`, both included. */
+export function randomWhole(source: RandomSource, min: number, max: number): number {
+  return min + Math.floor(nextRandom(source) * (max - min + 1));
+}
+
 /** A random number in [min, max). */
 export function randomBetween(source: RandomSource, min: number, max: number): number {
   return min + nextRandom(source) * (max - min);

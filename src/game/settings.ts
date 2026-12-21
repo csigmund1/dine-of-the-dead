@@ -1,5 +1,5 @@
 import { isPresetId, type PresetId } from '../sim/presets';
-import { isVipKind, type VipKind } from '../sim/vips';
+import { isCustomerKind, type CustomerKind } from '../sim/vips';
 import { isZombieSprite, type ZombieSprite } from './pose';
 
 export interface Settings {
@@ -14,10 +14,10 @@ export interface Settings {
   /** Dev mode: draws every zombie with this sprite, to see it in the game (?look=zombie-glutton). */
   look: ZombieSprite | null;
   /**
-   * Dev mode: every zombie comes as this VIP, by the real rules but at any level
-   * (?vip=high-roller). See rollKind.
+   * Dev mode: every zombie comes as this kind, by the real rules but at any level
+   * (?vip=high-roller; ?vip=normal for no VIPs). See rollKind.
    */
-  vip: VipKind | null;
+  vip: CustomerKind | null;
 }
 
 const DEV_COOK_MS = 3000;
@@ -35,7 +35,7 @@ export function readSettings(search: string): Settings {
     cookMs: dev ? DEV_COOK_MS : null,
     preset: dev && isPresetId(preset) ? preset : null,
     look: dev && isZombieSprite(look) ? look : null,
-    vip: dev && isVipKind(vip) ? vip : null,
+    vip: dev && isCustomerKind(vip) ? vip : null,
   };
 }
 

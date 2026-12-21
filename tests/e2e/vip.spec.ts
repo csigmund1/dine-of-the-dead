@@ -16,6 +16,7 @@ import {
   shotAround,
   startGame,
   stockCounter,
+  workers,
 } from './helpers';
 
 test('a forced High Roller comes in by the real rules, in its own look, and orders', async ({
@@ -41,6 +42,35 @@ test('a forced High Roller comes in by the real rules, in its own look, and orde
   const chair = (await items(page)).find((i) => i.id === vip!.chairId)!;
   await shotAround(page, chair.tile, 'test-results/vip-high-roller-seated.png', 380);
   await page.screenshot({ path: 'test-results/vip-high-roller-game.png' });
+  expect(errors).toEqual([]);
+});
+
+test('a Glutton orders a pile, is served it in one trip, pays for it all and leaves the plates', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=4&vip=glutton');
+  await stockCounter(page, 6);
+  await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
+  await noArrivals(page);
+  const [glutton] = await customers(page);
+  const { servings } = glutton!;
+  expect(servings).toBeGreaterThanOrEqual(5);
+  await expect
+    .poll(async () => (await workers(page))[0]?.carrying, { timeout: 20_000, intervals: [50] })
+    .toEqual({ kind: 'serving', recipeId: 'brainBurger', count: servings });
+  await expect
+    .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000 })
+    .toMatch(/^zombie-glutton:eat-/);
+  const { chairId } = (await customers(page))[0]!; // picked at the door, so only known now
+  const chair = (await items(page)).find((i) => i.id === chairId)!;
+  await shotAround(page, chair.tile, 'test-results/vip-glutton-eating.png', 380);
+
+  const before = await coins(page);
+  const dirtyPlates = async () =>
+    (await items(page)).reduce((n, i) => n + (i.kind === 'table' ? i.dirtyPlates : 0), 0);
+  await expect.poll(dirtyPlates, { timeout: 15_000, intervals: [50] }).toBe(servings);
+  // Each serving's price (2) and most of its tip (1): it hardly waited.
+  expect((await coins(page)) - before).toBeGreaterThan(servings * 2);
   expect(errors).toEqual([]);
 });
 

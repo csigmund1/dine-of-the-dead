@@ -1,6 +1,7 @@
-import { isDone, stations, stockedCounters } from './kitchen';
+import { isDone, stations, stockedCounters, type StockedCounter } from './kitchen';
 import { unorderedOn } from './orders';
-import { nextRandom } from './random';
+import { nextRandom, pickRandom, randomWhole } from './random';
+import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 
 /**
@@ -14,8 +15,8 @@ export type VipKind = (typeof VIP_KINDS)[number];
 export const CUSTOMER_KINDS = ['normal', ...VIP_KINDS] as const;
 export type CustomerKind = (typeof CUSTOMER_KINDS)[number];
 
-export const isVipKind = (kind: string | null): kind is VipKind =>
-  (VIP_KINDS as readonly (string | null)[]).includes(kind);
+export const isCustomerKind = (kind: string | null): kind is CustomerKind =>
+  (CUSTOMER_KINDS as readonly (string | null)[]).includes(kind);
 
 interface VipRule {
   /** The share of zombies setting off that are this VIP. */
@@ -25,15 +26,20 @@ interface VipRule {
   isUseful?: (state: GameState) => boolean;
 }
 
-/** A Glutton comes only if some counter has at least this many servings no one has ordered. */
-export const GLUTTON_MIN_SERVINGS = 5;
+/** How many servings a Glutton orders, at random (see gluttonOrder). */
+export const GLUTTON_SERVINGS = { min: 5, max: 20 } as const;
+/** How long a Glutton takes to eat each of its plates. */
+export const GLUTTON_PLATE_MS = 3_000;
+
+/** The counters a Glutton could order from: enough servings there that no one has ordered. */
+const gluttonCounters = (state: GameState): StockedCounter[] =>
+  stockedCounters(state).filter((c) => unorderedOn(state, c) >= GLUTTON_SERVINGS.min);
 
 export const VIPS: Record<VipKind, VipRule> = {
   glutton: {
     chance: 0.02,
     fromLevel: 1,
-    isUseful: (state) =>
-      stockedCounters(state).some((c) => unorderedOn(state, c) >= GLUTTON_MIN_SERVINGS),
+    isUseful: (state) => gluttonCounters(state).length > 0,
   },
   'high-roller': { chance: 0.02, fromLevel: 3 },
   'sous-chef': {
@@ -47,8 +53,8 @@ export const VIPS: Record<VipKind, VipRule> = {
 /** The High Roller tips this many times what a normal zombie would. */
 export const HIGH_ROLLER_TIP = 100;
 
-/** The VIPs whose effect is built. The others come as normal zombies until V5, V6 and V8. */
-const BUILT: ReadonlySet<VipKind> = new Set(['high-roller']);
+/** The VIPs whose effect is built. The others come as normal zombies until V6 and V8. */
+const BUILT: ReadonlySet<VipKind> = new Set(['glutton', 'high-roller']);
 
 /** The VIP a roll in [0, 1) lands on, if any: each takes its chance's share, in table order. */
 export function vipForRoll(roll: number): VipKind | undefined {
@@ -67,10 +73,30 @@ export const canCome = (state: GameState, kind: VipKind): boolean =>
  * The kind of a zombie setting off now: one roll. A VIP that can't come is a normal zombie instead.
  * `forced` (dev mode) comes whatever the roll and the level, but only if it would do something.
  */
-export function rollKind(state: GameState, forced: VipKind | null = null): CustomerKind {
-  const landed = vipForRoll(nextRandom(state)); // rolled even if forced: one call per zombie
-  const vip = forced ?? landed;
-  if (!vip || !BUILT.has(vip)) return 'normal';
-  const comes = forced ? isUseful(state, forced) : canCome(state, vip);
-  return comes ? vip : 'normal';
+export function rollKind(state: GameState, forced: CustomerKind | null = null): CustomerKind {
+  const landed = vipForRoll(nextRandom(state)) ?? 'normal'; // rolled even if forced
+  const kind = forced ?? landed;
+  if (kind === 'normal' || !BUILT.has(kind)) return 'normal';
+  const comes = forced ? isUseful(state, kind) : canCome(state, kind);
+  return comes ? kind : 'normal';
+}
+
+/** What a zombie orders: one dish, and how many servings of it. */
+export interface Order {
+  order: RecipeId;
+  servings: number;
+}
+
+/**
+ * A Glutton's order: a random number of servings of the dish on a random counter with enough, but
+ * no more than that counter holds that no one has ordered. Undefined if no counter has enough.
+ */
+export function gluttonOrder(state: GameState): Order | undefined {
+  const counter = pickRandom(state, gluttonCounters(state));
+  if (!counter) return undefined;
+  const wanted = randomWhole(state, GLUTTON_SERVINGS.min, GLUTTON_SERVINGS.max);
+  return {
+    order: counter.dish.recipeId,
+    servings: Math.min(wanted, unorderedOn(state, counter)),
+  };
 }

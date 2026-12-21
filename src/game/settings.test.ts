@@ -40,10 +40,11 @@ describe('readSettings', () => {
     expect(readSettings('?dev&look=nope').look).toBeNull();
   });
 
-  it('reads a VIP kind in dev mode only, and ignores unknown ones', () => {
+  it('reads a kind of zombie in dev mode only, and ignores unknown ones', () => {
     expect(readSettings('?dev&vip=high-roller').vip).toBe('high-roller');
     expect(readSettings('?vip=high-roller').vip).toBeNull();
-    expect(readSettings('?dev&vip=normal').vip).toBeNull();
+    expect(readSettings('?dev&vip=normal').vip).toBe('normal'); // no VIPs
+    expect(readSettings('?dev&vip=nope').vip).toBeNull();
   });
 });
 

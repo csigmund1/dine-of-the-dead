@@ -131,7 +131,7 @@ export const pays = (
   order: RecipeId,
   waitedMs: number,
   kind: CustomerKind = 'normal',
-): number => payment(state, { kind, order, waitedMs });
+): number => payment(state, { kind, order, servings: 1, waitedMs });
 
 /** Puts a zombie wanting Brain Burger in a chair (the first), already waiting for `waitedMs`. */
 export function seatZombie(

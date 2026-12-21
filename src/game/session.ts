@@ -15,7 +15,8 @@ export class Session {
   readonly state: GameState;
   readonly clock: FixedStepClock;
   private readonly store: SaveStore;
-  private readonly options: TickOptions;
+  /** Dev mode's changes to how the game runs (browser tests set them too). */
+  readonly options: TickOptions;
 
   constructor(
     store: SaveStore,

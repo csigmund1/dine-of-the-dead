@@ -12,7 +12,7 @@ import {
   stoveOf,
   ticksFor,
 } from './testUtils';
-import { canCome, HIGH_ROLLER_TIP, rollKind, VIP_KINDS, vipForRoll, type VipKind } from './vips';
+import { canCome, HIGH_ROLLER_TIP, rollKind, vipForRoll, type VipKind } from './vips';
 
 describe('the VIP roll', () => {
   it.each([
@@ -45,7 +45,7 @@ describe('the VIP roll', () => {
     const state = atLevel(createInitialState(), 10);
     stockBrainBites(state, 50);
     const kinds = new Set(Array.from({ length: 10_000 }, () => rollKind(state)));
-    expect(kinds).toEqual(new Set(['normal', 'high-roller']));
+    expect(kinds).toEqual(new Set(['normal', 'glutton', 'high-roller']));
   });
 });
 
@@ -99,33 +99,34 @@ describe('zombies setting off', () => {
   };
   const firstKind = (state: GameState) => state.customers[0]?.kind;
 
-  it('are rolled for: some seeds bring a High Roller, most a normal zombie', () => {
+  it('are rolled for: some seeds bring a VIP, most a normal zombie', () => {
     const kinds = Array.from({ length: 300 }, (_, seed) => {
       const state = stocked(3, seed);
       tick(state);
       return firstKind(state);
     });
-    expect(new Set(kinds)).toEqual(new Set(['normal', 'high-roller']));
+    expect(new Set(kinds)).toEqual(new Set(['normal', 'glutton', 'high-roller']));
+    expect(kinds.filter((k) => k === 'normal').length).toBeGreaterThan(270);
   });
 
   it('are all the forced VIP in dev mode, even below its level', () => {
     const state = stocked(1);
-    runTicks(state, ticksFor(30_000), { forcedVip: 'high-roller' });
+    runTicks(state, ticksFor(30_000), { forcedKind: 'high-roller' });
     expect(state.customers.map((c) => c.kind)).toEqual(['high-roller', 'high-roller']);
   });
 
   it('come the same way whether or not a VIP is forced: only the kind differs', () => {
     const [plain, forced] = [stocked(1), stocked(1)];
     runTicks(plain, 100);
-    runTicks(forced, 100, { forcedVip: 'high-roller' });
+    runTicks(forced, 100, { forcedKind: 'high-roller' });
     for (const c of forced.customers) c.kind = 'normal';
     expect(forced).toEqual(plain);
   });
 
   it('a forced VIP that is not built yet comes as a normal zombie', () => {
-    for (const forcedVip of VIP_KINDS.filter((k) => k !== 'high-roller')) {
+    for (const forcedKind of ['sous-chef', 'wandering-chef'] as const) {
       const state = stocked(10);
-      tick(state, { forcedVip });
+      tick(state, { forcedKind });
       expect(firstKind(state)).toBe('normal');
     }
   });

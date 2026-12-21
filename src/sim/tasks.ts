@@ -6,10 +6,13 @@ import {
   cookOneTick,
   counterAccepts,
   isDone,
+  isStocked,
   simmers,
   stationById,
   stockCounter,
+  stockedCounters,
   takeServings,
+  type StockedCounter,
 } from './kitchen';
 import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import type { RecipeId } from './recipes';
@@ -92,17 +95,27 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
         worker.carrying = servingLeft(worker);
         return;
       }
-      const counter = customer.stage === 'waiting' ? counterWith(state, customer.order) : undefined;
+      // A big order may take more than one counter, if others have eaten into the one it was from.
+      const missing = customer.servings - servingsHeld(worker);
+      const counter =
+        customer.stage === 'waiting' && missing > 0
+          ? counterWith(state, customer.order, missing)
+          : undefined;
       const pickup: Stop | null = counter
         ? {
             item: counter,
             act: () => {
-              const recipeId = takeServings(counter);
-              if (!recipeId) return null;
-              const next = hasPower(state, 'twoHands') ? alsoWaiting(state, customer) : undefined;
-              if (!next || !takeServings(counter)) return { kind: 'serving', recipeId, count: 1 };
+              const taken = Math.min(missing, counter.dish.servings);
+              const count = servingsHeld(worker) + taken;
+              takeServings(counter, taken);
+              const next =
+                hasPower(state, 'twoHands') && isStocked(counter)
+                  ? alsoWaiting(state, customer)
+                  : undefined;
+              if (!next) return { kind: 'serving', recipeId: customer.order, count };
+              takeServings(counter);
               task.nextCustomerId = next.id;
-              return { kind: 'serving', recipeId, count: 2 };
+              return { kind: 'serving', recipeId: customer.order, count: count + 1 };
             },
           }
         : null;
@@ -115,7 +128,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
           return turnToNext(task) ? servingLeft(worker) : null;
         },
       };
-      return carry(state, worker, pickup, dropoff);
+      return carry(state, worker, pickup, dropoff, true);
     }
 
     case 'clear': {
@@ -154,12 +167,24 @@ function turnToNext(task: Task & { kind: 'serve' }): boolean {
 const servingLeft = ({ carrying }: Worker): Cargo | null =>
   carrying?.kind === 'serving' ? { ...carrying, count: 1 } : null;
 
-/** Another zombie waiting for the same dish that no worker is serving yet: the longest waiting. */
+/** How many servings a waiter holds. */
+const servingsHeld = ({ carrying }: Worker): number =>
+  carrying?.kind === 'serving' ? carrying.count : 0;
+
+/**
+ * Another zombie waiting for the same dish that no worker is serving yet: the longest waiting. A
+ * Glutton's stack fills both hands: it is never one of the two.
+ */
 function alsoWaiting(state: GameState, customer: Customer): Customer | undefined {
+  if (customer.servings > 1) return undefined;
   const taken = takenJobs(state);
   return state.customers
     .filter(
-      (c) => c.stage === 'waiting' && c.order === customer.order && !taken.has(`serve:${c.id}`),
+      (c) =>
+        c.stage === 'waiting' &&
+        c.order === customer.order &&
+        c.servings === 1 &&
+        !taken.has(`serve:${c.id}`),
     )
     .sort((a, b) => b.waitedMs - a.waitedMs)[0];
 }
@@ -300,11 +325,14 @@ function findSink(state: GameState, from: Tile, preferredId: number | null): Sin
   return keepPreferred(sinks, preferredId) ?? nearestByWalk(state, from, sinks);
 }
 
-/** A counter with servings of this dish (first by id). */
-export function counterWith(state: GameState, recipeId: RecipeId): Counter | undefined {
-  return state.items.find(
-    (i): i is Counter => i.kind === 'counter' && i.dish?.recipeId === recipeId,
-  );
+/** A counter with this dish: the first by id with `servings` of it, or else with any at all. */
+export function counterWith(
+  state: GameState,
+  recipeId: RecipeId,
+  servings: number,
+): StockedCounter | undefined {
+  const counters = stockedCounters(state).filter((c) => c.dish.recipeId === recipeId);
+  return counters.find((c) => c.dish.servings >= servings) ?? counters[0];
 }
 
 /**

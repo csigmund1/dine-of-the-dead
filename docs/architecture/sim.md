@@ -92,14 +92,19 @@ actions follow the same shape.
   its chair (`atTheDoor`), or leaves if none is free. Read a zombie's chair
   through `customerChair`, which allows for one not picked yet.
 - Demand: `spareServings` (`orders.ts`) is the one count of a dish's servings
-  on the counters minus the zombies still coming for it. `unclaimedDishes`
+  on the counters minus what the zombies still coming for it ordered
+  (`customer.servings`: 1, or more for a Glutton) and no worker carries yet. `unclaimedDishes`
   (who may come in) and `unorderedOn` (one counter's share: what Throw out may
   take, whether a Glutton may come) both read it.
 - **VIPs** (`vips.ts`): `rollKind` makes one `nextRandom` call per zombie setting
   off, after its order, path and seat succeed. `VIPS` holds each one's chance,
   level and "comes only if"; a VIP not in `BUILT` comes as a normal zombie. Dev
-  mode forces one (`?dev&vip=<kind>`) through `TickOptions`, which is not part of
+  mode forces a kind (`?dev&vip=<kind>`, `normal` for no VIPs) through `TickOptions`, which is not part of
   the state and never saved.
+- **The Glutton's order** (`gluttonOrder`) comes from one counter, but orders are
+  claims on the dish, so others may eat into that counter first: the waiter goes
+  to a counter with enough (`counterWith`), or collects from several before
+  serving. What it pays, its XP and its dirty plates all count `servings`.
 
 ## Money, levels and unlocks
 

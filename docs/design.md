@@ -240,7 +240,8 @@ All numbers are starting points for tuning.
 
 - It orders one dish, 5–20 servings (random), capped at what that counter
   holds that nobody has ordered yet. All of them are set aside at once, like
-  any order.
+  any order. If other zombies' orders use up part of that counter first, the
+  worker collects the rest from another counter on the same trip.
 - The bubble shows the dish and ×N. One worker brings all N in one trip, as a
   stack of plates. A stack is one order, so it is one load: Two Hands does not
   add a second order to it.

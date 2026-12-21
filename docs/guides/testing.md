@@ -52,4 +52,5 @@ browser once with `npx playwright install chromium`.
   `?dev&preset=new|early|mid|late|endgame` (a ready-made restaurant, never
   saved), `?dev&look=zombie-glutton` (every zombie drawn with that sprite; no
   rules change), `?dev&vip=high-roller` (every zombie is that VIP by the real
-  rules, at any level).
+  rules, at any level; `vip=normal` for no VIPs). `startGame` lets only ordinary
+  zombies come unless the address has `vip=`.

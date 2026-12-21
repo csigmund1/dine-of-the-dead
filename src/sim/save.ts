@@ -9,7 +9,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -114,6 +114,7 @@ function isCustomer(value: unknown): value is Customer {
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isIdOrNull(value.chairId) &&
     isOneOf(RECIPE_IDS, value.order) &&
+    isPositiveInteger(value.servings) &&
     isNonNegativeNumber(value.waitedMs) &&
     isNonNegativeNumber(value.eatingMs) &&
     isNonNegativeNumber(value.doorMs)

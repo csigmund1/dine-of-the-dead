@@ -39,9 +39,9 @@ describe('save data', () => {
       ...createCustomer({ id: 5, chairId: null, order: 'brainBurger' }),
       doorMs: 400,
     });
-    // A VIP keeps its kind.
+    // A VIP keeps its kind and its big order.
     state.customers.push(
-      createCustomer({ id: 6, chairId: null, order: 'brainBurger', kind: 'high-roller' }),
+      createCustomer({ id: 6, chairId: null, order: 'brainBurger', kind: 'glutton', servings: 12 }),
     );
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));

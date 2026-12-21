@@ -221,6 +221,13 @@ pays, 16 gold coins fly up and fall (a Phaser particle emitter, drawn in code,
 as the user chose), however small the tip. Payment effects moved from
 `statusOverlay.ts` to `payments.ts`.
 
+**V5a, the Glutton's rules (2026-12-20).** A customer has `servings`
+(`SAVE_VERSION` 22): 1, or a Glutton's 5–20 (`gluttonOrder`). One waiter brings
+them all, from more than one counter if needed; Two Hands never adds to the
+stack. It eats a plate in 3 s, pays, gives XP and leaves a dirty plate for every
+serving. The Glutton is in `BUILT`, so it comes in normal games. Browser tests
+let only ordinary zombies in unless they ask for a kind (`startGame`).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

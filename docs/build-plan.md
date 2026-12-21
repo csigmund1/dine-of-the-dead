@@ -27,9 +27,10 @@ button.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
 done (2026-12-20), with the whole-codebase review after V3. V4 (zombie kinds, the
-VIP roll, `?dev&vip=`, the High Roller's 100× tip and coin burst) is done too.
+VIP roll, `?dev&vip=`, the High Roller's 100× tip and coin burst) is done too, and V5a (the Glutton's
+rules).
 
-**Next:** VIP steps V5–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
+**Next:** V5b (drawing the Glutton's ×N and stacks of plates), then V6–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 

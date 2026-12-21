@@ -11,7 +11,13 @@ import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
-import { HIGH_ROLLER_TIP, rollKind, type CustomerKind, type VipKind } from './vips';
+import {
+  GLUTTON_PLATE_MS,
+  gluttonOrder,
+  HIGH_ROLLER_TIP,
+  rollKind,
+  type CustomerKind,
+} from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Zombies shamble: tiles per second. */
@@ -24,7 +30,7 @@ export const ARRIVAL_GAP_MS = { min: 8_000, max: 16_000 } as const;
 export const ARRIVAL_SPEEDUP_PER_LEVEL = 0.1;
 /** When no one can come in yet (no food or seat), check again after this long. */
 const ADMIT_RETRY_MS = 1_000;
-/** How long a served zombie takes to eat before paying and leaving. */
+/** How long a served zombie takes to eat (a Glutton: GLUTTON_PLATE_MS a plate) before paying and leaving. */
 export const EAT_MS = 10_000;
 /** The biggest tip, as a share of the price, for food served without any wait. */
 export const MAX_TIP_RATE = 0.5;
@@ -54,12 +60,14 @@ export interface Customer extends Walker {
   chairId: number | null;
   /** The dish it wants, chosen from what was on the counters when it came in. */
   order: RecipeId;
+  /** How many servings of it: 1, or more for a Glutton. */
+  servings: number;
   /**
    * Time spent seated without food. At PATIENCE_MS it gives up and leaves, unless a worker is
    * already bringing its food. Sets the tip.
    */
   waitedMs: number;
-  /** Time spent eating. At EAT_MS it pays and leaves. */
+  /** Time spent eating. Once all its servings are eaten (see eatMs) it pays and leaves. */
   eatingMs: number;
   /** Time stood just inside the door. At DOOR_PAUSE_MS it picks its chair (or leaves). */
   doorMs: number;
@@ -72,8 +80,9 @@ export const patienceMs = (state: GameState): number => boosted(state, 'patience
 export const customerSpeed = (state: GameState): number =>
   boosted(state, 'customerSpeed', CUSTOMER_SPEED);
 
-/** How long a zombie takes to eat here. */
-const eatMs = (state: GameState): number => EAT_MS / boosted(state, 'eatSpeed', 1);
+/** How long this zombie takes to eat all it ordered here. */
+const eatMs = (state: GameState, { kind, servings }: Customer): number =>
+  (kind === 'glutton' ? servings * GLUTTON_PLATE_MS : EAT_MS) / boosted(state, 'eatSpeed', 1);
 
 /** How many times as often as at level 1 zombies come in. */
 const arrivalRate = (state: GameState): number =>
@@ -86,24 +95,24 @@ function patienceLeft(state: GameState, waitedMs: number): number {
 }
 
 /**
- * What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited, and
+ * What a zombie pays: for each serving, the price plus a tip that shrinks the longer it waited, and
  * is HIGH_ROLLER_TIP times as big from a High Roller. The tip may be a fraction of a coin (see earn).
  */
 export function payment(
   state: GameState,
-  { kind, order, waitedMs }: Pick<Customer, 'kind' | 'order' | 'waitedMs'>,
+  { kind, order, servings, waitedMs }: Pick<Customer, 'kind' | 'order' | 'servings' | 'waitedMs'>,
 ): number {
   const { price } = RECIPES[order];
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
   const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
-  return price + tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1);
+  return servings * (price + tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1));
 }
 
 /** A worker hands the zombie its food. */
 export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
-  gainXp(state, SERVE_XP);
+  gainXp(state, SERVE_XP * customer.servings);
 }
 
 /** The chair a customer is heading for or sitting on, if it has picked one and it is still there. */
@@ -125,11 +134,12 @@ export function createCustomer({
   id,
   chairId,
   order,
+  servings = 1,
   kind = 'normal',
   path = [],
   pos = DOOR_TILE,
 }: Pick<Customer, 'id' | 'chairId' | 'order'> &
-  Partial<Pick<Customer, 'kind' | 'path' | 'pos'>>): Customer {
+  Partial<Pick<Customer, 'servings' | 'kind' | 'path' | 'pos'>>): Customer {
   return {
     id,
     kind,
@@ -139,6 +149,7 @@ export function createCustomer({
     stage: 'arriving',
     chairId,
     order,
+    servings,
     waitedMs: 0,
     eatingMs: 0,
     doorMs: 0,
@@ -148,12 +159,12 @@ export function createCustomer({
 /**
  * Customers walk, sit, wait and leave; then a new one may come in. A zombie only comes in when
  * there is a free seat it can reach and a dish on the counters that no one else has claimed.
- * `forcedVip`: see rollKind.
+ * `forcedKind`: see rollKind.
  */
 export function updateCustomers(
   state: GameState,
   events: SimEvent[],
-  forcedVip: VipKind | null = null,
+  forcedKind: CustomerKind | null = null,
 ): void {
   const step = stepPerTick(customerSpeed(state));
   for (const customer of state.customers) {
@@ -164,7 +175,7 @@ export function updateCustomers(
   }
   if (state.customers.some((c) => hasLeft(state, c)))
     state.customers = state.customers.filter((c) => !hasLeft(state, c));
-  admitCustomer(state, forcedVip);
+  admitCustomer(state, forcedKind);
 }
 
 /** `chair` is the customer's chair while it is arriving, otherwise undefined. */
@@ -201,10 +212,10 @@ function advance(
       return;
     case 'eating': {
       customer.eatingMs += TICK_MS;
-      if (customer.eatingMs < eatMs(state)) return;
+      if (customer.eatingMs < eatMs(state, customer)) return;
       earn(state, events, payment(state, customer), customer.id);
       const table = customerTable(state, customer);
-      if (table) table.dirtyPlates += 1;
+      if (table) table.dirtyPlates += customer.servings;
       return leave(state, customer);
     }
     case 'leaving':
@@ -267,7 +278,7 @@ const hasLeft = (state: GameState, c: Customer): boolean =>
  * zombies already on their way without a chair. It holds that seat only in this count; it picks
  * its chair at the door (see atTheDoor), so the restaurant is never overbooked.
  */
-function admitCustomer(state: GameState, forcedVip: VipKind | null): void {
+function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
   // Until someone can come in, check again a little later rather than every tick.
   state.nextArrivalMs = state.simTimeMs + ADMIT_RETRY_MS;
@@ -277,12 +288,13 @@ function admitCustomer(state: GameState, forcedVip: VipKind | null): void {
   // It turns up at either end of the street and walks along the sidewalk and in at the door.
   const ends = streetEnds(state.floorSize);
   const start = pickRandom(state, Object.values(ends)) ?? ends.ne;
-  const order = pickRandom(state, dishes);
+  const dish = pickRandom(state, dishes);
   const path = streetRoute(state, start, DOOR_TILE);
-  if (!order || !path) return;
-  const kind = rollKind(state, forcedVip);
+  if (!dish || !path) return;
+  const kind = rollKind(state, forcedKind);
+  const order = (kind === 'glutton' && gluttonOrder(state)) || { order: dish, servings: 1 };
   const id = state.nextCustomerId++;
-  state.customers.push(createCustomer({ id, chairId: null, order, kind, path, pos: start }));
+  state.customers.push(createCustomer({ id, chairId: null, ...order, kind, path, pos: start }));
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }

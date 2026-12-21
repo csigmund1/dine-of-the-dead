@@ -7,13 +7,20 @@ import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
 
-/** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
+/**
+ * Opens the game and waits for the restaurant scene. Returns a list that collects page errors. Only
+ * ordinary zombies come (a new game's seed is random, so a VIP could turn up in any test), unless
+ * the address forces a kind (`vip=`).
+ */
 export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(`/${query}`);
   await expect(page.locator('#game canvas')).toBeVisible();
   await waitForScene(page);
+  await page.evaluate(() => {
+    window.__session!.options.forcedKind ??= 'normal';
+  });
   return errors;
 }
 
