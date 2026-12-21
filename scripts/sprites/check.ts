@@ -134,7 +134,7 @@ function checkFigure(stem: string, img: Image, spec: SpriteSpec): Problem[] {
   }
   const feet = opaqueBounds(img, Math.max(box.y0, box.y1 - FEET_ROWS + 1)) ?? box;
   const middle = (feet.x0 + feet.x1 + 1) / 2;
-  if (Math.abs(middle - spec.anchor.x) > ANCHOR_SLACK_X) {
+  if (Math.abs(middle - spec.anchor.x) > (spec.anchorSlackX ?? ANCHOR_SLACK_X)) {
     problems.push(error(stem, `feet are centred at x=${middle}, anchor is x=${spec.anchor.x}`));
   }
   const w = box.x1 - box.x0 + 1;

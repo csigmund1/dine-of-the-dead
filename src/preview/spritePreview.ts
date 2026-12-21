@@ -39,6 +39,11 @@ const BACKGROUNDS = { dark: '#120d16', light: '#cfc8d6', floor: '#120d16' } as c
 /** The game's placeholder floor colours. */
 const FLOOR = { fill: '#3a2f45', edge: '#2a2133' };
 const GUIDE = 'rgba(193, 210, 106, 0.6)';
+type Rect = { x: number; y: number; w: number; h: number };
+/** The torso's centre line, drawn over a frame (see `torsoCentre`). */
+const TORSO_GUIDE = 'rgba(255, 120, 200, 0.85)';
+/** The rows of a frame that count as the torso when finding its centre. */
+const TORSO_ROWS: [number, number] = [20, 35];
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const controls = {
@@ -48,6 +53,7 @@ const controls = {
   pause: byId<HTMLButtonElement>('pause'),
   step: byId<HTMLButtonElement>('step'),
   guides: byId<HTMLInputElement>('guides'),
+  torso: byId<HTMLInputElement>('torso'),
   background: byId<HTMLSelectElement>('background'),
   reload: byId<HTMLButtonElement>('reload'),
   status: byId<HTMLSpanElement>('status'),
@@ -184,6 +190,38 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** Torso centre per drawn frame (keyed by sheet and frame name), found once from its pixels. */
+const torsoCache = new Map<string, number | null>();
+
+/**
+ * The x (px, in frame coordinates) at the middle of the opaque pixels in TORSO_ROWS, or null when
+ * the frame has none there. Computed on an offscreen canvas and kept, so drawing stays cheap.
+ */
+function torsoCentre(image: CanvasImageSource, key: string, src: Rect): number | null {
+  const cached = torsoCache.get(key);
+  if (cached !== undefined) return cached;
+  const off = document.createElement('canvas');
+  off.width = src.w;
+  off.height = src.h;
+  const offCtx = off.getContext('2d', { willReadFrequently: true });
+  let centre: number | null = null;
+  if (offCtx) {
+    offCtx.drawImage(image, src.x, src.y, src.w, src.h, 0, 0, src.w, src.h);
+    const { data } = offCtx.getImageData(0, 0, src.w, src.h);
+    let sum = 0;
+    let count = 0;
+    for (let y = TORSO_ROWS[0]; y <= Math.min(TORSO_ROWS[1], src.h - 1); y++)
+      for (let x = 0; x < src.w; x++)
+        if ((data[(y * src.w + x) * 4 + 3] ?? 0) > 127) {
+          sum += x + 0.5;
+          count++;
+        }
+    if (count > 0) centre = sum / count;
+  }
+  torsoCache.set(key, centre);
+  return centre;
+}
+
 function draw(): void {
   const z = zoom();
   const background = controls.background.value as keyof typeof BACKGROUNDS;
@@ -216,6 +254,13 @@ function draw(): void {
       ctx.fillStyle = GUIDE;
       ctx.fillRect(0, entry.anchor.y, w, 1 / z);
       ctx.fillRect(entry.anchor.x, 0, 1 / z, h);
+    }
+    if (controls.torso.checked && src && name) {
+      const torso = torsoCentre(image, `${image.src}|${name}`, src);
+      if (torso !== null) {
+        ctx.fillStyle = TORSO_GUIDE;
+        ctx.fillRect(torso - 0.5 / z, 0, 1 / z, h);
+      }
     }
   }
 }

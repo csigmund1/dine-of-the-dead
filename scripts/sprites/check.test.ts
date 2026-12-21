@@ -127,6 +127,14 @@ describe('checkSprite', () => {
     ]);
   });
 
+  it('lets a sprite set its own feet allowance (a stride may swing them further)', () => {
+    const frames = frameSet(GOOD);
+    const img = createImage(32, 32);
+    fillRect(img, 0, 4, 15, 26, { ...PALETTE[1]!, a: 255 });
+    frames.set('idle-se-0', img);
+    expect(errors(checkSprite({ ...CHARACTER, anchorSlackX: 9 }, frames, PALETTE))).toEqual([]);
+  });
+
   it('leaves the feet of a seated animation alone: the game seats it on a chair', () => {
     const frames = frameSet({ ...GOOD, sit: 1 }, ['se', 'ne'], () => figure(15, 20, 32));
     for (const [stem, img] of frameSet(GOOD)) frames.set(stem, img);
