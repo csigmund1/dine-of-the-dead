@@ -31,7 +31,7 @@ test('with Two Hands a waiter carries two dishes, one for each zombie', async ({
   const seated = (await items(page))
     .filter((item) => item.kind === 'chair')
     .map((chair) => ({
-      ...createCustomer(0, chair.id, 'brainBurger', [], chair.tile),
+      ...createCustomer({ id: 0, chairId: chair.id, order: 'brainBurger', pos: chair.tile }),
       facing: chair.facing,
       stage: 'waiting' as const,
     }));

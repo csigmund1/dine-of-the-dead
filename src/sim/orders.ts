@@ -1,5 +1,5 @@
 import type { Customer } from './customers';
-import { stockedCounters } from './kitchen';
+import { stockedCounters, type StockedCounter } from './kitchen';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 import { jobKeys } from './workers';
@@ -32,6 +32,14 @@ export function spareServings(state: GameState): Map<RecipeId, number> {
     if (stillNeedsServing) spare.set(c.order, (spare.get(c.order) ?? 0) - 1);
   }
   return spare;
+}
+
+/**
+ * How many of this counter's servings no one has ordered. Orders claim a dish across all counters,
+ * so what is spare may all be here, up to what the counter holds.
+ */
+export function unorderedOn(state: GameState, { dish }: StockedCounter): number {
+  return Math.min(dish.servings, Math.max(0, spareServings(state).get(dish.recipeId) ?? 0));
 }
 
 /** Dishes on the counters with more servings than customers already coming for them. */

@@ -63,12 +63,13 @@ export function customerLook(page: Page, index = 0) {
   }, index);
 }
 
-/** Every customer's id and the sprite (texture) it is drawn with, in one snapshot. */
+/** Every customer's id, kind and the sprite (texture) it is drawn with, in one snapshot. */
 export function customerSprites(page: Page) {
   return page.evaluate(() => {
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
     return window.__session!.state.customers.map((c) => ({
       id: c.id,
+      kind: c.kind,
       sprite: scene.customerSprite(c.id),
     }));
   });

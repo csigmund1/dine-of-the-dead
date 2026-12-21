@@ -3,6 +3,7 @@ import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/worke
 import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
 import { FIGURE_FACING, type FigureView } from './walkerView';
+import type { CustomerKind, VipKind } from '../sim/vips';
 
 /**
  * Which animation a figure with real art shows (no Phaser here). The randomness of the idle fidget
@@ -71,21 +72,26 @@ export const CUSTOMER_SPRITES = [
   'zombie-dentist',
 ] as const;
 
-/** The VIPs' looks: drawn by what kind of zombie it is, never picked at random. */
-export const VIP_SPRITES = ['zombie-glutton', 'zombie-high-roller'] as const;
+/** The VIPs' looks, by kind (the Chefs' are still to be made). Never picked at random. */
+export const VIP_SPRITES = {
+  glutton: 'zombie-glutton',
+  'high-roller': 'zombie-high-roller',
+} as const satisfies Partial<Record<VipKind, string>>;
 
 /** Every sprite a zombie can be drawn with. */
-export const ZOMBIE_SPRITES = [...CUSTOMER_SPRITES, ...VIP_SPRITES] as const;
+export const ZOMBIE_SPRITES = [...CUSTOMER_SPRITES, ...Object.values(VIP_SPRITES)] as const;
 export type ZombieSprite = (typeof ZOMBIE_SPRITES)[number];
 
 export const isZombieSprite = (name: string | null): name is ZombieSprite =>
   (ZOMBIE_SPRITES as readonly (string | null)[]).includes(name);
 
 /**
- * An ordinary zombie's look (its sprite), fixed by its id: hashed, so looks don't simply alternate in
- * arrival order. Looks are only drawn, so the sim doesn't know them.
+ * A zombie's look (its sprite): a VIP's goes by its kind, an ordinary zombie's by its id, hashed so
+ * that looks don't simply alternate in arrival order. The sim knows the kind, never the look.
  */
-export function customerSprite(id: number): (typeof CUSTOMER_SPRITES)[number] {
+export function customerSprite({ id, kind }: Pick<Customer, 'id' | 'kind'>): ZombieSprite {
+  const vip = (VIP_SPRITES as Partial<Record<CustomerKind, ZombieSprite>>)[kind];
+  if (vip) return vip;
   // Fibonacci hashing: the hash's top bits pick the look, which spreads ids evenly for any count.
   const hash = Math.imul(id, 0x9e3779b1) >>> 0;
   const look = Math.floor((hash * CUSTOMER_SPRITES.length) / 2 ** 32);

@@ -27,7 +27,8 @@ other document to read for which task; don't read them all.
 - `npm run format`: Prettier, which also formats Markdown
 - `npm run sprites:check | sprites:pack -- <sprite> | sprites:snap -- <sprite>`
 - Dev URLs: `?dev` (cheats, debug readout, dishes cook in 3 s), `?speed=N`,
-  `?dev&preset=new|early|mid|late|endgame` (ready-made diner, never saved).
+  `?dev&preset=new|early|mid|late|endgame` (ready-made diner, never saved),
+  `?dev&vip=high-roller` (every zombie is that VIP).
 
 ## Critical constraints
 

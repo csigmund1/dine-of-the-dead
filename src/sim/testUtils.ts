@@ -130,7 +130,7 @@ export function seatZombie(
   chair = itemOfKind(state, 'chair'),
 ): Customer {
   const zombie: Customer = {
-    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBurger'),
+    ...createCustomer({ id: state.nextCustomerId++, chairId: chair.id, order: 'brainBurger' }),
     pos: { ...chair.tile },
     stage: 'waiting',
     waitedMs,

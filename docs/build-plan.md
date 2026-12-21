@@ -26,9 +26,10 @@ fallback bowl, the order bubble; also the brain screen's icons and the bell
 button.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
-done (2026-12-20), with the whole-codebase review after V3.
+done (2026-12-20), with the whole-codebase review after V3. V4a (zombie kinds, the VIP
+roll, `?dev&vip=`) is done too.
 
-**Next:** VIP steps V4–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
+**Next:** V4b (the High Roller's 100× tip and coin burst), then V5–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 

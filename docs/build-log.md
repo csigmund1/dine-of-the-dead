@@ -207,6 +207,14 @@ breaks; its small fixes went in (patience-bar leftovers, fixed waits in three
 browser tests) and the larger ones, mostly preparation for V4–V8, are in
 `TECH_DEBT.md`.
 
+**V4a, zombie kinds and the VIP roll (2026-12-20).** Each customer has a saved
+`kind` (`SAVE_VERSION` 21). `src/sim/vips.ts` holds the four VIPs' chance, level
+and "comes only if"; one roll per zombie setting off. The user agreed that a VIP
+whose effect is not built yet comes as a normal zombie (`BUILT`: only the High
+Roller so far), and that `?dev&vip=<kind>` skips the chance and the level but
+keeps "comes only if". No seeded test expectation moved. The High Roller still
+tips normally until V4b.
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

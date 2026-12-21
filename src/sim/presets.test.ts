@@ -42,7 +42,9 @@ describe('presets', () => {
     const state = presetState(id);
     expect(state.customers.length).toBeGreaterThan(0);
     for (const chair of state.items.filter(ofKind('chair')))
-      expect(customerTable(state, createCustomer(1, chair.id, 'brainBurger'))).toBeDefined();
+      expect(
+        customerTable(state, createCustomer({ id: 1, chairId: chair.id, order: 'brainBurger' })),
+      ).toBeDefined();
     const events = runTicks(state, 600);
     expect(events.some((e) => e.kind === 'paid')).toBe(true);
   });

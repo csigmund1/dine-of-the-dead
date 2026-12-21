@@ -21,17 +21,12 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- V4: a zombie's look comes from its id (`customerSprite(id)`,
-  `seatedHeadTop(id, …)`); make them take the `Customer` (kind first, then the
-  hash), and update rendering.md's "looks are only drawn". `createCustomer` has
-  5 positional parameters: use an options object when adding `kind`. `payment`
-  should take the customer (the High Roller's tip). The VIP roll adds a
-  `nextRandom` call: roll after the order, path and seat succeed, and expect
-  seeded test expectations to move.
+- V4b: `payment` should take the customer (the High Roller's tip).
 - V5: orders of more than one serving. `spareServings` takes 1 per zombie and
-  `foodOnTheWay` assumes one serving per serve job; the Glutton's "a counter
-  has at least 5 not yet ordered" is `throwOutSplit(...).thrown` (rename it,
-  e.g. `unorderedOn`, and share it). The serve pickup uses the first counter
+  `foodOnTheWay` assumes one serving per serve job; the Glutton's
+  cap is `unorderedOn` (`orders.ts`). Add its kind to `BUILT` (`vips.ts`), and
+  force ordinary zombies in the browser tests that count servings: games start
+  with a random seed, so 2 in 100 could then be Gluttons. The serve pickup uses the first counter
   with the dish (`counterWith`), which may hold fewer than N. `cargoParts` draws
   1 or 2 servings; `table.dirtyPlates += 1` is per zombie. `statusOverlay.ts`
   (about 300 lines) does five jobs: move `propLooks`/`cargoParts` to a

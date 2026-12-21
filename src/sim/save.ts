@@ -6,9 +6,10 @@ import { NODE_IDS } from './skillNodes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
+import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -109,6 +110,7 @@ function isCustomer(value: unknown): value is Customer {
   if (!isRecord(value)) return false;
   return (
     isWalker(value) &&
+    isOneOf(CUSTOMER_KINDS, value.kind) &&
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isIdOrNull(value.chairId) &&
     isOneOf(RECIPE_IDS, value.order) &&

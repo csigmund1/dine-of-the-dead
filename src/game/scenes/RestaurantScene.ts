@@ -91,7 +91,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer.id);
+    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(

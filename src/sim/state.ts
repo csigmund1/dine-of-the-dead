@@ -9,6 +9,7 @@ import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
 import type { NodeId } from './skillNodes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
+import type { VipKind } from './vips';
 
 /** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
 export interface GameState {
@@ -74,20 +75,26 @@ export function createInitialState(seed = 1): GameState {
   return state;
 }
 
+/** Dev-mode changes to how the game runs: not part of the state, so never saved. */
+export interface TickOptions {
+  /** Every zombie that sets off is this VIP (see rollKind). */
+  forcedVip?: VipKind | null;
+}
+
 /** Advances the game by one fixed tick. Returns what happened that the player should see. */
-export function tick(state: GameState): SimEvent[] {
+export function tick(state: GameState, { forcedVip }: TickOptions = {}): SimEvent[] {
   const events: SimEvent[] = [];
   state.simTimeMs += TICK_MS;
   stepWorkers(state);
   updateKitchen(state);
   updateJobs(state);
-  updateCustomers(state, events);
+  updateCustomers(state, events, forcedVip);
   reachLevels(state, events);
   return events;
 }
 
-export function runTicks(state: GameState, count: number): SimEvent[] {
+export function runTicks(state: GameState, count: number, options?: TickOptions): SimEvent[] {
   const events: SimEvent[] = [];
-  for (let i = 0; i < count; i++) events.push(...tick(state));
+  for (let i = 0; i < count; i++) events.push(...tick(state, options));
   return events;
 }

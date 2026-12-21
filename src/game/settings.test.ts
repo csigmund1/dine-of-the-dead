@@ -9,6 +9,7 @@ describe('readSettings', () => {
       cookMs: null,
       preset: null,
       look: null,
+      vip: null,
     });
   });
 
@@ -19,6 +20,7 @@ describe('readSettings', () => {
       cookMs: 3000,
       preset: null,
       look: null,
+      vip: null,
     });
   });
 
@@ -36,6 +38,12 @@ describe('readSettings', () => {
     expect(readSettings('?dev&look=zombie-glutton').look).toBe('zombie-glutton');
     expect(readSettings('?look=zombie-glutton').look).toBeNull();
     expect(readSettings('?dev&look=nope').look).toBeNull();
+  });
+
+  it('reads a VIP kind in dev mode only, and ignores unknown ones', () => {
+    expect(readSettings('?dev&vip=high-roller').vip).toBe('high-roller');
+    expect(readSettings('?vip=high-roller').vip).toBeNull();
+    expect(readSettings('?dev&vip=normal').vip).toBeNull();
   });
 });
 

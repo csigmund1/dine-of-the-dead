@@ -7,7 +7,7 @@ anchors are in [docs/art-style.md](../art-style.md).
 ## Entry points
 
 - `src/main.ts`: reads the URL settings (`settings.ts`: `?dev`, `?speed=N`,
-  `?dev&preset=…`, `?dev&look=…`), makes the `Session` (`session.ts`: clock + state + save
+  `?dev&preset=…`, `?dev&look=…`, `?dev&vip=…`), makes the `Session` (`session.ts`: clock + state + save
   store from `storage.ts`) and starts `RestaurantScene`.
 - `scenes/RestaurantScene.ts`: `preload` loads the packed sprites
   (`spriteArt.ts`); `create` builds the views; `update` runs the session and
@@ -46,12 +46,11 @@ anchors are in [docs/art-style.md](../art-style.md).
 - **Animations play at real speed**, not the dev time scale (walks speed up only
   with the walking bonuses). The worker's `place` is stepped frame by frame from
   the sim's handling progress; the carried prop follows `PLACE_HANDS`.
-- **VIP looks** (`VIP_SPRITES`) are drawn by kind, never at random. Until the sim
-  has kinds (V4) only `?dev&look=<sprite>` shows one; `spriteOf` in
-  `RestaurantScene.create` is the one place that picks a zombie's sprite.
-- **Looks are only drawn.** `customerSprite(id)` (`pose.ts`) picks a zombie's
-  look from its id by Fibonacci hashing; nothing about looks is saved or known to
-  the sim. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
+- **A zombie's look** comes from `customerSprite(customer)` (`pose.ts`): a VIP's
+  from its kind (`VIP_SPRITES`), an ordinary zombie's from its id by Fibonacci
+  hashing. The sim knows and saves the kind, never the look. `spriteOf` in
+  `RestaurantScene.create` is the one place that picks a zombie's sprite;
+  `?dev&look=<sprite>` overrides it for every zombie and changes no rules. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
 - **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
   depends on the window (`widestZoom`); the camera centre stays on the ground
   diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.

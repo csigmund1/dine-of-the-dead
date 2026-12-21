@@ -15,7 +15,7 @@ about how the code is arranged.
   are discarded; no migrations before release), and the presets.
 - **Numbers live in data tables** and are tunable: `recipes.ts`, `books.ts`
   (cookbooks), `catalog.ts` (shop), `levels.ts` (XP curve, brains, unlocks),
-  `skillNodes.ts`, `dinnerBell.ts`. The matching tables in `docs/design.md` must
+  `skillNodes.ts`, `dinnerBell.ts`, `vips.ts`. The matching tables in `docs/design.md` must
   agree with them.
 
 ## Modules
@@ -26,7 +26,7 @@ about how the code is arranged.
 | Floor and furniture | `grid.ts`, `items.ts`, `occupancy.ts`, `layout.ts`, `pathfinding.ts`, `walking.ts`, `street.ts` | Tiles, items and facings, where people stand, the "cut off from the door" rule, routes         |
 | Workers             | `workers.ts`, `jobs.ts`, `tasks.ts`                                                             | `jobs.ts` decides who takes which job; `tasks.ts` carries a task out                           |
 | Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
-| Customers           | `customers.ts`, `seating.ts`, `orders.ts`, `street.ts`                                          | Arrival, seating, patience, eating, paying, leaving                                            |
+| Customers           | `customers.ts`, `vips.ts`, `seating.ts`, `orders.ts`, `street.ts`                               | Arrival, seating, patience, eating, paying, leaving                                            |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |
 | Shared              | `check.ts`, `testUtils.ts`                                                                      | The `Check` result type; helpers for unit tests only                                           |
@@ -93,7 +93,13 @@ actions follow the same shape.
   through `customerChair`, which allows for one not picked yet.
 - Demand: `spareServings` (`orders.ts`) is the one count of a dish's servings
   on the counters minus the zombies still coming for it. `unclaimedDishes`
-  (who may come in) and `throwOutSplit` (what Throw out may take) both read it.
+  (who may come in) and `unorderedOn` (one counter's share: what Throw out may
+  take, whether a Glutton may come) both read it.
+- **VIPs** (`vips.ts`): `rollKind` makes one `nextRandom` call per zombie setting
+  off, after its order, path and seat succeed. `VIPS` holds each one's chance,
+  level and "comes only if"; a VIP not in `BUILT` comes as a normal zombie. Dev
+  mode forces one (`?dev&vip=<kind>`) through `TickOptions`, which is not part of
+  the state and never saved.
 
 ## Money, levels and unlocks
 

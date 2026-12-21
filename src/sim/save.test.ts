@@ -30,9 +30,19 @@ describe('save data', () => {
     state.workers[0]!.task = { kind: 'deliver', stationId: 1, counterId: 2 };
     state.workers[0]!.carrying = { kind: 'pot', dish: { recipeId: 'brainBurger', servings: 8 } };
     state.workers[0]!.handling = { kind: 'dropoff', elapsedMs: 300 };
-    state.customers.push({ ...createCustomer(3, 4, 'brainBurger'), pos: { col: 0, row: 4.5 } });
+    state.customers.push({
+      ...createCustomer({ id: 3, chairId: 4, order: 'brainBurger' }),
+      pos: { col: 0, row: 4.5 },
+    });
     // One still on its way in, with no chair picked yet, standing at the door.
-    state.customers.push({ ...createCustomer(5, null, 'brainBurger'), doorMs: 400 });
+    state.customers.push({
+      ...createCustomer({ id: 5, chairId: null, order: 'brainBurger' }),
+      doorMs: 400,
+    });
+    // A VIP keeps its kind.
+    state.customers.push(
+      createCustomer({ id: 6, chairId: null, order: 'brainBurger', kind: 'high-roller' }),
+    );
 
     const loaded = deserialize(serialize(state, 1_700_000_000_000));
 
@@ -67,7 +77,12 @@ describe('save data', () => {
         savedAtMs: 0,
         state: {
           ...createInitialState(),
-          customers: [{ ...createCustomer(1, null, 'brainBurger'), doorMs: undefined }],
+          customers: [
+            {
+              ...createCustomer({ id: 1, chairId: null, order: 'brainBurger' }),
+              doorMs: undefined,
+            },
+          ],
         },
       }),
     ],
@@ -157,7 +172,22 @@ describe('save data', () => {
         savedAtMs: 0,
         state: {
           ...createInitialState(),
-          customers: [{ ...createCustomer(1, 4, 'brainBurger'), stage: 'dancing' }],
+          customers: [
+            { ...createCustomer({ id: 1, chairId: 4, order: 'brainBurger' }), stage: 'dancing' },
+          ],
+        },
+      }),
+    ],
+    [
+      'an unknown kind of zombie',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          customers: [
+            { ...createCustomer({ id: 1, chairId: 4, order: 'brainBurger' }), kind: 'vampire' },
+          ],
         },
       }),
     ],

@@ -11,6 +11,7 @@ import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
+import { rollKind, type CustomerKind, type VipKind } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Zombies shamble: tiles per second. */
@@ -43,6 +44,8 @@ export const CUSTOMER_STAGES = ['arriving', 'waiting', 'eating', 'leaving'] as c
 
 export interface Customer extends Walker {
   id: number;
+  /** An ordinary zombie, or which VIP it is. */
+  kind: CustomerKind;
   stage: (typeof CUSTOMER_STAGES)[number];
   /**
    * The chair it is heading for or sitting on. Null until it picks one, standing just inside the
@@ -114,15 +117,18 @@ export function customerTable(state: GameState, customer: Customer): Table | und
  * A zombie about to walk `path` from `pos`: from a street end to the door, with no chair yet, when
  * it comes in (see admitCustomer); in tests, by default, from the door to a chair already picked.
  */
-export function createCustomer(
-  id: number,
-  chairId: number | null,
-  order: RecipeId,
-  path: Tile[] = [],
-  pos: Tile = DOOR_TILE,
-): Customer {
+export function createCustomer({
+  id,
+  chairId,
+  order,
+  kind = 'normal',
+  path = [],
+  pos = DOOR_TILE,
+}: Pick<Customer, 'id' | 'chairId' | 'order'> &
+  Partial<Pick<Customer, 'kind' | 'path' | 'pos'>>): Customer {
   return {
     id,
+    kind,
     pos: { ...pos },
     path,
     facing: 'colPlus',
@@ -138,8 +144,13 @@ export function createCustomer(
 /**
  * Customers walk, sit, wait and leave; then a new one may come in. A zombie only comes in when
  * there is a free seat it can reach and a dish on the counters that no one else has claimed.
+ * `forcedVip`: see rollKind.
  */
-export function updateCustomers(state: GameState, events: SimEvent[]): void {
+export function updateCustomers(
+  state: GameState,
+  events: SimEvent[],
+  forcedVip: VipKind | null = null,
+): void {
   const step = stepPerTick(customerSpeed(state));
   for (const customer of state.customers) {
     // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
@@ -149,7 +160,7 @@ export function updateCustomers(state: GameState, events: SimEvent[]): void {
   }
   if (state.customers.some((c) => hasLeft(state, c)))
     state.customers = state.customers.filter((c) => !hasLeft(state, c));
-  admitCustomer(state);
+  admitCustomer(state, forcedVip);
 }
 
 /** `chair` is the customer's chair while it is arriving, otherwise undefined. */
@@ -252,7 +263,7 @@ const hasLeft = (state: GameState, c: Customer): boolean =>
  * zombies already on their way without a chair. It holds that seat only in this count; it picks
  * its chair at the door (see atTheDoor), so the restaurant is never overbooked.
  */
-function admitCustomer(state: GameState): void {
+function admitCustomer(state: GameState, forcedVip: VipKind | null): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
   // Until someone can come in, check again a little later rather than every tick.
   state.nextArrivalMs = state.simTimeMs + ADMIT_RETRY_MS;
@@ -265,7 +276,9 @@ function admitCustomer(state: GameState): void {
   const order = pickRandom(state, dishes);
   const path = streetRoute(state, start, DOOR_TILE);
   if (!order || !path) return;
-  state.customers.push(createCustomer(state.nextCustomerId++, null, order, path, start));
+  const kind = rollKind(state, forcedVip);
+  const id = state.nextCustomerId++;
+  state.customers.push(createCustomer({ id, chairId: null, order, kind, path, pos: start }));
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }

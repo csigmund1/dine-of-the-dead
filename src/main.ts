@@ -6,7 +6,7 @@ import { localSaveStore, presetStore } from './game/storage';
 
 const settings = readSettings(window.location.search);
 const store = settings.preset ? presetStore(settings.preset) : localSaveStore;
-const session = new Session(store, settings.timeScale);
+const session = new Session(store, { timeScale: settings.timeScale, forcedVip: settings.vip });
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

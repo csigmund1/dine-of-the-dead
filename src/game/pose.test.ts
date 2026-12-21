@@ -155,13 +155,14 @@ describe('customerPose', () => {
 
 describe('customerSprite', () => {
   const ids = Array.from({ length: 40 }, (_, i) => i + 1);
+  const normal = (id: number) => customerSprite({ id, kind: 'normal' });
 
   it('keeps the same look for a customer', () => {
-    for (const id of ids) expect(customerSprite(id)).toBe(customerSprite(id));
+    for (const id of ids) expect(normal(id)).toBe(normal(id));
   });
 
   it('gives every look out, not simply in turn', () => {
-    const looks = ids.map(customerSprite);
+    const looks = ids.map(normal);
     const n = CUSTOMER_SPRITES.length;
     for (const sprite of CUSTOMER_SPRITES) {
       expect(looks.filter((l) => l === sprite).length).toBeGreaterThan(ids.length / (2 * n));
@@ -169,9 +170,14 @@ describe('customerSprite', () => {
     expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
   });
 
-  it('never picks a VIP look: those go by the kind of zombie', () => {
-    const looks = new Set<string>(ids.map(customerSprite));
-    for (const vip of VIP_SPRITES) expect(looks.has(vip)).toBe(false);
+  it('draws a VIP by its kind, whatever its id', () => {
+    for (const id of ids)
+      expect(customerSprite({ id, kind: 'high-roller' })).toBe('zombie-high-roller');
+  });
+
+  it('never picks a VIP look for an ordinary zombie', () => {
+    const looks = new Set<string>(ids.map(normal));
+    for (const vip of Object.values(VIP_SPRITES)) expect(looks.has(vip)).toBe(false);
   });
 });
 

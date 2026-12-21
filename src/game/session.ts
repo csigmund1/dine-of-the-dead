@@ -1,17 +1,28 @@
 import { FixedStepClock } from '../sim/clock';
 import type { SimEvent } from '../sim/ledger';
 import { deserialize, serialize, type SaveStore } from '../sim/save';
-import { createInitialState, runTicks, type GameState } from '../sim/state';
+import { createInitialState, runTicks, type GameState, type TickOptions } from '../sim/state';
+
+export interface SessionOptions extends TickOptions {
+  /** Clock speed multiplier. */
+  timeScale?: number;
+  /** Starts a new game's random sequence (ignored when a save is loaded). */
+  seed?: number;
+}
 
 /** Connects the pure sim to real time and storage. Contains no game rules and no Phaser. */
 export class Session {
   readonly state: GameState;
   readonly clock: FixedStepClock;
   private readonly store: SaveStore;
+  private readonly options: TickOptions;
 
-  /** `seed` starts a new game's random sequence (ignored when a save is loaded). */
-  constructor(store: SaveStore, timeScale = 1, seed = Date.now()) {
+  constructor(
+    store: SaveStore,
+    { timeScale = 1, seed = Date.now(), ...options }: SessionOptions = {},
+  ) {
     this.store = store;
+    this.options = options;
     this.clock = new FixedStepClock(timeScale);
     this.state = deserialize(store.read())?.state ?? createInitialState(seed);
   }
@@ -24,9 +35,9 @@ export class Session {
   update(realDeltaMs: number, beforeLastTick?: () => void): SimEvent[] {
     const ticks = this.clock.advance(realDeltaMs);
     if (ticks === 0) return [];
-    const events = runTicks(this.state, ticks - 1);
+    const events = runTicks(this.state, ticks - 1, this.options);
     beforeLastTick?.();
-    events.push(...runTicks(this.state, 1));
+    events.push(...runTicks(this.state, 1, this.options));
     return events;
   }
 
