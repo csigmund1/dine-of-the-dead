@@ -38,16 +38,17 @@ session.
 
 ## Characters
 
-| Character                | PixelLab id                            | Notes                                                                                                   |
-| ------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Worker cook 48           | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                                                                  |
-| Zombie customer 48       | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.                                               |
-| Zombie, walking          | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                                                      |
-| Zombie, sitting          | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                                                    |
-| Police zombie 48         | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`.                                    |
-| Dentist zombie 48        | `8af474a8-485e-4fe5-ac27-c04324b09fd5` | Idle "Dentist 2" (2026-12-15), in the blonde's group. Walking state `aae0fc3d-…`, sitting `4cd8347b-…`. |
-| Glutton zombie 48 C      | `d8575a04-ccf9-4bc7-83f7-777fc74c13db` | Idle (2026-12-20), a VIP, 56 px canvas. Walking state `cd4c1749-…`, sitting `fc792e98-…`.               |
-| High Roller zombie 48 v3 | `bf385672-f99e-44a6-a6a6-d56f39a9e2c8` | Idle (2026-12-20), a VIP. Walking state `64c53b38-…`, sitting `a295b7fa-…`.                             |
+| Character                | PixelLab id                            | Notes                                                                                                                           |
+| ------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Worker cook 48           | `c57af13b-408d-480f-8681-850819d2c1c8` | The approved worker. Animate this one.                                                                                          |
+| Zombie customer 48       | `18568d90-57f8-49e0-aaa6-c4c19b4612d1` | The approved zombie (idle, 2026-12-07). Animate this one.                                                                       |
+| Zombie, walking          | `92609697-f718-4c6b-8378-b419eb49203d` | State of the zombie: walks (2026-12-09), wired in.                                                                              |
+| Zombie, sitting          | `12bdd416-1e12-4641-8b6c-be60d3a4d219` | State of the zombie: seated, eat reach (2026-12-09).                                                                            |
+| Police zombie 48         | `34644534-5a1d-4dab-b5b7-4ddccad9bdcf` | Idle (2026-12-13). Walking state `d69dee52-…`, sitting `53d920c6-…`.                                                            |
+| Dentist zombie 48        | `8af474a8-485e-4fe5-ac27-c04324b09fd5` | Idle "Dentist 2" (2026-12-15), in the blonde's group. Walking state `aae0fc3d-…`, sitting `4cd8347b-…`.                         |
+| Glutton zombie 48 C      | `d8575a04-ccf9-4bc7-83f7-777fc74c13db` | Idle (2026-12-20), a VIP, 56 px canvas. Walking state `cd4c1749-…`, sitting `fc792e98-…`.                                       |
+| High Roller zombie 48 v3 | `bf385672-f99e-44a6-a6a6-d56f39a9e2c8` | Idle (2026-12-20), a VIP. Walking state `64c53b38-…`, sitting `a295b7fa-…`.                                                     |
+| Sous-Chef zombie 48      | `c93b19a2-4c15-4c2a-941c-6590ac85814a` | Idle (2026-12-21), a VIP, the base. Walking `1ee4d10b-…`, sitting `40811134-…`. Groups `99a3e109-…` (walk), `45d029cd-…` (eat). |
 
 Approved animations on it: `walk-loop` (group
 `46f5f208-2aca-492d-97d3-fe101b96ca00`, v3 `template_action: "walking"`, SE
@@ -208,6 +209,27 @@ the web UI):
    The user redid the NE walk and SE eat in the web UI, under the same animation
    groups. The export in use is `art/review/zombie-high-roller-user-export/`.
 4. A tiny pocket square, moustache and suit tears barely survive at 48 px.
+
+Sous-Chef zombie (2026-12-21, a VIP; 1234 → 1171 generations left by the end,
+with a 9-generation gap the account showed that we did not spend, see below):
+
+1. The base is a new state on the plain zombie's character (`18568d90-…`, text
+   from its Idle, 10 gen, state `Sous-Chef`); PixelLab then stores it as its own
+   character, `c93b19a2-…`. **Animate the new character, not the plain zombie.**
+   A first walking state was made on `18568d90` by mistake (10 gen, wasted, plain
+   zombie look; state `54cc581e-…`).
+2. Walking and sitting states on `c93b19a2` (10 each), walk and eat (1 each, 13 and
+   9 frames). Both states passed the facing and outfit checks on the south-east view.
+3. The user redrew the Idle (all eight rotations) and the walk (south-east) and the
+   NE eat in the web UI. The NE eat's first version had white speckles around its
+   middle frames, which the redo removed. The export in use is
+   `art/review/zombie-sous-chef-user-export/` for the redone animations and the
+   idle; the old export is `art/review/zombie-sous-chef-export/`.
+4. Four colours were added to the palette for the white jacket and the bandana
+   (see `docs/art-style.md`). The NE walk's frame 5 needed a 3 px nudge (its feet
+   sat 3.5 px left of the anchor).
+5. Generations: the base 10, the two states 20, four animations 4 (one of the
+   animations redone in the web UI by the user, not by us).
 
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.

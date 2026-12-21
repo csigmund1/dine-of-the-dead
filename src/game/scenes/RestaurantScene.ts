@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import type { Tile } from '../../sim/grid';
 import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
+import { RECIPES } from '../../sim/recipes';
+import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
+
+const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 import type { BookId } from '../../sim/books';
 import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
@@ -152,6 +156,11 @@ export class RestaurantScene extends Phaser.Scene {
     if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
+      if (event.kind === 'sousChefCut') {
+        this.hud.showNotice(
+          `The Sous-Chef cut ${SOUS_CHEF_HOURS} h off ${RECIPES[event.recipeId].name}.`,
+        );
+      }
     }
   }
 

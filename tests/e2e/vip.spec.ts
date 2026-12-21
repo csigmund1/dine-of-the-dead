@@ -178,3 +178,39 @@ test('a High Roller pays 100 times the tip in a burst of coins; others do not', 
   await expect.poll(() => coinsFlying(page)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which dish', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=4&vip=sous-chef');
+  await page.evaluate(() => {
+    const state = window.__session!.state;
+    state.workers = []; // nothing cooks on its own: the time left is what the cut leaves
+    const stove = state.items.find((i) => i.kind === 'stove')!;
+    stove.job = {
+      recipeId: 'brainBurger',
+      servings: 8,
+      remainingMs: 5 * 3_600_000,
+      totalMs: 6 * 3_600_000,
+    };
+  });
+  await stockCounter(page, 4);
+
+  await expect
+    .poll(async () => (await customers(page))[0]?.stage, { timeout: 20_000 })
+    .toBe('waiting');
+  await expect.poll(async () => (await customerLook(page))?.anim).toMatch(/^zombie-sous-chef:sit-/);
+  for (const { kind, sprite } of await customerSprites(page)) {
+    expect({ kind, sprite }).toEqual({ kind: 'sous-chef', sprite: 'zombie-sous-chef' });
+  }
+  await expect(page.locator('.notice-banner')).toHaveText(/^The Sous-Chef cut 2 h off .+\.$/);
+  const [chef] = await customers(page);
+  const chair = (await items(page)).find((i) => i.id === chef!.chairId)!;
+  await shotAround(page, chair.tile, 'test-results/vip-sous-chef-seated.png', 380);
+  const left = await page.evaluate(
+    () => window.__session!.state.items.find((i) => i.kind === 'stove')!.job!.remainingMs,
+  );
+  expect(left).toBe(3 * 3_600_000);
+  await page.screenshot({ path: 'test-results/vip-sous-chef-notice.png' });
+  expect(errors).toEqual([]);
+});

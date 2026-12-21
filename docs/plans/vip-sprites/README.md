@@ -6,12 +6,12 @@ Each session runs `/make-character` for one VIP, with the VIP-specific changes
 listed in its prompt, and stops for the user's approval at every stop the skill
 has.
 
-| VIP            | Prompt                                 | Sprite name (proposed)                 |
-| -------------- | -------------------------------------- | -------------------------------------- |
-| Glutton        | [glutton.md](glutton.md)               | `zombie-glutton` (done 2026-12-20)     |
-| High Roller    | [high-roller.md](high-roller.md)       | `zombie-high-roller` (done 2026-12-20) |
-| Sous-Chef      | [sous-chef.md](sous-chef.md)           | `zombie-sous-chef`                     |
-| Wandering Chef | [wandering-chef.md](wandering-chef.md) | `zombie-wandering-chef`                |
+| VIP            | Prompt                                    | Sprite name (proposed)                 |
+| -------------- | ----------------------------------------- | -------------------------------------- |
+| Glutton        | [glutton.md](glutton.md)                  | `zombie-glutton` (done 2026-12-20)     |
+| High Roller    | [high-roller.md](high-roller.md)          | `zombie-high-roller` (done 2026-12-20) |
+| Sous-Chef      | [sous-chef.md](../completed/sous-chef.md) | `zombie-sous-chef` (done 2026-12-21)   |
+| Wandering Chef | [wandering-chef.md](wandering-chef.md)    | `zombie-wandering-chef`                |
 
 Run them one at a time (each spends about 34 PixelLab generations; the plan
 has 2000 a month). Order doesn't matter; the Glutton and the Wandering Chef

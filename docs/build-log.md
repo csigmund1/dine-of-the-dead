@@ -235,6 +235,15 @@ art): 6 plates at most on a table, 4 in a worker's hands, because 6 hid the whol
 head. What pots, food and plates look like moved from `statusOverlay.ts` to
 `props.ts`.
 
+**V6, the Sous-Chef (2026-12-21).** Its sprite is `zombie-sous-chef` (`VIP_SPRITES`,
+`SEATED_HEAD_TOP`). When it sits down, `sousChefCut` takes 2 h (`SOUS_CHEF_CUT_MS`)
+off the cooking dish with the most time left (a dish with less finishes at once) and
+emits `sousChefCut`; the game shows "The Sous-Chef cut 2 h off <dish>." in the banner
+stack (`HUD.showNotice`). With nothing cooking it does nothing. It is in `BUILT`.
+Tests: three unit tests (`vips.test.ts`), a browser test (forced Sous-Chef, notice,
+time left, the sprite, a seated screenshot). Palette: four colours added (59 now;
+the cap in `scripts/sprites/palette.test.ts` moved from 55).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

@@ -48,7 +48,7 @@ given to AI tools.
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 55 colours in
+- **Palette:** a fixed palette of 59 colours in
   `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
   Ramps, dark to light: outline black and bruised purples (5), sickly greens
   (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
@@ -104,6 +104,13 @@ The police officer zombie (`zombie-cop`, 2026-12-13, in the game from
 the same 13-frame lurch walk and two-handed eat. Four navy colours were added
 for his uniform (`#191c37`, `#373e5d`, `#455f87`, `#779abd`); without them it
 snapped grey.
+
+The Sous-Chef (`zombie-sous-chef`, 2026-12-21, a VIP) is a fifth look on the
+same 48-px figure frame (56×52, anchor (28, 50)): a short, wiry line cook with a
+white jacket with rolled sleeves and burn stains, a dark bandana (no chef's hat,
+so it isn't the worker or the Wandering Chef) and a towel over one shoulder. Four
+colours were added for the white jacket and the bandana (`1d1b1f`, `888373`,
+`a7a5a3`, `e8e4d7`, approved by the user); without them it snapped grey.
 
 The dentist zombie (`zombie-dentist`, 2026-12-16) is a fourth look on the same
 frame: ceil blue scrubs, a head mirror, brown curls and a white grin. She was
