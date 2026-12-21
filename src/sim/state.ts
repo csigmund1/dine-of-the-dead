@@ -7,6 +7,7 @@ import { updateJobs } from './jobs';
 import { updateKitchen } from './kitchen';
 import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
+import type { SecretDishId } from './secretDishes';
 import type { NodeId } from './skillNodes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
 import type { CustomerKind } from './vips';
@@ -34,6 +35,8 @@ export interface GameState {
   ownedBooks: BookId[];
   /** Recipes learned from owned books, in the order learned. */
   knownRecipes: RecipeId[];
+  /** Secret dishes the Wandering Chef has brought, in the order found (see secretDishes.ts). */
+  discoveredDishes: SecretDishId[];
   customers: Customer[];
   nextCustomerId: number;
   /** Sim time from which the next customer may come in (if there is food and a free seat). */
@@ -62,6 +65,7 @@ export function createInitialState(seed = 1): GameState {
     workers: [createWorker(1, STARTING_WORKER_TILE)],
     ownedBooks: [...STARTING_BOOKS],
     knownRecipes: recipesTaught(STARTING_BOOKS, 1),
+    discoveredDishes: [],
     customers: [],
     nextCustomerId: 1,
     nextArrivalMs: 0,

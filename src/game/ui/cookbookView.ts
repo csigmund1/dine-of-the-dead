@@ -1,8 +1,9 @@
 import { BOOKS, type BookId } from '../../sim/books';
 import { SHOP } from '../../sim/catalog';
-import type { CookbookEntry, CookNowResult, ShelfBook } from '../../sim/cookbook';
+import type { CookbookEntry, CookNowResult, SecretEntry, ShelfBook } from '../../sim/cookbook';
 import type { StationKind } from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
+import { SECRET_BOOK, SECRET_BOOK_ID, SECRET_DISH_IDS } from '../../sim/secretDishes';
 import { coverImageUrl, dishImageUrl } from '../artUrls';
 import { formatDuration } from '../format';
 import { button, el } from './dom';
@@ -16,7 +17,7 @@ export const spreadCount = (recipes: number): number =>
   Math.max(1, Math.ceil(recipes / RECIPES_PER_SPREAD));
 
 export interface ShelfActions {
-  onOpen: (id: BookId) => void;
+  onOpen: (id: ShelfBook['id']) => void;
   onBuy: (id: BookId) => void;
   /** The shelf slid; `start` is the first book in view, to show the shelf there again. */
   onMove: (start: number) => void;
@@ -93,17 +94,20 @@ export function shelfView(
 
 /** One cover: owned ones open their book, the rest show Buy or their level over the art. */
 function coverView(book: ShelfBook, actions: ShelfActions): HTMLElement {
-  const { name, theme, price, recipes, level } = BOOKS[book.id];
+  if (book.id === SECRET_BOOK_ID) return secretCoverView(book, actions);
+  // Not the secret book, so a cookbook (ShelfBook's id is not narrowed by the check above).
+  const id = book.id as BookId;
+  const { name, theme, price, recipes, level } = BOOKS[id];
   const owned = book.result === 'owned';
   const cover = el('li', {
     className: owned ? 'book-cover' : 'book-cover unowned',
     title: `${name}: ${theme}`,
   });
   // The cover art carries the title; the name is there for screen readers and tests.
-  const art = el('img', { className: 'book-art', src: coverImageUrl(book.id), alt: '' });
+  const art = el('img', { className: 'book-art', src: coverImageUrl(id), alt: '' });
   const label = el('strong', { className: 'visually-hidden', textContent: name });
   if (owned) {
-    const open = button('', () => actions.onOpen(book.id));
+    const open = button('', () => actions.onOpen(id));
     open.className = 'book-open';
     open.setAttribute('aria-label', `Open ${name}`);
     open.append(art);
@@ -114,13 +118,32 @@ function coverView(book: ShelfBook, actions: ShelfActions): HTMLElement {
     if (book.result === 'needsLevel') {
       band.append(el('span', { textContent: `🔒 Level ${level}` }));
     } else {
-      const buy = button(`Buy · ${price} coins`, () => actions.onBuy(book.id));
+      const buy = button(`Buy · ${price} coins`, () => actions.onBuy(id));
       buy.disabled = book.result !== 'ok';
       band.append(buy);
     }
     cover.append(art, band);
   }
   cover.append(label);
+  return cover;
+}
+
+/**
+ * The Necronomicuisine's cover. It has no art yet, so it is a plain panel with its name; it is
+ * never for sale, and opens to show the secret dishes found so far.
+ */
+function secretCoverView(book: ShelfBook, actions: ShelfActions): HTMLElement {
+  const cover = el('li', {
+    className: 'book-cover secret',
+    title: `${SECRET_BOOK.name}: ${SECRET_BOOK.theme}`,
+  });
+  const open = button('', () => actions.onOpen(SECRET_BOOK_ID));
+  open.className = 'book-open';
+  open.setAttribute('aria-label', `Open ${SECRET_BOOK.name}`);
+  open.append(el('span', { className: 'book-placeholder', textContent: SECRET_BOOK.name }));
+  const band = el('div', { className: 'book-band' });
+  band.append(el('span', { textContent: `Found: ${book.learned}/${SECRET_DISH_IDS.length}` }));
+  cover.append(open, band);
   return cover;
 }
 
@@ -137,28 +160,61 @@ export function bookView(
   back.className = 'cookbook-back';
   const known = entries.filter((e) => e.known).length;
   const total = spreadCount(entries.length);
-  const shown = entries.slice(spread * RECIPES_PER_SPREAD, (spread + 1) * RECIPES_PER_SPREAD);
+  root.append(
+    back,
+    headerRow(`Dishes learned: ${known}/${entries.length}`, BOOKS[book].name, level),
+    spreadPages(entries, spread, (entry) => recipeRow(entry, actions.onCook)),
+    pageNav(spread, total, actions.onPage),
+  );
+  return root;
+}
+
+/**
+ * The Necronomicuisine open: one spread of its secret dishes. Nothing here can be cooked; a dish
+ * shows its name and price once the Wandering Chef has brought it.
+ */
+export function secretBookView(
+  level: number,
+  entries: SecretEntry[],
+  spread: number,
+  actions: Pick<BookActions, 'onBack' | 'onPage'>,
+): HTMLElement {
+  const root = el('div', { className: 'cookbook' });
+  const back = button('◀ Back', actions.onBack);
+  back.className = 'cookbook-back';
+  const found = entries.filter((e) => e.discovered).length;
+  root.append(
+    back,
+    headerRow(`Dishes found: ${found}/${entries.length}`, SECRET_BOOK.name, level),
+    spreadPages(entries, spread, secretRow),
+    pageNav(spread, spreadCount(entries.length), actions.onPage),
+  );
+  return root;
+}
+
+/** One spread of `items` as two pages of rows; `row` draws each item. */
+function spreadPages<T>(items: T[], spread: number, row: (item: T) => HTMLElement): HTMLElement {
+  const shown = items.slice(spread * RECIPES_PER_SPREAD, (spread + 1) * RECIPES_PER_SPREAD);
   const pages = el('div', { className: 'cookbook-spread' });
   for (const half of [shown.slice(0, RECIPES_PER_PAGE), shown.slice(RECIPES_PER_PAGE)]) {
     const page = el('ul', { className: 'cookbook-page' });
-    for (const entry of half) page.append(recipeRow(entry, actions.onCook));
+    for (const item of half) page.append(row(item));
     pages.append(page);
   }
-  const prev = button('◀', () => actions.onPage(spread - 1));
+  return pages;
+}
+
+/** Page arrows and the page count under a spread. */
+function pageNav(spread: number, total: number, onPage: (spread: number) => void): HTMLElement {
+  const prev = button('◀', () => onPage(spread - 1));
   prev.disabled = spread === 0;
   prev.setAttribute('aria-label', 'Previous page');
-  const next = button('▶', () => actions.onPage(spread + 1));
+  const next = button('▶', () => onPage(spread + 1));
   next.disabled = spread >= total - 1;
   next.setAttribute('aria-label', 'Next page');
   const nav = el('div', { className: 'cookbook-nav' });
   nav.append(prev, el('span', { textContent: `Page ${spread + 1} of ${total}` }), next);
-  root.append(
-    back,
-    headerRow(`Dishes learned: ${known}/${entries.length}`, BOOKS[book].name, level),
-    pages,
-    nav,
-  );
-  return root;
+  return nav;
 }
 
 function headerRow(learned: string, plaque: string, level: number): HTMLElement {
@@ -198,6 +254,32 @@ function recipeRow(entry: CookbookEntry, onCook: (entry: CookbookEntry) => void)
     text.append(
       el('strong', { textContent: '???' }),
       el('span', { className: 'recipe-lock', textContent: `🔒 Recipe Lv ${recipe.level}` }),
+    );
+  }
+  row.append(picture, text);
+  return row;
+}
+
+/** One secret dish on a page: its picture, name and price once found, else ??? with its level. */
+function secretRow(entry: SecretEntry): HTMLElement {
+  const row = el('li', {
+    className: entry.discovered ? 'cookbook-recipe' : 'cookbook-recipe locked',
+  });
+  const picture = el('div', { className: 'dish-frame' });
+  picture.append(
+    el('span', { className: 'dish-placeholder', textContent: entry.discovered ? '🍽' : '?' }),
+  );
+  const text = el('div', { className: 'recipe-text' });
+  if (entry.discovered) {
+    text.append(
+      el('strong', { textContent: entry.name }),
+      el('span', { textContent: `Price ${entry.price} coins per serving` }),
+      el('span', { className: 'recipe-equipment', textContent: 'Brought by the Wandering Chef' }),
+    );
+  } else {
+    text.append(
+      el('strong', { textContent: '???' }),
+      el('span', { className: 'recipe-lock', textContent: `🔒 Recipe Lv ${entry.level}` }),
     );
   }
   row.append(picture, text);

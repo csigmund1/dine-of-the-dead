@@ -8,14 +8,14 @@ test('the cookbook shelf opens a book, cooks from it, and sells the next book', 
   await page.getByRole('button', { name: 'Cookbook' }).click();
   const book = page.getByRole('dialog', { name: 'Cookbook' });
 
-  // The shelf: six covers, the Grill owned, the rest waiting for their level.
+  // The shelf: six cookbooks and the Necronomicuisine, the Grill owned, the rest waiting for their level.
   // It takes 80% of the screen each way.
   const box = (await book.boundingBox())!;
   const screen = page.viewportSize()!;
   expect(box.width / screen.width).toBeCloseTo(0.8, 1);
   expect(box.height / screen.height).toBeCloseTo(0.8, 1);
   const covers = book.locator('.book-cover');
-  await expect(covers).toHaveCount(6);
+  await expect(covers).toHaveCount(7);
   await expect(book).toContainText('Choose a cookbook');
   await expect(book).toContainText('Dishes learned: 1');
   await expect(covers.nth(0)).toContainText('The Graveyard Grill');

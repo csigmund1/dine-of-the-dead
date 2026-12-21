@@ -7,7 +7,8 @@ import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 
 const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 import type { BookId } from '../../sim/books';
-import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
+import { cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
+import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
@@ -36,7 +37,7 @@ import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { BrainView } from '../ui/brainView';
-import { bookView, shelfView } from '../ui/cookbookView';
+import { bookView, secretBookView, shelfView } from '../ui/cookbookView';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -177,7 +178,8 @@ export class RestaurantScene extends Phaser.Scene {
         state.level,
         cookbookShelf(state),
         {
-          onOpen: (id) => this.openBook(id, 0, station),
+          onOpen: (id) =>
+            id === SECRET_BOOK_ID ? this.openSecretBook(0, station) : this.openBook(id, 0, station),
           onBuy: (id) => {
             buyBook(state, id);
             this.openCookbook(station, this.shelfStart);
@@ -187,6 +189,17 @@ export class RestaurantScene extends Phaser.Scene {
         plaque,
         start,
       ),
+    );
+  }
+
+  /** The Necronomicuisine at a spread: its secret dishes, none of them cookable. */
+  private openSecretBook(spread: number, station: Station | null): void {
+    const state = this.session.state;
+    this.hud.openCookbook(
+      secretBookView(state.level, secretPages(state), spread, {
+        onBack: () => this.openCookbook(station, this.shelfStart),
+        onPage: (to) => this.openSecretBook(to, station),
+      }),
     );
   }
 

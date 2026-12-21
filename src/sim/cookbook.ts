@@ -10,23 +10,46 @@ import {
 import type { Station } from './items';
 import { RECIPES, type RecipeId } from './recipes';
 import { buyBookCheck, type BuyBookResult } from './shop';
+import { SECRET_BOOK_ID, SECRET_DISH_IDS, SECRET_DISHES, type SecretDishId } from './secretDishes';
 import type { GameState } from './state';
 
-/** One book on the cookbook shelf. */
+/** One book on the cookbook shelf: a cookbook, or the Necronomicuisine. */
 export interface ShelfBook {
-  id: BookId;
-  /** 'owned', or whether it can be bought now and why not. */
-  result: BuyBookResult;
-  /** How many of its recipes are known. */
+  id: BookId | typeof SECRET_BOOK_ID;
+  /** 'owned', or whether it can be bought now and why not; 'secret' for the Necronomicuisine. */
+  result: BuyBookResult | 'secret';
+  /** How many of its recipes are known (the secret dishes discovered, for the Necronomicuisine). */
   learned: number;
 }
 
-/** Every cookbook, in order, for the shelf. */
+/** Every cookbook, in order, then the Necronomicuisine, for the shelf. */
 export function cookbookShelf(state: GameState): ShelfBook[] {
-  return BOOK_IDS.map((id) => ({
+  return [
+    ...BOOK_IDS.map((id) => ({
+      id,
+      result: buyBookCheck(state, id).result,
+      learned: BOOKS[id].recipes.filter((r) => state.knownRecipes.includes(r)).length,
+    })),
+    { id: SECRET_BOOK_ID, result: 'secret' as const, learned: state.discoveredDishes.length },
+  ];
+}
+
+/** One secret dish in the Necronomicuisine. Its name and picture show once discovered. */
+export interface SecretEntry {
+  id: SecretDishId;
+  name: string;
+  price: number;
+  /** The restaurant level from which the Wandering Chef may bring it. */
+  level: number;
+  discovered: boolean;
+}
+
+/** The Necronomicuisine's dishes, in book order. */
+export function secretPages(state: GameState): SecretEntry[] {
+  return SECRET_DISH_IDS.map((id) => ({
     id,
-    result: buyBookCheck(state, id).result,
-    learned: BOOKS[id].recipes.filter((r) => state.knownRecipes.includes(r)).length,
+    ...SECRET_DISHES[id],
+    discovered: state.discoveredDishes.includes(id),
   }));
 }
 

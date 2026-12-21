@@ -244,6 +244,16 @@ Tests: three unit tests (`vips.test.ts`), a browser test (forced Sous-Chef, noti
 time left, the sprite, a seated screenshot). Palette: four colours added (59 now;
 the cap in `scripts/sprites/palette.test.ts` moved from 55).
 
+**V7, the Necronomicuisine (2026-12-21).** A seventh cover on the shelf, never for sale
+and never cookable. Its ten dishes (`src/sim/secretDishes.ts`, the design table) show
+"???" with their unlock level until found; `discoverDish` records one in
+`state.discoveredDishes` (save version 23). The Wandering Chef (V8) will call it.
+Tests: unit (`secretDishes.test.ts`: unlock levels, never in a cookbook, `cookCheck`
+refuses it, the save round trip and a bad id refused; the shelf in `cookbook.test.ts`);
+browser (`secret-book.spec.ts`: the seventh cover, ??? and a found dish, no Cook button,
+three pages). Placeholders until art is approved: the cover is a plain panel, a found
+dish shows a plate emoji in the picture frame (`TECH_DEBT.md`).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

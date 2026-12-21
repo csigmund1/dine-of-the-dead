@@ -26,6 +26,7 @@ about how the code is arranged.
 | Floor and furniture | `grid.ts`, `items.ts`, `occupancy.ts`, `layout.ts`, `pathfinding.ts`, `walking.ts`, `street.ts` | Tiles, items and facings, where people stand, the "cut off from the door" rule, routes         |
 | Workers             | `workers.ts`, `jobs.ts`, `tasks.ts`                                                             | `jobs.ts` decides who takes which job; `tasks.ts` carries a task out                           |
 | Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
+| Secret dishes       | `secretDishes.ts`                                                                               | The Necronomicuisine: never cookable; `discoverDish` records one the Wandering Chef brings     |
 | Customers           | `customers.ts`, `vips.ts`, `seating.ts`, `orders.ts`, `street.ts`                               | Arrival, seating, patience, eating, paying, leaving                                            |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |

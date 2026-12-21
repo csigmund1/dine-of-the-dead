@@ -64,3 +64,11 @@ Mostly preparation for the next VIP steps; do each with the step named.
   count all that time: fewer customers per chair.
 - If the Kitchen lobe crowds out the others, start Simmer later than half way
   (`docs/design.md`, "Balance, first look").
+
+## Necronomicuisine art (V7)
+
+- The Necronomicuisine has no cover: a plain panel with its name (`hud.css`
+  `.book-placeholder`). Needs a PixelLab cover like the others, approved by the user.
+- The ten secret dishes have no pictures: a found one shows a plate emoji in its
+  frame (`secretRow` in `cookbookView.ts`). Needs dish art, made when the Chef can
+  bring them (V8).

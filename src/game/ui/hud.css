@@ -298,6 +298,26 @@
 .book-cover.unowned .book-art {
   filter: saturate(0.3) brightness(0.6);
 }
+/* The Necronomicuisine has no cover art yet: a dark panel with its name, until its art is approved.
+   The button keeps the cover's square shape, as the picture would. */
+.book-cover.secret .book-open {
+  aspect-ratio: 1;
+  height: 100%;
+  width: auto;
+}
+.book-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8%;
+  box-sizing: border-box;
+  background: #2b1f3a;
+  color: #c9b6e4;
+  font-weight: bold;
+  text-align: center;
+  border: 3px solid #6b4226;
+}
 #ui .book-open {
   display: block;
   width: 100%;
@@ -401,6 +421,14 @@
 .cookbook-recipe.locked .dish-frame img {
   filter: brightness(0);
   opacity: 0.35;
+}
+.dish-placeholder {
+  font-size: 40px;
+  color: #6b5634;
+}
+.cookbook-recipe.locked .dish-placeholder {
+  color: #8a7a5a;
+  opacity: 0.6;
 }
 .recipe-text {
   display: grid;

@@ -6,6 +6,7 @@ import type { Point } from '../../src/game/iso';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
+import type { SecretDishId } from '../../src/sim/secretDishes';
 
 /**
  * Opens the game and waits for the restaurant scene. Returns a list that collects page errors. Only
@@ -380,4 +381,12 @@ export async function cookAt(page: Page, tile: Tile, recipe = 'Brain Burger'): P
   await clickTile(page, tile);
   await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
   await cookbookRecipe(page, recipe).getByRole('button', { name: /^Cook/ }).click();
+}
+
+/** Marks a secret dish found, as the Wandering Chef does when it brings one (V8). */
+export function findSecretDish(page: Page, id: SecretDishId): Promise<void> {
+  return page.evaluate((dish) => {
+    const { discoveredDishes } = window.__session!.state;
+    if (!discoveredDishes.includes(dish)) discoveredDishes.push(dish);
+  }, id);
 }

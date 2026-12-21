@@ -2,6 +2,7 @@ import { DIRECTION_NAMES } from './grid';
 import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
 import { RECIPE_IDS } from './recipes';
+import { SECRET_DISH_IDS } from './secretDishes';
 import { NODE_IDS } from './skillNodes';
 import type { GameState } from './state';
 import { HANDLING_KINDS, type Worker } from './workers';
@@ -9,7 +10,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
 export interface SaveData {
@@ -69,6 +70,8 @@ function isGameState(value: unknown): value is GameState {
     value.ownedBooks.every((b) => isOneOf(BOOK_IDS, b)) &&
     Array.isArray(value.knownRecipes) &&
     value.knownRecipes.every((r) => isOneOf(RECIPE_IDS, r)) &&
+    Array.isArray(value.discoveredDishes) &&
+    value.discoveredDishes.every((d) => isOneOf(SECRET_DISH_IDS, d)) &&
     Array.isArray(value.customers) &&
     value.customers.every(isCustomer) &&
     isPositiveInteger(value.nextCustomerId) &&
