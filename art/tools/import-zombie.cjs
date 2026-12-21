@@ -39,6 +39,7 @@ const DIRS = { se: 'south-east', ne: 'north-east' };
  */
 const LOOKS = {
   zombie: {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Walking_with_one_leg',
     walks: { se: 'The_zombie_moves', ne: 'Lurch_forward' },
     pad: 0,
@@ -47,6 +48,7 @@ const LOOKS = {
     eatFrames: 8,
   },
   'zombie-blonde': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'Lurch_forward', ne: 'Lurch_forward' },
     pad: 4, // its walk reaches far forward: 56 px frames, so the centred walk keeps its hands
@@ -56,6 +58,7 @@ const LOOKS = {
   // Police officer (2026-12-13, made through the MCP the blonde's way; export rebuilt from the
   // character zip in art/review/zombie-cop-export): lurch walk and pull-to-the-mouth eat, 13 each.
   'zombie-cop': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     // The user's walk from the web UI (2026-12-14), replacing the MCP one (`Lurch_forward_…`).
     walks: { se: 'Walking_forward', ne: 'Walking_forward' },
@@ -66,6 +69,7 @@ const LOOKS = {
   // Dentist (2026-12-15, made through the MCP from the blonde's Idle, recoloured by the user;
   // export in art/review/zombie-dentist-export-final).
   'zombie-dentist': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     // The back views are second tries (2026-12-15): the first eat kicked a leg out behind.
     walks: { se: 'walk', ne: 'back-walk' },
@@ -97,6 +101,7 @@ const LOOKS = {
   // render; the NE walk and SE eat redone by the user in the web UI; export in
   // art/review/zombie-high-roller-user-export).
   'zombie-high-roller': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'walk', ne: 'walk' },
     pad: 4,
@@ -125,6 +130,7 @@ const LOOKS = {
     size: 56,
     height: 56,
     drop: 3,
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'walk', ne: 'walk' },
     pad: 8,
@@ -280,7 +286,8 @@ function standing(name, { canvas, ox, oy }, dx) {
 }
 
 // The seated state's folder: a look made from another zombie's state names its own (2026-12-20).
-const SIT_STATE = LOOK.sitState ?? 'sitting_down_as_if_s';
+const SIT_STATE = LOOK.sitState;
+if (!SIT_STATE) throw new Error(`Look ${look} has no sitState: name its seated state's folder`);
 fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
   const idle = rotation(LOOK.idleState ?? 'Idle', dir);
