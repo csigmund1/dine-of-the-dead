@@ -207,6 +207,63 @@ breaks; its small fixes went in (patience-bar leftovers, fixed waits in three
 browser tests) and the larger ones, mostly preparation for V4–V8, are in
 `TECH_DEBT.md`.
 
+**V4a, zombie kinds and the VIP roll (2026-12-20).** Each customer has a saved
+`kind` (`SAVE_VERSION` 21). `src/sim/vips.ts` holds the four VIPs' chance, level
+and "comes only if"; one roll per zombie setting off. The user agreed that a VIP
+whose effect is not built yet comes as a normal zombie (`BUILT`: only the High
+Roller so far), and that `?dev&vip=<kind>` skips the chance and the level but
+keeps "comes only if". No seeded test expectation moved.
+
+**V4b, the High Roller's tip and coin burst (2026-12-20).** `payment` takes the
+customer; a High Roller's tip is `HIGH_ROLLER_TIP` (100) times the normal one,
+after the Regulars floor and tip bonuses; the price is not multiplied. When it
+pays, 16 gold coins fly up and fall (a Phaser particle emitter, drawn in code,
+as the user chose), however small the tip. Payment effects moved from
+`statusOverlay.ts` to `payments.ts`.
+
+**V5a, the Glutton's rules (2026-12-20).** A customer has `servings`
+(`SAVE_VERSION` 22): 1, or a Glutton's 5–20 (`gluttonOrder`). One waiter brings
+them all, from more than one counter if needed; Two Hands never adds to the
+stack. It eats a plate in 3 s, pays, gives XP and leaves a dirty plate for every
+serving. The Glutton is in `BUILT`, so it comes in normal games. Browser tests
+let only ordinary zombies in unless they ask for a kind (`startGame`).
+
+**V5b, drawing the Glutton's order (2026-12-20).** ×N in the corner of its order
+bubble, then over its table, counting down as it eats. Piles are built in code
+from the clean plate, dirty plate and dish pictures (the user's choice over new
+art): 6 plates at most on a table, 4 in a worker's hands, because 6 hid the whole
+head. What pots, food and plates look like moved from `statusOverlay.ts` to
+`props.ts`.
+
+**V6, the Sous-Chef (2026-12-21).** Its sprite is `zombie-sous-chef` (`VIP_SPRITES`,
+`SEATED_HEAD_TOP`). When it sits down, `sousChefCut` takes 2 h (`SOUS_CHEF_CUT_MS`)
+off the cooking dish with the most time left (a dish with less finishes at once) and
+emits `sousChefCut`; the game shows "The Sous-Chef cut 2 h off <dish>." in the banner
+stack (`HUD.showNotice`). With nothing cooking it does nothing. It is in `BUILT`.
+Tests: three unit tests (`vips.test.ts`), a browser test (forced Sous-Chef, notice,
+time left, the sprite, a seated screenshot). Palette: four colours added (59 now;
+the cap in `scripts/sprites/palette.test.ts` moved from 55).
+
+**V7, the Necronomicuisine (2026-12-21).** A seventh cover on the shelf, never for sale
+and never cookable. Its ten dishes (`src/sim/secretDishes.ts`, the design table) show
+"???" with their unlock level until found; `discoverDish` records one in
+`state.discoveredDishes` (save version 23). The Wandering Chef (V8) will call it.
+Tests: unit (`secretDishes.test.ts`: unlock levels, never in a cookbook, `cookCheck`
+refuses it, the save round trip and a bad id refused; the shelf in `cookbook.test.ts`);
+browser (`secret-book.spec.ts`: the seventh cover, ??? and a found dish, no Cook button,
+three pages). Placeholders until art is approved: the cover is a plain panel, a found
+dish shows a plate emoji in the picture frame (`TECH_DEBT.md`).
+
+**Sous-Chef idle (2026-12-21).** The idle frames of `zombie-sous-chef` (SE and NE)
+are now copies of walk frames, chosen by the user: `walk-se-9` and `walk-ne-1`, the
+closest silhouettes to the old idle. Checked pixel for pixel: 0 differing pixels for
+each. Packed; the sprites page shows it.
+
+**Whole-codebase review after V6 (2026-12-21).** Metrics: no unused exports; no
+`eslint-disable`, `any` or TODOs in `src`; `RestaurantScene.ts` at 478 lines. Fixed:
+a constant declared between the scene's imports. Findings logged in `TECH_DEBT.md`
+(probes, `hud.css`, the cover button, untested sim modules).
+
 ## Notes for later steps (as written during steps 7–T4)
 
 The lasting parts of these notes are now in

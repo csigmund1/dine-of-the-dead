@@ -50,4 +50,7 @@ browser once with `npx playwright install chromium`.
   git. Open the picture and check it; a passing assertion is not a visual check.
 - Dev URLs: `?dev` (cheats, debug readout, dishes cook in 3 s), `?speed=N`,
   `?dev&preset=new|early|mid|late|endgame` (a ready-made restaurant, never
-  saved), `?dev&look=zombie-glutton` (every zombie drawn with that sprite).
+  saved), `?dev&look=zombie-glutton` (every zombie drawn with that sprite; no
+  rules change), `?dev&vip=high-roller` (every zombie is that VIP by the real
+  rules, at any level; `vip=normal` for no VIPs). `startGame` lets only ordinary
+  zombies come unless the address has `vip=`.

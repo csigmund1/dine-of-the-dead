@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
-import { PATIENCE_MS, payment, type Customer } from './customers';
+import { PATIENCE_MS, type Customer } from './customers';
 import { ofKind, placeItem, type Chair, type Table } from './items';
 import { cookProgress, startCooking } from './kitchen';
 import type { NodeId } from './skillNodes';
@@ -14,6 +14,7 @@ import {
   stockBrainBites,
   stoveOf,
   ticksFor,
+  pays,
 } from './testUtils';
 import { createWorker } from './workers';
 
@@ -183,9 +184,9 @@ describe('Two Hands', () => {
 describe('Regulars', () => {
   it('the tip never falls below half of the biggest', () => {
     const state = owning('dining-big');
-    expect(payment(state, 'brainBurger', 0)).toBe(3);
-    expect(payment(state, 'brainBurger', PATIENCE_MS / 4)).toBe(2.75);
-    expect(payment(state, 'brainBurger', PATIENCE_MS)).toBe(2.5);
-    expect(payment(owning(), 'brainBurger', PATIENCE_MS)).toBe(2);
+    expect(pays(state, 'brainBurger', 0)).toBe(3);
+    expect(pays(state, 'brainBurger', PATIENCE_MS / 4)).toBe(2.75);
+    expect(pays(state, 'brainBurger', PATIENCE_MS)).toBe(2.5);
+    expect(pays(owning(), 'brainBurger', PATIENCE_MS)).toBe(2);
   });
 });

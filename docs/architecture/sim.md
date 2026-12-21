@@ -15,7 +15,7 @@ about how the code is arranged.
   are discarded; no migrations before release), and the presets.
 - **Numbers live in data tables** and are tunable: `recipes.ts`, `books.ts`
   (cookbooks), `catalog.ts` (shop), `levels.ts` (XP curve, brains, unlocks),
-  `skillNodes.ts`, `dinnerBell.ts`. The matching tables in `docs/design.md` must
+  `skillNodes.ts`, `dinnerBell.ts`, `vips.ts`. The matching tables in `docs/design.md` must
   agree with them.
 
 ## Modules
@@ -26,7 +26,8 @@ about how the code is arranged.
 | Floor and furniture | `grid.ts`, `items.ts`, `occupancy.ts`, `layout.ts`, `pathfinding.ts`, `walking.ts`, `street.ts` | Tiles, items and facings, where people stand, the "cut off from the door" rule, routes         |
 | Workers             | `workers.ts`, `jobs.ts`, `tasks.ts`                                                             | `jobs.ts` decides who takes which job; `tasks.ts` carries a task out                           |
 | Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
-| Customers           | `customers.ts`, `seating.ts`, `orders.ts`, `street.ts`                                          | Arrival, seating, patience, eating, paying, leaving                                            |
+| Secret dishes       | `secretDishes.ts`                                                                               | The Necronomicuisine: never cookable; `discoverDish` records one the Wandering Chef brings     |
+| Customers           | `customers.ts`, `vips.ts`, `seating.ts`, `orders.ts`, `street.ts`                               | Arrival, seating, patience, eating, paying, leaving                                            |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |
 | Shared              | `check.ts`, `testUtils.ts`                                                                      | The `Check` result type; helpers for unit tests only                                           |
@@ -92,8 +93,19 @@ actions follow the same shape.
   its chair (`atTheDoor`), or leaves if none is free. Read a zombie's chair
   through `customerChair`, which allows for one not picked yet.
 - Demand: `spareServings` (`orders.ts`) is the one count of a dish's servings
-  on the counters minus the zombies still coming for it. `unclaimedDishes`
-  (who may come in) and `throwOutSplit` (what Throw out may take) both read it.
+  on the counters minus what the zombies still coming for it ordered
+  (`customer.servings`: 1, or more for a Glutton) and no worker carries yet. `unclaimedDishes`
+  (who may come in) and `unorderedOn` (one counter's share: what Throw out may
+  take, whether a Glutton may come) both read it.
+- **VIPs** (`vips.ts`): `rollKind` makes one `nextRandom` call per zombie setting
+  off, after its order, path and seat succeed. `VIPS` holds each one's chance,
+  level and "comes only if"; a VIP not in `BUILT` comes as a normal zombie. Dev
+  mode forces a kind (`?dev&vip=<kind>`, `normal` for no VIPs) through `TickOptions`, which is not part of
+  the state and never saved.
+- **The Glutton's order** (`gluttonOrder`) comes from one counter, but orders are
+  claims on the dish, so others may eat into that counter first: the waiter goes
+  to a counter with enough (`counterWith`), or collects from several before
+  serving. What it pays, its XP and its dirty plates all count `servings`.
 
 ## Money, levels and unlocks
 

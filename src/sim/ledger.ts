@@ -1,5 +1,6 @@
 import { learn } from './books';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
+import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 
 /**
@@ -10,7 +11,8 @@ import type { GameState } from './state';
 
 export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
-  | { kind: 'levelUp'; level: number; unlocks: Unlocks };
+  | { kind: 'levelUp'; level: number; unlocks: Unlocks }
+  | { kind: 'sousChefCut'; recipeId: RecipeId };
 
 /** The player pays for something (a dish, a hire). Callers check there are enough coins. */
 export function spend(state: GameState, amount: number): void {

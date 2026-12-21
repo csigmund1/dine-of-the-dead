@@ -39,6 +39,7 @@ const DIRS = { se: 'south-east', ne: 'north-east' };
  */
 const LOOKS = {
   zombie: {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Walking_with_one_leg',
     walks: { se: 'The_zombie_moves', ne: 'Lurch_forward' },
     pad: 0,
@@ -47,6 +48,7 @@ const LOOKS = {
     eatFrames: 8,
   },
   'zombie-blonde': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'Lurch_forward', ne: 'Lurch_forward' },
     pad: 4, // its walk reaches far forward: 56 px frames, so the centred walk keeps its hands
@@ -56,6 +58,7 @@ const LOOKS = {
   // Police officer (2026-12-13, made through the MCP the blonde's way; export rebuilt from the
   // character zip in art/review/zombie-cop-export): lurch walk and pull-to-the-mouth eat, 13 each.
   'zombie-cop': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     // The user's walk from the web UI (2026-12-14), replacing the MCP one (`Lurch_forward_…`).
     walks: { se: 'Walking_forward', ne: 'Walking_forward' },
@@ -66,6 +69,7 @@ const LOOKS = {
   // Dentist (2026-12-15, made through the MCP from the blonde's Idle, recoloured by the user;
   // export in art/review/zombie-dentist-export-final).
   'zombie-dentist': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     // The back views are second tries (2026-12-15): the first eat kicked a leg out behind.
     walks: { se: 'walk', ne: 'back-walk' },
@@ -97,6 +101,7 @@ const LOOKS = {
   // render; the NE walk and SE eat redone by the user in the web UI; export in
   // art/review/zombie-high-roller-user-export).
   'zombie-high-roller': {
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'walk', ne: 'walk' },
     pad: 4,
@@ -125,6 +130,7 @@ const LOOKS = {
     size: 56,
     height: 56,
     drop: 3,
+    sitState: 'sitting_down_as_if_s',
     walkState: 'Lurch_forward_with_a',
     walks: { se: 'walk', ne: 'walk' },
     pad: 8,
@@ -132,7 +138,33 @@ const LOOKS = {
     walkNudge: { se: { 10: 1 }, ne: { 5: 1 } }, // half a pixel past the feet check without it
     eats: { se: 'eat', ne: 'eat' },
   },
+  // The Wandering Chef, a VIP (2026-12-22; see docs/pixellab-notes.md). A taller 64 px look:
+  // its base is the approved "Wandering Chef faint mouth v2" (the toque needs the room), its walk
+  // the "Walk carrying" state (the arms held out; the pot is a separate prop) and its seat
+  // "sitting down as if s" _2 (the second one in the group; the older one is the High Roller's).
+  'zombie-wandering-chef': {
+    size: 64,
+    height: 60,
+    pad: 0,
+    idleState: 'Wandering_Chef_faint_mouth_v2',
+    walkState: 'Walk_carrying',
+    sitState: 'sitting_down_as_if_s_2',
+    walks: { se: 'walk_pm', ne: 'walk_pm' },
+    walkDx: 0,
+    eats: { se: 'eat', ne: 'eat' },
+  },
+  // The Sous-Chef, a VIP (2026-12-21; see docs/pixellab-notes.md). Its states' folders end `_2`.
+  'zombie-sous-chef': {
+    walkState: 'walking_briskly_with_a_2',
+    sitState: 'sitting_down_as_if_s_2',
+    walks: { se: 'walk', ne: 'walk' },
+    pad: 4,
+    walkDx: 0,
+    walkNudge: { ne: { 5: 3 } }, // its feet sit 3.5 px left of the anchor without it
+    eats: { se: 'eat', ne: 'eat' },
+  },
 };
+
 const LOOK = LOOKS[look];
 if (!LOOK) throw new Error(`Unknown look ${look}: ${Object.keys(LOOKS).join(', ')}`);
 const SIZE = LOOK.size ?? 48;
@@ -253,9 +285,12 @@ function standing(name, { canvas, ox, oy }, dx) {
   write(name, place(canvas, ox, oy, dx, dy, name));
 }
 
+// The seated state's folder: a look made from another zombie's state names its own (2026-12-20).
+const SIT_STATE = LOOK.sitState;
+if (!SIT_STATE) throw new Error(`Look ${look} has no sitState: name its seated state's folder`);
 fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
-  const idle = rotation('Idle', dir);
+  const idle = rotation(LOOK.idleState ?? 'Idle', dir);
   standing(`idle-${dir}-0`, { canvas: idle, ox: 0, oy: 0 }, 0);
   animation(LOOK.walkState, LOOK.walks[dir], dir)
     .slice(0, LOOK.walkFrames)
@@ -263,9 +298,9 @@ for (const dir of Object.keys(DIRS)) {
       standing(`walk-${dir}-${i}`, f, LOOK.walkDx + (LOOK.walkNudge?.[dir]?.[i] ?? 0)),
     );
   // Seated: the rotation is the still `sit`; `eat` is the reach to the mouth, looped.
-  const sit = rotation('sitting_down_as_if_s', dir);
+  const sit = rotation(SIT_STATE, dir);
   write(`sit-${dir}-0`, place(sit, 0, 0, 0, DROP, `sit-${dir}`));
-  animation('sitting_down_as_if_s', LOOK.eats[dir], dir)
+  animation(SIT_STATE, LOOK.eats[dir], dir)
     .slice(0, LOOK.eatFrames)
     .forEach(({ canvas, ox, oy }, i) =>
       write(`eat-${dir}-${i}`, place(canvas, ox, oy, 0, DROP, `eat-${dir}-${i}`)),

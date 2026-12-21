@@ -1,5 +1,5 @@
 import type { Check } from './check';
-import { spareServings } from './orders';
+import { unorderedOn } from './orders';
 import { isStocked, takeServings, type StockedCounter } from './kitchen';
 import { itemOfKindById } from './occupancy';
 import type { GameState } from './state';
@@ -19,10 +19,8 @@ export interface ThrowOutSplit {
 
 /** What throwing out this counter's food would throw away and keep. */
 export function throwOutSplit(state: GameState, counter: StockedCounter): ThrowOutSplit {
-  const { recipeId, servings } = counter.dish;
-  const spare = Math.max(0, spareServings(state).get(recipeId) ?? 0);
-  const thrown = Math.min(servings, spare);
-  return { thrown, kept: servings - thrown };
+  const thrown = unorderedOn(state, counter);
+  return { thrown, kept: counter.dish.servings - thrown };
 }
 
 export type ThrowOutResult = 'ok' | 'notCounter' | 'empty' | 'allOrdered';

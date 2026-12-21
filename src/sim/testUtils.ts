@@ -4,7 +4,9 @@ import { newItem, ofKind, type ItemKind, type ItemOf, type PlacedItem } from './
 import { stockCounter } from './kitchen';
 import { brainsFor, xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
-import { createCustomer, type Customer } from './customers';
+import { createCustomer, payment, type Customer } from './customers';
+import type { RecipeId } from './recipes';
+import type { CustomerKind } from './vips';
 import { createInitialState, tick, type GameState } from './state';
 import type { NodeId } from './skillNodes';
 import type { Worker } from './workers';
@@ -123,6 +125,14 @@ export function placeAnyway<K extends ItemKind>(state: GameState, kind: K, tile:
   return item;
 }
 
+/** What a zombie of this kind pays for this dish after waiting `waitedMs`. */
+export const pays = (
+  state: GameState,
+  order: RecipeId,
+  waitedMs: number,
+  kind: CustomerKind = 'normal',
+): number => payment(state, { kind, order, servings: 1, waitedMs });
+
 /** Puts a zombie wanting Brain Burger in a chair (the first), already waiting for `waitedMs`. */
 export function seatZombie(
   state: GameState,
@@ -130,7 +140,7 @@ export function seatZombie(
   chair = itemOfKind(state, 'chair'),
 ): Customer {
   const zombie: Customer = {
-    ...createCustomer(state.nextCustomerId++, chair.id, 'brainBurger'),
+    ...createCustomer({ id: state.nextCustomerId++, chairId: chair.id, order: 'brainBurger' }),
     pos: { ...chair.tile },
     stage: 'waiting',
     waitedMs,

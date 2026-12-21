@@ -53,7 +53,7 @@ function openJobs(state: GameState): OpenJob[] {
 
   for (const customer of state.customers) {
     if (customer.stage !== 'waiting') continue;
-    const counter = counterWith(state, customer.order);
+    const counter = counterWith(state, customer.order, customer.servings);
     if (!counter) continue;
     offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter);
   }

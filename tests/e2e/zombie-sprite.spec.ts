@@ -37,7 +37,7 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
     )
     .toMatch(/:walk-(se|ne)$/);
   const [walking] = await customers(page);
-  const look = customerSprite(walking!.id);
+  const look = customerSprite(walking!);
   await shotAround(page, nearestTile(walking!.pos), 'test-results/zombie-sprite-walk.png');
 
   // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
@@ -84,7 +84,7 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
   await stockCounter(page, 1);
 
   await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
-  const look = customerSprite((await customers(page))[0]!.id);
+  const look = customerSprite((await customers(page))[0]!);
   await expect
     .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000 })
     .toBe(`${look}:sit-se`);
@@ -107,9 +107,9 @@ test('zombies come in with different looks', async ({ page }) => {
   await expect
     .poll(
       async () => {
-        for (const { id, sprite } of await customerSprites(page)) {
+        for (const { sprite, ...zombie } of await customerSprites(page)) {
           if (!sprite) continue;
-          expect(sprite).toBe(customerSprite(id));
+          expect(sprite).toBe(customerSprite(zombie));
           seen.add(sprite);
         }
         return [...seen].sort();
@@ -121,7 +121,7 @@ test('zombies come in with different looks', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-for (const look of VIP_SPRITES) {
+for (const look of Object.values(VIP_SPRITES)) {
   test(`${look} (a VIP) walks in, sits and eats, seen from both sides`, async ({ page }) => {
     const errors = await startGame(page, `?dev&speed=4&look=${look}`);
     // Two chairs, so both views show: its back (NE), and facing the viewer (SE) across the table.

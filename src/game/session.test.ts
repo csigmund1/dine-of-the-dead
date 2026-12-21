@@ -18,22 +18,22 @@ function memoryStore(initial: string | null = null): SaveStore & { data: string 
 
 describe('Session', () => {
   it('starts a new game when there is no save', () => {
-    expect(new Session(memoryStore(), 1, 42).state).toEqual(createInitialState(42));
+    expect(new Session(memoryStore(), { seed: 42 }).state).toEqual(createInitialState(42));
   });
 
   it('starts a new game when the save is corrupt', () => {
-    expect(new Session(memoryStore('garbage'), 1, 42).state).toEqual(createInitialState(42));
+    expect(new Session(memoryStore('garbage'), { seed: 42 }).state).toEqual(createInitialState(42));
   });
 
   it('advances sim time from real time, scaled', () => {
-    const session = new Session(memoryStore(), 4);
+    const session = new Session(memoryStore(), { timeScale: 4 });
     session.update(1000);
     expect(session.state.simTimeMs).toBe(4000);
     expect(session.state.simTimeMs % TICK_MS).toBe(0);
   });
 
   it('runs the hook just before the last tick of a frame, and only when ticks run', () => {
-    const session = new Session(memoryStore(), 1, 42);
+    const session = new Session(memoryStore(), { seed: 42 });
     const seen: number[] = [];
     const hook = () => seen.push(session.state.simTimeMs);
     session.update(TICK_MS / 2, hook);

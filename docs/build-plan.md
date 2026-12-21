@@ -22,13 +22,14 @@ police officer, dentist); all furniture, turning all ways for chairs (12d);
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
-fallback bowl, the order bubble; also the brain screen's icons and the bell
+fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons and the bell
 button.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
-done (2026-12-20), with the whole-codebase review after V3.
+done (2026-12-20), with the whole-codebase review after V3. V4 (zombie kinds, the
+VIP roll, `?dev&vip=`, the High Roller's 100× tip and coin burst) is done too, and V5 (the Glutton). V6 (the Sous-Chef, 2026-12-21) is done too, with its sprite. V7 (the Necronomicuisine, 2026-12-21) is done too: the secret book, its discovered dishes and save; its art is placeholder until approved.
 
-**Next:** VIP steps V4–V8 (whole-codebase review after V6), then step 13 (user, 2026-12-20: VIPs first). The
+**Next:** VIP step V8 (the Wandering Chef). The whole-codebase review after V6 is done (2026-12-21; its findings are in [TECH_DEBT.md](TECH_DEBT.md)); the next is due after V9., then step 13 (user, 2026-12-20: VIPs first). The
 user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
 

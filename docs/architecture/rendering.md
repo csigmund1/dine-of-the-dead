@@ -7,7 +7,7 @@ anchors are in [docs/art-style.md](../art-style.md).
 ## Entry points
 
 - `src/main.ts`: reads the URL settings (`settings.ts`: `?dev`, `?speed=N`,
-  `?dev&preset=…`, `?dev&look=…`), makes the `Session` (`session.ts`: clock + state + save
+  `?dev&preset=…`, `?dev&look=…`, `?dev&vip=…`), makes the `Session` (`session.ts`: clock + state + save
   store from `storage.ts`) and starts `RestaurantScene`.
 - `scenes/RestaurantScene.ts`: `preload` loads the packed sprites
   (`spriteArt.ts`); `create` builds the views; `update` runs the session and
@@ -15,17 +15,17 @@ anchors are in [docs/art-style.md](../art-style.md).
 
 ## Parts
 
-| Part                | Files                                                                                                                                         | Job                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                              | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground        |
-| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused   |
-| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                             | Which animation and frame each walker shows; drawing between ticks                          |
-| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `orderBubbles.ts`, `spriteSync.ts`                                                       | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles |
-| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                              | Ground, street, walls, graveyard props (pure placement in the first two)                    |
-| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry         |
-| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                              | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)     |
-| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/cookbookView.ts`, `ui/counterView.ts`, `ui/brainView.ts`, `ui/brainLayout.ts`, `ui/brainIcons.ts`, `ui/dom.ts` | HTML over the canvas: stats, buttons, panels                                                |
-| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                     | Real time → ticks; localStorage or preset; save every 5 s and on hide                       |
+| Part                | Files                                                                                                                                         | Job                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                              | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground                                            |
+| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused                                       |
+| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                             | Which animation and frame each walker shows; drawing between ticks                                                              |
+| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `props.ts`, `countLabel.ts`, `orderBubbles.ts`, `payments.ts`, `spriteSync.ts`           | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles; payment amounts and the coin burst |
+| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                              | Ground, street, walls, graveyard props (pure placement in the first two)                                                        |
+| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry                                             |
+| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                              | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)                                         |
+| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/cookbookView.ts`, `ui/counterView.ts`, `ui/brainView.ts`, `ui/brainLayout.ts`, `ui/brainIcons.ts`, `ui/dom.ts` | HTML over the canvas: stats, buttons, panels                                                                                    |
+| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                     | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
 
 ## Contracts and invariants
 
@@ -46,16 +46,15 @@ anchors are in [docs/art-style.md](../art-style.md).
 - **Animations play at real speed**, not the dev time scale (walks speed up only
   with the walking bonuses). The worker's `place` is stepped frame by frame from
   the sim's handling progress; the carried prop follows `PLACE_HANDS`.
-- **VIP looks** (`VIP_SPRITES`) are drawn by kind, never at random. Until the sim
-  has kinds (V4) only `?dev&look=<sprite>` shows one; `spriteOf` in
-  `RestaurantScene.create` is the one place that picks a zombie's sprite.
-- **Looks are only drawn.** `customerSprite(id)` (`pose.ts`) picks a zombie's
-  look from its id by Fibonacci hashing; nothing about looks is saved or known to
-  the sim. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
+- **A zombie's look** comes from `customerSprite(customer)` (`pose.ts`): a VIP's
+  from its kind (`VIP_SPRITES`), an ordinary zombie's from its id by Fibonacci
+  hashing. The sim knows and saves the kind, never the look. `spriteOf` in
+  `RestaurantScene.create` is the one place that picks a zombie's sprite;
+  `?dev&look=<sprite>` overrides it for every zombie and changes no rules. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
 - **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
   depends on the window (`widestZoom`); the camera centre stays on the ground
   diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.
-- **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads), `SEATED_HEAD_TOP` (each look's
+- **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads, in `payments.ts`), `SEATED_HEAD_TOP` (each look's
   seated head, where the order bubble's tail rests; `pose.test.ts` re-measures it) in
   `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `ITEM_TOP`
   (each item's top surface) in `furnitureArt.ts`. They were measured on the

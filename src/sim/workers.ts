@@ -12,8 +12,8 @@ import { planRoute, stepPerTick, walk, type Walker } from './walking';
 /** Walking speed in tiles per second of sim time. */
 export const WORKER_SPEED = 2;
 
-/** What a worker can carry: a whole pot, servings of a dish (one for each zombie served), or
- * dirty plates. */
+/** What a worker can carry: a whole pot, servings of a dish (one for each zombie served, or
+ * a Glutton's whole order), or dirty plates. */
 export type Cargo =
   | { kind: 'pot'; dish: Dish }
   | { kind: 'serving'; recipeId: RecipeId; count: number }
@@ -26,7 +26,7 @@ export type Task =
   /** Carry a finished pot from a station to a counter (chosen on the way). */
   | { kind: 'deliver'; stationId: number; counterId: number | null }
   /**
-   * Carry a serving from a counter to a seated zombie. With Two Hands the waiter may take one for a
+   * Carry a zombie's order from a counter to where it sits. With Two Hands the waiter may take one for a
    * second zombie too (`nextCustomerId`, chosen at the counter), served right after the first.
    */
   | { kind: 'serve'; customerId: number; nextCustomerId: number | null }
@@ -54,6 +54,10 @@ export function jobKeys(task: Task): JobKey[] {
       return [`clear:${task.tableId}`];
   }
 }
+
+/** Whether a waiter holds food for two zombies (Two Hands), not one zombie's whole order. */
+export const isServingTwo = ({ task }: Worker): boolean =>
+  task?.kind === 'serve' && task.nextCustomerId !== null;
 
 /** Every job some worker has taken. */
 export const takenJobs = (state: GameState): ReadonlySet<JobKey> =>

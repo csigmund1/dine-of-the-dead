@@ -7,8 +7,10 @@ import { updateJobs } from './jobs';
 import { updateKitchen } from './kitchen';
 import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
+import type { SecretDishId } from './secretDishes';
 import type { NodeId } from './skillNodes';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
+import type { CustomerKind } from './vips';
 
 /** Everything that defines a game in progress. Must stay plain JSON-serializable data. */
 export interface GameState {
@@ -33,6 +35,8 @@ export interface GameState {
   ownedBooks: BookId[];
   /** Recipes learned from owned books, in the order learned. */
   knownRecipes: RecipeId[];
+  /** Secret dishes the Wandering Chef has brought, in the order found (see secretDishes.ts). */
+  discoveredDishes: SecretDishId[];
   customers: Customer[];
   nextCustomerId: number;
   /** Sim time from which the next customer may come in (if there is food and a free seat). */
@@ -61,6 +65,7 @@ export function createInitialState(seed = 1): GameState {
     workers: [createWorker(1, STARTING_WORKER_TILE)],
     ownedBooks: [...STARTING_BOOKS],
     knownRecipes: recipesTaught(STARTING_BOOKS, 1),
+    discoveredDishes: [],
     customers: [],
     nextCustomerId: 1,
     nextArrivalMs: 0,
@@ -74,20 +79,26 @@ export function createInitialState(seed = 1): GameState {
   return state;
 }
 
+/** Dev-mode changes to how the game runs: not part of the state, so never saved. */
+export interface TickOptions {
+  /** Every zombie that sets off is of this kind (see rollKind). */
+  forcedKind?: CustomerKind | null;
+}
+
 /** Advances the game by one fixed tick. Returns what happened that the player should see. */
-export function tick(state: GameState): SimEvent[] {
+export function tick(state: GameState, { forcedKind }: TickOptions = {}): SimEvent[] {
   const events: SimEvent[] = [];
   state.simTimeMs += TICK_MS;
   stepWorkers(state);
   updateKitchen(state);
   updateJobs(state);
-  updateCustomers(state, events);
+  updateCustomers(state, events, forcedKind);
   reachLevels(state, events);
   return events;
 }
 
-export function runTicks(state: GameState, count: number): SimEvent[] {
+export function runTicks(state: GameState, count: number, options?: TickOptions): SimEvent[] {
   const events: SimEvent[] = [];
-  for (let i = 0; i < count; i++) events.push(...tick(state));
+  for (let i = 0; i < count; i++) events.push(...tick(state, options));
   return events;
 }

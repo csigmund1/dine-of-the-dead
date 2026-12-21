@@ -21,21 +21,6 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- V4: a zombie's look comes from its id (`customerSprite(id)`,
-  `seatedHeadTop(id, …)`); make them take the `Customer` (kind first, then the
-  hash), and update rendering.md's "looks are only drawn". `createCustomer` has
-  5 positional parameters: use an options object when adding `kind`. `payment`
-  should take the customer (the High Roller's tip). The VIP roll adds a
-  `nextRandom` call: roll after the order, path and seat succeed, and expect
-  seeded test expectations to move.
-- V5: orders of more than one serving. `spareServings` takes 1 per zombie and
-  `foodOnTheWay` assumes one serving per serve job; the Glutton's "a counter
-  has at least 5 not yet ordered" is `throwOutSplit(...).thrown` (rename it,
-  e.g. `unorderedOn`, and share it). The serve pickup uses the first counter
-  with the dish (`counterWith`), which may hold fewer than N. `cargoParts` draws
-  1 or 2 servings; `table.dirtyPlates += 1` is per zombie. `statusOverlay.ts`
-  (about 300 lines) does five jobs: move `propLooks`/`cargoParts` to a
-  `props.ts` and the payment floats to their own class.
 - V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
   code in `advance` into an `onSeated(state, customer, events)`; add a message
   `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).
@@ -46,6 +31,19 @@ Mostly preparation for the next VIP steps; do each with the step named.
   before adding more.
 - `tests/e2e/worker.spec.ts` ("clicking furniture does not send the worker")
   waits 200 ms to check nothing happened; a negative check, so kept.
+
+## From the whole-codebase review after V6 (2026-12-21)
+
+- `RestaurantScene.ts` is 478 lines. Its test probes (`tileToScreen` through
+  `carriedLook`, about 100 lines) read private maps; move them to a probe class
+  with the fields made readable, before V8 adds more to the scene.
+- `src/game/ui/hud.css` is 663 lines. Move the cookbook rules (`book-*`,
+  `cookbook-*`, `dish-*`, `recipe-*`) into a `cookbook.css` the cookbook view imports.
+- `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
+  button. Extract it when a third kind of cover appears.
+- Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
+  `seating`, `tasks`, `walking`, `check`. They are covered through other suites;
+  add focused unit tests the next time one of them changes.
 
 ## Sim
 
@@ -79,3 +77,11 @@ Mostly preparation for the next VIP steps; do each with the step named.
   count all that time: fewer customers per chair.
 - If the Kitchen lobe crowds out the others, start Simmer later than half way
   (`docs/design.md`, "Balance, first look").
+
+## Necronomicuisine art (V7)
+
+- The Necronomicuisine has no cover: a plain panel with its name (`hud.css`
+  `.book-placeholder`). Needs a PixelLab cover like the others, approved by the user.
+- The ten secret dishes have no pictures: a found one shows a plate emoji in its
+  frame (`secretRow` in `cookbookView.ts`). Needs dish art, made when the Chef can
+  bring them (V8).

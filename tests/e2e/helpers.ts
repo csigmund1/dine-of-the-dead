@@ -1,19 +1,27 @@
 import { expect, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
-import type { Tile } from '../../src/sim/grid';
+import { nearestTile, type Tile } from '../../src/sim/grid';
 import type { Point } from '../../src/game/iso';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
+import type { SecretDishId } from '../../src/sim/secretDishes';
 
-/** Opens the game and waits for the restaurant scene. Returns a list that collects page errors. */
+/**
+ * Opens the game and waits for the restaurant scene. Returns a list that collects page errors. Only
+ * ordinary zombies come (a new game's seed is random, so a VIP could turn up in any test), unless
+ * the address forces a kind (`vip=`).
+ */
 export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(`/${query}`);
   await expect(page.locator('#game canvas')).toBeVisible();
   await waitForScene(page);
+  await page.evaluate(() => {
+    window.__session!.options.forcedKind ??= 'normal';
+  });
   return errors;
 }
 
@@ -63,12 +71,13 @@ export function customerLook(page: Page, index = 0) {
   }, index);
 }
 
-/** Every customer's id and the sprite (texture) it is drawn with, in one snapshot. */
+/** Every customer's id, kind and the sprite (texture) it is drawn with, in one snapshot. */
 export function customerSprites(page: Page) {
   return page.evaluate(() => {
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
     return window.__session!.state.customers.map((c) => ({
       id: c.id,
+      kind: c.kind,
       sprite: scene.customerSprite(c.id),
     }));
   });
@@ -279,12 +288,67 @@ export function propLook(page: Page, itemId: number) {
   );
 }
 
+/** What is on an item: how many pictures it is drawn with (a pile has several) and the ×N over it. */
+export function propPile(page: Page, itemId: number) {
+  return page.evaluate(
+    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propPile(id),
+    itemId,
+  );
+}
+
+/** How many pictures the first worker's load is drawn with. */
+export const carriedParts = (page: Page) =>
+  page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).carriedParts(
+      window.__session!.state.workers[0]!.id,
+    ),
+  );
+
+/** Pictures the first worker and what is near it. */
+export async function shotOfWorker(page: Page, path: string): Promise<void> {
+  const { pos } = (await workers(page))[0]!;
+  await shotAround(page, nearestTile(pos), path);
+}
+
 /** A zombie's order bubble: the dish in it and the bubble's top and bottom on screen, or null. */
 export function orderBubble(page: Page, customerId: number) {
   return page.evaluate(
     (id) =>
       (window.__game!.scene.getScene('Restaurant') as RestaurantScene).orderBubble(id) ?? null,
     customerId,
+  );
+}
+
+/** How many coins of a High Roller's burst are in the air. */
+export function coinsFlying(page: Page): Promise<number> {
+  return page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).coinsFlying(),
+  );
+}
+
+/**
+ * Waits for a High Roller's burst and stops the game partway through it (`__game.loop.wake()` goes
+ * on), so it can be pictured however slow the machine is. Returns how many coins are in the air.
+ */
+export function freezeMidBurst(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const PARTWAY_MS = 350;
+        let flownMs = 0;
+        const step = (_time: number, deltaMs: number) => {
+          if (scene.coinsFlying() === 0) return;
+          flownMs += deltaMs;
+          if (flownMs < PARTWAY_MS) return;
+          scene.events.off('postupdate', step);
+          window.__game!.events.once('postrender', () => {
+            window.__game!.loop.sleep();
+            resolve(scene.coinsFlying());
+          });
+        };
+        scene.events.on('postupdate', step);
+      }),
   );
 }
 
@@ -317,4 +381,12 @@ export async function cookAt(page: Page, tile: Tile, recipe = 'Brain Burger'): P
   await clickTile(page, tile);
   await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
   await cookbookRecipe(page, recipe).getByRole('button', { name: /^Cook/ }).click();
+}
+
+/** Marks a secret dish found, as the Wandering Chef does when it brings one (V8). */
+export function findSecretDish(page: Page, id: SecretDishId): Promise<void> {
+  return page.evaluate((dish) => {
+    const { discoveredDishes } = window.__session!.state;
+    if (!discoveredDishes.includes(dish)) discoveredDishes.push(dish);
+  }, id);
 }

@@ -82,10 +82,11 @@ describe('buying a book', () => {
 describe('the cookbook shelf', () => {
   it('lists every book with how many of its recipes are known', () => {
     const shelf = cookbookShelf(reachedLevel(2));
-    expect(shelf.map((b) => b.id)).toEqual(BOOK_IDS);
+    expect(shelf.map((b) => b.id)).toEqual([...BOOK_IDS, 'necronomicuisine']);
     expect(shelf[0]).toEqual({ id: 'graveyardGrill', result: 'owned', learned: 3 });
     expect(shelf[1]).toEqual({ id: 'deadOfMorning', result: 'notEnoughCoins', learned: 0 });
     expect(shelf[2]?.result).toBe('needsLevel');
+    expect(shelf[6]).toEqual({ id: 'necronomicuisine', result: 'secret', learned: 0 });
   });
 });
 

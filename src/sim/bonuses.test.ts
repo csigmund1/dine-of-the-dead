@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_MS } from './clock';
 import { cookbookPages } from './cookbook';
-import { EAT_MS, patienceMs, PATIENCE_MS, payment } from './customers';
+import { EAT_MS, patienceMs, PATIENCE_MS } from './customers';
 import { dishTerms, startCooking } from './kitchen';
 import { NODE_IDS, SKILL_NODES, type NodeId, type Stat } from './skillNodes';
 import { bonus } from './bonuses';
@@ -17,6 +17,7 @@ import {
   seatZombie,
   stockBrainBites,
   stoveOf,
+  pays,
 } from './testUtils';
 import { sendWorker } from './workers';
 
@@ -96,12 +97,12 @@ describe('bonuses', () => {
     zombie.waitedMs = patienceMs(state);
     tick(state);
     expect(zombie.stage).toBe('leaving');
-    expect(payment(state, 'brainBurger', PATIENCE_MS)).toBeGreaterThan(2);
+    expect(pays(state, 'brainBurger', PATIENCE_MS)).toBeGreaterThan(2);
   });
 
   it('zombies tip more', () => {
-    expect(payment(owning('dining-2'), 'brainBurger', 0)).toBeCloseTo(2 + 2 * 0.53);
-    expect(payment(wholeTree(), 'brainBurger', 0)).toBeCloseTo(3.56);
+    expect(pays(owning('dining-2'), 'brainBurger', 0)).toBeCloseTo(2 + 2 * 0.53);
+    expect(pays(wholeTree(), 'brainBurger', 0)).toBeCloseTo(3.56);
   });
 
   it('zombies eat faster', () => {

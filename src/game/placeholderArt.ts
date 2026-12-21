@@ -30,6 +30,8 @@ export const TEX = {
   doorMat: 'ph-door-mat',
   /** Over a seated zombie waiting for food: holds a picture of the dish it wants. */
   thoughtBubble: 'ph-thought-bubble',
+  /** A gold coin of the High Roller's burst. */
+  coin: 'ph-coin',
 } as const;
 
 /** The thought bubble's grid, with where its picture is centred and where its tail ends. */
@@ -38,6 +40,11 @@ export const THOUGHT_BUBBLE_ART = thoughtBubblePixels();
 export const THOUGHT_BUBBLE_ORIGIN = originOf(THOUGHT_BUBBLE_ART.grid, THOUGHT_BUBBLE_ART.tip);
 /** Palette colours (art/palette.hex): a dark outline round an off-white bubble. */
 const BUBBLE_COLORS = { 1: '#2a1f33', 2: '#f3f6ef' };
+
+const COIN = ['..DDD..', '.DHHGD.', 'DHGGGGD', 'DHGGGGD', 'DGGGGGD', '.DGGGD.', '..DDD..'];
+const COIN_KEY: Record<string, number> = { D: 1, G: 2, H: 3 };
+/** Palette colours: a brown rim, gold, and a pale shine. */
+const COIN_COLORS = { 1: '#945124', 2: '#f0cf4e', 3: '#fde3a0' };
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
 const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
@@ -93,6 +100,7 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makePixels(scene, TEX.turnRight, TURN_RIGHT.grid, arrowColors, TURN_ARROW_SCALE);
   makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, TURN_ARROW_SCALE);
   makePixels(scene, TEX.thoughtBubble, THOUGHT_BUBBLE_ART.grid, BUBBLE_COLORS);
+  makePixels(scene, TEX.coin, parsePixels(COIN, COIN_KEY), COIN_COLORS);
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],

@@ -65,7 +65,9 @@ describe('cutting things off', () => {
     const state = createInitialState();
     const chair = itemOfKind(state, 'chair');
     // Walking past outside the back-left wall, beside (0,2).
-    state.customers.push(createCustomer(1, chair.id, 'brainBurger', [], { col: -1, row: 2 }));
+    state.customers.push(
+      createCustomer({ id: 1, chairId: chair.id, order: 'brainBurger', pos: { col: -1, row: 2 } }),
+    );
     expect(canPlaceAt(state, chairAt(0, 2))).toBe(true);
   });
 });

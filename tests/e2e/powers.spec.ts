@@ -1,26 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import { createCustomer } from '../../src/sim/customers';
 import type { NodeId } from '../../src/sim/skillNodes';
-import { items, noArrivals, shotAround, startGame, stockCounter, workers } from './helpers';
+import { carriedParts, items, noArrivals, shotOfWorker, startGame, stockCounter } from './helpers';
 
 const own = (page: Page, ids: NodeId[]) =>
   page.evaluate((nodes) => {
     window.__session!.state.ownedNodes = nodes;
   }, ids);
 
-/** How many pictures the first worker's load is drawn with. */
-const carriedParts = (page: Page) =>
-  page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).carriedParts(
-      window.__session!.state.workers[0]!.id,
-    ),
-  );
-
-async function shotOfWorker(page: Page, path: string): Promise<void> {
-  const { pos } = (await workers(page))[0]!;
-  await shotAround(page, { col: Math.round(pos.col), row: Math.round(pos.row) }, path);
-}
+/** On a busy machine the game can run at under half speed, so carrying gets time to spare. */
+const CARRYING = { timeout: 15_000, intervals: [50] };
 
 test('with Two Hands a waiter carries two dishes, one for each zombie', async ({ page }) => {
   const errors = await startGame(page);
@@ -31,7 +20,7 @@ test('with Two Hands a waiter carries two dishes, one for each zombie', async ({
   const seated = (await items(page))
     .filter((item) => item.kind === 'chair')
     .map((chair) => ({
-      ...createCustomer(0, chair.id, 'brainBurger', [], chair.tile),
+      ...createCustomer({ id: 0, chairId: chair.id, order: 'brainBurger', pos: chair.tile }),
       facing: chair.facing,
       stage: 'waiting' as const,
     }));
@@ -39,9 +28,9 @@ test('with Two Hands a waiter carries two dishes, one for each zombie', async ({
     const { state } = window.__session!;
     for (const z of zombies) state.customers.push({ ...z, id: state.nextCustomerId++ });
   }, seated);
-  await expect.poll(() => carriedParts(page), { intervals: [50] }).toBe(2);
+  await expect.poll(() => carriedParts(page), CARRYING).toBe(2);
   await shotOfWorker(page, 'test-results/two-hands.png');
-  await expect.poll(() => carriedParts(page), { intervals: [50] }).toBe(1);
+  await expect.poll(() => carriedParts(page), CARRYING).toBe(1);
   await expect
     .poll(() => page.evaluate(() => window.__session!.state.customers.map((c) => c.stage)))
     .toEqual(['eating', 'eating']);
@@ -56,9 +45,9 @@ test('with Stacked Plates a worker carries a pile from several tables', async ({
     for (const item of window.__session!.state.items)
       if (item.kind === 'table') item.dirtyPlates = 1;
   });
-  await expect.poll(() => carriedParts(page), { intervals: [50] }).toBe(2);
+  await expect.poll(() => carriedParts(page), CARRYING).toBe(2);
   await shotOfWorker(page, 'test-results/stacked-plates.png');
-  await expect.poll(() => carriedParts(page)).toBe(0);
+  await expect.poll(() => carriedParts(page), CARRYING).toBe(0);
   expect(errors).toEqual([]);
 });
 

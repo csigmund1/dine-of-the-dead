@@ -97,7 +97,7 @@ describe('moving items', () => {
     const state = emptyState();
     const chair = placeItem(state, 'chair', { col: 2, row: 2 })!;
     state.customers.push({
-      ...createCustomer(1, chair.id, 'brainBurger'),
+      ...createCustomer({ id: 1, chairId: chair.id, order: 'brainBurger' }),
       pos: { col: 2, row: 2 },
       stage: 'waiting',
     });

@@ -2,8 +2,11 @@ import Phaser from 'phaser';
 import type { Tile } from '../../sim/grid';
 import { isStation, type PlacedItem, type Station } from '../../sim/items';
 import { SHOP } from '../../sim/catalog';
+import { RECIPES } from '../../sim/recipes';
+import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import type { BookId } from '../../sim/books';
-import { cookbookPages, cookbookShelf } from '../../sim/cookbook';
+import { cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
+import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
@@ -32,7 +35,7 @@ import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { lookOf, setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { BrainView } from '../ui/brainView';
-import { bookView, shelfView } from '../ui/cookbookView';
+import { bookView, secretBookView, shelfView } from '../ui/cookbookView';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -41,6 +44,8 @@ import { CustomerFigures } from '../customerFigures';
 import { customerSprite } from '../pose';
 import type { Customer } from '../../sim/customers';
 import { WorkerFigures } from '../workerFigures';
+
+const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 
 /** Dev mode: what the "+coins" cheat gives. */
 const CHEAT_COINS = 100;
@@ -91,7 +96,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer.id);
+    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(
@@ -152,6 +157,11 @@ export class RestaurantScene extends Phaser.Scene {
     if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
+      if (event.kind === 'sousChefCut') {
+        this.hud.showNotice(
+          `The Sous-Chef cut ${SOUS_CHEF_HOURS} h off ${RECIPES[event.recipeId].name}.`,
+        );
+      }
     }
   }
 
@@ -168,7 +178,8 @@ export class RestaurantScene extends Phaser.Scene {
         state.level,
         cookbookShelf(state),
         {
-          onOpen: (id) => this.openBook(id, 0, station),
+          onOpen: (id) =>
+            id === SECRET_BOOK_ID ? this.openSecretBook(0, station) : this.openBook(id, 0, station),
           onBuy: (id) => {
             buyBook(state, id);
             this.openCookbook(station, this.shelfStart);
@@ -178,6 +189,17 @@ export class RestaurantScene extends Phaser.Scene {
         plaque,
         start,
       ),
+    );
+  }
+
+  /** The Necronomicuisine at a spread: its secret dishes, none of them cookable. */
+  private openSecretBook(spread: number, station: Station | null): void {
+    const state = this.session.state;
+    this.hud.openCookbook(
+      secretBookView(state.level, secretPages(state), spread, {
+        onBack: () => this.openCookbook(station, this.shelfStart),
+        onPage: (to) => this.openSecretBook(to, station),
+      }),
     );
   }
 
@@ -286,10 +308,22 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
+  /** How many coins of a High Roller's burst are in the air. */
+  coinsFlying(): number {
+    return this.overlay.payments.coinsFlying;
+  }
+
   /** What is drawn on top of an item (a serving, a pot, plates): its texture and frame. */
   propLook(itemId: number) {
     const sprite = this.overlay.prop(itemId);
     return sprite ? lookOf(sprite) : null;
+  }
+
+  /** How many pictures what is on an item is drawn with, and the ×N over it. */
+  propPile(itemId: number) {
+    let parts = 0;
+    while (this.overlay.prop(itemId, parts)) parts++;
+    return { parts, count: this.overlay.countOver(itemId) ?? null };
   }
 
   /** A zombie's order bubble: its dish, tail and middles (screen px), or undefined if none. */
