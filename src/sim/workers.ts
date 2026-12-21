@@ -4,7 +4,8 @@ import { DOOR_TILE, type Tile } from './grid';
 import { spend } from './ledger';
 import { STAFF_SLOT_LEVELS } from './levels';
 import { atTile, route } from './occupancy';
-import type { Dish, RecipeId } from './recipes';
+import type { DishId } from './dishes';
+import type { Dish } from './recipes';
 import { boosted } from './bonuses';
 import type { GameState } from './state';
 import { planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -16,7 +17,7 @@ export const WORKER_SPEED = 2;
  * a Glutton's whole order), or dirty plates. */
 export type Cargo =
   | { kind: 'pot'; dish: Dish }
-  | { kind: 'serving'; recipeId: RecipeId; count: number }
+  | { kind: 'serving'; recipeId: DishId; count: number }
   | { kind: 'plates'; count: number };
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */

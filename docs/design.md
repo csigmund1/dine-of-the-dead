@@ -282,8 +282,13 @@ All numbers are starting points for tuning.
   it out to make room). The Chef stays up to 5 minutes after it finishes eating
   to wait for a counter, then leaves and takes the pot. The dish stays
   discovered.
-- The player can tap the Chef to send it away early, taking its pot.
+- The player can tap the Chef to send it away early, taking its pot. Not while
+  it is eating (it pays when done), and not once it is leaving.
 - It orders, eats and pays like a normal zombie.
+- While it holds its pot (no free counter yet), its patience does not run out:
+  it waits for a counter instead of leaving.
+- As built (V8): the pot's dish is found as the Chef walks in; its bubble shows
+  the pot until the pot is on a counter, then its own order again.
 
 **Throwing food out**
 

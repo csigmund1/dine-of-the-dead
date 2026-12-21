@@ -473,3 +473,28 @@ The lasting parts of these notes are now in
   with a torn 1940s suit, chose the third base sprite and redid two animations.
   Kind → sprite is left to V4; until then only `?dev&look=zombie-high-roller` shows
   him. The coin burst is separate work.
+
+**V8, the Wandering Chef (2026-12-21).** Rules in `src/sim/wanderingChef.ts`. The Chef
+carries a random secret dish's pot, unlocked at this level (`chefPot`, 10–80 servings),
+and its dish is found as it walks in. Seated, the pot goes on the first free counter
+(`placePot`, each tick); with none, the pot waits in the Chef, its bubble showing the pot
+(`statusOverlay.bubbleOf`), and its patience does not run out. After it finishes eating
+with the pot unplaced, it waits up to 5 minutes (`awaitingCounter`), then leaves with the
+pot. `sendAway` (tap, `RestaurantScene.chefAt`) takes the pot; not while eating or leaving.
+Dish ids are now `DishId` (recipes and secret dishes) on counters, orders and in the
+save; cooking jobs stay recipe-only. Save version 24. Tests: `wanderingChef.test.ts`
+(pot, placement, the wait, patience, the 5 minutes, send-away); `wandering-chef.spec.ts`
+(browser). Probes moved to `SceneProbe` (`scene.probe`) before this step, as the
+whole-codebase review asked.
+
+**The Wandering Chef's look (2026-12-21).** Approved by the user: the draft frames
+(`art/sprites/zombie-wandering-chef-drafts`) are now `art/final/zombie-wandering-chef`
+(56 frames, 64×60), packed as `zombie-wandering-chef` and in `VIP_SPRITES`. Its seated
+head offsets are measured as the other looks'. `sprites:pack` now also drops index
+entries and files for sprites the manifest no longer lists (the draft's stale entry).
+
+**The Chef's NE sit and eat mirrored (2026-12-21).** The user saw the NE eat facing NW.
+Its frames (`eat-ne-0..12`, and `sit-ne-0`, which must match the eat when the Chef
+switches to it) are mirrored from the approved frames; each mirrored frame checked
+pixel for pixel against its original. The seated head offset for NE is measured again.
+The NE walk and idle were not re-checked for facing.

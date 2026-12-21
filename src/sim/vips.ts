@@ -1,7 +1,7 @@
 import { isDone, stations, stockedCounters, type CookJob, type StockedCounter } from './kitchen';
 import { unorderedOn } from './orders';
 import { nextRandom, pickRandom, randomWhole } from './random';
-import type { RecipeId } from './recipes';
+import type { DishId } from './dishes';
 import type { SimEvent } from './ledger';
 import type { GameState } from './state';
 
@@ -79,8 +79,13 @@ export function vipSeated(state: GameState, kind: CustomerKind, events: SimEvent
   if (kind !== 'normal') VIPS[kind].onSeat?.(state, events);
 }
 
-/** The VIPs whose effect is built. The others come as normal zombies until V8. */
-const BUILT: ReadonlySet<VipKind> = new Set(['glutton', 'high-roller', 'sous-chef']);
+/** The VIPs whose effect is built. The others come as normal zombies. */
+const BUILT: ReadonlySet<VipKind> = new Set([
+  'glutton',
+  'high-roller',
+  'sous-chef',
+  'wandering-chef',
+]);
 
 /** The VIP a roll in [0, 1) lands on, if any: each takes its chance's share, in table order. */
 export function vipForRoll(roll: number): VipKind | undefined {
@@ -109,7 +114,7 @@ export function rollKind(state: GameState, forced: CustomerKind | null = null): 
 
 /** What a zombie orders: one dish, and how many servings of it. */
 export interface Order {
-  order: RecipeId;
+  order: DishId;
   servings: number;
 }
 

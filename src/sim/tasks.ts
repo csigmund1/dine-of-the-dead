@@ -15,7 +15,7 @@ import {
   type StockedCounter,
 } from './kitchen';
 import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
-import type { RecipeId } from './recipes';
+import type { DishId } from './dishes';
 import type { GameState } from './state';
 import { faceToward, planRoute } from './walking';
 import {
@@ -328,7 +328,7 @@ function findSink(state: GameState, from: Tile, preferredId: number | null): Sin
 /** A counter with this dish: the first by id with `servings` of it, or else with any at all. */
 export function counterWith(
   state: GameState,
-  recipeId: RecipeId,
+  recipeId: DishId,
   servings: number,
 ): StockedCounter | undefined {
   const counters = stockedCounters(state).filter((c) => c.dish.recipeId === recipeId);
@@ -342,7 +342,7 @@ export function counterWith(
  */
 export function findCounter(
   state: GameState,
-  recipeId: RecipeId,
+  recipeId: DishId,
   worker: Worker | null,
   preferredId: number | null = null,
 ): Counter | undefined {

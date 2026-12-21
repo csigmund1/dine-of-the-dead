@@ -3,6 +3,7 @@ import { isStation, ofKind, type Counter, type PlacedItem, type Station } from '
 import { TICK_MS } from './clock';
 import { gainXp, spend } from './ledger';
 import { itemById } from './occupancy';
+import type { DishId } from './dishes';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
 import { boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
@@ -11,7 +12,9 @@ import type { GameState } from './state';
  * A dish being made on a station (stove or oven), with the servings its pot will hold. It is paid
  * for when queued; a free worker comes to cook it.
  */
-export interface CookJob extends Dish {
+export interface CookJob extends Omit<Dish, 'recipeId'> {
+  /** Cooking is for cookbook recipes only; a secret dish is never cooked. */
+  recipeId: RecipeId;
   /**
    * Cook time left. Counts down only while a worker is at the station, or by itself while it
    * simmers (see simmers). 0 = pot ready to carry.
@@ -124,7 +127,7 @@ export function startCooking(
 }
 
 /** A counter takes a pot if it is empty or already holds the same dish. */
-export function counterAccepts(counter: Counter, recipeId: RecipeId): boolean {
+export function counterAccepts(counter: Counter, recipeId: DishId): boolean {
   return !counter.dish || counter.dish.recipeId === recipeId;
 }
 
@@ -140,7 +143,7 @@ export function stockCounter(counter: Counter, dish: Dish): void {
  * Takes `count` servings off a counter (clearing it when the last one goes); returns its dish, or
  * null if it held none.
  */
-export function takeServings(counter: Counter, count = 1): RecipeId | null {
+export function takeServings(counter: Counter, count = 1): DishId | null {
   const dish = counter.dish;
   if (!dish) return null;
   dish.servings -= count;

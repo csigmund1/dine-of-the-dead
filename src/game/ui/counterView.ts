@@ -1,4 +1,5 @@
-import { RECIPES, type Dish } from '../../sim/recipes';
+import { dishInfo } from '../../sim/dishes';
+import type { Dish } from '../../sim/recipes';
 import type { ThrowOutSplit } from '../../sim/throwOut';
 import { dishImageUrl } from '../artUrls';
 import { countOf } from '../format';
@@ -17,7 +18,7 @@ export interface CounterInfo {
  */
 export function counterView({ dish, split }: CounterInfo, onThrowOut: () => void): HTMLElement {
   const root = el('div', { className: 'counter-view' });
-  const name = RECIPES[dish.recipeId].name;
+  const name = dishInfo(dish.recipeId).name;
 
   const showDish = (): void => {
     const about = el('div', { className: 'counter-dish' });

@@ -6,7 +6,8 @@ import { itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
 import { foodOnTheWay, unclaimedDishes } from './orders';
 import { pickRandom, randomBetween } from './random';
-import { RECIPES, type RecipeId } from './recipes';
+import type { DishId } from './dishes';
+import { dishInfo } from './dishes';
 import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
@@ -20,6 +21,14 @@ import {
   type CustomerKind,
 } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
+import {
+  CHEF_COUNTER_WAIT_MS,
+  chefPot,
+  placePot,
+  sendAwayCheck,
+  type Pot,
+  type SendAwayResult,
+} from './wanderingChef';
 
 /** Zombies shamble: tiles per second. */
 export const CUSTOMER_SPEED = 1;
@@ -47,7 +56,14 @@ export const DOOR_PAUSE_MS = 1_000;
  * to its chair, seated waiting for food, eating, or walking out through the door and away along the
  * sidewalk.
  */
-export const CUSTOMER_STAGES = ['arriving', 'waiting', 'eating', 'leaving'] as const;
+export const CUSTOMER_STAGES = [
+  'arriving',
+  'waiting',
+  'eating',
+  // A Wandering Chef that has paid, still seated, until a counter frees up for its pot.
+  'awaitingCounter',
+  'leaving',
+] as const;
 
 export interface Customer extends Walker {
   id: number;
@@ -60,7 +76,7 @@ export interface Customer extends Walker {
    */
   chairId: number | null;
   /** The dish it wants, chosen from what was on the counters when it came in. */
-  order: RecipeId;
+  order: DishId;
   /** How many servings of it: 1, or more for a Glutton. */
   servings: number;
   /**
@@ -72,6 +88,10 @@ export interface Customer extends Walker {
   eatingMs: number;
   /** Time stood just inside the door. At DOOR_PAUSE_MS it picks its chair (or leaves). */
   doorMs: number;
+  /** A Wandering Chef's pot until it is on a counter (see wanderingChef.ts); null for others. */
+  pot: Pot | null;
+  /** Time spent in 'awaitingCounter' waiting for a counter for the pot. */
+  potWaitMs: number;
 }
 
 /** How long a zombie waits for food in this restaurant (PATIENCE_MS with its bonuses). */
@@ -109,7 +129,7 @@ export function payment(
   state: GameState,
   { kind, order, servings, waitedMs }: Pick<Customer, 'kind' | 'order' | 'servings' | 'waitedMs'>,
 ): number {
-  const { price } = RECIPES[order];
+  const { price } = dishInfo(order);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
   const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
@@ -145,8 +165,9 @@ export function createCustomer({
   kind = 'normal',
   path = [],
   pos = DOOR_TILE,
+  pot = null,
 }: Pick<Customer, 'id' | 'chairId' | 'order'> &
-  Partial<Pick<Customer, 'servings' | 'kind' | 'path' | 'pos'>>): Customer {
+  Partial<Pick<Customer, 'servings' | 'kind' | 'path' | 'pos' | 'pot'>>): Customer {
   return {
     id,
     kind,
@@ -160,6 +181,8 @@ export function createCustomer({
     waitedMs: 0,
     eatingMs: 0,
     doorMs: 0,
+    pot,
+    potWaitMs: 0,
   };
 }
 
@@ -179,6 +202,8 @@ export function updateCustomers(
     const chair = customer.stage === 'arriving' ? customerChair(state, customer) : undefined;
     walk(state, customer, step, chair?.tile);
     advance(state, customer, chair, events);
+    // A Wandering Chef's pot goes on a free counter as soon as one frees up, once it is seated.
+    if (customer.pot && isSeated(customer) && placePot(state, customer.pot)) customer.pot = null;
   }
   if (state.customers.some((c) => hasLeft(state, c)))
     state.customers = state.customers.filter((c) => !hasLeft(state, c));
@@ -214,7 +239,12 @@ function advance(
     }
     case 'waiting':
       customer.waitedMs += TICK_MS;
-      if (customer.waitedMs >= patienceMs(state) && !foodOnTheWay(state, customer)) {
+      // A Chef holding its pot waits for a counter instead: it can't order food it hasn't got.
+      if (
+        customer.waitedMs >= patienceMs(state) &&
+        !foodOnTheWay(state, customer) &&
+        !customer.pot
+      ) {
         leave(state, customer);
       }
       return;
@@ -224,8 +254,17 @@ function advance(
       earn(state, events, payment(state, customer), customer.id);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += customer.servings;
+      // A Chef still holding its pot stays seated for a counter to free up (CHEF_COUNTER_WAIT_MS).
+      if (customer.pot) {
+        customer.stage = 'awaitingCounter';
+        return;
+      }
       return leave(state, customer);
     }
+    case 'awaitingCounter':
+      customer.potWaitMs += TICK_MS;
+      if (!customer.pot || customer.potWaitMs >= CHEF_COUNTER_WAIT_MS) leave(state, customer);
+      return;
     case 'leaving':
       // Retries each tick if furniture has walled the customer in, and goes on to the street's new
       // end if the floor grew while it walked to the old one.
@@ -265,6 +304,24 @@ function leave(state: GameState, customer: Customer): void {
   headOut(state, customer);
 }
 
+/** Whether a customer is sitting at its table (its pot may go on a counter then). */
+const isSeated = (customer: Customer): boolean =>
+  customer.stage === 'waiting' ||
+  customer.stage === 'eating' ||
+  customer.stage === 'awaitingCounter';
+
+/**
+ * Sends a Wandering Chef away early, taking its pot if it has not been put on a counter. Returns
+ * why not, if it can't be (see sendAwayCheck).
+ */
+export function sendAway(state: GameState, customerId: number): SendAwayResult {
+  const check = sendAwayCheck(state, customerId);
+  if (check.result !== 'ok') return check.result;
+  check.customer.pot = null;
+  leave(state, check.customer);
+  return 'ok';
+}
+
 /** Out through the door, then along the sidewalk to the customer's exit end. */
 function headOut(state: GameState, customer: Customer): void {
   planRoute(customer, (from) => streetRoute(state, from, exitTile(state, customer)));
@@ -301,8 +358,11 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
   const order = (kind === 'glutton' && gluttonOrder(state)) || { order: dish, servings: 1 };
+  const pot = kind === 'wandering-chef' ? chefPot(state) : undefined;
   const id = state.nextCustomerId++;
-  state.customers.push(createCustomer({ id, chairId: null, ...order, kind, path, pos: start }));
+  state.customers.push(
+    createCustomer({ id, chairId: null, ...order, kind, path, pos: start, pot: pot ?? null }),
+  );
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
 }

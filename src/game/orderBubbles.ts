@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import type { RecipeId } from '../sim/recipes';
+import type { DishId } from '../sim/dishes';
 import { countText, newCountLabel } from './countLabel';
 import { servingLook } from './dishArt';
 import type { Point } from './iso';
@@ -11,7 +11,7 @@ import type { View } from './view';
 /** A thought bubble to draw: whose, the dish it shows, where its tail ends (world px), its depth. */
 export interface BubbleAt {
   id: number;
-  recipeId: RecipeId;
+  recipeId: DishId;
   /** How many servings it wants: more than one also shows ×N. */
   servings: number;
   tip: Point;

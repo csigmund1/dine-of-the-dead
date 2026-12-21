@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { Customer } from '../sim/customers';
+import type { DishId } from '../sim/dishes';
 import type { PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations } from '../sim/kitchen';
@@ -149,13 +150,13 @@ export class StatusOverlay {
     // A zombie waiting for food: a thought bubble with its dish over its head.
     const bubbles: BubbleAt[] = [];
     for (const customer of state.customers) {
-      if (customer.stage !== 'waiting') continue;
+      const shown = bubbleOf(customer);
+      if (!shown) continue;
       // Only once it is drawn sitting, so the bubble appears where it stays, not gliding in.
       const { foot, moving } = this.motion.drawn(customer);
       if (moving) continue;
       const tip = orderBubbleTip(foot, seatedHeadTop(this.spriteOf(customer), customer.facing));
-      const { id, order, servings } = customer;
-      bubbles.push({ id, recipeId: order, servings, tip, depth: depthAt(foot) });
+      bubbles.push({ id: customer.id, ...shown, tip, depth: depthAt(foot) });
     }
     this.orderBubbles.update(bubbles);
   }
@@ -214,3 +215,13 @@ export class StatusOverlay {
 
 /** The sprite id of the `n`th picture of a prop (see Part) on an item or in a worker's hands. */
 const partId = (ownerId: number, n: number): number => ownerId * MAX_PARTS + n;
+
+/**
+ * What a zombie's bubble shows, or null for none: the dish it waits for, or, for a Wandering Chef
+ * holding its pot, the pot (until it is on a counter).
+ */
+function bubbleOf(customer: Customer): { recipeId: DishId; servings: number } | null {
+  if (customer.pot) return { recipeId: customer.pot.dish, servings: customer.pot.servings };
+  if (customer.stage !== 'waiting') return null;
+  return { recipeId: customer.order, servings: customer.servings };
+}

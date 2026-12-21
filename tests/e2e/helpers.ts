@@ -31,7 +31,7 @@ export function waitForScene(page: Page): Promise<unknown> {
 
 export function tileScreenPos(page: Page, tile: Tile): Promise<{ x: number; y: number }> {
   return page.evaluate(
-    (t) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).tileToScreen(t),
+    (t) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.tileToScreen(t),
     tile,
   );
 }
@@ -58,7 +58,7 @@ export function selectedItemId(page: Page): Promise<number | null> {
 export function workerLook(page: Page, index = 0) {
   return page.evaluate((i) => {
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
-    return scene.workerLook(window.__session!.state.workers[i]!.id)!;
+    return scene.probe.workerLook(window.__session!.state.workers[i]!.id)!;
   }, index);
 }
 
@@ -67,7 +67,7 @@ export function customerLook(page: Page, index = 0) {
   return page.evaluate((i) => {
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
     const customer = window.__session!.state.customers[i];
-    return (customer && scene.customerLook(customer.id)) ?? null;
+    return (customer && scene.probe.customerLook(customer.id)) ?? null;
   }, index);
 }
 
@@ -78,7 +78,7 @@ export function customerSprites(page: Page) {
     return window.__session!.state.customers.map((c) => ({
       id: c.id,
       kind: c.kind,
-      sprite: scene.customerSprite(c.id),
+      sprite: scene.probe.customerSprite(c.id),
     }));
   });
 }
@@ -92,7 +92,7 @@ export function workerFootPerFrame(page: Page, frames: number): Promise<number[]
         const id = window.__session!.state.workers[0]!.id;
         const out: number[] = [];
         const sample = () => {
-          out.push(scene.workerLook(id)!.bottom.y);
+          out.push(scene.probe.workerLook(id)!.bottom.y);
           if (out.length < count) requestAnimationFrame(sample);
           else resolve(out);
         };
@@ -128,7 +128,7 @@ export async function drag(page: Page, from: Point, to: Point): Promise<void> {
 
 export function itemDepth(page: Page, id: number): Promise<number | undefined> {
   return page.evaluate(
-    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemDepth(i),
+    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.itemDepth(i),
     id,
   );
 }
@@ -137,7 +137,8 @@ export function itemDepth(page: Page, id: number): Promise<number | undefined> {
 export function chairBackLook(page: Page, id: number) {
   return page.evaluate(
     (i) =>
-      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).chairBackLook(i) ?? null,
+      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.chairBackLook(i) ??
+      null,
     id,
   );
 }
@@ -145,7 +146,7 @@ export function chairBackLook(page: Page, id: number) {
 /** What an item's sprite shows: texture and frame. */
 export function itemLook(page: Page, id: number) {
   return page.evaluate(
-    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).itemLook(i),
+    (i) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.itemLook(i),
     id,
   );
 }
@@ -156,7 +157,8 @@ export function turnArrowScreenPos(
   side: TurnSide,
 ): Promise<{ x: number; y: number } | null> {
   return page.evaluate(
-    (s) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).turnArrowToScreen(s),
+    (s) =>
+      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.turnArrowToScreen(s),
     side,
   );
 }
@@ -236,8 +238,8 @@ export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
             pos: { ...zombie.pos },
             chairId: zombie.chairId,
             stage: zombie.stage,
-            anim: scene.customerLook(zombie.id)?.anim ?? null,
-            frame: scene.customerLook(zombie.id)?.frame ?? null,
+            anim: scene.probe.customerLook(zombie.id)?.anim ?? null,
+            frame: scene.probe.customerLook(zombie.id)?.frame ?? null,
           });
           if (zombie.stage === 'arriving') requestAnimationFrame(look);
           else resolve(seen);
@@ -264,7 +266,7 @@ export async function shotAround(
 /** The walls, then the trees by the diner, as drawn: sprite (texture), frame and depth. */
 export function backdropLooks(page: Page) {
   return page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).backdropLooks(),
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.backdropLooks(),
   );
 }
 
@@ -273,7 +275,7 @@ export function firstCustomerDepth(page: Page) {
   return page.evaluate(() => {
     const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
     const customer = window.__session!.state.customers[0];
-    const depth = customer && scene.customerLook(customer.id)?.depth;
+    const depth = customer && scene.probe.customerLook(customer.id)?.depth;
     return customer && depth !== undefined
       ? { pos: customer.pos, stage: customer.stage, depth }
       : null;
@@ -283,7 +285,7 @@ export function firstCustomerDepth(page: Page) {
 /** What is drawn on top of an item: texture and frame, or null if nothing. */
 export function propLook(page: Page, itemId: number) {
   return page.evaluate(
-    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propLook(id),
+    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.propLook(id),
     itemId,
   );
 }
@@ -291,7 +293,7 @@ export function propLook(page: Page, itemId: number) {
 /** What is on an item: how many pictures it is drawn with (a pile has several) and the ×N over it. */
 export function propPile(page: Page, itemId: number) {
   return page.evaluate(
-    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propPile(id),
+    (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.propPile(id),
     itemId,
   );
 }
@@ -299,7 +301,7 @@ export function propPile(page: Page, itemId: number) {
 /** How many pictures the first worker's load is drawn with. */
 export const carriedParts = (page: Page) =>
   page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).carriedParts(
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.carriedParts(
       window.__session!.state.workers[0]!.id,
     ),
   );
@@ -314,7 +316,8 @@ export async function shotOfWorker(page: Page, path: string): Promise<void> {
 export function orderBubble(page: Page, customerId: number) {
   return page.evaluate(
     (id) =>
-      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).orderBubble(id) ?? null,
+      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.orderBubble(id) ??
+      null,
     customerId,
   );
 }
@@ -322,7 +325,7 @@ export function orderBubble(page: Page, customerId: number) {
 /** How many coins of a High Roller's burst are in the air. */
 export function coinsFlying(page: Page): Promise<number> {
   return page.evaluate(() =>
-    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).coinsFlying(),
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).probe.coinsFlying(),
   );
 }
 
@@ -338,13 +341,13 @@ export function freezeMidBurst(page: Page): Promise<number> {
         const PARTWAY_MS = 350;
         let flownMs = 0;
         const step = (_time: number, deltaMs: number) => {
-          if (scene.coinsFlying() === 0) return;
+          if (scene.probe.coinsFlying() === 0) return;
           flownMs += deltaMs;
           if (flownMs < PARTWAY_MS) return;
           scene.events.off('postupdate', step);
           window.__game!.events.once('postrender', () => {
             window.__game!.loop.sleep();
-            resolve(scene.coinsFlying());
+            resolve(scene.probe.coinsFlying());
           });
         };
         scene.events.on('postupdate', step);

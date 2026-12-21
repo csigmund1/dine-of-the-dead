@@ -42,11 +42,11 @@ describe('the VIP roll', () => {
     expect(share(3)).toBeLessThan(0.025);
   });
 
-  it('sends a normal zombie for the VIPs not built yet', () => {
+  it('rolls every built VIP, and normal zombies otherwise', () => {
     const state = atLevel(createInitialState(), 10);
     stockBrainBites(state, 50);
     const kinds = new Set(Array.from({ length: 10_000 }, () => rollKind(state)));
-    expect(kinds).toEqual(new Set(['normal', 'glutton', 'high-roller']));
+    expect(kinds).toEqual(new Set(['normal', 'glutton', 'high-roller', 'wandering-chef']));
   });
 });
 
@@ -124,10 +124,10 @@ describe('zombies setting off', () => {
     expect(forced).toEqual(plain);
   });
 
-  it('a forced VIP that is not built yet comes as a normal zombie', () => {
+  it('a forced Wandering Chef comes as one', () => {
     const state = stocked(10);
     tick(state, { forcedKind: 'wandering-chef' });
-    expect(firstKind(state)).toBe('normal');
+    expect(firstKind(state)).toBe('wandering-chef');
   });
 });
 
