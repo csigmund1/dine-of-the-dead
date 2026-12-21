@@ -14,6 +14,7 @@ import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } f
 import type { View } from './view';
 import type { Motion } from './motion';
 import { OrderBubbles, type BubbleAt } from './orderBubbles';
+import { Payments } from './payments';
 import { seatedHeadTop, type ZombieSprite } from './pose';
 import { carriedDepth } from './walkerView';
 
@@ -29,12 +30,6 @@ const PLATE_STEP = 2;
 const MAX_PILE = 4;
 /** More pictures than any load is drawn with; keeps workers' sprite ids apart (see carriedId). */
 const MAX_PARTS = 16;
-
-/** How far (screen px) and how long (ms) a payment amount floats up before fading. */
-const FLOAT_RISE = 28;
-const FLOAT_MS = 1000;
-/** Height (world px) of a figure's head above its feet, for the payment amounts floated over it. */
-const HEAD_HEIGHT = 44;
 
 /**
  * Where a zombie's order bubble ends its tail (world px): the bottom of its smallest dot rests on
@@ -60,6 +55,7 @@ export class StatusOverlay {
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
   private readonly orderBubbles: OrderBubbles;
+  readonly payments: Payments;
   /** The recipes with a serving picture; the rest show the placeholder bowl. */
   private readonly dishes: ReadonlySet<string>;
   /**
@@ -81,6 +77,7 @@ export class StatusOverlay {
     this.bars = view.screen(scene.add.graphics());
     this.dishes = drawnDishes(sprites);
     this.orderBubbles = new OrderBubbles(scene, view, this.dishes);
+    this.payments = new Payments(scene, view, motion);
     this.labelGap = (sprites.sprites[DISH_SPRITE]?.frame.h ?? 0) - PROP_SINK + 3;
   }
 
@@ -132,7 +129,7 @@ export class StatusOverlay {
       },
     );
 
-    this.showPayments(state, events);
+    this.payments.show(state, events);
 
     syncSprites(
       this.servingLabels,
@@ -201,39 +198,6 @@ export class StatusOverlay {
   /** The `n`th part of the load a worker carries (see cargoParts; for browser tests). */
   carried(workerId: number, n = 0): Phaser.GameObjects.Image | undefined {
     return this.carrySprites.get(carriedId(workerId, n));
-  }
-
-  /** Floats "+N" over each zombie that paid during the ticks this frame ran. */
-  private showPayments(state: GameState, events: readonly SimEvent[]): void {
-    for (const event of events) {
-      if (event.kind !== 'paid') continue;
-      const customer = state.customers.find((c) => c.id === event.customerId);
-      if (!customer) continue; // already out of the door
-      const { foot } = this.motion.drawn(customer);
-      this.floatText(`+${event.amount}`, { x: foot.x, y: foot.y - HEAD_HEIGHT });
-    }
-  }
-
-  private floatText(text: string, at: Point): void {
-    const p = this.view.worldToScreen(at);
-    const label = this.view.screen(
-      this.scene.add
-        .text(p.x, p.y, text, {
-          fontFamily: 'monospace',
-          fontSize: '16px',
-          color: '#f2d060',
-          stroke: '#1a1420',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5, 1),
-    );
-    this.scene.tweens.add({
-      targets: label,
-      y: p.y - FLOAT_RISE,
-      alpha: 0,
-      duration: FLOAT_MS,
-      onComplete: () => label.destroy(),
-    });
   }
 
   /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */

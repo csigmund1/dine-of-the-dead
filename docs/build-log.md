@@ -212,8 +212,14 @@ browser tests) and the larger ones, mostly preparation for V4–V8, are in
 and "comes only if"; one roll per zombie setting off. The user agreed that a VIP
 whose effect is not built yet comes as a normal zombie (`BUILT`: only the High
 Roller so far), and that `?dev&vip=<kind>` skips the chance and the level but
-keeps "comes only if". No seeded test expectation moved. The High Roller still
-tips normally until V4b.
+keeps "comes only if". No seeded test expectation moved.
+
+**V4b, the High Roller's tip and coin burst (2026-12-20).** `payment` takes the
+customer; a High Roller's tip is `HIGH_ROLLER_TIP` (100) times the normal one,
+after the Regulars floor and tip bonuses; the price is not multiplied. When it
+pays, 16 gold coins fly up and fall (a Phaser particle emitter, drawn in code,
+as the user chose), however small the tip. Payment effects moved from
+`statusOverlay.ts` to `payments.ts`.
 
 ## Notes for later steps (as written during steps 7–T4)
 

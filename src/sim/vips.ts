@@ -44,6 +44,9 @@ export const VIPS: Record<VipKind, VipRule> = {
   'wandering-chef': { chance: 0.005, fromLevel: 4 },
 };
 
+/** The High Roller tips this many times what a normal zombie would. */
+export const HIGH_ROLLER_TIP = 100;
+
 /** The VIPs whose effect is built. The others come as normal zombies until V5, V6 and V8. */
 const BUILT: ReadonlySet<VipKind> = new Set(['high-roller']);
 

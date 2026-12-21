@@ -11,7 +11,7 @@ import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
-import { rollKind, type CustomerKind, type VipKind } from './vips';
+import { HIGH_ROLLER_TIP, rollKind, type CustomerKind, type VipKind } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
 
 /** Zombies shamble: tiles per second. */
@@ -86,14 +86,18 @@ function patienceLeft(state: GameState, waitedMs: number): number {
 }
 
 /**
- * What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited. The
- * tip may be a fraction of a coin (see earn).
+ * What a zombie pays for one serving: the price plus a tip that shrinks the longer it waited, and
+ * is HIGH_ROLLER_TIP times as big from a High Roller. The tip may be a fraction of a coin (see earn).
  */
-export function payment(state: GameState, recipeId: RecipeId, waitedMs: number): number {
-  const { price } = RECIPES[recipeId];
+export function payment(
+  state: GameState,
+  { kind, order, waitedMs }: Pick<Customer, 'kind' | 'order' | 'waitedMs'>,
+): number {
+  const { price } = RECIPES[order];
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
-  return price + maxTip * Math.max(least, patienceLeft(state, waitedMs));
+  const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
+  return price + tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1);
 }
 
 /** A worker hands the zombie its food. */
@@ -198,7 +202,7 @@ function advance(
     case 'eating': {
       customer.eatingMs += TICK_MS;
       if (customer.eatingMs < eatMs(state)) return;
-      earn(state, events, payment(state, customer.order, customer.waitedMs), customer.id);
+      earn(state, events, payment(state, customer), customer.id);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += 1;
       return leave(state, customer);

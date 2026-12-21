@@ -286,6 +286,11 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
+  /** How many coins of a High Roller's burst are in the air. */
+  coinsFlying(): number {
+    return this.overlay.payments.coinsFlying;
+  }
+
   /** What is drawn on top of an item (a serving, a pot, plates): its texture and frame. */
   propLook(itemId: number) {
     const sprite = this.overlay.prop(itemId);

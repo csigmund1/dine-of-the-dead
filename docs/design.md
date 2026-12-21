@@ -257,7 +257,8 @@ All numbers are starting points for tuning.
 - Orders one serving like a normal zombie.
 - Its tip is 100× the normal tip, worked out the normal way: it shrinks the
   longer the zombie waits, so serving it fast pays. Regulars' floor applies.
-  About 100–550 coins. A burst of gold coins shows it.
+  About 100–550 coins. A burst of gold coins
+  shows it (every time it pays, however small the tip; drawn in code).
 
 **The Sous-Chef**
 
@@ -336,7 +337,7 @@ with idle, walk (SE/NE), sit and eat (SE/NE), as made by `/make-character`.
   torn tan-brown double-breasted suit, white collar and grey striped tie, with
   slicked-back dark hair, a moustache and a gaunt, sour face. It walks stiffly,
   chin up (user, 2026-12-20, replacing the purple pinstripe and gold).
-  Extra art: a gold coin burst when it pays.
+  The gold coin burst when it pays is drawn in code.
 - **Sous-Chef:** a short, wiry line cook. White jacket with rolled sleeves and
   burn stains, a dark bandana (no toque, so it can't be mistaken for the chef
   worker or the Wandering Chef), a towel over one shoulder, a ladle in its

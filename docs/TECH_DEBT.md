@@ -21,7 +21,6 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- V4b: `payment` should take the customer (the High Roller's tip).
 - V5: orders of more than one serving. `spareServings` takes 1 per zombie and
   `foodOnTheWay` assumes one serving per serve job; the Glutton's
   cap is `unorderedOn` (`orders.ts`). Add its kind to `BUILT` (`vips.ts`), and
@@ -29,8 +28,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
   with a random seed, so 2 in 100 could then be Gluttons. The serve pickup uses the first counter
   with the dish (`counterWith`), which may hold fewer than N. `cargoParts` draws
   1 or 2 servings; `table.dirtyPlates += 1` is per zombie. `statusOverlay.ts`
-  (about 300 lines) does five jobs: move `propLooks`/`cargoParts` to a
-  `props.ts` and the payment floats to their own class.
+  still does several jobs: move `propLooks`/`cargoParts` to a `props.ts`.
 - V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
   code in `advance` into an `onSeated(state, customer, events)`; add a message
   `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).

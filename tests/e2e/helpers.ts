@@ -289,6 +289,39 @@ export function orderBubble(page: Page, customerId: number) {
   );
 }
 
+/** How many coins of a High Roller's burst are in the air. */
+export function coinsFlying(page: Page): Promise<number> {
+  return page.evaluate(() =>
+    (window.__game!.scene.getScene('Restaurant') as RestaurantScene).coinsFlying(),
+  );
+}
+
+/**
+ * Waits for a High Roller's burst and stops the game partway through it (`__game.loop.wake()` goes
+ * on), so it can be pictured however slow the machine is. Returns how many coins are in the air.
+ */
+export function freezeMidBurst(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const PARTWAY_MS = 350;
+        let flownMs = 0;
+        const step = (_time: number, deltaMs: number) => {
+          if (scene.coinsFlying() === 0) return;
+          flownMs += deltaMs;
+          if (flownMs < PARTWAY_MS) return;
+          scene.events.off('postupdate', step);
+          window.__game!.events.once('postrender', () => {
+            window.__game!.loop.sleep();
+            resolve(scene.coinsFlying());
+          });
+        };
+        scene.events.on('postupdate', step);
+      }),
+  );
+}
+
 /** Puts `servings` of Brain Burger straight onto the counter. */
 export async function stockCounter(page: Page, servings: number): Promise<void> {
   const { id } = await itemOfKind(page, 'counter');

@@ -57,3 +57,5 @@ export const ON_TILE = { walker: 0.25, itemFront: 0.5 } as const;
 
 /** Depth for floor-level things (tiles, selection markers), always behind standing objects. */
 export const FLOOR_DEPTH = -1_000_000;
+/** Depth for effects in the world that nothing may hide. */
+export const FRONT_DEPTH = 1_000_000;

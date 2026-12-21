@@ -15,17 +15,17 @@ anchors are in [docs/art-style.md](../art-style.md).
 
 ## Parts
 
-| Part                | Files                                                                                                                                         | Job                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                              | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground        |
-| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused   |
-| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                             | Which animation and frame each walker shows; drawing between ticks                          |
-| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `orderBubbles.ts`, `spriteSync.ts`                                                       | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles |
-| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                              | Ground, street, walls, graveyard props (pure placement in the first two)                    |
-| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry         |
-| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                              | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)     |
-| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/cookbookView.ts`, `ui/counterView.ts`, `ui/brainView.ts`, `ui/brainLayout.ts`, `ui/brainIcons.ts`, `ui/dom.ts` | HTML over the canvas: stats, buttons, panels                                                |
-| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                     | Real time → ticks; localStorage or preset; save every 5 s and on hide                       |
+| Part                | Files                                                                                                                                         | Job                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                              | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground                                            |
+| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused                                       |
+| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                             | Which animation and frame each walker shows; drawing between ticks                                                              |
+| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `orderBubbles.ts`, `payments.ts`, `spriteSync.ts`                                        | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles; payment amounts and the coin burst |
+| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                              | Ground, street, walls, graveyard props (pure placement in the first two)                                                        |
+| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry                                             |
+| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                              | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)                                         |
+| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/cookbookView.ts`, `ui/counterView.ts`, `ui/brainView.ts`, `ui/brainLayout.ts`, `ui/brainIcons.ts`, `ui/dom.ts` | HTML over the canvas: stats, buttons, panels                                                                                    |
+| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                     | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
 
 ## Contracts and invariants
 
@@ -54,7 +54,7 @@ anchors are in [docs/art-style.md](../art-style.md).
 - **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
   depends on the window (`widestZoom`); the camera centre stays on the ground
   diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.
-- **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads), `SEATED_HEAD_TOP` (each look's
+- **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads, in `payments.ts`), `SEATED_HEAD_TOP` (each look's
   seated head, where the order bubble's tail rests; `pose.test.ts` re-measures it) in
   `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `ITEM_TOP`
   (each item's top surface) in `furnitureArt.ts`. They were measured on the

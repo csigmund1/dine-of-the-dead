@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, runTicks, tick, type GameState } from './state';
-import { finishedPot, atLevel, seatZombie, stockBrainBites, stoveOf, ticksFor } from './testUtils';
-import { canCome, rollKind, VIP_KINDS, vipForRoll, type VipKind } from './vips';
+import { PATIENCE_MS } from './customers';
+import {
+  finishedPot,
+  atLevel,
+  owning,
+  pays,
+  runUntil,
+  seatZombie,
+  stockBrainBites,
+  stoveOf,
+  ticksFor,
+} from './testUtils';
+import { canCome, HIGH_ROLLER_TIP, rollKind, VIP_KINDS, vipForRoll, type VipKind } from './vips';
 
 describe('the VIP roll', () => {
   it.each([
@@ -117,5 +128,40 @@ describe('zombies setting off', () => {
       tick(state, { forcedVip });
       expect(firstKind(state)).toBe('normal');
     }
+  });
+});
+
+describe("the High Roller's tip", () => {
+  const plain = owning();
+  const pizza = (state: GameState, waitedMs: number) =>
+    pays(state, 'spiderPizzaSlice', waitedMs, 'high-roller');
+
+  it('is 100 times the normal tip; the price is not multiplied', () => {
+    expect(HIGH_ROLLER_TIP).toBe(100);
+    expect(pays(plain, 'spiderPizzaSlice', 0)).toBe(5 + 2.5);
+    expect(pizza(plain, 0)).toBe(5 + 250);
+  });
+
+  it('shrinks with the wait like any tip, down to nothing', () => {
+    expect(pizza(plain, PATIENCE_MS / 2)).toBe(5 + 125);
+    expect(pizza(plain, PATIENCE_MS)).toBe(5);
+  });
+
+  it('never falls below half with Regulars', () => {
+    expect(pizza(owning('dining-big'), PATIENCE_MS)).toBe(5 + 125);
+  });
+
+  it('grows with the bonuses to tips', () => {
+    expect(pizza(owning('dining-2'), 0)).toBeCloseTo(5 + 5 * 0.53 * 100);
+  });
+
+  it('is paid in coins when it has eaten', () => {
+    const state = owning();
+    const zombie = seatZombie(state);
+    zombie.kind = 'high-roller';
+    zombie.stage = 'eating';
+    const before = state.coins;
+    runUntil(state, () => zombie.stage === 'leaving');
+    expect(state.coins - before).toBe(2 + 100);
   });
 });
