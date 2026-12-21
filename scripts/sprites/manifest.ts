@@ -25,6 +25,9 @@ export interface SpriteSpec {
   anchor: Point;
   /** A character figure's expected size in px, [min, max]; outside it only warns. */
   figure?: { w: [number, number]; h: [number, number] };
+  /** How far the feet's middle may sit from the anchor, sideways, in px (default 3). A walk whose
+   * torso stays centred may let its feet swing a little further, as a stride does. */
+  anchorSlackX?: number;
   /** Directions that are drawn (others are mirrors). Omit for a sprite without facings. */
   directions?: string[];
   /**

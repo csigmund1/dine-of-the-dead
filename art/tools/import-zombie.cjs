@@ -132,6 +132,21 @@ const LOOKS = {
     walkNudge: { se: { 10: 1 }, ne: { 5: 1 } }, // half a pixel past the feet check without it
     eats: { se: 'eat', ne: 'eat' },
   },
+  // The Wandering Chef, a VIP (2026-12-22; see docs/pixellab-notes.md). A taller 64 px look:
+  // its base is the approved "Wandering Chef faint mouth v2" (the toque needs the room), its walk
+  // the "Walk carrying" state (the arms held out; the pot is a separate prop) and its seat
+  // "sitting down as if s" _2 (the second one in the group; the older one is the High Roller's).
+  'zombie-wandering-chef': {
+    size: 64,
+    height: 60,
+    pad: 0,
+    idleState: 'Wandering_Chef_faint_mouth_v2',
+    walkState: 'Walk_carrying',
+    sitState: 'sitting_down_as_if_s_2',
+    walks: { se: 'walk_pm', ne: 'walk_pm' },
+    walkDx: 0,
+    eats: { se: 'eat', ne: 'eat' },
+  },
   // The Sous-Chef, a VIP (2026-12-21; see docs/pixellab-notes.md). Its states' folders end `_2`.
   'zombie-sous-chef': {
     walkState: 'walking_briskly_with_a_2',
@@ -268,7 +283,7 @@ function standing(name, { canvas, ox, oy }, dx) {
 const SIT_STATE = LOOK.sitState ?? 'sitting_down_as_if_s';
 fs.mkdirSync(out, { recursive: true });
 for (const dir of Object.keys(DIRS)) {
-  const idle = rotation('Idle', dir);
+  const idle = rotation(LOOK.idleState ?? 'Idle', dir);
   standing(`idle-${dir}-0`, { canvas: idle, ox: 0, oy: 0 }, 0);
   animation(LOOK.walkState, LOOK.walks[dir], dir)
     .slice(0, LOOK.walkFrames)
