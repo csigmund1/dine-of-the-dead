@@ -1,5 +1,11 @@
 # Handoff: furniture and prop art (steps 12d and 12e)
 
+> **Archived handoff (2026-12-20).** 12d is done; of 12e, the dishes and plates
+> are done but the pot (and fallback bowl) are still drawn in code. Kept for its
+> history and lessons.
+> The paths and step notes it mentions may have moved: `docs/build-plan.md`'s
+> old Progress notes are now in `docs/build-log.md`.
+
 Written 2026-12-07, after the worker's `place` and the handling pause were
 wired in (`52ea3de`). The user chose to make the objects next, ahead of the
 zombie (12c), and upgraded PixelLab to a paid plan with 2000 generations.
@@ -9,7 +15,7 @@ zombie (12c), and upgraded PixelLab to a paid plan with 2000 generations.
 > Continue Dine of the Dead in ~/Desktop/projects/dine-of-the-dead on branch
 > v1-build. Follow CLAUDE.md. Read docs/build-plan.md (Progress and notes),
 > docs/design.md, docs/art-style.md, docs/pixellab-notes.md,
-> art/tools/README.md and docs/handoff-objects.md first.
+> art/tools/README.md and docs/plans/completed/handoff-objects.md first.
 >
 > We're making the objects now, before the zombie. Do these one at a time,
 > asking me before starting each:

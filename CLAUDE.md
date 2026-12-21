@@ -1,107 +1,86 @@
 # Dine of the Dead
 
-Isometric pixel-art restaurant sim. The player feeds zombies. Browser first
-(TypeScript, Phaser 4, Vite); iOS later.
+Isometric pixel-art restaurant sim: the player runs a diner and feeds zombies.
+Browser first (TypeScript, Phaser 4, Vite, Vitest, Playwright); iOS later.
 
-- Design: `docs/design.md`. Build order: `docs/build-plan.md`. Art rules:
-  `docs/art-style.md`.
-- Stay inside v1 scope in `docs/design.md`. Don't add cut mechanics without
-  asking.
-- Work on branch `v1-build`, never on `main`.
+## Scope and branches
+
+- Stay inside v1 scope in `docs/design.md`. Don't add cut mechanics, or build
+  anything from `docs/future-work.md`, without asking.
+- Never work on `main` (v1 work: branch `v1-build`). Ask before pushing.
 
 ## Starting a session
 
-Read this file, `docs/build-plan.md` (Progress and "Notes for later steps"),
-and `docs/design.md`. For art work, also read `docs/art-style.md`. The
-Progress section says which step is next.
-
-Derived art (a draft that reuses frames, e.g. "legs from the approved walk"):
-before claiming it matches, diff the draft itself against the frames it reuses,
-every frame (`node art/tools/diff-frames.cjs <source> <draft> se|ne [rows]`),
-and report the counts. Never infer a match from comparing two drafts or from
-intermediate files. Scripts that build derived frames must leave the reused
-pixels alone outside the area they are meant to change.
-
-PixelLab: never call its tools from the main session. Show the user the exact
-call and its cost, get an OK, then hand the approved calls to the `pixellab`
-subagent (`.claude/agents/pixellab.md`, recipes in `docs/pixellab-notes.md`)
-and review its one contact sheet.
-
-## Development process (required)
-
-Build one step of `docs/build-plan.md` at a time: build → test → refactor →
-retest (`npm run check`) → commit. Never start the next step until the current
-one passes. Never build several features at once. Split a big step into
-sub-commits (12a, 12b, …).
-
-Testing, every step:
-
-- Unit tests for rules in `src/sim` (and for pure helpers in `src/game`).
-- A Playwright browser test in `tests/e2e/` for anything the player sees.
-- A screenshot from that test, which you open and actually look at.
-
-Refactor pass, every step, before committing:
-
-1. Go through the checklist: duplication (including with code from earlier
-   steps), dead code, unclear names, files getting too large, and missing or
-   redundant tests.
-2. Run `/simplify` on the step's changes (4 parallel review agents: reuse,
-   simplification, efficiency, altitude). Apply the fixes and note any skips.
-3. Retest with `npm run check`, then commit.
-
-Every 3 steps, review the whole codebase, not just the latest diff.
-
-Docs, as things change: update the Progress section of `docs/build-plan.md`
-(and its "Notes for later steps"), the tables in `docs/design.md`, and
-`docs/art-style.md` for art decisions (palette, anchor point).
-
-Step summary, at the end of every step or sub-step:
-
-- What was built and how it was tested.
-- A **Refactor:** line: what the checklist and `/simplify` changed, what was
-  skipped and why, or that nothing needed to change.
-- A "try it" URL: `npm run dev` → http://localhost:5173/?dev&speed=2 (dev mode
-  has "+100 coins" and "Level up" cheats).
-
-Ask the user before pushing, and before starting each next step or sub-step.
-
-## Code layout
-
-- `src/sim/` — game rules in plain TypeScript. **Must not import Phaser** (lint
-  enforces this). Deterministic: time comes in as an argument, never from
-  `Date.now()` or `Math.random()` directly.
-- `src/game/` — Phaser scenes and rendering. Reads sim state and sends player
-  actions to the sim; holds no game rules.
-- `tests/e2e/` — Playwright browser tests.
-
-## Conventions
-
-- Check/act pairs share the `Check` type (`src/sim/check.ts`): the check
-  returns `{ result: 'ok', ...whatTheActionNeeds }` or `{ result: reason }`;
-  the action uses what the check found instead of looking it up again. Menus
-  read `.result`.
-- Furniture rules live in the sim: `placeItem`/`moveItem`/`canMoveItem` enforce
-  `canPlaceAt` (`src/sim/layout.ts`: nothing may be cut off from the door).
-  Tests that need a layout the game would refuse use `placeAnyway`
-  (`src/sim/testUtils.ts`).
-- `jobs.ts` decides who takes which job; `tasks.ts` carries a task out.
-  Pointer gestures are in `src/game/gestures.ts`.
-- The HUD (`src/game/ui/hud.ts`) shows what it is given and reports clicks.
-  Every panel goes through `openPanel`, which gives it a Close button.
-
-## Standing UI rules
-
-- Furniture moves only by dragging, and turns only with the curved arrows round
-  its foot (left and right; only the turns it has art for show), all only in
-  Edit mode.
-- Tapping empty floor sends a worker there only with `?dev`.
-- Plates from departing zombies go to the sink.
-- Locked cookbook recipes show as "???" (with real art: a silhouette of the
-  dish).
+Read `docs/build-plan.md` (Progress says what is next) and the parts of
+`docs/design.md` your task touches. [docs/INDEX.md](docs/INDEX.md) says which
+other document to read for which task; don't read them all.
 
 ## Commands
 
-- `npm run dev` — dev server
-- `npm test` — unit tests (Vitest)
-- `npm run e2e` — browser tests (Playwright)
-- `npm run check` — typecheck, lint, format check, unit tests, browser tests
+- `npm run dev`: dev server on http://localhost:5173 (fixed port)
+- `npm run check`: typecheck, lint, format check, `sprites:check`,
+  `docs:check` (doc links and paths), unit and browser tests. Must pass before
+  every commit.
+- `npm test` / `npx vitest run <file>`: unit tests
+- `npm run e2e` / `npx playwright test <file>`: browser tests (start their own
+  dev server). First time: `npx playwright install chromium`.
+- `npm run format`: Prettier, which also formats Markdown
+- `npm run sprites:check | sprites:pack -- <sprite> | sprites:snap -- <sprite>`
+- Dev URLs: `?dev` (cheats, debug readout, dishes cook in 3 s), `?speed=N`,
+  `?dev&preset=new|early|mid|late|endgame` (ready-made diner, never saved).
+
+## Critical constraints
+
+- `src/sim/` holds every game rule: no Phaser, no `Date.now()`, no
+  `Math.random()` (lint enforces). `src/game/` draws and sends actions; it holds
+  no rules. See [ARCHITECTURE.md](ARCHITECTURE.md).
+- Changing `GameState`'s shape: bump `SAVE_VERSION` in `src/sim/save.ts` (old
+  saves are discarded) and update the presets.
+- `public/assets/` is generated by `sprites:pack` and `scripts/objects/cli.ts`:
+  never edit it by hand.
+- The user decides the look, the rules and the UI. Path-scoped rules in
+  `.claude/rules/` carry the conventions and the user's standing UI decisions
+  for each area; follow them.
+
+## Art and PixelLab
+
+- PixelLab: never call its tools from the main session. Show the user the exact
+  call and its cost, get an OK, then hand the approved calls to the `pixellab`
+  subagent (`.claude/agents/pixellab.md`, recipes in `docs/pixellab-notes.md`)
+  and review its one contact sheet.
+- Derived art (a draft that reuses frames, e.g. "legs from the approved walk"):
+  before claiming it matches, diff the draft itself against the frames it
+  reuses, every frame (`node art/tools/diff-frames.cjs <source> <draft> se|ne [rows]`),
+  and report the counts. Never infer a match from comparing two drafts or from
+  intermediate files. Scripts that build derived frames must leave the reused
+  pixels alone outside the area they are meant to change.
+- Art skills: `make-sprite`, `make-character`, `make-object`.
+
+## Development process (required)
+
+Build one step of `docs/build-plan.md` at a time with the `build-step` skill:
+build → test → refactor → retest (`npm run check`) → commit. Never start the
+next step until the current one passes; never build several features at once;
+split a big step into sub-commits (12a, 12b, …). Ask the user before starting
+each step or sub-step.
+
+- **Tests, every step:** unit tests for rules in `src/sim` (and pure helpers in
+  `src/game`); a Playwright test in `tests/e2e/` for anything the player sees;
+  a screenshot from that test, which you open and actually look at.
+- **Refactor, every step, before committing:** the checklist (duplication incl.
+  earlier steps, dead code, unclear names, files too large, missing or redundant
+  tests), then `/simplify` on the step's changes; apply fixes, note skips.
+  Every 3 steps, review the whole codebase.
+- **Step summary:** what was built and how it was tested; a **Refactor:** line;
+  a try-it URL (http://localhost:5173/?dev&speed=2).
+
+## Keeping docs true
+
+Update docs when what they describe changes, not for every edit:
+
+- Step done: Progress in `docs/build-plan.md` and an entry in `docs/build-log.md`.
+- Behaviour or numbers: `docs/design.md`. Art decisions: `docs/art-style.md`.
+- Contracts, modules, dependencies: `ARCHITECTURE.md` and `docs/architecture/`.
+- A significant new architectural choice: a record in `docs/decisions/`.
+- Something deferred: `docs/TECH_DEBT.md`.
+- Moving or renaming a doc: update its links (`grep -rn <name> --include=*.md .`).

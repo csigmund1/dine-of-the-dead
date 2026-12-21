@@ -14,7 +14,7 @@ export const OUTSIDE_DOOR: Tile = neighbor(DOOR_TILE, 'colMinus');
 
 /**
  * How many tiles the sidewalk runs past the floor each way, to the edge of the game world (the
- * ground is drawn this far). Customers walk all of it, their seat and dish already claimed, so a
+ * ground is drawn this far). Customers walk all of it, a seat and their dish already held, so a
  * longer street means fewer customers per chair.
  */
 export const STREET_REACH = 24;

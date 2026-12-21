@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { customerTable, patienceLeft } from '../sim/customers';
+import { customerTable, type Customer } from '../sim/customers';
 import { isStation, type PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
 import { cookProgress, isDone, stations, stockedCounters } from '../sim/kitchen';
@@ -8,11 +8,13 @@ import type { Cargo } from '../sim/workers';
 import { depthAt, ON_TILE, type Point } from './iso';
 import { aboveItem } from './furnitureArt';
 import { DIRTY_PLATE, DISH_SPRITE, drawnDishes, servingLook } from './dishArt';
-import { TEX } from './placeholderArt';
+import { TEX, THOUGHT_BUBBLE_ART } from './placeholderArt';
 import type { SpriteIndex } from './spriteIndex';
-import { setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
+import { lookOf, setDepthIfChanged, setLookIfChanged, syncSprites, type Look } from './spriteSync';
 import type { View } from './view';
 import type { Motion } from './motion';
+import { OrderBubbles, type BubbleAt } from './orderBubbles';
+import { seatedHeadTop, type ZombieSprite } from './pose';
 import { carriedDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
@@ -31,18 +33,22 @@ const MAX_PARTS = 16;
 /** How far (screen px) and how long (ms) a payment amount floats up before fading. */
 const FLOAT_RISE = 28;
 const FLOAT_MS = 1000;
-/** Height (world px) of a figure's head above its feet, for the patience bar. */
+/** Height (world px) of a figure's head above its feet, for the payment amounts floated over it. */
 const HEAD_HEIGHT = 44;
+
+/**
+ * Where a zombie's order bubble ends its tail (world px): the bottom of its smallest dot rests on
+ * the top of the seated zombie's head, centred on it (`head`: seatedHeadTop, from the feet).
+ */
+export const orderBubbleTip = (foot: Point, head: Point): Point => ({
+  x: foot.x + head.x,
+  y: foot.y + head.y,
+});
 const BAR_COLORS = {
   frame: 0x1a1420,
   empty: 0x433650,
-  good: 0x8fd16a,
-  warn: 0xe0b040,
-  bad: 0xd14a4a,
+  filled: 0x8fd16a,
 } as const;
-/** Patience bar colour by how much is left: green, then amber, then red. */
-const patienceColor = (left: number): number =>
-  left > 0.5 ? BAR_COLORS.good : left > 0.25 ? BAR_COLORS.warn : BAR_COLORS.bad;
 
 /**
  * Shows what the kitchen is doing: pots and food drawn in the world, plus screen-space progress
@@ -53,6 +59,7 @@ export class StatusOverlay {
   private readonly carrySprites = new Map<number, Phaser.GameObjects.Image>();
   private readonly servingLabels = new Map<number, Phaser.GameObjects.Text>();
   private readonly bars: Phaser.GameObjects.Graphics;
+  private readonly orderBubbles: OrderBubbles;
   /** The recipes with a serving picture; the rest show the placeholder bowl. */
   private readonly dishes: ReadonlySet<string>;
   /**
@@ -67,10 +74,13 @@ export class StatusOverlay {
     private readonly motion: Motion,
     /** Where a worker's hands hold its load this frame, from its feet (WorkerFigures.hands). */
     private readonly hands: (workerId: number) => Point,
+    /** The sprite each zombie is drawn with (its bubble rests on that head). */
+    private readonly spriteOf: (customer: Customer) => ZombieSprite,
     sprites: SpriteIndex,
   ) {
     this.bars = view.screen(scene.add.graphics());
     this.dishes = drawnDishes(sprites);
+    this.orderBubbles = new OrderBubbles(scene, view, this.dishes);
     this.labelGap = (sprites.sprites[DISH_SPRITE]?.frame.h ?? 0) - PROP_SINK + 3;
   }
 
@@ -145,18 +155,42 @@ export class StatusOverlay {
       },
     );
 
-    // Progress bars over stations with an unfinished dish; patience bars over waiting zombies.
+    // Progress bars over stations with an unfinished dish.
     this.bars.clear();
     for (const station of stations(state)) {
       if (!station.job || isDone(station.job)) continue;
-      this.drawBar(above(station, BAR.gap), cookProgress(station.job), BAR_COLORS.good);
+      this.drawBar(above(station, BAR.gap), cookProgress(station.job));
     }
+    // A zombie waiting for food: a thought bubble with its dish over its head.
+    const bubbles: BubbleAt[] = [];
     for (const customer of state.customers) {
       if (customer.stage !== 'waiting') continue;
-      const { foot } = this.motion.drawn(customer);
-      const left = patienceLeft(state, customer.waitedMs);
-      this.drawBar({ x: foot.x, y: foot.y - HEAD_HEIGHT - BAR.gap / 2 }, left, patienceColor(left));
+      // Only once it is drawn sitting, so the bubble appears where it stays, not gliding in.
+      const { foot, moving } = this.motion.drawn(customer);
+      if (moving) continue;
+      const tip = orderBubbleTip(foot, seatedHeadTop(this.spriteOf(customer), customer.facing));
+      bubbles.push({ id: customer.id, recipeId: customer.order, tip, depth: depthAt(foot) });
     }
+    this.orderBubbles.update(bubbles);
+  }
+
+  /**
+   * A zombie's order bubble, or undefined if it has none (for browser tests): the dish shown, the
+   * end of its tail (the bottom of the smallest dot), the middle of its box and the middle of the
+   * dish picture (screen px).
+   */
+  orderBubble(customerId: number) {
+    const parts = this.orderBubbles.parts(customerId);
+    if (!parts) return undefined;
+    const bubble = parts.bubble.getBounds();
+    const dish = parts.dish.getBounds();
+    const { content } = THOUGHT_BUBBLE_ART;
+    return {
+      dish: lookOf(parts.dish),
+      tail: this.view.worldToScreen({ x: parts.bubble.x, y: parts.bubble.y }),
+      boxMiddle: this.view.worldToScreen({ x: bubble.left + content.x, y: bubble.top + content.y }),
+      dishMiddle: this.view.worldToScreen({ x: dish.centerX, y: dish.centerY }),
+    };
   }
 
   /** What sits on top of an item, by item id (for browser tests). */
@@ -203,7 +237,7 @@ export class StatusOverlay {
   }
 
   /** A screen-space bar centred above world point `at`, filled to `fraction` (0–1). */
-  private drawBar(at: Point, fraction: number, color: number): void {
+  private drawBar(at: Point, fraction: number): void {
     const p = this.view.worldToScreen(at);
     const x = Math.round(p.x - BAR.width / 2);
     const y = Math.round(p.y - BAR.height);
@@ -211,7 +245,7 @@ export class StatusOverlay {
     g.fillStyle(BAR_COLORS.frame).fillRect(x - 1, y - 1, BAR.width + 2, BAR.height + 2);
     g.fillStyle(BAR_COLORS.empty).fillRect(x, y, BAR.width, BAR.height);
     const filled = Math.round(BAR.width * fraction);
-    if (filled > 0) g.fillStyle(color).fillRect(x, y, filled, BAR.height);
+    if (filled > 0) g.fillStyle(BAR_COLORS.filled).fillRect(x, y, filled, BAR.height);
   }
 
   private worldImage(texture: string): Phaser.GameObjects.Image {

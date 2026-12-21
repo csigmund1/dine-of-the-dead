@@ -27,3 +27,14 @@ export function svg<K extends keyof SVGElementTagNameMap>(
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
   return node;
 }
+
+/** A panel's list of choices: one list item per button. */
+export function choiceList(...buttons: HTMLButtonElement[]): HTMLUListElement {
+  const list = el('ul', {});
+  for (const b of buttons) {
+    const item = el('li', {});
+    item.append(b);
+    list.append(item);
+  }
+  return list;
+}

@@ -1,6 +1,8 @@
 import type { Customer } from '../sim/customers';
 import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/workers';
+import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
+import { FIGURE_FACING, type FigureView } from './walkerView';
 
 /**
  * Which animation a figure with real art shows (no Phaser here). The randomness of the idle fidget
@@ -61,39 +63,85 @@ export function choosePose(
   return 'fidget';
 }
 
-/** The zombies' looks: one packed sprite each, all with the same poses. */
+/** The ordinary zombies' looks, picked at random: one packed sprite each, all with the same poses. */
 export const CUSTOMER_SPRITES = [
   'zombie',
   'zombie-blonde',
   'zombie-cop',
   'zombie-dentist',
 ] as const;
-export type CustomerSprite = (typeof CUSTOMER_SPRITES)[number];
+
+/** The VIPs' looks: drawn by what kind of zombie it is, never picked at random. */
+export const VIP_SPRITES = ['zombie-glutton', 'zombie-high-roller'] as const;
+
+/** Every sprite a zombie can be drawn with. */
+export const ZOMBIE_SPRITES = [...CUSTOMER_SPRITES, ...VIP_SPRITES] as const;
+export type ZombieSprite = (typeof ZOMBIE_SPRITES)[number];
+
+export const isZombieSprite = (name: string | null): name is ZombieSprite =>
+  (ZOMBIE_SPRITES as readonly (string | null)[]).includes(name);
 
 /**
- * A customer's look (its sprite), fixed by its id: hashed, so looks don't simply alternate in
+ * An ordinary zombie's look (its sprite), fixed by its id: hashed, so looks don't simply alternate in
  * arrival order. Looks are only drawn, so the sim doesn't know them.
  */
-export function customerSprite(id: number): CustomerSprite {
+export function customerSprite(id: number): (typeof CUSTOMER_SPRITES)[number] {
   // Fibonacci hashing: the hash's top bits pick the look, which spreads ids evenly for any count.
   const hash = Math.imul(id, 0x9e3779b1) >>> 0;
   const look = Math.floor((hash * CUSTOMER_SPRITES.length) / 2 ** 32);
   return CUSTOMER_SPRITES[look] ?? CUSTOMER_SPRITES[0];
 }
 
+/**
+ * The top centre of each look's head in its `sit` pose (first frame), per drawn view, in px from the
+ * sprite's anchor. Measured on art/final/<look>/sit-<view>-0.png (pose.test.ts measures it again and
+ * fails if the art changes). The middle of a head's top 10 rows, as drawn unmirrored.
+ */
+export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = {
+  zombie: { se: { x: 0.5, y: -44 }, ne: { x: 1.5, y: -44 } },
+  'zombie-blonde': { se: { x: 2, y: -43 }, ne: { x: 2.5, y: -43 } },
+  'zombie-cop': { se: { x: 0.5, y: -45 }, ne: { x: 0.5, y: -45 } },
+  'zombie-dentist': { se: { x: 1, y: -44 }, ne: { x: -0.5, y: -44 } },
+  'zombie-glutton': { se: { x: 0, y: -47 }, ne: { x: -2, y: -46 } },
+  'zombie-high-roller': { se: { x: 0.5, y: -45 }, ne: { x: 0, y: -45 } },
+};
+
+/**
+ * Where the top centre of a seated zombie's head is drawn, in px from its feet. A mirrored view
+ * flips about the frame's centre, which is where every zombie's anchor is, so x just changes sign.
+ */
+export function seatedHeadTop(look: ZombieSprite, facing: Direction): Point {
+  const { view, flipX } = FIGURE_FACING[facing];
+  const head = SEATED_HEAD_TOP[look][view];
+  return { x: flipX ? -head.x : head.x, y: head.y };
+}
+
 /** The zombie's animations (keys from docs/art-style.md): `sit` and `eat` are seated. */
 export const CUSTOMER_POSES = ['idle', 'walk', 'sit', 'eat'] as const;
 export type CustomerPose = (typeof CUSTOMER_POSES)[number];
 
+/** How a zombie is drawn: its pose, and whether that animation is held on its current frame. */
+export interface CustomerLook {
+  pose: CustomerPose;
+  /** Hold the frame showing (no advancing); playing again resumes from it. */
+  held: boolean;
+}
+
 /**
  * A zombie walks while it moves; in its chair it sits waiting, then eats (looped) until it pays;
- * otherwise (held up on its way, or getting up to leave) it stands.
+ * otherwise (held up on its way, or getting up to leave) it stands. Pausing just inside the door
+ * (`atTheDoor`), it keeps the walk frame it stopped on.
  */
-export function customerPose(stage: Customer['stage'], moving: boolean): CustomerPose {
-  if (moving) return 'walk';
-  if (stage === 'waiting') return 'sit';
-  if (stage === 'eating') return 'eat';
-  return 'idle';
+export function customerPose(
+  stage: Customer['stage'],
+  moving: boolean,
+  atTheDoor = false,
+): CustomerLook {
+  if (moving) return { pose: 'walk', held: false };
+  if (atTheDoor) return { pose: 'walk', held: true };
+  if (stage === 'waiting') return { pose: 'sit', held: false };
+  if (stage === 'eating') return { pose: 'eat', held: false };
+  return { pose: 'idle', held: false };
 }
 
 /**

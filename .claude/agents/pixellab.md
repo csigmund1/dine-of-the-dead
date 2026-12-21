@@ -27,7 +27,7 @@ download steps. Call `search_help` only for something it doesn't cover.
   `art/sprites/object-drafts/`, a new character to its own drafts sprite).
   When the brief gives its own steps (objects, research), follow those
   instead of the crop/snap/pack steps below. Never touch `src/`, tests,
-  `art/sprites/worker/` or git.
+  `art/final/worker/` or git.
 
 ## Steps
 
@@ -35,7 +35,7 @@ download steps. Call `search_help` only for something it doesn't cover.
 2. `get_character(character_id, include_preview=false)` for the frame URLs;
    `curl` the frames into your scratchpad.
 3. Crop to 48×48 with `art/tools/crop-to-window.cjs` (reference pose from the
-   brief, else `art/sprites/worker/idle-<dir>-0.png`), writing
+   brief, else `art/final/worker/idle-<dir>-0.png`), writing
    `art/sprites/worker-drafts/<name>-<se|ne>-<n>.png`.
 4. `npm run sprites:snap -- worker-drafts`, then `npm run sprites:pack`. Keep
    only the result lines (`| tail -5`).

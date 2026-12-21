@@ -8,9 +8,9 @@ import {
   canFace,
   facingsOf,
 } from './items';
-import { createCustomer } from './customers';
+import { createCustomer, customerChair } from './customers';
 import { DOOR_TILE } from './grid';
-import { isTileFree, itemAt, itemById } from './occupancy';
+import { isTileFree, itemAt } from './occupancy';
 import { itemOfKind, seatZombie } from './testUtils';
 import { createInitialState, type GameState } from './state';
 
@@ -157,7 +157,7 @@ describe('turning items', () => {
   it('does not turn a chair someone is sitting on', () => {
     const state = createInitialState();
     const zombie = seatZombie(state);
-    const chair = itemById(state, zombie.chairId)!;
+    const chair = customerChair(state, zombie)!;
     expect(turnCheck(state, chair.id, 'clockwise').result).toBe('inUse');
     expect(turnItem(state, chair.id, 'clockwise')).toBe(false);
     expect(chair.facing).toBe('rowMinus');

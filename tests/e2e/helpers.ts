@@ -93,6 +93,10 @@ export function workerFootPerFrame(page: Page, frames: number): Promise<number[]
   );
 }
 
+/** The game's sim time (ms). */
+export const simTime = (page: Page): Promise<number> =>
+  page.evaluate(() => window.__session!.state.simTimeMs);
+
 export function cameraZoom(page: Page): Promise<number> {
   return page.evaluate(() => window.__game!.scene.getScene('Restaurant').cameras.main.zoom);
 }
@@ -194,10 +198,58 @@ export function customers(page: Page): Promise<Customer[]> {
   return page.evaluate(() => window.__session!.state.customers);
 }
 
-/** A screenshot of the area around a tile, big enough for a standing figure. */
-export async function shotAround(page: Page, tile: Tile, path: string): Promise<void> {
+/** One animation frame of trackFirstCustomer. */
+export interface CustomerFrame {
+  simMs: number;
+  pos: Tile;
+  chairId: number | null;
+  stage: Customer['stage'];
+  anim: string | null;
+  /** The frame of that animation shown. */
+  frame: string | number | null;
+}
+
+/**
+ * Records the first customer every animation frame (sim time, position, chair, stage and the
+ * animation and frame drawn) until it sits down or leaves; resolves with the whole record.
+ */
+export function trackFirstCustomer(page: Page): Promise<CustomerFrame[]> {
+  return page.evaluate(
+    () =>
+      new Promise<CustomerFrame[]>((resolve) => {
+        const session = window.__session!;
+        const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+        const zombie = session.state.customers[0]!;
+        const seen: CustomerFrame[] = [];
+        const look = () => {
+          seen.push({
+            simMs: session.state.simTimeMs,
+            pos: { ...zombie.pos },
+            chairId: zombie.chairId,
+            stage: zombie.stage,
+            anim: scene.customerLook(zombie.id)?.anim ?? null,
+            frame: scene.customerLook(zombie.id)?.frame ?? null,
+          });
+          if (zombie.stage === 'arriving') requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+      }),
+  );
+}
+
+/**
+ * A screenshot of the area around a tile, big enough for a standing figure (taller with `height`,
+ * for what is drawn over a head).
+ */
+export async function shotAround(
+  page: Page,
+  tile: Tile,
+  path: string,
+  height = 200,
+): Promise<void> {
   const p = await tileScreenPos(page, tile);
-  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y - 150, width: 240, height: 200 } });
+  await page.screenshot({ path, clip: { x: p.x - 120, y: p.y + 50 - height, width: 240, height } });
 }
 
 /** The walls, then the trees by the diner, as drawn: sprite (texture), frame and depth. */
@@ -224,6 +276,15 @@ export function propLook(page: Page, itemId: number) {
   return page.evaluate(
     (id) => (window.__game!.scene.getScene('Restaurant') as RestaurantScene).propLook(id),
     itemId,
+  );
+}
+
+/** A zombie's order bubble: the dish in it and the bubble's top and bottom on screen, or null. */
+export function orderBubble(page: Page, customerId: number) {
+  return page.evaluate(
+    (id) =>
+      (window.__game!.scene.getScene('Restaurant') as RestaurantScene).orderBubble(id) ?? null,
+    customerId,
   );
 }
 

@@ -1,5 +1,5 @@
 import { hasPower } from './bonuses';
-import { customerTable, serveCustomer, type Customer } from './customers';
+import { customerChair, customerTable, serveCustomer, type Customer } from './customers';
 import type { Tile } from './grid';
 import { ofKind, type Counter, type PlacedItem, type Sink, type Table } from './items';
 import {
@@ -9,7 +9,7 @@ import {
   simmers,
   stationById,
   stockCounter,
-  takeServing,
+  takeServings,
 } from './kitchen';
 import { atWorkTile, isRoomFor, itemOfKindById, route } from './occupancy';
 import type { RecipeId } from './recipes';
@@ -85,7 +85,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
 
     case 'serve': {
       const customer = state.customers.find((c) => c.id === task.customerId);
-      const chair = customer && itemOfKindById(state, customer.chairId, 'chair');
+      const chair = customer && customerChair(state, customer);
       if (!customer || !chair) {
         // It left, but there may be a second zombie to take food to.
         if (!turnToNext(task)) return dropAndFinish(worker);
@@ -97,10 +97,10 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
         ? {
             item: counter,
             act: () => {
-              const recipeId = takeServing(counter);
+              const recipeId = takeServings(counter);
               if (!recipeId) return null;
               const next = hasPower(state, 'twoHands') ? alsoWaiting(state, customer) : undefined;
-              if (!next || !takeServing(counter)) return { kind: 'serving', recipeId, count: 1 };
+              if (!next || !takeServings(counter)) return { kind: 'serving', recipeId, count: 1 };
               task.nextCustomerId = next.id;
               return { kind: 'serving', recipeId, count: 2 };
             },

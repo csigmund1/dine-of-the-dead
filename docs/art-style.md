@@ -48,7 +48,7 @@ given to AI tools.
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 52 colours in
+- **Palette:** a fixed palette of 55 colours in
   `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
   Ramps, dark to light: outline black and bruised purples (5), sickly greens
   (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
@@ -59,7 +59,8 @@ given to AI tools.
   (`d3c1ad`) and hot pink (`f987c3`), added 2026-12-09 for the brain burger
   (user's OK); amber (`945124`) and bubblegum pink (`eb9cb4`, which replaced
   dusky pink `844469` the same day), added 2026-12-14 as cookbook cover
-  colours (user's OK). Revised for
+  colours (user's OK); three suit browns (`473831`, `66543c`, `957e54`), added
+  2026-12-20 for the High Roller (user's OK). Revised for
   48 px on 2026-12-06 from the approved worker's own colours (skin, apron,
   jacket shading). Every sprite uses only these colours, fully opaque or fully
   transparent.
@@ -109,6 +110,24 @@ frame: ceil blue scrubs, a head mirror, brown curls and a white grin. She was
 made from the blonde's Idle so she keeps the cast's proportions; a first try
 from scratch (a big head on a small body) was rejected as goofy. Her walk is 11
 frames: PixelLab's 12th and 13th replayed the start of the step. Her `eat` is 13. No palette colours were added; snapping gives her the blonde's skin.
+
+The Glutton (`zombie-glutton`, 2026-12-20) is the first VIP look: drawn by kind
+(`VIP_SPRITES`), never picked at random. He is 33×49 px standing, in 72×56
+frames with the anchor at (36, 54), because he is about 1.4 times as wide as the
+plain zombie. A huge bare sage belly under a short maroon vest, a white bib with
+food spots, thin hair, bare feet. His tiny head and extra width are the brief, an
+exception to the proportions below. His skin uses only the cast's sage colours
+(`#737a5f`, `#9aa67b`, `#b4bc8c`); no palette colours were added. Walk and eat are 13
+frames at 6 fps.
+
+The High Roller (`zombie-high-roller`, 2026-12-20) is the second VIP look: an
+uptight 1940s tycoon in a torn tan-brown double-breasted suit, grey tie,
+slicked-back dark hair and a moustache. He is 22×46 px, on the blonde's frame
+(56×52, anchor (28, 50)), and stands upright where the cast hunches: that is the
+brief. Three browns were added for the suit (`#473831`, `#66543c`, `#957e54`, user's
+OK); without them it snapped green and orange. His skin is the cast's sage. The
+importer repaints his skin, hair and suit by brightness (`greens`, `browns`) before
+the snap. Walk and eat are 13 frames at 6 fps.
 
 **Every new look must match the cast (user, 2026-12-15):** adult proportions
 (head and hair about a third of the height, hair or hat no wider than the

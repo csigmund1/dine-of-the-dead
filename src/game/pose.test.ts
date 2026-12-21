@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { readPng } from '../../scripts/sprites/image';
 import { PLACE_ANIMATION } from '../sim/workers';
 import {
   CARRY_HANDS,
@@ -12,8 +14,13 @@ import {
   placeFrame,
   placeHands,
   PLACE_HANDS,
+  SEATED_HEAD_TOP,
+  seatedHeadTop,
+  VIP_SPRITES,
+  ZOMBIE_SPRITES,
   type FidgetTimer,
   type WalkPose,
+  type ZombieSprite,
 } from './pose';
 
 const FIDGET_MS = 1000;
@@ -120,21 +127,29 @@ describe('placeHands', () => {
 });
 
 describe('customerPose', () => {
+  const pose = (...args: Parameters<typeof customerPose>) => customerPose(...args).pose;
+
   it('walks while moving, whatever the stage', () => {
-    expect(customerPose('arriving', true)).toBe('walk');
-    expect(customerPose('leaving', true)).toBe('walk');
+    expect(pose('arriving', true)).toBe('walk');
+    expect(pose('leaving', true)).toBe('walk');
     // Still gliding onto its chair on the tick it sat down.
-    expect(customerPose('waiting', true)).toBe('walk');
+    expect(pose('waiting', true)).toBe('walk');
+    // Still gliding onto the door tile: the walk plays on.
+    expect(customerPose('arriving', true, true)).toEqual({ pose: 'walk', held: false });
   });
 
   it('sits in its chair while waiting, then eats', () => {
-    expect(customerPose('waiting', false)).toBe('sit');
-    expect(customerPose('eating', false)).toBe('eat');
+    expect(pose('waiting', false)).toBe('sit');
+    expect(pose('eating', false)).toBe('eat');
   });
 
   it('stands when held up on its way in or about to leave', () => {
-    expect(customerPose('arriving', false)).toBe('idle');
-    expect(customerPose('leaving', false)).toBe('idle');
+    expect(customerPose('arriving', false)).toEqual({ pose: 'idle', held: false });
+    expect(pose('leaving', false)).toBe('idle');
+  });
+
+  it('keeps the walk frame it stopped on while pausing at the door', () => {
+    expect(customerPose('arriving', false, true)).toEqual({ pose: 'walk', held: true });
   });
 });
 
@@ -152,5 +167,45 @@ describe('customerSprite', () => {
       expect(looks.filter((l) => l === sprite).length).toBeGreaterThan(ids.length / (2 * n));
     }
     expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
+  });
+
+  it('never picks a VIP look: those go by the kind of zombie', () => {
+    const looks = new Set<string>(ids.map(customerSprite));
+    for (const vip of VIP_SPRITES) expect(looks.has(vip)).toBe(false);
+  });
+});
+
+describe('seated heads', () => {
+  const anchors = JSON.parse(readFileSync('art/sprites.json', 'utf8')) as {
+    sprites: Record<string, { anchor: { x: number; y: number } }>;
+  };
+
+  it.each(ZOMBIE_SPRITES.flatMap((look) => (['se', 'ne'] as const).map((view) => [look, view])))(
+    '%s %s: SEATED_HEAD_TOP matches the top centre of the head in the art',
+    (look, view) => {
+      const img = readPng(`art/final/${look}/sit-${view}-0.png`);
+      const opaque = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3]! > 0;
+      const rows = Array.from({ length: img.height }, (_, y) =>
+        Array.from({ length: img.width }, (_, x) => x).filter((x) => opaque(x, y)),
+      );
+      const top = rows.findIndex((xs) => xs.length > 0);
+      const head = rows.slice(top, top + 10).flat();
+      const anchor = anchors.sprites[look]!.anchor;
+      expect(SEATED_HEAD_TOP[look as ZombieSprite][view as 'se' | 'ne']).toEqual({
+        x: (Math.min(...head) + Math.max(...head) + 1) / 2 - anchor.x,
+        y: top - anchor.y,
+      });
+    },
+  );
+
+  it('mirrors the head for the two flipped facings', () => {
+    const look = 'zombie';
+    const se = SEATED_HEAD_TOP[look].se;
+    expect(seatedHeadTop(look, 'colPlus')).toEqual(se);
+    expect(seatedHeadTop(look, 'rowPlus')).toEqual({ x: -se.x, y: se.y });
+    expect(seatedHeadTop(look, 'colMinus')).toEqual({
+      x: -SEATED_HEAD_TOP[look].ne.x,
+      y: SEATED_HEAD_TOP[look].ne.y,
+    });
   });
 });

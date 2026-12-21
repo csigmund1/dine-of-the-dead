@@ -222,8 +222,9 @@ Follow `CLAUDE.md`'s step process (tests, screenshots you look at,
 3. `npm run check`; open `test-results/zombie-sprite-looks-game.png` and find
    the new look in the restaurant.
 4. Docs: the look's paragraph in `docs/art-style.md` (frames, palette
-   additions), the Progress note in `docs/build-plan.md`, and the character's
+   additions), a dated entry in `docs/build-log.md` (and Progress in
+   `docs/build-plan.md`), and the character's
    ids, prompts and lessons in `docs/pixellab-notes.md` (Characters table and
    a section like the police zombie's).
-5. Summarise per `CLAUDE.md` (built, tested, **Refactor:** line, try-it URL)
+5. Summarise per the `build-step` skill (built, tested, **Refactor:** line, try-it URL)
    and ask before committing.

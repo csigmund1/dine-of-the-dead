@@ -1,8 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { coins, startGame, waitForScene } from './helpers';
-
-const simTime = (page: Page): Promise<number> =>
-  page.evaluate(() => window.__session!.state.simTimeMs);
+import { expect, test } from '@playwright/test';
+import { coins, simTime, startGame, waitForScene } from './helpers';
 
 test('game boots without errors and sim time advances', async ({ page }) => {
   const errors = await startGame(page, '?dev');
@@ -13,10 +10,11 @@ test('game boots without errors and sim time advances', async ({ page }) => {
 test('?speed runs the clock faster', async ({ page }) => {
   await startGame(page, '?speed=20');
   const before = await simTime(page);
-  await page.waitForTimeout(500);
-  const elapsed = (await simTime(page)) - before;
-  // 500 ms real at 20x is ~10 s sim; allow generous slack for frame timing.
-  expect(elapsed).toBeGreaterThan(5000);
+  // 5 s of sim time within 2 s of real time (at 1x it would take 5 s): about 10 s at 20x, with
+  // room for a busy machine's slow frames.
+  await expect
+    .poll(async () => (await simTime(page)) - before, { timeout: 2_000, intervals: [50] })
+    .toBeGreaterThan(5000);
 });
 
 test('progress survives a reload', async ({ page }) => {

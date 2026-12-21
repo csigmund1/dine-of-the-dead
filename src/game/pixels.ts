@@ -102,3 +102,51 @@ export function outlined(grid: PixelGrid, outline: number): PixelGrid {
 export function parsePixels(rows: string[], key: Record<string, number>): PixelGrid {
   return rows.map((row) => [...row].map((ch) => key[ch] ?? 0));
 }
+
+/** Where `point` (grid px) sits in a grid, as a fraction of its size: a texture's origin. */
+export const originOf = (grid: PixelGrid, point: Pt): Pt => ({
+  x: point.x / (grid[0]?.length ?? 1),
+  y: point.y / grid.length,
+});
+
+/** A thought bubble's body (a rounded box) and the two dots trailing from it, in grid px. */
+export const THOUGHT_BUBBLE = {
+  body: { w: 28, h: 24, corner: 5 },
+  /** The dots, big then small, as centre and radius; the small one is lowest. */
+  dots: [
+    { x: 6.5, y: 29.5, r: 2.6 },
+    { x: 2.5, y: 36.5, r: 1.2 },
+  ],
+} as const;
+
+/**
+ * A thought bubble: a rounded box with two dots trailing down and to the left from its bottom-left
+ * corner, filled with 2 and outlined with 1. `content` is the box's centre and `tip` the bottom
+ * centre of the lowest dot (pixel-edge coordinates, after the outline), to be put just above the
+ * thinker's head.
+ */
+export function thoughtBubblePixels(): { grid: PixelGrid; content: Pt; tip: Pt } {
+  const { body, dots } = THOUGHT_BUBBLE;
+  const left = 2; // the body starts right of the lowest dot's left edge
+  const inBody = (c: Pt): boolean => {
+    const x = c.x - left;
+    if (x < 0 || x > body.w || c.y > body.h) return false;
+    // Round each corner: inside the box less the parts beyond a circle of radius `corner`.
+    const dx = Math.max(body.corner - x, x - (body.w - body.corner), 0);
+    const dy = Math.max(body.corner - c.y, c.y - (body.h - body.corner), 0);
+    return Math.hypot(dx, dy) <= body.corner;
+  };
+  const inDot = (c: Pt): boolean => dots.some((d) => Math.hypot(c.x - d.x, c.y - d.y) < d.r);
+  const [, lowest] = dots;
+  const fill = gridOf(left + body.w, Math.ceil(lowest.y + lowest.r), (c) => inBody(c) || inDot(c));
+  const grid = outlined(
+    fill.map((row) => row.map((v) => (v ? 2 : 0))),
+    1,
+  );
+  // outlined adds a 1 px border on every side.
+  return {
+    grid,
+    content: { x: left + body.w / 2 + 1, y: body.h / 2 + 1 },
+    tip: { x: lowest.x + 1, y: grid.length },
+  };
+}

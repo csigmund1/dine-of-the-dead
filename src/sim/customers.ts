@@ -1,17 +1,17 @@
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
-import { DOOR_TILE, neighbor, sameTile, type Tile } from './grid';
-import { ofKind, type Chair, type Table } from './items';
-import { stockedCounters } from './kitchen';
-import { itemAt, itemOfKindById } from './occupancy';
+import { DOOR_TILE, sameTile, type Tile } from './grid';
+import type { Chair, Table } from './items';
+import { itemOfKindById } from './occupancy';
 import { earn, gainXp, type SimEvent } from './ledger';
+import { foodOnTheWay, unclaimedDishes } from './orders';
 import { pickRandom, randomBetween } from './random';
 import { RECIPES, type RecipeId } from './recipes';
 import { bonus, boosted, hasPower } from './bonuses';
+import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
 import { streetEnds, streetRoute, type StreetEnd } from './street';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
-import { jobKeys } from './workers';
 
 /** Zombies shamble: tiles per second. */
 export const CUSTOMER_SPEED = 1;
@@ -31,18 +31,24 @@ export const MAX_TIP_RATE = 0.5;
 export const REGULARS_TIP_SHARE = 0.5;
 /** XP for each serving handed to a zombie. */
 export const SERVE_XP = 1;
+/** How long a zombie stands just inside the door before it picks its chair and walks on. */
+export const DOOR_PAUSE_MS = 1_000;
 
 /**
- * Walking in along the sidewalk and through the door to its chair, seated waiting for food,
- * eating, or walking out through the door and away along the sidewalk.
+ * Walking in along the sidewalk and through the door (where it stands a moment and picks its chair)
+ * to its chair, seated waiting for food, eating, or walking out through the door and away along the
+ * sidewalk.
  */
 export const CUSTOMER_STAGES = ['arriving', 'waiting', 'eating', 'leaving'] as const;
 
 export interface Customer extends Walker {
   id: number;
   stage: (typeof CUSTOMER_STAGES)[number];
-  /** The chair it is heading for or sitting on. */
-  chairId: number;
+  /**
+   * The chair it is heading for or sitting on. Null until it picks one, standing just inside the
+   * door; until then it holds a seat only in the count (see admitCustomer).
+   */
+  chairId: number | null;
   /** The dish it wants, chosen from what was on the counters when it came in. */
   order: RecipeId;
   /**
@@ -52,6 +58,8 @@ export interface Customer extends Walker {
   waitedMs: number;
   /** Time spent eating. At EAT_MS it pays and leaves. */
   eatingMs: number;
+  /** Time stood just inside the door. At DOOR_PAUSE_MS it picks its chair (or leaves). */
+  doorMs: number;
 }
 
 /** How long a zombie waits for food in this restaurant (PATIENCE_MS with its bonuses). */
@@ -70,7 +78,7 @@ const arrivalRate = (state: GameState): number =>
   (rushLeft(state) > 0 ? RUSH_ARRIVALS : 1);
 
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
-export function patienceLeft(state: GameState, waitedMs: number): number {
+function patienceLeft(state: GameState, waitedMs: number): number {
   return Math.max(0, 1 - waitedMs / patienceMs(state));
 }
 
@@ -91,19 +99,24 @@ export function serveCustomer(state: GameState, customer: Customer): void {
   gainXp(state, SERVE_XP);
 }
 
+/** The chair a customer is heading for or sitting on, if it has picked one and it is still there. */
+export function customerChair(state: GameState, customer: Customer): Chair | undefined {
+  return customer.chairId === null ? undefined : itemOfKindById(state, customer.chairId, 'chair');
+}
+
 /** The table a customer eats at: the one its chair faces. */
 export function customerTable(state: GameState, customer: Customer): Table | undefined {
-  const chair = itemOfKindById(state, customer.chairId, 'chair');
+  const chair = customerChair(state, customer);
   return chair && tableFaced(state, chair);
 }
 
 /**
- * A zombie about to walk `path` to its chair from `pos`: a street end when it comes in (see
- * admitCustomer), the door by default (tests).
+ * A zombie about to walk `path` from `pos`: from a street end to the door, with no chair yet, when
+ * it comes in (see admitCustomer); in tests, by default, from the door to a chair already picked.
  */
 export function createCustomer(
   id: number,
-  chairId: number,
+  chairId: number | null,
   order: RecipeId,
   path: Tile[] = [],
   pos: Tile = DOOR_TILE,
@@ -118,6 +131,7 @@ export function createCustomer(
     order,
     waitedMs: 0,
     eatingMs: 0,
+    doorMs: 0,
   };
 }
 
@@ -129,8 +143,7 @@ export function updateCustomers(state: GameState, events: SimEvent[]): void {
   const step = stepPerTick(customerSpeed(state));
   for (const customer of state.customers) {
     // Only an arriving customer needs its chair: it may step onto it and follows it if moved.
-    const chair =
-      customer.stage === 'arriving' ? itemOfKindById(state, customer.chairId, 'chair') : undefined;
+    const chair = customer.stage === 'arriving' ? customerChair(state, customer) : undefined;
     walk(state, customer, step, chair?.tile);
     advance(state, customer, chair, events);
   }
@@ -148,8 +161,11 @@ function advance(
 ): void {
   switch (customer.stage) {
     case 'arriving': {
-      if (!chair) return leave(state, customer);
-      if (customer.path.length === 0 && sameTile(customer.pos, chair.tile)) {
+      // Until it picks its chair at the door it heads for the door.
+      if (customer.chairId !== null && !chair) return leave(state, customer);
+      const goal = chair?.tile ?? DOOR_TILE;
+      if (customer.path.length === 0 && sameTile(customer.pos, goal)) {
+        if (!chair) return atTheDoor(state, customer);
         customer.stage = 'waiting';
         const table = tableFaced(state, chair);
         if (table) faceToward(customer, table.tile);
@@ -157,8 +173,8 @@ function advance(
       }
       // The chair was moved (edit mode) or the way was blocked: head for where it is now.
       const end = customer.path.at(-1);
-      if (end && sameTile(end, chair.tile)) return;
-      const found = planRoute(customer, (from) => streetRoute(state, from, chair.tile, chair.tile));
+      if (end && sameTile(end, goal)) return;
+      const found = planRoute(customer, (from) => streetRoute(state, from, goal, chair?.tile));
       if (!found) leave(state, customer);
       return;
     }
@@ -184,6 +200,32 @@ function advance(
   }
 }
 
+/**
+ * A zombie without a chair, standing just inside the door: it stands there DOOR_PAUSE_MS, then
+ * picks a free chair at random and walks to it. If none is left (the seat it counted on was taken
+ * by dirty plates or the player's edits while it walked), it turns round and leaves.
+ */
+function atTheDoor(state: GameState, customer: Customer): void {
+  if (customer.doorMs < DOOR_PAUSE_MS) {
+    customer.doorMs += TICK_MS;
+    return;
+  }
+  const seat = pickRandom(state, seatsFromTheDoor(state));
+  if (!seat) return leave(state, customer);
+  customer.chairId = seat.chair.id;
+  customer.path = seat.path;
+}
+
+/**
+ * Whether a customer is standing just inside the door, through its pause before it picks its
+ * chair (see atTheDoor).
+ */
+export const isPausingAtTheDoor = (customer: Customer): boolean =>
+  customer.stage === 'arriving' &&
+  customer.chairId === null &&
+  customer.path.length === 0 &&
+  sameTile(customer.pos, DOOR_TILE);
+
 function leave(state: GameState, customer: Customer): void {
   customer.stage = 'leaving';
   headOut(state, customer);
@@ -205,71 +247,25 @@ export const exitTile = (state: GameState, customer: Pick<Customer, 'id'>): Tile
 const hasLeft = (state: GameState, c: Customer): boolean =>
   c.stage === 'leaving' && c.path.length === 0 && sameTile(c.pos, exitTile(state, c));
 
+/**
+ * A zombie sets off only if a seat it could reach from the door is free for it: one more than the
+ * zombies already on their way without a chair. It holds that seat only in this count; it picks
+ * its chair at the door (see atTheDoor), so the restaurant is never overbooked.
+ */
 function admitCustomer(state: GameState): void {
   if (state.simTimeMs < state.nextArrivalMs) return;
   // Until someone can come in, check again a little later rather than every tick.
   state.nextArrivalMs = state.simTimeMs + ADMIT_RETRY_MS;
   const dishes = unclaimedDishes(state); // cheap, so checked before the route searches
   if (dishes.length === 0) return;
+  if (!aSeatIsFree(state)) return;
   // It turns up at either end of the street and walks along the sidewalk and in at the door.
   const ends = streetEnds(state.floorSize);
   const start = pickRandom(state, Object.values(ends)) ?? ends.ne;
-  const seats = freeSeats(state)
-    .map((chair) => ({ chair, path: streetRoute(state, start, chair.tile, chair.tile) }))
-    .filter((s): s is { chair: Chair; path: Tile[] } => s.path !== null);
-  const seat = pickRandom(state, seats);
-  const order = seat && pickRandom(state, dishes);
-  if (!seat || !order) return;
-  state.customers.push(
-    createCustomer(state.nextCustomerId++, seat.chair.id, order, seat.path, start),
-  );
+  const order = pickRandom(state, dishes);
+  const path = streetRoute(state, start, DOOR_TILE);
+  if (!order || !path) return;
+  state.customers.push(createCustomer(state.nextCustomerId++, null, order, path, start));
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
-}
-
-/**
- * A seat is a chair facing a clean table (no dirty plates). It is free if no customer is coming
- * to or sitting on it.
- */
-function freeSeats(state: GameState): Chair[] {
-  return state.items
-    .filter(ofKind('chair'))
-    .filter(
-      (chair) => tableFaced(state, chair)?.dirtyPlates === 0 && !isChairTaken(state, chair.id),
-    );
-}
-
-/** Whether a zombie is heading for this chair or sitting on it (one leaving no longer counts). */
-function isChairTaken(state: GameState, chairId: number): boolean {
-  return state.customers.some((c) => c.chairId === chairId && c.stage !== 'leaving');
-}
-
-/** The table on the tile a chair faces, if any: the only table a zombie on that chair eats at. */
-function tableFaced(state: GameState, chair: Chair): Table | undefined {
-  const item = itemAt(state, neighbor(chair.tile, chair.facing));
-  return item?.kind === 'table' ? item : undefined;
-}
-
-/** Whether a worker is already carrying this customer's food to it. */
-function foodOnTheWay(state: GameState, customer: Customer): boolean {
-  return state.workers.some(
-    (w) => w.carrying && w.task && jobKeys(w.task).includes(`serve:${customer.id}`),
-  );
-}
-
-/**
- * Dishes on the counters with more servings than customers already waiting for them. (A serving
- * a worker has picked up is off the counter and no longer counted against its customer.)
- */
-export function unclaimedDishes(state: GameState): RecipeId[] {
-  const servings = new Map<RecipeId, number>();
-  for (const { dish } of stockedCounters(state)) {
-    servings.set(dish.recipeId, (servings.get(dish.recipeId) ?? 0) + dish.servings);
-  }
-  for (const c of state.customers) {
-    const stillNeedsServing =
-      (c.stage === 'arriving' || c.stage === 'waiting') && !foodOnTheWay(state, c);
-    if (stillNeedsServing) servings.set(c.order, (servings.get(c.order) ?? 0) - 1);
-  }
-  return [...servings].filter(([, left]) => left > 0).map(([id]) => id);
 }

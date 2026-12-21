@@ -5,7 +5,7 @@ import { PLACE_ANIMATION } from '../sim/workers';
 import { DISH_SPRITE } from './dishArt';
 import { FURNITURE_SPRITE, furnitureFrame } from './furnitureArt';
 import { RECIPE_IDS } from '../sim/recipes';
-import { CUSTOMER_POSES, CUSTOMER_SPRITES } from './pose';
+import { CUSTOMER_POSES, ZOMBIE_SPRITES } from './pose';
 import { FIGURE_VIEWS } from './walkerView';
 import {
   animationKeys,
@@ -97,10 +97,10 @@ it('draws every packed zombie look (drafts under review are not looks yet)', () 
   const zombies = gameSprites(packed)
     .map(([name]) => name)
     .filter((name) => name.startsWith('zombie'));
-  expect([...CUSTOMER_SPRITES].sort()).toEqual(zombies.sort());
+  expect([...ZOMBIE_SPRITES].sort()).toEqual(zombies.sort());
 });
 
-describe.each(CUSTOMER_SPRITES)('the packed %s sprite', (name) => {
+describe.each(ZOMBIE_SPRITES)('the packed %s sprite', (name) => {
   const zombie = spriteEntry(packed, name);
 
   it('has every pose the game draws a zombie with, in both drawn views', () => {
