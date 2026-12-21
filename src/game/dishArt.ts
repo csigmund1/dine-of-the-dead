@@ -1,4 +1,4 @@
-import type { RecipeId } from '../sim/recipes';
+import type { DishId } from '../sim/dishes';
 import { TEX } from './placeholderArt';
 import type { SpriteIndex } from './spriteIndex';
 import type { Look } from './spriteSync';
@@ -26,5 +26,5 @@ export const drawnDishes = (index: SpriteIndex): ReadonlySet<string> =>
  * How one serving of a recipe is drawn: its picture if `drawn` has one, otherwise the placeholder
  * bowl.
  */
-export const servingLook = (recipe: RecipeId, drawn: ReadonlySet<string>): Look =>
+export const servingLook = (recipe: DishId, drawn: ReadonlySet<string>): Look =>
   drawn.has(recipe) ? { texture: DISH_SPRITE, frame: `${recipe}-0` } : { texture: TEX.bowl };

@@ -1,6 +1,6 @@
 import type { Customer } from './customers';
 import { stockedCounters, type StockedCounter } from './kitchen';
-import type { RecipeId } from './recipes';
+import type { DishId } from './dishes';
 import type { GameState } from './state';
 import { jobKeys } from './workers';
 
@@ -28,8 +28,8 @@ export const foodOnTheWay = (state: GameState, customer: Customer): boolean =>
  * waiting for it ordered: what no one has ordered yet (0 or less when every serving is claimed). A serving
  * a worker has picked up is off the counter and no longer counted against its customer.
  */
-export function spareServings(state: GameState): Map<RecipeId, number> {
-  const spare = new Map<RecipeId, number>();
+export function spareServings(state: GameState): Map<DishId, number> {
+  const spare = new Map<DishId, number>();
   for (const { dish } of stockedCounters(state)) {
     spare.set(dish.recipeId, (spare.get(dish.recipeId) ?? 0) + dish.servings);
   }
@@ -50,6 +50,6 @@ export function unorderedOn(state: GameState, { dish }: StockedCounter): number 
 }
 
 /** Dishes on the counters with more servings than the customers already coming ordered. */
-export function unclaimedDishes(state: GameState): RecipeId[] {
+export function unclaimedDishes(state: GameState): DishId[] {
   return [...spareServings(state)].filter(([, left]) => left > 0).map(([id]) => id);
 }

@@ -1,3 +1,4 @@
+import type { DishId } from './dishes';
 import type { StationKind } from './items';
 
 /**
@@ -111,6 +112,6 @@ export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 
 /** A cooked dish: a pot on its way to a counter, or the servings sitting on one. */
 export interface Dish {
-  recipeId: RecipeId;
+  recipeId: DishId;
   servings: number;
 }
