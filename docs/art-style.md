@@ -7,6 +7,14 @@ too coarse, 64 too large for the floor to fit a screen). Gridwright's
 assets are a visual reference only: they are not used in the game and are never
 given to AI tools.
 
+## Restaurant HUD
+
+See the [HUD baseline and asset checklist](plans/hud-baseline.md) for the
+pickle jar, stacked balance, button frames and icon direction. The [approved action icons](plans/hud-baseline.md#approved-artwork) use the 16×16 dish style, with broad color shapes and a shaded lower edge. The indicators are the [pickle jar](../art/final/xp-jar/README.md) and
+[coin stack #56](../art/final/coin-stack/stack.png). The coin sprite is the original
+24×24 frame from PixelLab object `ba5d8a23-0018-457b-addf-7094519bd01a`.
+Its visible 21×20 px start at (1, 2).
+
 ## Rules
 
 - **Projection:** 2:1 pixel isometric. Floor tiles are 48×24 px.

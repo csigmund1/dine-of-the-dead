@@ -164,3 +164,101 @@ dish and serves it.
   - What happens to a worker's orders if it is busy for a long time, and
     whether another worker may ever take over.
   - How many orders a worker can hold at once, with and without Two Hands.
+
+### 7. Ingredients and recipes
+
+Grow **ingredients**, then use them to make **recipes**. Rare ingredients
+unlock rare dishes, and rare dishes pay better and bring in better monsters.
+
+- Growing ingredients: the player grows them over time (the restaurant's own
+  garden or a supplier; to decide). Each one is a thing the player collects.
+- Recipes: a dish needs certain ingredients. Today a dish is only a cook time
+  and a price (`design.md`, Cooking and recipes); ingredients would make
+  the cookbook a set of things to combine.
+- Rare dishes: they need rare ingredients, so they are scarce and pay more.
+- Better payouts and monsters: a rare dish brings better pay and attracts
+  better monsters (the "better monsters" are the rare zombie types in idea 1).
+- Ties in with:
+  - The cookbook and dish records (`design.md`): recipes would be the next
+    thing the cookbook tracks.
+  - The encyclopedia (idea 1): rare zombies are the ones a rare dish brings.
+  - Decorations (idea 4): an ingredient could be what draws a zombie type.
+- To decide:
+  - Where ingredients come from: grown, bought, found at random (events, idea
+    3), or a mix.
+  - How growing works: time, space on the floor, workers, or upgrades.
+  - Whether a dish's ingredients are used up per serving, and what happens
+    when they run out.
+  - How recipes are discovered or unlocked, and whether the player can see
+    which ingredients a dish needs before cooking it.
+  - How rare dishes and rare monsters are gated, and how much better the pay
+    is.
+
+### 8. Player records from the pickle jar
+
+The [HUD baseline](plans/hud-baseline.md) keeps the level jar passive in v1.
+Later, tapping it could open restaurant progress, achievements, lifetime stats,
+the zombie encyclopedia (idea 1) and settings without adding permanent buttons.
+
+- Decide how to signal that the jar has become interactive, how players find
+  settings and which records need to persist across sessions.
+
+### 9. Worker traits and hiring
+
+Workers could have individual strengths for cooking, serving or clearing.
+Consider how these relate to dedicated kitchen roles (idea 5). If comparing
+and managing workers becomes frequent, revisit a standalone Staff button or
+hiring board. Hiring lives in Shop in the approved HUD design.
+
+- Decide which traits affect jobs and how players compare candidates before
+  spending coins.
+
+### 10. HUD animation ideas
+
+Try occasional bubbles, a blinking eye, a small slosh on XP gain and a brief
+burst of bubbles before the jar drains on level-up. A coin could land on the
+stack as earnings count up. Keep amounts readable throughout and check whether
+frequent rewards distract from orders. Decide which effects merit animation
+frames and which can use the existing layers, including a reduced-motion option.
+
+### 11. The cookbook bookcase
+
+User, 2026-12-21. The Cook button becomes a small bookcase on the HUD shelf.
+Pressing it expands the bookcase until it fills the cookbook screen, with every
+book standing spine out. The arrows pull a book off the shelf and turn it to
+show its cover. Pressing Cook opens that book, and the player pages through its
+recipes.
+
+- The cookbook screen already has the covers, the arrows, buying and paging
+  (`design.md`, Cookbook). This changes how the shelf looks and moves, not the
+  rules.
+- For now only the HUD icon resembles a bookcase; it opens today's cookbook
+  screen.
+- To decide:
+  - What the button that opens a book is called. "Cook" would also be the HUD
+    button and the action that starts a dish.
+  - How books not bought yet, their price and their level show on a spine.
+  - Where the secret book stands before it is found.
+  - How it opens when the player taps a free stove or oven, away from the
+    bookcase, and the reduced-motion version.
+
+### 12. Offline catch-up
+
+Moved here from the build plan, where it was step 13 (user, 2026-12-21). The
+restaurant would run on while the game is closed, with a summary on return. The
+design as it stood:
+
+- When the game is reopened, the time away is simulated:
+  - Cooking continues. Dishes finish and wait on their stoves.
+  - Customers keep being served from food on the counters, at a simple rate
+    based on tables and workers, paying the base price only (no tips).
+  - Once the counters run out, the restaurant closes. Nothing is lost.
+- A summary on return shows earnings, servings and dishes finished.
+
+- No VIPs come while the game is closed.
+- Done when: simulated 8-hour absences are tested, a long gap between frames (a
+  background tab) is handled by catch-up rather than by running every tick in one
+  frame, and idle ticks are cheap (route searches cached by layout, or an
+  occupancy grid).
+- It must count skill bonuses, simmering dishes and the bell's cooldown. Offline
+  nodes for the skill tree could follow.

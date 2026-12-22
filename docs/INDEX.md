@@ -12,10 +12,13 @@ Read only what your task needs. Paths are from the repo root.
 
 ## Product
 
-| Document                         | What it is                                                             | Read it when                                                             |
-| -------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [design.md](design.md)           | The v1 game design: rules, numbers, recipes, skill tree, VIPs, scope   | Changing anything the player sees or any tunable number                  |
-| [future-work.md](future-work.md) | Ideas for after v1 (encyclopedia, tower, events, decor, chefs, orders) | Only when the user asks about post-v1 ideas; never build from it unasked |
+[Restaurant HUD baseline](plans/hud-baseline.md) covers the approved layout,
+visual reference and PixelLab versus code checklist.
+
+| Document                         | What it is                                                                          | Read it when                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [design.md](design.md)           | The v1 game design: rules, numbers, recipes, skill tree, VIPs, scope                | Changing anything the player sees or any tunable number                  |
+| [future-work.md](future-work.md) | Ideas for after v1 (encyclopedia, tower, events, decor, chefs, orders, ingredients) | Only when the user asks about post-v1 ideas; never build from it unasked |
 
 ## Code
 

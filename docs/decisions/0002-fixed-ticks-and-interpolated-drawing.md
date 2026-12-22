@@ -22,8 +22,8 @@ and `Motion` (`src/game/motion.ts`) interpolates walkers between ticks.
   `walker.pos`.
 - Rule timings are whole ticks: a 5% speed-up can round to nothing (why the
   handling nodes are 15% each, `docs/design.md`).
-- A long gap between frames (a background tab) will be handled by offline
-  catch-up (step 13), not by running every tick in one frame.
+- A long gap between frames (a background tab) should be handled by offline
+  catch-up (now in future work), not by running every tick in one frame.
 
 ## Related
 

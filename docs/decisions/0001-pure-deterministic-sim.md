@@ -5,8 +5,8 @@
 ## Context
 
 The game runs on real-time timers (dishes take up to 12 hours), must save and
-load exactly, and will later simulate time spent away (offline catch-up, step
-13). Rules mixed into Phaser scenes would be hard to unit test and would depend
+load exactly, and may later simulate time spent away (offline catch-up, now in
+future work). Rules mixed into Phaser scenes would be hard to unit test and would depend
 on the frame rate.
 
 ## Decision

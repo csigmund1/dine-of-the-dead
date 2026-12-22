@@ -45,8 +45,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `assignNearest` (`src/sim/jobs.ts`) ignores crowding, so a worker sent to a
   taken tile re-plans on its first step. If that shows, let the task own the
   tile it stands on (as `deliver` owns its counter).
-- Step 13 must make idle ticks cheap: cache route searches by layout, or keep an
-  occupancy grid (in the step's "Done when").
 
 ## Tests
 

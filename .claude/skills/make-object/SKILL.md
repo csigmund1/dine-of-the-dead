@@ -129,6 +129,8 @@ is the box's H; measure it only when the surface isn't the box top (a seat:
 Show the user one sheet of everything made, with the costs and generations
 left, and get an OK before anything leaves the drafts.
 
+When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Show each facing at tile scale alongside an enlarged view. Keep the same floor, light and neighboring furniture.
+
 ## Back views (an item that turns all 4 ways)
 
 Only the chair has one (approved 2026-12-07). The same call on the item's box,
