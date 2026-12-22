@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ARRIVAL_GAP_MS } from './customers';
 import { startCooking } from './kitchen';
 import { gainXp, type SimEvent } from './ledger';
-import { brainsFor, levelForXp, unlocksAt, xpForLevel, xpToNextLevel } from './levels';
+import {
+  brainsFor,
+  levelForXp,
+  levelProgress,
+  unlocksAt,
+  xpForLevel,
+  xpToNextLevel,
+} from './levels';
 import { BOOK_IDS, recipesTaught } from './books';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
@@ -52,6 +59,19 @@ describe('the level curve', () => {
       expect(levelForXp(xpForLevel(level))).toBe(level);
       expect(levelForXp(xpForLevel(level) - 1)).toBe(Math.max(1, level - 1));
     }
+  });
+});
+
+describe('progress within a level', () => {
+  it.each([
+    [0, 1, 0, 10],
+    [9, 1, 9, 10],
+    [10, 2, 0, 40], // a new level starts from nothing
+    [30, 2, 20, 40],
+    [50, 2, 40, 40], // reached, but the level is only granted at the end of the tick
+    [5, 2, 0, 40],
+  ])('%i XP at level %i is %i of %i', (xp, level, earned, needed) => {
+    expect(levelProgress({ xp, level })).toEqual({ earned, needed });
   });
 });
 

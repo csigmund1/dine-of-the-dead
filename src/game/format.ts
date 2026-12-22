@@ -17,3 +17,22 @@ export function formatDuration(ms: number): string {
 
 /** "1 brain", "3 brains". */
 export const countOf = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;
+
+/** Time left as a clock: "0:45", "9:03". Never shows 0:00 while any is left. */
+export function formatClock(ms: number): string {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Every digit of a coin total: "1,275,000". */
+export const formatCoins = (coins: number): string => coins.toLocaleString('en-US');
+
+/** A coin total short enough for the shelf: all of it below a million, then "1.27M". Rounded down. */
+export function shortCoins(coins: number): string {
+  const [unit, letter] = coins >= 1e9 ? [1e9, 'B'] : [1e6, 'M'];
+  if (coins < unit) return formatCoins(coins);
+  const n = coins / unit;
+  const decimals = n >= 100 ? 0 : n >= 10 ? 1 : 2;
+  const step = 10 ** decimals;
+  return `${(Math.floor(n * step) / step).toFixed(decimals)}${letter}`;
+}

@@ -61,6 +61,11 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## Art pipeline
 
+- `node scripts/objects/cli.ts build` no longer reproduces the committed dishes: on
+  2026-12-21 all 189 files (`art/final/dishes`, `public/assets/dishes`, `objects/served`)
+  came out with different pixels. Find out which is right before running it again
+  (the palette or the library may have changed since). HUD art has its own `hud` command.
+
 - Consider packing all sprites into one atlas (frame names `<sprite>/<frame>`)
   instead of a sheet each (deferred from the 12a review).
 

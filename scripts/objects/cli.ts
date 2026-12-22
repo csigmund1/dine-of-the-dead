@@ -6,8 +6,9 @@
  *   node scripts/objects/cli.ts build             write the in-game dish frames, each dish on its
  *                                                 plate (art/final/dishes), the cookbook's pictures
  *                                                 without the plate (public/assets/dishes), the
- *                                                 cookbook covers (public/assets/cookbooks) and
+ *                                                 cookbook covers (public/assets/cookbooks), and
  *                                                 the /objects page's files
+ *   node scripts/objects/cli.ts hud               copy the HUD's approved art to public/assets/hud
  *
  * After build, `npm run sprites:pack dishes` packs the in-game frames. The plates themselves are
  * art/final/plates (the `plates` sprite, drawn by art/tools/draw-plates.py).
@@ -25,7 +26,13 @@ import { basename, join } from 'node:path';
 import { readPng, writePng } from '../sprites/image.ts';
 import { parsePalette } from '../sprites/palette.ts';
 import { gameFrame, parseDishPrompt, servedFrame, type LibraryDish } from './dishes.ts';
-import { COVER_IMAGES_URL, DISH_IMAGES_URL } from '../../src/game/artUrls.ts';
+import {
+  COVER_IMAGES_URL,
+  DISH_IMAGES_URL,
+  HUD_IMAGES,
+  HUD_IMAGES_URL,
+} from '../../src/game/artUrls.ts';
+import { HUD_SOURCES } from './hudSources.ts';
 import type { ObjectsIndex, PlateEntry } from '../../src/preview/objectsIndex.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -101,6 +108,16 @@ function build(): void {
   );
 }
 
+/** The HUD's pictures, as approved. */
+function buildHud(): void {
+  const hud = join(ROOT, 'public', HUD_IMAGES_URL);
+  rmSync(hud, { recursive: true, force: true });
+  mkdirSync(hud, { recursive: true });
+  for (const name of HUD_IMAGES)
+    copyFileSync(join(ART, 'final', HUD_SOURCES[name]), join(hud, `${name}.png`));
+  console.log(`${HUD_IMAGES.length} pictures: public${HUD_IMAGES_URL}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
 switch (command) {
   case 'import':
@@ -111,6 +128,9 @@ switch (command) {
   case 'build':
     build();
     break;
+  case 'hud':
+    buildHud();
+    break;
   default:
-    console.log('Commands: import <folder…>, build');
+    console.log('Commands: import <folder…>, build, hud');
 }
