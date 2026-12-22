@@ -483,3 +483,12 @@ the paid plan (5 at once tested). The steel objects' footprints come out
     (a 48×64 one can't go on 32×80).
   - The user's 8-direction headstone exports (from the PixelLab site) gave
     usable SW and NE views; SE and NW are their mirrors.
+
+## UI frames (`create_ui_asset`), tried and rejected 2026-12-21
+
+Two 256×256 calls, 10 generations each, made nine button frames apiece. Given a
+drawing of ours as the style image, the result was almost a copy of it. From the
+description alone it had more character but ignored several of the requested
+sizes. So style-match with approved art of a **different** object, never with a
+draft of the thing being made. Assets: `2e94cbaa-0da9-4e22-bf3e-cf08a9521627`,
+`1a70095d-d69e-40f0-8581-c8b2222c8d6e`.

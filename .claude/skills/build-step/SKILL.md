@@ -1,6 +1,6 @@
 ---
 name: build-step
-description: Carry out one step or sub-step of docs/build-plan.md for Dine of the Dead the required way - build, test (unit, Playwright, a screenshot you look at), refactor checklist plus /simplify, npm run check, commit, update the docs, and write the step summary. Use when starting or finishing a build-plan step ("do step 13", "start V1", "next step", "finish 12e"), or when the user asks for the step summary.
+description: Carry out one step or sub-step of docs/build-plan.md for Dine of the Dead the required way - build, test (unit, Playwright, a screenshot you look at), refactor checklist plus /simplify, npm run check, commit, update the docs, and write the step summary. Use when starting or finishing a build-plan step ("do step H3", "start V1", "next step", "finish 12e"), or when the user asks for the step summary.
 ---
 
 # Build one step

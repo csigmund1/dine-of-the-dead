@@ -11,7 +11,7 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 
 - No game rules here: read the sim's state and call its checks and actions.
   Randomness that only changes looks may live here.
-- The HUD (`ui/hud.ts`) shows what it is given and reports clicks. Every panel
+- The HUD (`ui/hud.ts`, shelves in `ui/shelf/`) shows what it is given and reports clicks. Every panel
   goes through `openPanel`, which gives it a Close button.
 - Pointer gestures are in `gestures.ts`.
 - Anything drawn on or over a walker uses `motion.drawn(walker)`, never
@@ -31,3 +31,6 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
   only its order bubble.
 - Locked cookbook recipes show as "???" (with real art: a silhouette of the
   dish).
+- The HUD is objects on wooden shelves, not framed buttons; paper tags only on
+  what can be pressed. Pressing the Edit sign again ends Edit mode (no Done).
+  Hiring is in Shop (user, 2026-12-21; `docs/plans/hud-baseline.md`).

@@ -13,7 +13,7 @@ import { CUSTOMER_KINDS } from './vips';
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
 export const SAVE_VERSION = 24;
 
-/** What is written to storage. savedAtMs is real wall-clock time, used later for offline catch-up. */
+/** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
 export interface SaveData {
   version: number;
   savedAtMs: number;

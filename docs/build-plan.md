@@ -22,16 +22,19 @@ police officer, dentist); all furniture, turning all ways for chairs (12d);
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
-fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons and the bell
-button.
+fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
 done (2026-12-20), with the whole-codebase review after V3. V4 (zombie kinds, the
 VIP roll, `?dev&vip=`, the High Roller's 100× tip and coin burst) is done too, and V5 (the Glutton). V6 (the Sous-Chef, 2026-12-21) is done too, with its sprite. V7 (the Necronomicuisine, 2026-12-21) is done too: the secret book, its discovered dishes and save; its art is placeholder until approved. V8 (the Wandering Chef, 2026-12-21) is done too: its pot, the counter wait and send-away, and its approved look.
 
-**Next:** step 13 (user, 2026-12-20: VIPs first). V8, the Wandering Chef, is done (2026-12-21), with its approved look. The whole-codebase review after V6 is done (2026-12-21), and the next is due in three steps. The
-user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
+**The shelf HUD** (H1–H6, 2026-12-21) is done: the top bar is gone, hiring is in Shop, and
+the art is final ([hud-baseline.md](plans/hud-baseline.md)). Offline catch-up (was step 13)
+moved to [future work](future-work.md) the same day (user).
+
+**Next:** nothing is planned; ask the user. The user's review of the skill tree is still
+open. Open review items are in [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review
+is due three steps after H6.
 
 ## Steps
 
@@ -55,7 +58,6 @@ user's review of the skill tree is still open. Open review items are in
 | T2  | The brain screen: web, node details, Buy, Reset, Brains button                              | Browser test buys a node and resets; screenshots look right on desktop and an upright phone                                                                                                                                                    |
 | T3  | Stacked Plates, Simmer, Two Hands and Regulars, one sub-step each                           | Tests for each, including a reset while one is in use; whole-codebase review after this step                                                                                                                                                   |
 | T4  | Dinner Bell: the active node, its button and cooldown                                       | Rush and cooldown tests pass; the cooldown survives a save and a reset; browser test rings it                                                                                                                                                  |
-| 13  | Offline catch-up and the return summary                                                     | Simulated 8-hour absence tests pass; a long gap between frames (background tab) is handled by catch-up, not by running every tick in one frame; route searches cached by layout (or an occupancy grid) so idle ticks stay cheap                |
 | V1  | Seat at the door: a zombie picks its chair once through the door, pauses 1 s, walks on      | Tests: a seat is held from the sidewalk but the chair is picked at the door; never overbooked; browser test shows the pause                                                                                                                    |
 | V2  | Order bubble: a seated zombie shows a thought bubble with its dish                          | Browser test and screenshot show the bubble; it goes when the food arrives                                                                                                                                                                     |
 | V3  | Throw out: tap a counter with food, confirm, unordered servings are thrown away             | Rule tests: ordered servings stay and the counter frees once they are served; browser test throws a dish out                                                                                                                                   |
@@ -64,13 +66,18 @@ user's review of the skill tree is still open. Open review items are in
 | V6  | The Sous-Chef: 2 h off the longest cooking dish, with a message                             | Tests: longest dish picked, a short dish finishes at once, Simmer unaffected; browser test shows the message                                                                                                                                   |
 | V7  | Necronomicuisine: the secret book in the cookbook, discovered dishes, save                  | Cookbook tests: "???" until discovered, never cookable, unlock levels; screenshot                                                                                                                                                              |
 | V8  | The Wandering Chef: brings a pot, waits for a counter, can be sent away                     | Tests: random pick over unlocked dishes, counter wait and 5-minute limit, send-away keeps the discovery; browser test                                                                                                                          |
+| H1  | HUD helpers: level progress, pixel font, coin formatter, shelf drawing                      | Nothing visible changes; unit tests for each                                                                                                                                                                                                   |
+| H2  | HUD art copied into the game's assets by script; the jar renderer                           | The jar matches the approved renderer at every XP percentage                                                                                                                                                                                   |
+| H3  | Right shelves: books, Shop, Edit, Brains, coins                                             | Browser tests; one spine per owned book; Edit ends when pressed again                                                                                                                                                                          |
+| H4  | Hiring moves into Shop                                                                      | Hire, unlock level and full staff tested; no Hire button                                                                                                                                                                                       |
+| H5  | Left shelf: jar and bell; the top bar goes                                                  | Empty, partial and full jar, level rollover, bell states                                                                                                                                                                                       |
+| H6  | Small screens, keyboard, taps through the display-only pieces                               | Screenshots at desktop and phone size; same three shelves on phones (user, 2026-12-21)                                                                                                                                                         |
 
 Art can be made alongside the code from step 4 onward.
 
 VIP steps V1–V8 (user, 2026-12-20; design in `design.md`, VIP customers):
 VIPs use stand-in looks (an existing zombie with a tint) until their sprites
-are made in separate sessions from the looks briefs. They come before step 13
-(user, 2026-12-20), so step 13 must keep VIPs out of offline catch-up.
+are made in separate sessions from the looks briefs.
 
 ## After v1
 

@@ -2,23 +2,17 @@ import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import { BOOKS } from '../../sim/books';
-import type { BellResult } from '../../sim/dinnerBell';
 import type { ItemKind } from '../../sim/items';
-import type { Unlocks } from '../../sim/levels';
+import { STAFF_SLOT_LEVELS, type Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
-import { countOf, formatDuration } from '../format';
+import { countOf, formatCoins } from '../format';
 import { button, choiceList, el } from './dom';
+import { ShelfView, type HudStatus, type ShelfActions } from './shelf/shelfView';
 
 /** Callbacks for the HUD's buttons. */
-export interface HudActions {
-  onToggleEdit: () => void;
-  onHire: () => void;
-  onShop: () => void;
-  onCookbook: () => void;
-  onBrain: () => void;
-  onBell: () => void;
+export interface HudActions extends ShelfActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -31,14 +25,24 @@ export interface DevActions {
   onPreset: (preset: PresetId | null) => void;
 }
 
-/** What the top bar shows about the restaurant. */
-export interface HudStats {
+/** The next worker: whether one can be hired, the price, and the level that opens the place. */
+export interface HireOption {
+  result: HireResult;
+  cost: number;
+  /** Null once the staff is as big as it gets. */
+  slotLevel: number | null;
+}
+
+/** What the shop sells now, and what picking each does. */
+export interface ShopMenu {
   coins: number;
-  level: number;
-  xp: number;
-  /** Total XP at which the next level is reached. */
-  nextLevelXp: number;
-  brains: number;
+  hire: HireOption;
+  /** Null once the floor is as big as it gets. */
+  expansion: ExpansionOption | null;
+  items: ShopOption[];
+  onHire: () => void;
+  onExpand: () => void;
+  onPick: (kind: ItemKind) => void;
 }
 
 interface MenuOption {
@@ -62,44 +66,22 @@ const ITEM_BLURBS: Record<ItemKind, string> = {
 const BANNER_MS = 4000;
 
 /**
- * The HTML layer over the game: the top bar (shop, cookbook, brains, hire, stats, edit), the
- * shop menu, the brain screen (see brainView.ts), the cookbook (shelf and open book, see cookbookView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
+ * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
+ * (shop, cookbook, brain, counter) and the level-up banner. Holds no game rules; it shows what it
+ * is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
-  private readonly stats: HTMLElement;
-  private readonly editButton: HTMLButtonElement;
-  private readonly hireButton: HTMLButtonElement;
-  private readonly brainButton: HTMLButtonElement;
-  /** The dinner bell, at the bottom left; hidden until its skill node is owned. */
-  private readonly bellButton: HTMLButtonElement;
+  private readonly shelves: ShelfView;
   private menu: HTMLElement | null = null;
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
 
   constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
-    const bar = el('div', { className: 'hud-bar' });
-    const shopButton = button('Shop', actions.onShop);
-    const cookbookButton = button('Cookbook', actions.onCookbook);
-    this.brainButton = button('Brains', actions.onBrain);
-    this.hireButton = button('Hire', actions.onHire);
-    this.bellButton = button('Dinner bell', actions.onBell);
-    this.bellButton.className = 'bell';
-    this.bellButton.hidden = true;
-    this.stats = el('div', { className: 'hud-stats', 'data-testid': 'stats' });
-    this.editButton = button('Edit', actions.onToggleEdit);
-    this.editButton.setAttribute('aria-pressed', 'false');
-    bar.append(
-      shopButton,
-      cookbookButton,
-      this.brainButton,
-      this.hireButton,
-      this.stats,
-      this.editButton,
-    );
+    this.shelves = new ShelfView(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(bar, this.bellButton, this.banners);
+    this.root.append(this.shelves.root, this.banners);
     const { dev } = actions;
     if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -115,39 +97,9 @@ export class Hud {
     parent.append(this.root);
   }
 
-  /** `cost` is what the next worker costs; `slotLevel` the level at which it can be hired. */
-  setHire(result: HireResult, cost: number, slotLevel: number | null): void {
-    const text =
-      result === 'staffFull'
-        ? 'Staff full'
-        : result === 'needsLevel'
-          ? `Hire at level ${slotLevel}`
-          : `Hire worker — ${cost} coins`;
-    if (this.hireButton.textContent !== text) this.hireButton.textContent = text;
-    const canHire = result === 'ok';
-    if (this.hireButton.disabled === canHire) this.hireButton.disabled = !canHire;
-  }
-
-  setStats({ coins, level, xp, nextLevelXp, brains }: HudStats): void {
-    const text = `Lv ${level} · XP ${xp}/${nextLevelXp} · Coins ${coins}`;
-    if (this.stats.textContent !== text) this.stats.textContent = text;
-    const brainText = `Brains ${brains}`;
-    if (this.brainButton.textContent !== brainText) this.brainButton.textContent = brainText;
-  }
-
-  /** The dinner bell: whether it can be rung, and the sim time left of its rush and cooldown. */
-  setBell(result: BellResult, rushMs: number, cooldownMs: number): void {
-    const text =
-      rushMs > 0
-        ? `Dinner rush! ${formatDuration(rushMs)}`
-        : cooldownMs > 0
-          ? `Dinner bell in ${formatDuration(cooldownMs)}`
-          : 'Ring the dinner bell';
-    const bell = this.bellButton;
-    if (bell.textContent !== text) bell.textContent = text;
-    bell.hidden = result === 'notOwned';
-    bell.disabled = result !== 'ok';
-    bell.classList.toggle('rush', rushMs > 0);
+  /** Shows the restaurant as it is; called every frame, with the frame's time in ms. */
+  update(status: HudStatus, nowMs: number): void {
+    this.shelves.update(status, nowMs);
   }
 
   /** Announces a new level and what it brought. */
@@ -177,21 +129,11 @@ export class Hud {
     setTimeout(() => banner.remove(), BANNER_MS);
   }
 
-  setEditMode(on: boolean): void {
-    this.editButton.textContent = on ? 'Done' : 'Edit';
-    this.editButton.setAttribute('aria-pressed', String(on));
-  }
-
   /**
-   * Shows what the shop sells: a bigger floor (if there is one left) and the items. Locked or
-   * unaffordable ones are disabled.
+   * Shows what the shop sells: the next worker, a bigger floor (if there is one left) and the
+   * items. Locked or unaffordable ones are disabled.
    */
-  openShop(
-    expansion: ExpansionOption | null,
-    options: ShopOption[],
-    onExpand: () => void,
-    onPick: (kind: ItemKind) => void,
-  ): void {
+  openShop({ coins, hire, expansion, items, onHire, onExpand, onPick }: ShopMenu): void {
     const bigger: MenuOption[] = expansion
       ? [
           {
@@ -205,15 +147,20 @@ export class Hud {
           },
         ]
       : [];
-    this.openMenu('Shop', [
-      ...bigger,
-      ...options.map(({ kind, name, price, level, result }) => ({
-        label: `${name} — ${price} coins`,
-        detail: buyDetail(kind, level, result),
-        enabled: result === 'ok',
-        onPick: () => onPick(kind),
-      })),
-    ]);
+    this.openMenu(
+      'Shop',
+      [
+        { ...hireText(hire), enabled: hire.result === 'ok', onPick: onHire },
+        ...bigger,
+        ...items.map(({ kind, name, price, level, result }) => ({
+          label: `${name} — ${price} coins`,
+          detail: buyDetail(kind, level, result),
+          enabled: result === 'ok',
+          onPick: () => onPick(kind),
+        })),
+      ],
+      `You have ${formatCoins(coins)} coins`,
+    );
   }
 
   /** Dev mode: the ready-made restaurants, and the way back to the player's own. */
@@ -248,8 +195,8 @@ export class Hud {
     this.openPanel('Brain', content, 'panel-wide panel-brain');
   }
 
-  /** A panel of choices; picking one closes it. */
-  private openMenu(title: string, options: MenuOption[]): void {
+  /** A panel of choices, under a line of text if there is one; picking one closes it. */
+  private openMenu(title: string, options: MenuOption[], note = ''): void {
     const picks = options.map((option) => {
       const pick = button('', () => {
         this.closeMenu();
@@ -262,7 +209,10 @@ export class Hud {
       );
       return pick;
     });
-    this.openPanel(title, choiceList(...picks));
+    const content = el('div', {});
+    if (note) content.append(el('p', { className: 'menu-note', textContent: note }));
+    content.append(choiceList(...picks));
+    this.openPanel(title, content);
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
@@ -287,6 +237,20 @@ export class Hud {
 }
 
 const unlocksAtText = (level: number): string => `Unlocks at level ${level}`;
+
+/** The most workers a restaurant can have. */
+const MOST_WORKERS = STAFF_SLOT_LEVELS.length;
+
+/** The shop's line for the next worker, with its price or why there is none. */
+function hireText({ result, cost, slotLevel }: HireOption): Pick<MenuOption, 'label' | 'detail'> {
+  if (result === 'staffFull' || slotLevel === null)
+    return { label: 'Hire worker', detail: `Staff full: ${MOST_WORKERS} is the most you can have` };
+  const detail =
+    result === 'needsLevel'
+      ? unlocksAtText(slotLevel)
+      : `Cooks, serves and clears plates (up to ${MOST_WORKERS} workers)`;
+  return { label: `Hire worker — ${cost} coins`, detail };
+}
 
 /** The line under a shop item: why it can't be bought, or else what it is for. */
 function buyDetail(kind: ItemKind, level: number, result: BuyResult): string {

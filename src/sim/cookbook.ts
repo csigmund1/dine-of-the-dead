@@ -34,6 +34,12 @@ export function cookbookShelf(state: GameState): ShelfBook[] {
   ];
 }
 
+/** The books the player has, in shelf order; the Necronomicuisine once one of its dishes is found. */
+export const booksOwned = (state: GameState): ShelfBook['id'][] => [
+  ...BOOK_IDS.filter((id) => state.ownedBooks.includes(id)),
+  ...(state.discoveredDishes.length > 0 ? [SECRET_BOOK_ID] : []),
+];
+
 /** One secret dish in the Necronomicuisine. Its name and picture show once discovered. */
 export interface SecretEntry {
   id: SecretDishId;

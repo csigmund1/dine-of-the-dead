@@ -171,11 +171,25 @@ export async function dragBetweenTiles(page: Page, from: Tile, to: Tile): Promis
   await drag(page, { x: box.x + a.x, y: box.y + a.y }, { x: box.x + b.x, y: box.y + b.y });
 }
 
+/** The Edit sign on the shelf: pressed while in edit mode. */
+export const editSign = (page: Page) => page.getByRole('button', { name: 'Edit' });
+
 /** Switches to edit mode, where furniture can be selected and moved. */
 export async function enterEditMode(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+  await editSign(page).click();
+  await expect(editSign(page)).toHaveAttribute('aria-pressed', 'true');
 }
+
+/** Presses the Edit sign again, which ends edit mode. */
+export async function leaveEditMode(page: Page): Promise<void> {
+  await editSign(page).click();
+  await expect(editSign(page)).toHaveAttribute('aria-pressed', 'false');
+}
+
+/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 40 XP". */
+export const jar = (page: Page) => page.getByRole('img', { name: /^Level/ });
+/** The coins on the shelf; their name is the whole total, such as "1,250 coins". */
+export const coinStack = (page: Page) => page.getByRole('img', { name: /coins$/ });
 
 // --- Reading game state ---
 

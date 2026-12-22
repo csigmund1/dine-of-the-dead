@@ -14,3 +14,20 @@ export const COVER_IMAGES_URL = '/assets/cookbooks';
 
 /** A cookbook's cover; `id` is its book id. */
 export const coverImageUrl = (id: string): string => `${COVER_IMAGES_URL}/${id}.png`;
+
+/** The HUD's pictures: the shelf objects, the coin stack and the jar's layers. */
+export const HUD_IMAGES_URL = '/assets/hud';
+export const HUD_IMAGES = [
+  'brain',
+  'bell',
+  'bag',
+  'sign',
+  'sign-on',
+  'coins',
+  'jar-shell',
+  'jar-eye',
+  'jar-bone',
+] as const;
+export type HudImage = (typeof HUD_IMAGES)[number];
+
+export const hudImageUrl = (name: HudImage): string => `${HUD_IMAGES_URL}/${name}.png`;

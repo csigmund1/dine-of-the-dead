@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from './format';
+import { formatClock, formatCoins, formatDuration, shortCoins } from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -15,5 +15,37 @@ describe('formatDuration', () => {
     [86_400_000 + 3_600_000 + 60_000, '1d 1h'],
   ])('%i ms → %s', (ms, text) => {
     expect(formatDuration(ms)).toBe(text);
+  });
+});
+
+describe('formatClock', () => {
+  it.each([
+    [600_000, '10:00'],
+    [543_000, '9:03'],
+    [59_001, '1:00'],
+    [100, '0:01'],
+    [0, '0:00'],
+  ])('%i ms → %s', (ms, text) => {
+    expect(formatClock(ms)).toBe(text);
+  });
+});
+
+describe('coin totals', () => {
+  it.each([
+    [0, '0'],
+    [48, '48'],
+    [8011, '8,011'],
+    [999_999, '999,999'],
+    [1_000_000, '1.00M'],
+    [1_275_000, '1.27M'], // rounded down: never more than there is
+    [12_990_000, '12.9M'],
+    [999_999_999, '999M'],
+    [2_500_000_000, '2.50B'],
+  ])('%i on the shelf → %s', (coins, text) => {
+    expect(shortCoins(coins)).toBe(text);
+  });
+
+  it('can be written out in full', () => {
+    expect(formatCoins(1_275_000)).toBe('1,275,000');
   });
 });

@@ -94,9 +94,6 @@ cooking, `ledger.ts` pays coins and XP and grants levels.
 
 ## Planned, not built
 
-- **Offline catch-up** (step 13): simulate time away on load, with a return
-  summary; must count bonuses, simmering dishes and the bell's cooldown, and
-  keep idle ticks cheap.
 - **VIP customers** (V1–V8): the first zombie types the sim knows; see
   `docs/design.md`, "VIP customers".
 - **iOS** (after v1, through Capacitor).

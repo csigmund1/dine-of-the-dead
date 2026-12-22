@@ -1,0 +1,199 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { HUD_IMAGES, HUD_IMAGES_URL, type HudImage } from '../../src/game/artUrls.ts';
+import {
+  drawPixels,
+  feetOf,
+  outlined,
+  withoutOutline,
+  type Fill,
+  type Pixels,
+} from '../../src/game/ui/shelf/pixels.ts';
+import {
+  BUTTON_RECTS,
+  LEFT,
+  paintLeft,
+  paintRight,
+  RIGHT,
+  type ShelfArt,
+  type ShelfStatus,
+  type Touch,
+} from '../../src/game/ui/shelf/paintShelf.ts';
+import { getPixel, readPng, type Image } from '../sprites/image.ts';
+import { HUD_SOURCES } from './hudSources.ts';
+
+const ROOT = join(import.meta.dirname, '..', '..');
+const approved = (name: HudImage) => join(ROOT, 'art', 'final', HUD_SOURCES[name]);
+const palette = new Set(
+  readFileSync(join(ROOT, 'art', 'palette.hex'), 'utf8')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((hex) => `#${hex}`),
+);
+
+function pixels(img: Image, x0 = 0, y0 = 0, w = img.width, h = img.height): Pixels {
+  return Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) => {
+      const { r, g, b, a } = getPixel(img, x0 + x, y0 + y);
+      return a ? `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}` : null;
+    }),
+  );
+}
+const picture = (name: HudImage) => pixels(readPng(approved(name)));
+const OBJECTS = ['brain', 'bell', 'bag', 'sign', 'sign-on'] as const;
+
+const art: ShelfArt = {
+  brain: withoutOutline(picture('brain')),
+  bell: withoutOutline(picture('bell')),
+  bag: withoutOutline(picture('bag')),
+  sign: withoutOutline(picture('sign')),
+  signOn: withoutOutline(picture('sign-on')),
+  coins: pixels(readPng(approved('coins')), 1, 2, 21, 20),
+};
+const untouched: Touch = { hovered: null, pressed: null, focused: null };
+const status: ShelfStatus = {
+  coins: 8011,
+  brains: 3,
+  books: ['graveyardGrill', 'deadOfMorning'],
+  editing: false,
+  bell: { state: 'ready', leftMs: 0 },
+};
+
+/** Paints onto a plain grid of colours, cut off at its edges like a canvas. */
+function painted({ w, h }: { w: number; h: number }, paint: (fill: Fill) => void): string[][] {
+  const grid = Array.from({ length: h }, () => new Array<string>(w).fill(''));
+  paint((x, y, fw, fh, color) => {
+    for (let j = Math.max(0, y); j < Math.min(h, y + fh); j++)
+      for (let i = Math.max(0, x); i < Math.min(w, x + fw); i++) grid[j]![i] = color;
+  });
+  return grid;
+}
+const right = (change: Partial<ShelfStatus> = {}, touch: Partial<Touch> = {}) =>
+  painted(RIGHT, (fill) =>
+    paintRight(fill, art, { ...status, ...change }, { ...untouched, ...touch }),
+  );
+const jarFeet = feetOf([...Array.from({ length: 86 }, () => ['#0e0b14'])]);
+const left = (bell: ShelfStatus['bell'], touch: Partial<Touch> = {}) =>
+  painted(LEFT, (fill) => paintLeft(fill, art, jarFeet, bell, { ...untouched, ...touch }));
+
+describe('HUD art', () => {
+  it.each(HUD_IMAGES)('%s in public/assets is the approved file', (name) => {
+    const served = readFileSync(join(ROOT, 'public', HUD_IMAGES_URL, `${name}.png`));
+    expect(served.equals(readFileSync(approved(name)))).toBe(true);
+  });
+
+  it.each(OBJECTS)('%s uses palette colours and keeps its outline when it is redrawn', (name) => {
+    const all = picture(name);
+    expect(all.flat().filter((color) => color && !palette.has(color))).toEqual([]);
+    expect(outlined(withoutOutline(all))).toEqual(all);
+  });
+});
+
+describe('the painted shelves', () => {
+  it('use only palette colours, in every state', () => {
+    const pictures = [
+      right(),
+      right({ editing: true, brains: 0 }, { hovered: 'cook', focused: 'brains' }),
+      right({}, { hovered: 'shop', pressed: 'shop' }),
+      left({ state: 'ready', leftMs: 0 }, { hovered: 'bell', focused: 'bell' }),
+      left({ state: 'rush', leftMs: 45_000 }),
+      left({ state: 'cooldown', leftMs: 540_000 }),
+    ];
+    const used = new Set(pictures.flat(2).filter(Boolean));
+    expect([...used].filter((color) => !palette.has(color))).toEqual([]);
+  });
+
+  it('stand every object on its shelf: its lowest pixel meets its shadow', () => {
+    const grid = right();
+    // Straight under the middle of each object: outline, then shadow, then the shelf's front lip.
+    for (const [button, shelf] of [
+      ['shop', RIGHT.h - 14],
+      ['edit', RIGHT.h - 14],
+      ['brains', RIGHT.h - 69],
+    ] as const) {
+      const { x, w } = BUTTON_RECTS[button];
+      const middle = Math.floor(x + w / 2);
+      expect([shelf - 2, shelf - 1].map((y) => grid[y]![middle])).toEqual(['#0e0b14', '#3b2418']);
+    }
+  });
+
+  it('draw objects inside the area that can be pressed', () => {
+    for (const [button, picture, view] of [
+      ['shop', art.bag, RIGHT],
+      ['edit', art.sign, RIGHT],
+      ['brains', art.brain, RIGHT],
+      ['bell', art.bell, LEFT],
+    ] as const) {
+      const rect = BUTTON_RECTS[button];
+      expect(rect.w).toBeGreaterThanOrEqual(picture[0]!.length + 2);
+      expect(rect.h).toBeGreaterThanOrEqual(picture.length + 2);
+      expect(rect.x + rect.w).toBeLessThanOrEqual(view.w);
+      expect(rect.y + rect.h).toBeLessThanOrEqual(view.h);
+    }
+  });
+
+  it('show each change: books, brains, Edit, coins, a bell', () => {
+    const plain = right();
+    for (const change of [
+      { books: [...status.books, 'necronomicuisine' as const] },
+      { brains: 0 },
+      { brains: 1 },
+      { editing: true },
+      { coins: 1_275_000 },
+    ])
+      expect(right(change)).not.toEqual(plain);
+    expect(left(null)).not.toEqual(left({ state: 'ready', leftMs: 0 }));
+  });
+
+  it('fit all seven books within Cook', () => {
+    const all = [
+      'graveyardGrill',
+      'deadOfMorning',
+      'sweetRotSweets',
+      'butchersCrypt',
+      'witchsCauldron',
+      'gutNoodleHouse',
+      'necronomicuisine',
+    ] as const;
+    const [one, seven] = [right({ books: all.slice(0, 1) }), right({ books: all })];
+    const changed = one.flatMap((row, y) =>
+      row.flatMap((color, x) => (color === seven[y]![x] ? [] : [x])),
+    );
+    const { x, w } = BUTTON_RECTS.cook;
+    expect(Math.min(...changed)).toBeGreaterThanOrEqual(x);
+    expect(Math.max(...changed)).toBeLessThan(x + w + 3); // a shadow falls to the right
+  });
+});
+
+describe('pixel pictures', () => {
+  it('paints each coloured pixel and leaves the rest', () => {
+    const grid = painted({ w: 3, h: 2 }, (fill) =>
+      drawPixels(
+        fill,
+        [
+          ['#fff', null],
+          [null, '#000'],
+        ],
+        1,
+        0,
+      ),
+    );
+    expect(grid).toEqual([
+      ['', '#fff', ''],
+      ['', '', '#000'],
+    ]);
+  });
+
+  it('finds what a picture stands on', () => {
+    const { floor, columns } = feetOf([
+      ['a', 'a', null],
+      ['a', null, null],
+    ]);
+    expect(floor).toBe(1);
+    expect(columns).toEqual([
+      { x: 0, y: 1 },
+      { x: 1, y: 0 },
+    ]);
+  });
+});

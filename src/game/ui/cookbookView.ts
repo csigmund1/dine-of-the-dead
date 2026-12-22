@@ -1,3 +1,5 @@
+import './hud.css'; // the general rules first, so the ones below win
+import './cookbook.css';
 import { BOOKS, type BookId } from '../../sim/books';
 import { SHOP } from '../../sim/catalog';
 import type { CookbookEntry, CookNowResult, SecretEntry, ShelfBook } from '../../sim/cookbook';

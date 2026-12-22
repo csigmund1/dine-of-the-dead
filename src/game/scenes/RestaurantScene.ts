@@ -4,12 +4,12 @@ import { SHOP } from '../../sim/catalog';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import type { BookId } from '../../sim/books';
-import { cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
+import { booksOwned, cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
 import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
-import { bellCheck, bellCooldownLeft, ringBell, rushLeft } from '../../sim/dinnerBell';
+import { bellStatus, ringBell } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
-import { xpForLevel, xpToNextLevel } from '../../sim/levels';
+import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
 import { buyNode, resetTree } from '../../sim/skillTree';
@@ -119,11 +119,10 @@ export class RestaurantScene extends Phaser.Scene {
       overlay: this.overlay,
     });
     this.hud = new Hud(document.body, {
-      onToggleEdit: () => this.setEditMode(!this.editMode),
-      onHire: () => hireWorker(this.session.state),
+      onEdit: () => this.setEditMode(!this.editMode),
       onShop: () => this.openShop(),
-      onCookbook: () => this.openCookbook(),
-      onBrain: () => this.openBrain(),
+      onCook: () => this.openCookbook(),
+      onBrains: () => this.openBrain(),
       onBell: () => ringBell(this.session.state),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
@@ -149,22 +148,24 @@ export class RestaurantScene extends Phaser.Scene {
     this.customers.update(state);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
-    this.updateHud(events);
+    this.updateHud(events, time);
     this.updateDebugText();
   }
 
-  private updateHud(events: readonly SimEvent[]): void {
+  private updateHud(events: readonly SimEvent[], time: number): void {
     const state = this.session.state;
-    const level = state.level;
-    this.hud.setStats({
-      coins: state.coins,
-      level,
-      xp: state.xp,
-      nextLevelXp: xpForLevel(level + 1),
-      brains: state.brains,
-    });
-    this.hud.setHire(hireCheck(state).result, hireCost(state), nextSlotLevel(state));
-    this.hud.setBell(bellCheck(state), rushLeft(state), bellCooldownLeft(state));
+    this.hud.update(
+      {
+        coins: state.coins,
+        level: state.level,
+        progress: levelProgress(state),
+        brains: state.brains,
+        books: booksOwned(state),
+        editing: this.editMode,
+        bell: bellStatus(state),
+      },
+      time,
+    );
     if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
@@ -321,7 +322,6 @@ export class RestaurantScene extends Phaser.Scene {
     this.editMode = on;
     this.editor.clear();
     this.hud.closeMenu();
-    this.hud.setEditMode(on);
   }
 
   /** In edit mode, pressing on an item and moving drags it; anything else that moves pans. */
@@ -388,16 +388,23 @@ export class RestaurantScene extends Phaser.Scene {
   /** A bought item lands on a free tile, selected in edit mode so the player can move it. */
   private openShop(): void {
     const state = this.session.state;
-    this.hud.openShop(
-      expansionOption(state),
-      shopOptions(state),
-      () => expandFloor(state),
-      (kind) => {
+    this.hud.openShop({
+      coins: state.coins,
+      hire: {
+        result: hireCheck(state).result,
+        cost: hireCost(state),
+        slotLevel: nextSlotLevel(state),
+      },
+      expansion: expansionOption(state),
+      items: shopOptions(state),
+      onHire: () => hireWorker(state),
+      onExpand: () => expandFloor(state),
+      onPick: (kind) => {
         const item = buyItem(state, kind);
         if (typeof item === 'string') return; // the menu only offers what can be bought
         this.setEditMode(true);
         this.editor.selectItem(item);
       },
-    );
+    });
   }
 }

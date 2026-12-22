@@ -196,7 +196,8 @@ straight out and the body facing its way. The difference:
    before the last frame, cut the walk there (`walkFrames`; both views must
    keep the same count). Then screenshot
    `/sprites.html` at the new section and look at it.
-8. Show the user: what was made, generations spent and left, anything off,
+8. When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare looks at the same scale, facing and pose against the approved cast. For motion, synchronize loops and include pause and frame stepping.
+9. Show the user: what was made, generations spent and left, anything off,
    and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop
    and wait.**
 

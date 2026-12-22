@@ -32,8 +32,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## From the whole-codebase review after V6 (2026-12-21)
 
-- `src/game/ui/hud.css` is 663 lines. Move the cookbook rules (`book-*`,
-  `cookbook-*`, `dish-*`, `recipe-*`) into a `cookbook.css` the cookbook view imports.
 - `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
   button. Extract it when a third kind of cover appears.
 - Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
@@ -45,8 +43,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `assignNearest` (`src/sim/jobs.ts`) ignores crowding, so a worker sent to a
   taken tile re-plans on its first step. If that shows, let the task own the
   tile it stands on (as `deliver` owns its counter).
-- Step 13 must make idle ticks cheap: cache route searches by layout, or keep an
-  occupancy grid (in the step's "Done when").
 
 ## Tests
 
@@ -61,7 +57,15 @@ Mostly preparation for the next VIP steps; do each with the step named.
   workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
   2 times out. Give it a longer timeout or run it at a higher `?speed`.
 
+- `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
+  once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
+
 ## Art pipeline
+
+- `node scripts/objects/cli.ts build` no longer reproduces the committed dishes: on
+  2026-12-21 all 189 files (`art/final/dishes`, `public/assets/dishes`, `objects/served`)
+  came out with different pixels. Find out which is right before running it again
+  (the palette or the library may have changed since). HUD art has its own `hud` command.
 
 - Consider packing all sprites into one atlas (frame names `<sprite>/<frame>`)
   instead of a sheet each (deferred from the 12a review).

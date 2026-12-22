@@ -10,6 +10,13 @@ game: its own name, characters, art and rules.
 
 All numbers in this document are starting points for tuning, not final values.
 
+## Restaurant HUD
+
+The controls stand on wooden shelves in the bottom corners
+([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
+on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
+Hiring is the first line in Shop, which also writes the coin total out in full.
+
 ## Core loop
 
 1. **Cook.** The player taps a free stove or oven, which opens the cookbook,
@@ -232,7 +239,6 @@ All numbers are starting points for tuning.
 - Otherwise a VIP acts like every other zombie: it takes a free seat, orders,
   waits with the same patience, eats, pays (price plus tip) and leaves. Every
   serving gives XP as usual.
-- No VIPs come while the game is closed (offline catch-up).
 - The VIP kind is part of the zombie in the rules (the first zombie types the
   sim knows), ready for the zombie encyclopedia in `docs/future-work.md`.
 
@@ -553,7 +559,7 @@ yet judged by playing)
 
 **Later**
 
-- Offline bonuses, once offline play (step 13) exists.
+- Offline bonuses, if offline play is built ([future work](future-work.md), idea 12).
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
@@ -603,15 +609,6 @@ separate cook menu; its layout follows the user's reference
 - Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
   "Feeding and dish records") and a favourite customer per dish.
 
-## Offline play
-
-- When the game is reopened, the time away is simulated:
-  - Cooking continues. Dishes finish and wait on their stoves.
-  - Customers keep being served from food on the counters, at a simple rate
-    based on tables and workers, paying the base price only (no tips).
-  - Once the counters run out, the restaurant closes. Nothing is lost.
-- A summary on return shows earnings, servings and dishes finished.
-
 ## Dev mode
 
 - A time-scale setting, for example 1 real hour = 2 seconds, so the whole
@@ -622,6 +619,6 @@ separate cook menu; its layout follows the user's reference
 
 Social features and raids, combo chains, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
-monster types (VIPs aside), feeding and dish records, prestige, iOS.
+monster types (VIPs aside), feeding and dish records, prestige, offline play, iOS.
 
 Ideas for after v1 are collected in `docs/future-work.md`.

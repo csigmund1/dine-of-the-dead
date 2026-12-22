@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 import {
   clickTile,
+  coinStack,
   coins,
   cookAt,
   cookbook,
   cookbookRecipe,
   enterEditMode,
   itemOfKind as item,
+  jar,
+  leaveEditMode,
   noArrivals,
   selectedItemId,
   startGame,
@@ -20,7 +23,7 @@ test('tapping the stove opens the cookbook for it; a dish cooked there reaches t
   const errors = await startGame(page, '?dev&speed=4');
   // No zombies, so every serving stays on the counter.
   await noArrivals(page);
-  await expect(page.getByTestId('stats')).toHaveText(/Coins 100/);
+  await expect(coinStack(page)).toHaveAccessibleName('100 coins');
 
   await clickTile(page, STOVE);
   const book = cookbook(page);
@@ -32,7 +35,7 @@ test('tapping the stove opens the cookbook for it; a dish cooked there reaches t
 
   await expect(book).toBeHidden();
   expect(await coins(page)).toBe(90);
-  await expect(page.getByTestId('stats')).toHaveText(/Coins 90/);
+  await expect(coinStack(page)).toHaveAccessibleName('90 coins');
 
   // The worker walks over, cooks (3 s in dev mode, 4x speed) and carries the pot to the counter.
   await expect
@@ -45,7 +48,7 @@ test('tapping the stove opens the cookbook for it; a dish cooked there reaches t
     .poll(async () => (await item(page, 'counter')).dish, { timeout: 10_000 })
     .toEqual({ recipeId: 'brainBurger', servings: 8 });
   expect((await item(page, 'stove')).job).toBeUndefined();
-  await expect(page.getByTestId('stats')).toHaveText(/XP 1/);
+  await expect(jar(page)).toHaveAccessibleName(/^Level \d+, [1-9]/);
   expect(errors).toEqual([]);
 });
 
@@ -87,6 +90,6 @@ test('in edit mode the stove is selected for moving instead of opening the cookb
   expect(await selectedItemId(page)).toBe((await item(page, 'stove')).id);
 
   // Leaving edit mode clears the selection.
-  await page.getByRole('button', { name: 'Done' }).click();
+  await leaveEditMode(page);
   expect(await selectedItemId(page)).toBeNull();
 });

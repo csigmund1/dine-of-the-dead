@@ -98,6 +98,8 @@ its own drafts sprite in `art/sprites.json` (`"draft": true`, like
 - Show the user the sheet, the costs and generations left, and the preview
   link (`npm run dev` → http://localhost:5173/sprites.html).
 
+When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare loops at the same speed, scale and foot anchor. Include facing, pause and frame stepping.
+
 ## 5. After approval
 
 Move the frames into the sprite's folder, `npm run sprites:pack`, wire it in

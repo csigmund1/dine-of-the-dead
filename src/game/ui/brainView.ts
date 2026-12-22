@@ -1,3 +1,5 @@
+import './hud.css'; // the general rules first, so the ones below win
+import './brain.css';
 import {
   LOBE_NAMES,
   LOBES,

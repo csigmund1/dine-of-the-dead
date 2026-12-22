@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, BOOKS, recipesTaught } from './books';
-import { cookbookPages, cookbookShelf } from './cookbook';
+import { booksOwned, cookbookPages, cookbookShelf } from './cookbook';
 import { stations } from './kitchen';
 import { gainXp, grantCoins } from './ledger';
 import { xpForLevel } from './levels';
@@ -136,5 +136,20 @@ describe('a book opened from a tapped station', () => {
     expect(pizza).toMatchObject({ cook: 'wrongEquipment', stationId: stove.id });
     stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill', null, stove.id)[0]?.cook).toBe('busy');
+  });
+});
+
+describe('the books owned', () => {
+  it('are in shelf order, whatever order they were bought in', () => {
+    const state = createInitialState();
+    expect(booksOwned(state)).toEqual(['graveyardGrill']);
+    state.ownedBooks.push('butchersCrypt', 'deadOfMorning');
+    expect(booksOwned(state)).toEqual(['graveyardGrill', 'deadOfMorning', 'butchersCrypt']);
+  });
+
+  it('include the Necronomicuisine once one of its dishes is found', () => {
+    const state = createInitialState();
+    state.discoveredDishes.push('brainWellington');
+    expect(booksOwned(state)).toEqual(['graveyardGrill', 'necronomicuisine']);
   });
 });
