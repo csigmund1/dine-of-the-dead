@@ -42,11 +42,15 @@ export function levelForXp(xp: number): number {
 export const xpToNextLevel = (state: GameState): number =>
   xpForLevel(levelForXp(state.xp) + 1) - state.xp;
 
-/** XP earned since the level the restaurant is at, and how much that level takes in all. */
-export function levelProgress({ xp, level }: Pick<GameState, 'xp' | 'level'>): {
+export interface LevelProgress {
+  /** XP earned since the level began. */
   earned: number;
+  /** XP the level takes in all. */
   needed: number;
-} {
+}
+
+/** How far the restaurant is through its level. */
+export function levelProgress({ xp, level }: Pick<GameState, 'xp' | 'level'>): LevelProgress {
   const start = xpForLevel(level);
   const needed = xpForLevel(level + 1) - start;
   // A new level is granted at the end of a tick, so the XP can be past this one for a moment.

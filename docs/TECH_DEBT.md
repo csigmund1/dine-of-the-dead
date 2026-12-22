@@ -32,8 +32,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## From the whole-codebase review after V6 (2026-12-21)
 
-- `src/game/ui/hud.css` is 663 lines. Move the cookbook rules (`book-*`,
-  `cookbook-*`, `dish-*`, `recipe-*`) into a `cookbook.css` the cookbook view imports.
 - `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
   button. Extract it when a third kind of cover appears.
 - Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
@@ -58,6 +56,9 @@ Mostly preparation for the next VIP steps; do each with the step named.
   several tables") fails under parallel load, before V1 too (7 of 8 with 4
   workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
   2 times out. Give it a longer timeout or run it at a higher `?speed`.
+
+- `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
+  once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
 
 ## Art pipeline
 

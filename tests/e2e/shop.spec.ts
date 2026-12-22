@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   clickTile,
   coins,
+  editSign,
   enterEditMode,
   items,
   selectedItemId,
@@ -26,7 +27,7 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   const table = all.at(-1)!;
   expect(table.kind).toBe('table');
   expect(await coins(page)).toBe(40);
-  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible(); // in edit mode
+  await expect(editSign(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await selectedItemId(page)).toBe(table.id);
   expect(await turnArrowScreenPos(page, 'right')).not.toBeNull();
   await page.screenshot({ path: 'test-results/shop-bought.png' });

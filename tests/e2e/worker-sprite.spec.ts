@@ -5,6 +5,7 @@ import {
   cookAt,
   dragBetweenTiles,
   enterEditMode,
+  leaveEditMode,
   itemOfKind,
   noArrivals,
   shotAround,
@@ -88,7 +89,7 @@ test('a worker carrying a pot walks with its hands held in front', async ({ page
   await enterEditMode(page);
   await dragBetweenTiles(page, { col: 3, row: 0 }, { col: 3, row: 4 });
   expect((await itemOfKind(page, 'counter')).tile).toEqual({ col: 3, row: 4 });
-  await page.getByRole('button', { name: 'Done' }).click();
+  await leaveEditMode(page);
   await cookAt(page, { col: 1, row: 0 }); // the stove
 
   // Cooking: standing idle at the stove. Then the pot goes to the counter in the carrying walk.

@@ -498,3 +498,15 @@ Its frames (`eat-ne-0..12`, and `sit-ne-0`, which must match the eat when the Ch
 switches to it) are mirrored from the approved frames; each mirrored frame checked
 pixel for pixel against its original. The seated head offset for NE is measured again.
 The NE walk and idle were not re-checked for facing.
+
+**The shelf HUD, H1–H6 (2026-12-21).** The user rejected framed buttons in many styles
+("still looks too ai generated") and picked objects standing on wooden shelves. The objects
+are PixelLab candidates brain 3, bell 4, bag 11 and sign 13 at 75%, cleaned by hand; the
+shelves, book spines, tags and font are drawn in code (`src/game/ui/shelf/`). Approved as one
+go, with the same three shelves on phones. `levelProgress`, `booksOwned` and `bellStatus` are
+new in the sim; no save change. The Edit sign is a toggle (no Done). Checked against the
+approved picture: 0 differing pixels on both sides, and the jar at all 101 fills
+(`hud.spec.ts`). Added on the way: panels scroll when the screen is too short, and on a
+screen under 570 px wide the left shelf moves up, because the two sides would overlap.
+Review: `hud.css` split into `cookbook.css` and `brain.css`; no unused exports found.
+Offline catch-up moved to future work (user).

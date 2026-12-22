@@ -64,5 +64,8 @@ flowchart LR
 - `sprites:pack` merges into the old `index.json`: a sprite removed from the
   manifest leaves its files and entry behind ([TECH_DEBT.md](../TECH_DEBT.md)).
 - After packing, press "Reload sprites" on `/sprites.html`.
+- The HUD's art (`art/final/hud-shelf`, `coin-stack`, `xp-jar`) is copied to
+  `public/assets/hud` by `node scripts/objects/cli.ts hud`. A unit test fails if the
+  copies are out of date.
 - Cookbook covers are HTML pictures, not sprites: they keep PixelLab's own
   colours and are copied by `scripts/objects/cli.ts build`.

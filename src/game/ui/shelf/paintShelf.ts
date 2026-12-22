@@ -1,4 +1,5 @@
 import type { ShelfBook } from '../../../sim/cookbook';
+import type { BellStatus } from '../../../sim/dinnerBell';
 import { formatClock, shortCoins } from '../../format';
 import { drawText, textWidth } from './font';
 import { BOOK_PIXELS, BOOKEND, LOOSE_COIN } from './objects';
@@ -43,12 +44,6 @@ export interface ShelfArt {
   coins: Pixels;
 }
 
-export interface BellStatus {
-  state: 'ready' | 'rush' | 'cooldown';
-  /** Time left of the rush or the cooldown. */
-  leftMs: number;
-}
-
 export interface ShelfStatus {
   coins: number;
   /** Brains to spend. */
@@ -86,6 +81,9 @@ export const BUTTON_RECTS: Readonly<Record<ShelfButton, Rect>> = {
   brains: { x: 85, y: 41, w: 50, h: 43 },
   bell: { x: 90, y: 60, w: 39, h: 48 },
 };
+
+/** The coins and their number: shown, never pressed. */
+export const COINS_RECT: Rect = { x: 85, y: 5, w: 50, h: 33 };
 
 /** Where the jar stands: its canvas's left edge, and the shelf under it. */
 export const JAR = { x: -1, shelf: LOW_LEFT };

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DOOR_TILE, nearestTile, neighbor, sameTile } from '../../src/sim/grid';
 import { isSidewalk, OUTSIDE_DOOR } from '../../src/sim/street';
 import {
+  coinStack,
   coins,
   cookAt,
   customerLook,
@@ -62,7 +63,7 @@ test('the full loop: cook, a zombie is served, pays and leaves; its plate is cle
   );
   // Paid: back above what was spent on the dish.
   await expect.poll(() => coins(page), { timeout: 15_000 }).toBeGreaterThan(90);
-  await expect(page.getByTestId('stats')).toHaveText(/Coins 9[2-9]|Coins 1\d\d/);
+  await expect(coinStack(page)).toHaveAccessibleName(/^(9[2-9]|1\d\d) coins/);
   await platesLeft;
   await expect
     .poll(async () => (await items(page)).every((i) => i.kind !== 'table' || i.dirtyPlates === 0), {

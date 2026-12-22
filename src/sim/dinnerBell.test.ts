@@ -3,6 +3,7 @@ import {
   BELL_COOLDOWN_MS,
   bellCheck,
   bellCooldownLeft,
+  bellStatus,
   ringBell,
   RUSH_MS,
   rushLeft,
@@ -60,5 +61,18 @@ describe('the dinner bell', () => {
     expect(ringBell(loaded)).toBe('notOwned');
     loaded.ownedNodes = ['street-big'];
     expect(ringBell(loaded)).toBe('cooldown');
+  });
+
+  it('tells the player what it is doing', () => {
+    expect(bellStatus(createInitialState())).toBeNull();
+    const state = owning('street-big');
+    expect(bellStatus(state)).toEqual({ state: 'ready', leftMs: 0 });
+    ringBell(state);
+    expect(bellStatus(state)).toEqual({ state: 'rush', leftMs: RUSH_MS });
+    state.simTimeMs += RUSH_MS;
+    expect(bellStatus(state)).toEqual({
+      state: 'cooldown',
+      leftMs: BELL_COOLDOWN_MS - RUSH_MS,
+    });
   });
 });

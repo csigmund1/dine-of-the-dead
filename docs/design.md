@@ -12,9 +12,10 @@ All numbers in this document are starting points for tuning, not final values.
 
 ## Restaurant HUD
 
-The [approved HUD baseline](plans/hud-baseline.md) moves the controls to the
-bottom corners and hiring into Shop. The current build still uses a top bar
-with a separate Hire button.
+The controls stand on wooden shelves in the bottom corners
+([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
+on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
+Hiring is the first line in Shop, which also writes the coin total out in full.
 
 ## Core loop
 

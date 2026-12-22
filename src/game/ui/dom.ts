@@ -28,6 +28,13 @@ export function svg<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
+/** A canvas's 2D drawing context. */
+export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No 2D canvas');
+  return context;
+}
+
 /** A panel's list of choices: one list item per button. */
 export function choiceList(...buttons: HTMLButtonElement[]): HTMLUListElement {
   const list = el('ul', {});

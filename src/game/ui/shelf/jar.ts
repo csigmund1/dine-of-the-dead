@@ -1,8 +1,4 @@
-function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('No 2D canvas');
-  return context;
-}
+import { contextOf } from '../dom';
 
 /** Where each bone lies: x, y, tilt and how far its bobbing is out of step. */
 const BONES = [

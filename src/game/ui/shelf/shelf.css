@@ -1,0 +1,33 @@
+/* The HUD's shelves (shelfView.ts). Everything is drawn in HUD pixels, 2 screen pixels each. */
+.shelf-side {
+  position: absolute;
+  bottom: 0;
+}
+.shelf-side.left {
+  left: 0;
+}
+.shelf-side.right {
+  right: 0;
+}
+.shelf-coins,
+.shelf-side canvas {
+  position: absolute;
+  image-rendering: pixelated;
+}
+/* The pictures under it are the button; it only takes the press. */
+#ui .shelf-button {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0; /* the ring is drawn on the shelf */
+  touch-action: manipulation;
+}
+/* Too narrow for both sides (an upright phone): the left shelf moves up over the right one's bottom
+   row. */
+@media (max-width: 570px) {
+  .shelf-side.left {
+    bottom: 124px;
+  }
+}

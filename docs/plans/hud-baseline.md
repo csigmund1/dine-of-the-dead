@@ -1,9 +1,7 @@
 # Restaurant HUD baseline
 
-**Approved layout · Iteration 06, B (stacked balance).** This is the target for the
-main restaurant screen. The game still uses the top bar. The mockup settles the
-layout and visual hierarchy. Its buttons and icons are superseded by [the shelf](#the-shelf),
-which the user picked on 2026-12-21.
+**Built 2026-12-21** as [the shelf](#the-shelf). The mockup below is where the layout came
+from; its buttons and icons were replaced.
 
 ![Bottom left, a pickle jar and Dinner Bell. Bottom right, a small coin stack over its balance, above Brains and Cook. Edit and Shop sit to the left of Cook.](hud-baseline.png)
 
@@ -49,7 +47,8 @@ section and the older parts of this page differ, follow this section.
   the shelf in gold, because coins are display only.
 - **Resting on the shelf:** every object's lowest pixel lands on the shelf top,
   and its shadow follows its own bottom edge. Only hover lifts an object.
-- **Phones** use the same three shelves (user, 2026-12-21).
+- **Phones** use the same three shelves (user, 2026-12-21). On a screen under 570 px
+  wide (upright) the left shelf moves up, because the two sides would overlap.
 
 ### Rules for shelf objects
 
@@ -86,7 +85,7 @@ The earlier 16×16 action icons, which the shelf objects have replaced, come fro
 
 Use [make-hud-object](../../.claude/skills/make-hud-object/SKILL.md) for front-facing HUD art. Start with the [pickle jar layer plan](../../.claude/skills/make-hud-object/references/pickle-jar.md).
 
-The [shelf](#the-shelf) and its art are approved. The build steps are below.
+The [shelf](#the-shelf) and its art are approved and in the game.
 
 | Final artwork via PixelLab MCP                              | Code and assembly                                                                                                                              |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,7 +110,7 @@ node artwork and Shop interior outside this HUD batch.
   brains and action availability to the HUD. Calculate fill from XP earned
   **within** the current level. A new level starts a fresh fill.
 
-## Build steps
+## Build steps (done)
 
 Approved together by the user on 2026-12-21. Progress is in the
 [build plan](../build-plan.md).

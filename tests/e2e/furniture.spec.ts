@@ -3,6 +3,7 @@ import { furnitureFrame } from '../../src/game/furnitureArt';
 import {
   clickTile,
   enterEditMode,
+  leaveEditMode,
   itemLook,
   itemOnTile,
   items,
@@ -56,7 +57,7 @@ test('in edit mode, curved arrows turn a table between its two front views', asy
     .poll(() => itemLook(page, table.id))
     .toEqual({ texture: 'furniture', frame: 'table-sw-0' });
 
-  await page.getByRole('button', { name: 'Done' }).click();
+  await leaveEditMode(page);
   expect(await turnArrowScreenPos(page, 'right')).toBeNull();
   expect(errors).toEqual([]);
 });

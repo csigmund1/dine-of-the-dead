@@ -28,7 +28,7 @@ test('the brain screen buys nodes along the web, then resets them for coins', as
   await buy.click();
   await expect(node(page, 'kitchen-1')).toHaveAttribute('data-state', 'owned');
   await expect(node(page, 'kitchen-2')).toHaveAttribute('data-state', 'ok');
-  await expect(page.getByRole('button', { name: 'Brains 2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Brains, 2 points to spend' })).toBeVisible();
 
   // Reset asks first, then gives the brains back for 50 coins × the level.
   const before = await coins(page);

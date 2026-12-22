@@ -35,3 +35,19 @@ export function ringBell(state: GameState): BellResult {
   state.nextArrivalMs = Math.min(state.nextArrivalMs, state.simTimeMs);
   return 'ok';
 }
+
+/** The bell as the player sees it. */
+export interface BellStatus {
+  state: 'ready' | 'rush' | 'cooldown';
+  /** Sim time left of the rush, or else until it can be rung again. */
+  leftMs: number;
+}
+
+/** What the bell is doing, or null if there is none yet. */
+export function bellStatus(state: GameState): BellStatus | null {
+  const result = bellCheck(state);
+  if (result === 'notOwned') return null;
+  const rush = rushLeft(state);
+  if (rush > 0) return { state: 'rush', leftMs: rush };
+  return { state: result === 'ok' ? 'ready' : 'cooldown', leftMs: bellCooldownLeft(state) };
+}

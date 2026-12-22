@@ -57,9 +57,9 @@ test('the dinner bell appears with its node, rings, and then has to wait', async
   await expect(bell).toBeHidden();
   await own(page, ['street-big']);
   await stockCounter(page, 8);
-  await expect(bell).toHaveText('Ring the dinner bell');
+  await expect(bell).toHaveAccessibleName('Ring the dinner bell');
   await bell.click();
-  await expect(bell).toContainText('Dinner rush!');
+  await expect(bell).toHaveAccessibleName(/^Dinner rush!/);
   await expect(bell).toBeDisabled();
   await page.screenshot({ path: 'test-results/dinner-bell.png' });
 
@@ -68,7 +68,7 @@ test('the dinner bell appears with its node, rings, and then has to wait', async
     const { state } = window.__session!;
     state.bellRungMs = state.simTimeMs - 60_000;
   });
-  await expect(bell).toHaveText(/Dinner bell in (9m|8m \d+s)/);
+  await expect(bell).toHaveAccessibleName(/^Dinner bell in (9m|8m \d+s)/);
   await page.evaluate(() => (window.__session!.state.bellRungMs = null));
   await expect(bell).toBeEnabled();
 

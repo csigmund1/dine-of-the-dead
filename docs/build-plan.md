@@ -22,18 +22,19 @@ police officer, dentist); all furniture, turning all ways for chairs (12d);
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
-fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons and the bell
-button.
+fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
 done (2026-12-20), with the whole-codebase review after V3. V4 (zombie kinds, the
 VIP roll, `?dev&vip=`, the High Roller's 100× tip and coin burst) is done too, and V5 (the Glutton). V6 (the Sous-Chef, 2026-12-21) is done too, with its sprite. V7 (the Necronomicuisine, 2026-12-21) is done too: the secret book, its discovered dishes and save; its art is placeholder until approved. V8 (the Wandering Chef, 2026-12-21) is done too: its pot, the counter wait and send-away, and its approved look.
 
-**Next:** the shelf HUD, steps H1–H6 (user, 2026-12-21; design in
-[hud-baseline.md](plans/hud-baseline.md)). The whole-codebase review after V6 is
-done (2026-12-21), and the next is due after H3. Offline catch-up (was step 13) moved to
-[future work](future-work.md) the same day. The user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). Whole-codebase reviews are due after V3 and V6.
+**The shelf HUD** (H1–H6, 2026-12-21) is done: the top bar is gone, hiring is in Shop, and
+the art is final ([hud-baseline.md](plans/hud-baseline.md)). Offline catch-up (was step 13)
+moved to [future work](future-work.md) the same day (user).
+
+**Next:** nothing is planned; ask the user. The user's review of the skill tree is still
+open. Open review items are in [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review
+is due three steps after H6.
 
 ## Steps
 

@@ -67,17 +67,32 @@ test('furniture cannot be dropped on the worker', async ({ page }) => {
 test('hiring adds a worker at the door, and the next one costs more', async ({ page }) => {
   const errors = await startGame(page, '?dev');
   const hire = page.getByRole('button', { name: /^Hire/ });
-  await expect(hire).toHaveText('Hire at level 2');
+  const openShop = () => page.getByRole('button', { name: 'Shop' }).click();
+  await openShop();
+  await expect(hire).toContainText('Unlocks at level 2');
   await expect(hire).toBeDisabled();
   await page.getByRole('button', { name: 'Level up' }).click();
-  await expect(hire).toHaveText('Hire worker — 50 coins');
+  await expect.poll(() => page.evaluate(() => window.__session!.state.level)).toBe(2);
+  await openShop();
+  await expect(hire).toContainText('Hire worker — 50 coins');
+  await page.screenshot({ path: 'test-results/shop-hire.png' });
 
   await hire.click();
   expect(await workers(page)).toHaveLength(2);
   expect(await coins(page)).toBe(50);
-  await expect(hire).toHaveText('Hire at level 3');
   await page.getByRole('button', { name: 'Level up' }).click();
-  await expect(hire).toHaveText('Hire worker — 150 coins');
+  await expect.poll(() => page.evaluate(() => window.__session!.state.level)).toBe(3);
+  await openShop();
+  await expect(hire).toContainText('Hire worker — 150 coins');
   await expect(hire).toBeDisabled(); // only 50 coins left
+
+  // With every place taken there is no one more to hire.
+  await page.evaluate(() => {
+    const { workers } = window.__session!.state;
+    while (workers.length < 4) workers.push({ ...workers[0]!, id: workers.length + 1 });
+  });
+  await openShop();
+  await expect(hire).toContainText('Staff full');
+  await expect(hire).toBeDisabled();
   expect(errors).toEqual([]);
 });
