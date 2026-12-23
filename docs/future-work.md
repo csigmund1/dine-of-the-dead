@@ -15,6 +15,8 @@ encyclopedia** that fills in as new types of zombie visit the restaurant.
 
 - An entry unlocks the first time a type of zombie comes in. Until then it
   shows as "???" with a silhouette, the same way locked cookbook recipes do.
+  (Whole cookbooks are different since the bookcase: one not on sale yet is not
+  shown at all, so it is a discovery. Decide which fits a zombie type.)
 - New zombie types should keep turning up as the restaurant levels up, so
   levelling keeps the feeling of discovery (user, 2026-12-20). The VIPs
   (`design.md`, VIP customers) are the first types the rules know.
@@ -24,8 +26,8 @@ encyclopedia** that fills in as new types of zombie visit the restaurant.
   - "More monster types" and rare special customers (`design.md`,
     Customers → Later versions).
   - Feeding and dish records (`design.md`): per-type feeding counts and
-    milestones would live naturally in the encyclopedia, as dish counts would in
-    the cookbook.
+    milestones would live naturally in the encyclopedia, as dish counts would on
+    the cookbook's pages (`src/game/ui/bookcase/printedPage.ts`).
   - The "???" rare-zombies node off Dinner Bell in the skill tree.
 - To decide:
   - What makes a zombie a "type" in the rules. Today's looks (first, blonde,
@@ -180,7 +182,8 @@ unlock rare dishes, and rare dishes pay better and bring in better monsters.
   better monsters (the "better monsters" are the rare zombie types in idea 1).
 - Ties in with:
   - The cookbook and dish records (`design.md`): recipes would be the next
-    thing the cookbook tracks.
+    thing the cookbook tracks. A page has four dishes and little spare room, so
+    ingredients need a place in that layout.
   - The encyclopedia (idea 1): rare zombies are the ones a rare dish brings.
   - Decorations (idea 4): an ingredient could be what draws a zombie type.
 - To decide:
@@ -219,28 +222,21 @@ Try occasional bubbles, a blinking eye, a small slosh on XP gain and a brief
 burst of bubbles before the jar drains on level-up. A coin could land on the
 stack as earnings count up. Keep amounts readable throughout and check whether
 frequent rewards distract from orders. Decide which effects merit animation
-frames and which can use the existing layers, including a reduced-motion option.
+frames and which can use the existing layers. The HUD and the bookcase already
+skip their movement when the system asks for reduced motion; new effects should
+too. The parcel's drop and hops (`src/game/ui/shelf/hop.ts`) are the first of
+these in the game.
 
-### 11. The cookbook bookcase
+### 11. The cookbook bookcase (built)
 
-User, 2026-12-21. The Cook button becomes a small bookcase on the HUD shelf.
-Pressing it expands the bookcase until it fills the cookbook screen, with every
-book standing spine out. The arrows pull a book off the shelf and turn it to
-show its cover. Pressing Cook opens that book, and the player pages through its
-recipes.
+Built 2026-12-23 (B1 to B5 in the [build plan](build-plan.md)). How it works is in
+`design.md`, Cookbook; its art is in `art/final/bookcase/`. Left for later:
 
-- The cookbook screen already has the covers, the arrows, buying and paging
-  (`design.md`, Cookbook). This changes how the shelf looks and moves, not the
-  rules.
-- For now only the HUD icon resembles a bookcase; it opens today's cookbook
-  screen.
-- To decide:
-  - What the button that opens a book is called. "Cook" would also be the HUD
-    button and the action that starts a dish.
-  - How books not bought yet, their price and their level show on a spine.
-  - Where the secret book stands before it is found.
-  - How it opens when the player taps a free stove or oven, away from the
-    bookcase, and the reduced-motion version.
+- A PixelLab cover for the Necronomicuisine and pictures of its ten dishes
+  ([TECH_DEBT.md](TECH_DEBT.md), Necronomicuisine art).
+- The one shelf is full with all seven books. An eighth would need thinner spines
+  or a second shelf on a wide screen (`caseLayout` in
+  `src/game/ui/bookcase/layout.ts`).
 
 ### 12. Offline catch-up
 

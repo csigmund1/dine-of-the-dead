@@ -11,7 +11,8 @@ once. A big step is split into sub-commits (13a, 13b, …), each a full cycle.
 
 ## 0. Before you start
 
-- Ask the user before starting each step or sub-step.
+- Ask the user before starting each step or sub-step, unless they have said to build
+  the whole plan; then report each step as it is committed.
 - Read the step's row in `docs/build-plan.md` (its "Done when" is the
   acceptance test), the relevant part of `docs/design.md`, and the architecture
   doc for the code it touches (`docs/INDEX.md` says which).
@@ -26,7 +27,9 @@ bonuses through `bonuses.ts`), drawing and input in `src/game`.
 
 - Unit tests for every rule in `src/sim`, and for pure helpers in `src/game`.
 - A Playwright test in `tests/e2e/` for anything the player sees.
-- A screenshot from that test, which you open with Read and actually look at.
+- A screenshot from that test, which you open with Read and actually look at. Each run
+  empties `test-results/`, so look before running anything else.
+- When there is an approved mockup, count the pixels that differ from it.
 - Iterate with targeted runs (`npx vitest run <file>`,
   `npx playwright test <file>`); see `docs/guides/testing.md`.
 
@@ -42,7 +45,9 @@ bonuses through `bonuses.ts`), drawing and input in `src/game`.
 ## 4. Retest and commit
 
 `npm run check` (typecheck, lint, format, sprites check, unit, e2e) must pass.
-Then commit. Ask the user before pushing.
+Then commit, chained so that a failure stops it (`npm run check && git commit …`). If a
+test you didn't touch fails, run it alone: if it passes, run the check again and note it in
+`docs/TECH_DEBT.md`. Ask the user before pushing.
 
 ## 5. Update the docs (only what changed)
 

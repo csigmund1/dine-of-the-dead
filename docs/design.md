@@ -543,7 +543,8 @@ nodes, nodes that can be bought now and the rest look clearly different. Reset
 shows its price and asks first. Dinner Bell gets its own button at the bottom
 left of the main screen once owned, showing the rush and its cooldown; ringing it
 brings the next zombie at once. The brain and its icons are drawn in code for
-now, until there is real art.
+now. The window has the bookcase's size and place, but not yet its look: it is next
+to be redesigned (user, 2026-12-23).
 
 **Balance, first look** (simulated at level 10 over 6 hours, 2026-12-15; not
 yet judged by playing)

@@ -55,7 +55,8 @@ other document to read for which task; don't read them all.
   and report the counts. Never infer a match from comparing two drafts or from
   intermediate files. Scripts that build derived frames must leave the reused
   pixels alone outside the area they are meant to change.
-- Art skills: `make-sprite`, `make-character`, `make-object`.
+- Art skills: `make-sprite`, `make-character`, `make-object`; UI: `make-ui-screen`
+  (a whole screen, mockup to game), `make-hud-object` (its pictures and icons).
 
 ## Development process (required)
 

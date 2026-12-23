@@ -18,7 +18,8 @@ redrawn.
 
 [shelf.js](shelf.js) is the approved drawing code for everything else: shelves, book
 spines, tags, lettering, contact shadows, button states and both layouts. It is a
-reference to port, not code the game loads.
+reference to port, not code the game loads. Its book spines are out of date: since
+the bookcase (2026-12-23) they are in `src/game/ui/shelf/spines.ts`.
 
 Every object's lowest pixel sits 2 px behind the front edge of its shelf. Shadows
 follow the object's own bottom edge, so nothing looks as if it floats.

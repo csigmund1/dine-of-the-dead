@@ -9,6 +9,9 @@ given to AI tools.
 
 ## Restaurant HUD
 
+Whole screens (the bookcase, later the brain) follow the same rules, drawn on a canvas in the game's pixel font: see the
+`make-ui-screen` skill and the [bookcase's art](../art/final/bookcase/README.md).
+
 Objects on wooden shelves, all in the jar's style: see the [shelf object rules](plans/hud-baseline.md#rules-for-shelf-objects) and the [final art](../art/final/hud-shelf/README.md). The indicators are the [pickle jar](../art/final/xp-jar/README.md) and
 [coin stack #56](../art/final/coin-stack/stack.png). The coin sprite is the original
 24×24 frame from PixelLab object `ba5d8a23-0018-457b-addf-7094519bd01a`.
@@ -203,7 +206,7 @@ low top-down, one view), kept as delivered in `art/final/dish-library/`
 scripts/objects/cli.ts import <unzipped export…>` adds a PixelLab export;
 `build` writes every dish's picture (snapped to the palette, centred in 20×20 on
 the bottom row, not scaled; a dish's id is its recipe id) to
-`public/assets/dishes/<id>.png` for HTML (the cookbook screen), the same dish on
+`public/assets/dishes/<id>.png` for the cookbook's pages, the same dish on
 its plate as its in-game frame (`art/final/dishes/<id>-0.png`), and writes the `/objects` dev page's files
 (`public/assets/objects/`). Then `npm run sprites:pack dishes plates`.
 

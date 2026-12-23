@@ -47,6 +47,9 @@ anchors are in [docs/art-style.md](../art-style.md).
   `pageBend.ts` the pages, `leaves.ts` which paper is in which book, `looks.ts` the pictures
   made once and kept. Art is brought to size by repeating its plain parts (`resized` in
   `canvasArt.ts`), never by stretching. One art pixel is 2 to 4 screen pixels.
+- **A second screen like it** should share, not copy: `HitLayer` and `Tags` know nothing about
+  books (only `CaseLayout`'s scale and screen), and `canvasArt.ts`, `easing.ts` and the font are
+  already general. Move the first two up to `ui/` when the next screen needs them.
 - **Panel styles:** `brain.css` relies on coming after `hud.css`; the view imports both in
   that order. `.panel-wide` takes the bookcase's place through `--case-*`, set by `hud.ts`.
 - **Draw walkers through `Motion`.** The sim moves walkers once per 100 ms tick;

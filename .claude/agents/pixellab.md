@@ -18,7 +18,7 @@ download steps. Call `search_help` only for something it doesn't cover.
   add a direction, or change a prompt on your own: report it and stop. Free
   calls (`get_character`, `wait_for_jobs`, `get_balance`, `get_upload_url`,
   `search_help`) are fine.
-- One job at a time (trial plan): one direction per `animate_character` call;
+- Up to 8 jobs at once (paid plan). For characters still use one direction per `animate_character` call;
   later directions go into the same `animation_group_id`.
 - Load the PixelLab tools you need with **one** ToolSearch call
   (`select:mcp__pixellab__a,mcp__pixellab__b,…`).
@@ -26,7 +26,10 @@ download steps. Call `search_help` only for something it doesn't cover.
   scratchpad, unless the brief names another path (objects go to
   `art/sprites/object-drafts/`, a new character to its own drafts sprite).
   When the brief gives its own steps (objects, research), follow those
-  instead of the crop/snap/pack steps below. Never touch `src/`, tests,
+  instead of the crop/snap/pack steps below. UI art goes to the brief's folder under
+  `art/review/`: untouched originals, a receipt (job ids, parameters, balance before
+  and after) and a contact sheet; report each picture's visible box and any colour
+  off the palette. Never touch `src/`, tests,
   `art/final/worker/` or git.
 
 ## Steps

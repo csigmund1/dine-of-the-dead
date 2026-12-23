@@ -39,14 +39,16 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 
 ## Art
 
-| Document                                                      | What it is                                                                          | Read it when                    |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------- |
-| [art-style.md](art-style.md)                                  | Art rules (scale, anchors, palette, animation), each asset's notes, sprite commands | Any art work                    |
-| [pixellab-notes.md](pixellab-notes.md)                        | PixelLab costs, character and object recipes, ids, what worked                      | Planning PixelLab calls         |
-| [guides/blender-pipeline.md](guides/blender-pipeline.md)      | The experimental Blender render pipeline (Codex)                                    | Making art with Blender         |
-| [art/tools/README.md](../art/tools/README.md)                 | One-off art helper scripts                                                          | Before writing a new art script |
-| `.claude/skills/make-sprite`, `make-character`, `make-object` | Step-by-step art workflows                                                          | Invoked as skills               |
-| `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work       |
+| Document                                                      | What it is                                                                          | Read it when                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [art-style.md](art-style.md)                                  | Art rules (scale, anchors, palette, animation), each asset's notes, sprite commands | Any art work                                      |
+| [pixellab-notes.md](pixellab-notes.md)                        | PixelLab costs, character and object recipes, ids, what worked                      | Planning PixelLab calls                           |
+| [guides/blender-pipeline.md](guides/blender-pipeline.md)      | The experimental Blender render pipeline (Codex)                                    | Making art with Blender                           |
+| [art/tools/README.md](../art/tools/README.md)                 | One-off art helper scripts                                                          | Before writing a new art script                   |
+| `.claude/skills/make-sprite`, `make-character`, `make-object` | Step-by-step art workflows                                                          | Invoked as skills                                 |
+| `.claude/skills/make-ui-screen`, `make-hud-object`            | From mockup to game for a whole screen; HUD pictures and icons                      | Designing or redesigning UI                       |
+| [Bookcase art](../art/final/bookcase/README.md)               | The cookbook screen's files and how each is used                                    | Changing the bookcase, or making a screen like it |
+| `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work                         |
 
 ## History
 
