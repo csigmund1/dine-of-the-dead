@@ -1,5 +1,5 @@
 import { resized, picture, mirrored, pixelsOf, toAndFro, type Art } from '../canvasArt';
-import { clamp } from '../motion';
+import { clamp } from '../easing';
 import { drawPixels, INK, outlined, type Fill } from '../shelf/pixels';
 import { BOOKEND } from '../shelf/objects';
 import { CROWN, footOnShelf, OVERHANG } from './layout';

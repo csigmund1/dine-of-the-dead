@@ -33,11 +33,11 @@ the art is final ([hud-baseline.md](plans/hud-baseline.md)). Offline catch-up (w
 moved to [future work](future-work.md) the same day (user).
 
 **The bookcase** (B1–B5): the cookbook window becomes a bookcase you take books out of. Design and
-art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). B1 to B4 are done.
+art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). Done (B1 to B5).
 
-**Next:** B5. The user's review of the skill tree is still
+**Next:** nothing is planned; ask the user. The user's review of the skill tree is still
 open. Open review items are in [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review
-is due after B5.
+is due.
 
 ## Steps
 

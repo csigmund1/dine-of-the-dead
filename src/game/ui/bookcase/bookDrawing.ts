@@ -1,5 +1,5 @@
 import { type Art } from '../canvasArt';
-import { clamp, lerp } from '../motion';
+import { clamp, lerp } from '../easing';
 import { INK, type Fill } from '../shelf/pixels';
 import { BOOK_HEIGHT } from './layout';
 

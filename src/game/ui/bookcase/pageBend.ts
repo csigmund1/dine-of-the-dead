@@ -1,4 +1,4 @@
-import { clamp, lerp } from '../motion';
+import { clamp, lerp } from '../easing';
 
 /**
  * The shape of a page being turned: a strip that bends, lifts toward the player and flops down on

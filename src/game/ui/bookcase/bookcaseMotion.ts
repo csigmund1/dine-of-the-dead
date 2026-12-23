@@ -1,5 +1,5 @@
 import type { ShelfBook } from '../../../sim/cookbook';
-import { towards } from '../motion';
+import { towards } from '../easing';
 import type { Turn } from './openBook';
 import { TURN_MS } from './pageBend';
 import { UNWRAP_MS } from './parcelArt';

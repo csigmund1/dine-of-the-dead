@@ -189,9 +189,13 @@ solid as exported. The new Sweet Rot Sweets' see-through window (inside its dark
 `531531` frame, x 33–106, y 16–91) was filled by hand in bubblegum pink `eb9cb4`
 with a 2 px inner shadow along its top and left in the frame's own pink
 `dc6e95`; its corner notches stay clear. Only the main fill is on the palette; the rest of each
-cover is PixelLab's own colours, not snapped (the covers are HTML pictures on
-the cookbook shelf, not sprites). `node scripts/objects/cli.ts build` copies
+cover is PixelLab's own colours, not snapped (they are not sprites). Each spine in the
+bookcase is drawn from the strip down the left of its own cover, in the same colours. `node scripts/objects/cli.ts build` copies
 them to `public/assets/cookbooks/`.
+
+The bookcase, its stand, the worn pages and the brown paper parcel (user, 2026-12-23) are in
+`art/final/bookcase/` with their [notes](../art/final/bookcase/README.md); all are on the palette,
+and `node scripts/objects/cli.ts bookcase` copies them to `public/assets/bookcase/`.
 
 Dish library (user, 2026-12-13): 63 dishes the user made in PixelLab (16×16,
 low top-down, one view), kept as delivered in `art/final/dish-library/`

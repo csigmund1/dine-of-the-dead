@@ -510,3 +510,14 @@ approved picture: 0 differing pixels on both sides, and the jar at all 101 fills
 screen under 570 px wide the left shelf moves up, because the two sides would overlap.
 Review: `hud.css` split into `cookbook.css` and `brain.css`; no unused exports found.
 Offline catch-up moved to future work (user).
+
+**The bookcase, B1 to B5 (2026-12-23).** The cookbook window became a bookcase: nine rounds of
+free mockups with the user, then PixelLab art (bookcase, stand, 12 pages, the parcel and its two
+animations), then built in one go. The user chose the book standing beside a row that never
+moves, original covers, hidden locked books, a brown paper parcel for a new book, one big flop
+per page turn with no bounce, dishes straight on the page, and torn pages that show the next one.
+In the sim only `cookbookShelf` changed (books not on sale yet are left out; `isOwned` replaces
+`booksOwned`); no save change. The game's canvas was compared with the approved mockup on three
+screens: identical but for a page number one pixel over and the bookend's rounded corners. The
+review split `bookcaseView.ts` and `openBook.ts` and removed `cookbookView.ts` and
+`cookbook.css`. The Brain window now follows the bookcase's size and place.

@@ -1,5 +1,5 @@
 import { picture, pixelsOf, toAndFro, type Art } from '../canvasArt';
-import { clamp } from '../motion';
+import { clamp } from '../easing';
 import { drawText, textWidth, wrapText } from '../shelf/font';
 import { INK, type Fill } from '../shelf/pixels';
 import { BOOK_HEIGHT } from './layout';

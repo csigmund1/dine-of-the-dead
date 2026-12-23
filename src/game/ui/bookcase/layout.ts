@@ -1,4 +1,4 @@
-import { clamp } from '../motion';
+import { clamp } from '../easing';
 import type { Rect } from '../shelf/pixels';
 
 /**
