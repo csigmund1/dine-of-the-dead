@@ -258,3 +258,65 @@ design as it stood:
   occupancy grid).
 - It must count skill bonuses, simmering dishes and the bell's cooldown. Offline
   nodes for the skill tree could follow.
+
+### 13. Cars on the road
+
+User, 2026-12-22. A car drives by on the road outside now and then.
+
+- The road is already drawn, with two lanes between the near and far sidewalks
+  (`docs/art-style.md`, the backdrop). It is empty today.
+- To decide:
+  - Whether cars are only scenery or ever matter to play (a car dropping off
+    zombies, say). Scenery alone needs no rules in `src/sim`.
+  - What drives by (a hearse, a rusty wreck, a bus) and who is driving.
+  - How often, how fast, and whether both lanes are used.
+  - Art: each vehicle needs a view for each direction of travel along the
+    street, and must draw behind the shopfront and the zombies on the near
+    sidewalk.
+
+### 14. Kitchen equipment upgrades
+
+User, 2026-12-22. The player can upgrade kitchen equipment.
+
+- Today every stove, oven, counter and sink of a kind is the same, and the only
+  way to improve the kitchen is to buy more of them or spend brains in the
+  Kitchen lobe (`design.md`, Shop table and Skill tree).
+- To decide:
+  - Which equipment upgrades, and what each upgrade does (a faster stove, a
+    counter that holds more, a sink that washes faster once idea 15 exists).
+  - Whether an upgrade improves the piece already on the floor or is a better
+    model bought in Shop, and how many tiers there are.
+  - What it costs and which level unlocks it.
+  - How it adds up with the Kitchen lobe's cook time and Big Pots bonuses, so
+    the two don't make each other pointless.
+  - Art: whether each tier looks different, which needs every facing drawn.
+
+### 15. Dish management: washing and plating
+
+User, 2026-12-22. Plates become something the restaurant can run out of. Dirty
+plates must be washed, and food needs a free clean plate before it can be
+served.
+
+- Serving gains a plating step: a worker takes a clean plate, walks to the food
+  (or brings the food to the plate), plates it, then serves it.
+- Today a worker takes a serving straight from the counter to the zombie, and
+  dirty plates are finished with once they reach the sink (`design.md`, steps 4
+  and 6 of the core loop).
+- Ties in with:
+  - The job order in `jobs.ts`: washing becomes a new job, and serving gets
+    longer and can be blocked by having no clean plate.
+  - The Two Hands and Stacked Plates skills, which change how much a worker
+    carries.
+  - Dedicated roles (idea 5): a dishwasher.
+  - Equipment upgrades (idea 14): a better sink or a dishwashing machine.
+  - VIPs that order a stack of plates, which would use up several at once.
+- To decide:
+  - Plate to food, or food to plate.
+  - Where clean plates are kept (at the sink, on a counter, or on a new piece
+    of furniture) and who moves them there after washing.
+  - How many plates the player starts with, and how they get more.
+  - How long washing takes, whether a worker must stand at the sink for it, and
+    whether the sink has a limit on dirty plates.
+  - Where washing goes in the job order, so workers can't get stuck with
+    zombies waiting and every plate dirty.
+  - How the player sees that plates are the bottleneck.
