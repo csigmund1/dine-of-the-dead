@@ -170,8 +170,16 @@ function openRect(
 export const footOnShelf = (shelf: number): number => shelf - STAND_BACK;
 export const footOnStand = (shelf: number): number => shelf - 3 - SEAT;
 
-/** The case and its crown, in screen pixels: how big the windows that go with it are. */
-export function caseSize(screenW: number, screenH: number): { width: number; height: number } {
-  const { scale, w, h } = caseLayout(screenW, screenH);
-  return { width: (w + 2 * OVERHANG) * scale, height: h * scale };
+/** The case and its crown, in art pixels, cut off at the edge of the screen. */
+export function caseRect({ x, y, w, h, screen }: CaseLayout): Rect {
+  const left = x - OVERHANG;
+  return { x: left, y, w: w + 2 * OVERHANG, h: Math.min(h, screen.h - y) };
+}
+
+/** Where the bookcase is in screen pixels: other big windows (the brain) take the same place. */
+export function casePlace(screenW: number, screenH: number): Rect {
+  const layout = caseLayout(screenW, screenH);
+  const { x, y, w, h } = caseRect(layout);
+  const { scale } = layout;
+  return { x: x * scale, y: y * scale, w: w * scale, h: h * scale };
 }

@@ -347,9 +347,10 @@ function drawPage(
   else if (textWidth(book.name) + textWidth(book.learned) + 4 > width)
     centred(book.name, y + 10, TEXT.soft);
   else {
-    drawText(fill, book.name, left, y + 10, TEXT.soft);
+    // Close to the paper's worn edge, so each letter keeps some clean paper round it.
+    drawText(fill, book.name, left, y + 10, TEXT.soft, { outline: PAPER });
     const right = left + width - textWidth(book.learned);
-    drawText(fill, book.learned, right, y + 10, TEXT.soft);
+    drawText(fill, book.learned, right, y + 10, TEXT.soft, { outline: PAPER });
   }
   fill(left, y + 19, width, 1, TEXT.line);
   if (side === 'right') centred(pageText(book, spread), y + h - 11, TEXT.soft);
@@ -361,7 +362,7 @@ function drawPage(
   book.rows.slice(first, first + count).forEach((row, i) => {
     const top = y + 22 + i * height;
     if (i > 0) for (let k = 0; k < width; k += 5) fill(left + k, top - 1, 3, 1, TEXT.line);
-    const air = Math.max(1, Math.floor((height - (wide && !tight ? 58 : 54)) / 2));
+    const air = Math.max(1, Math.floor((height - (wide && h > 200 ? 58 : 54)) / 2));
     drawDish(context, fill, dishArt, row, left, top + air, width, tags, touch);
   });
 }

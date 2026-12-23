@@ -64,6 +64,8 @@ export class Tags {
     fill(left - 1, top + 1, w + 2, h - 2, INK);
     fill(left, top + 1, w, h - 2, disabled ? '#888373' : pressed ? '#d3c1ad' : PAPER);
     fill(left, top + h - 2, w, 1, disabled ? '#667077' : '#d3c1ad');
+    fill(left, top + 1, 1, 2, '#a7a5a3');
+    fill(left + w - 2, top + h - 2, 2, 1, INK);
     for (let k = 0; k < size; k++) {
       const half = to === 'left' ? k : size - 1 - k;
       const middle = top + (h >> 1) - 1;

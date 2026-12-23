@@ -2,25 +2,26 @@ import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
-import type { ShelfBook } from '../../sim/cookbook';
-import type { ItemKind } from '../../sim/items';
+import type { ItemKind, StationKind } from '../../sim/items';
 import { STAFF_SLOT_LEVELS, type Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
 import { countOf, formatCoins } from '../format';
 import { button, choiceList, el } from './dom';
+import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
+import { casePlace } from './bookcase/layout';
 import { booksOnHud, forSale } from './shelf/parcel';
 import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
 
 /** The restaurant as the HUD shows it. */
-export interface HudStatus extends Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'> {
-  /** The books owned and on sale. */
-  shelf: readonly ShelfBook[];
-}
+export interface HudStatus
+  extends
+    Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'>,
+    Omit<BookcaseStatus, 'hud' | 'station'> {}
 
 /** Callbacks for the HUD's buttons. */
-export interface HudActions extends ShelfActions {
+export interface HudActions extends ShelfActions, BookcaseActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -75,14 +76,18 @@ const BANNER_MS = 4000;
 
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
- * (shop, cookbook, brain, counter) and the level-up banner. Holds no game rules; it shows what it
+ * (shop, brain, counter), the cookbook (bookcase/bookcaseView.ts) and the level-up banner. Holds no game rules; it shows what it
  * is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
+  /** The cookbook. */
+  private readonly bookcase: BookcaseView;
+  /** The stove or oven the cookbook was opened for, if one was tapped. */
+  private station: StationKind | null = null;
   private menu: HTMLElement | null = null;
-  /** The books on sale the player has seen in the cookbook; the others wear a New sticker. */
+  /** The books on sale the player has seen in the bookcase; the others wear a New sticker. */
   private readonly lookedAt = new Set<BookId>();
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
@@ -92,6 +97,7 @@ export class Hud {
     this.shelves = new ShelfView(actions);
     this.banners = el('div', { className: 'banners' });
     this.root.append(this.shelves.root, this.banners);
+    this.bookcase = new BookcaseView(this.root, actions);
     const { dev } = actions;
     if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -105,11 +111,25 @@ export class Hud {
       this.root.append(cheats);
     }
     parent.append(this.root);
+    this.placeWindows();
+    window.addEventListener('resize', this.placeWindows);
   }
 
+  /** The big windows take the bookcase's place (see .panel-wide in hud.css). */
+  private readonly placeWindows = (): void => {
+    const { x, y, w, h } = casePlace(window.innerWidth, window.innerHeight);
+    for (const [name, value] of Object.entries({ x, y, w, h }))
+      this.root.style.setProperty(`--case-${name}`, `${value}px`);
+  };
+
   /** Shows the restaurant as it is; called every frame, with the frame's time in ms. */
-  update({ shelf, ...status }: HudStatus, nowMs: number): void {
-    this.shelves.update({ ...status, ...booksOnHud(shelf, this.lookedAt), booksOut: false }, nowMs);
+  update(status: HudStatus, nowMs: number): void {
+    const { shelf } = status;
+    const { bookcase } = this;
+    if (bookcase.isWhole) for (const id of forSale(shelf)) this.lookedAt.add(id);
+    const hud = booksOnHud(shelf, this.lookedAt);
+    bookcase.update({ ...status, hud, station: this.station }, nowMs);
+    this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 
   /** Announces a new level and what it brought. */
@@ -191,10 +211,12 @@ export class Hud {
     ]);
   }
 
-  /** The cookbook: a shelf or an open book, built by cookbookView.ts. */
-  openCookbook(content: HTMLElement, shelf: readonly ShelfBook[]): void {
-    for (const id of forSale(shelf)) this.lookedAt.add(id);
-    this.openPanel('Cookbook', content, 'panel-wide panel-cookbook');
+  /** The cookbook, or the same one now cooking on another stove or oven. */
+  openCookbook(station: StationKind | null): void {
+    this.menu?.remove();
+    this.menu = null;
+    this.station = station;
+    this.bookcase.show();
   }
 
   /** A counter's food and Throw out, built by counterView.ts. */
@@ -239,11 +261,14 @@ export class Hud {
   }
 
   closeMenu(): void {
+    this.bookcase.close();
     this.menu?.remove();
     this.menu = null;
   }
 
   destroy(): void {
+    window.removeEventListener('resize', this.placeWindows);
+    this.bookcase.destroy();
     this.root.remove();
   }
 }

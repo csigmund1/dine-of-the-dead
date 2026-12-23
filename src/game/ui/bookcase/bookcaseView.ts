@@ -34,10 +34,10 @@ import { HitLayer } from './hitLayer';
 import {
   BOOK_HEIGHT,
   caseLayout,
+  caseRect,
   CROWN,
   footOnShelf,
   footOnStand,
-  OVERHANG,
   type BookPlace,
   type CaseLayout,
 } from './layout';
@@ -69,8 +69,8 @@ export interface BookcaseStatus {
 }
 
 export interface BookcaseActions {
-  onBuy: (id: BookId) => void;
-  onCook: (entry: CookbookEntry) => void;
+  onBuyBook: (id: BookId) => void;
+  onCookDish: (entry: CookbookEntry) => void;
 }
 
 /** A book as it is drawn now. */
@@ -122,6 +122,10 @@ export class BookcaseView {
   private hopping: { id: string; sinceMs: number } | null = null;
   private readonly made = new Map<string, Art>();
   private returnFocus: HTMLElement | null = null;
+  /** What was last shown, for the keyboard. */
+  private status: BookcaseStatus | null = null;
+  /** The open book's dishes. */
+  private openRows: DishRow[] = [];
 
   constructor(
     private readonly parent: HTMLElement,
@@ -148,6 +152,11 @@ export class BookcaseView {
   /** Whether any of it is on screen: its books are then not on the HUD. */
   get isUp(): boolean {
     return this.motion.grown > 0;
+  }
+
+  /** Whether it is full size, with every book in sight. */
+  get isWhole(): boolean {
+    return this.motion.grown >= 1;
   }
 
   get isOpen(): boolean {
@@ -226,8 +235,6 @@ export class BookcaseView {
     } else return;
     event.preventDefault();
   };
-  /** What was last shown, for the keyboard. */
-  private status: BookcaseStatus | null = null;
 
   // --- Drawing ---
 
@@ -253,7 +260,7 @@ export class BookcaseView {
     const fill = fillOn(context);
     if (motion.grown < 1) {
       this.drawGrowing(context, fill, art, status, layout);
-      this.hits.sync([], layout, layout.scale);
+      this.hits.sync([], layout, layout);
       this.frame(layout);
       return;
     }
@@ -265,7 +272,7 @@ export class BookcaseView {
       this.drawOpenBook(context, fill, art, open, book, layout, placed, nowMs, tags);
     }
     const box = this.frame(layout);
-    this.hits.sync(this.isOpen ? tags.hits : [], box, layout.scale);
+    this.hits.sync(this.isOpen ? tags.hits : [], box, layout);
     this.describe(status, book);
   }
 
@@ -286,11 +293,14 @@ export class BookcaseView {
   }
 
   /** Lays the dialog over the case, and over an open book that is wider; returns where it is. */
-  private frame({ x, y, w, h, open, scale, screen }: CaseLayout): Rect {
-    const book = this.motion.opened >= 1;
-    const left = Math.max(0, Math.min(x - OVERHANG, book ? open.x : x));
-    const right = Math.min(screen.w, Math.max(x + w + OVERHANG, book ? open.x + open.w : 0));
-    const box = { x: left, y, w: right - left, h: Math.min(h, screen.h - y) };
+  private frame(layout: CaseLayout): Rect {
+    const { open, scale, screen } = layout;
+    const box = caseRect(layout);
+    if (this.motion.opened >= 1) {
+      const right = Math.min(screen.w, Math.max(box.x + box.w, open.x + open.w));
+      box.x = Math.max(0, Math.min(box.x, open.x));
+      box.w = right - box.x;
+    }
     const px = (n: number) => `${n * scale}px`;
     Object.assign(this.dialog.style, {
       left: px(box.x),
@@ -648,7 +658,7 @@ export class BookcaseView {
         name: `Buy the parcel, ${price} coins`,
         onPress: () => {
           this.buying = id;
-          this.actions.onBuy(id);
+          this.actions.onBuyBook(id);
         },
       },
       middle,
@@ -711,7 +721,7 @@ export class BookcaseView {
     else
       open.draw(context, book, spread, layout, rect, tags, {
         hop: (dish) => (dish === this.hopping?.id ? this.dishHop(nowMs) : 0),
-        onCook: (entry) => this.actions.onCook(entry),
+        onCook: (entry) => this.actions.onCookDish(entry),
       });
     this.drawPageTags(layout, rect, turn, spreadCount(book.rows.length), tags);
     if (turn) open.drawTurnOver(context, book, turn, layout, rect);
@@ -783,7 +793,6 @@ export class BookcaseView {
     if (this.hopping?.id !== dish.id) this.hopping = { id: dish.id, sinceMs: nowMs };
     return dishHop(nowMs - this.hopping.sinceMs);
   }
-  private openRows: DishRow[] = [];
 
   // --- Words ---
 

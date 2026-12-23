@@ -1,4 +1,5 @@
 import { button, el } from '../dom';
+import type { CaseLayout } from './layout';
 import type { Hit, Touched } from './tags';
 
 /**
@@ -18,15 +19,22 @@ export class HitLayer {
     parent.append(this.rows);
   }
 
-  /** Shows `hits`, in art pixels from `origin`, each `scale` screen pixels. */
-  sync(hits: readonly Hit[], origin: { x: number; y: number }, scale: number): void {
+  /** Shows `hits`, laid out from the corner of `box`; what is off the screen is cut off. */
+  sync(
+    hits: readonly Hit[],
+    box: { x: number; y: number },
+    { scale, screen }: Pick<CaseLayout, 'scale' | 'screen'>,
+  ): void {
     const px = (n: number) => `${n * scale}px`;
     const here = new Set(hits.map(({ id }) => id));
     for (const [id, node] of this.buttons) if (!here.has(id)) this.remove(id, node);
     for (const hit of hits) {
       const node = this.buttons.get(hit.id) ?? this.add(hit);
       this.hits.set(hit.id, hit);
-      const style = `left:${px(hit.x - origin.x)};top:${px(hit.y - origin.y)};width:${px(hit.w)};height:${px(hit.h)}`;
+      const [left, top] = [Math.max(0, hit.x), Math.max(0, hit.y)];
+      const w = Math.min(screen.w, hit.x + hit.w) - left;
+      const h = Math.min(screen.h, hit.y + hit.h) - top;
+      const style = `left:${px(left - box.x)};top:${px(top - box.y)};width:${px(w)};height:${px(h)}`;
       if (node.dataset.place !== style) {
         node.dataset.place = style;
         node.style.cssText = style;
@@ -44,7 +52,6 @@ export class HitLayer {
     const text = JSON.stringify(rows);
     if (text === this.shownRows) return;
     this.shownRows = text;
-    const cook = [...this.buttons].filter(([, node]) => this.rows.contains(node));
     this.rows.replaceChildren(
       ...rows.map(({ id, spoken }) => {
         const row = el('li', { className: 'cookbook-recipe', 'data-dish': id });
@@ -52,7 +59,10 @@ export class HitLayer {
         return row;
       }),
     );
-    for (const [id, node] of cook) this.place(node, this.hits.get(id));
+    for (const [id, node] of this.buttons) {
+      const hit = this.hits.get(id);
+      if (hit?.row) this.place(node, hit);
+    }
   }
 
   private add(hit: Hit): HTMLButtonElement {

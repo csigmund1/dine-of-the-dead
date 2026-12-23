@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK_HEIGHT, caseLayout, caseSize, CROWN, footOnShelf, footOnStand } from './layout';
+import { BOOK_HEIGHT, caseLayout, casePlace, CROWN, footOnShelf, footOnStand } from './layout';
 
 /** All seven books, as thick as they are. */
 const ALL = [28, 22, 20, 34, 27, 23, 37];
@@ -62,9 +62,9 @@ describe.each(Object.entries(SCREENS))('the bookcase on a %s screen', (_, [w, h]
 
 describe('the bookcase', () => {
   it('is the size approved on each screen', () => {
-    expect(caseSize(1280, 720)).toEqual({ width: 1068, height: 618 });
-    expect(caseSize(844, 390)).toEqual({ width: 712, height: 390 });
-    expect(caseSize(390, 844)).toEqual({ width: 386, height: 732 });
+    expect(casePlace(1280, 720)).toMatchObject({ w: 1068, h: 618 });
+    expect(casePlace(844, 390)).toMatchObject({ w: 712, h: 390 });
+    expect(casePlace(390, 844)).toMatchObject({ w: 386, h: 732 });
   });
 
   it('has one shelf when wide, and two when upright', () => {
