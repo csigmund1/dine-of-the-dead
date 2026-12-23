@@ -1,0 +1,439 @@
+[
+  {
+    "balance_before": 965.55,
+    "balance_after": 920.55,
+    "total_generations": 45,
+    "uploads": {
+      "stand": "upload:668e4854-437d-4d21-8e6e-2f771d09cfd3",
+      "cover": "upload:968a6a8e-7189-4c4a-8c49-17adc563bc15"
+    },
+    "calls": [
+      {
+        "name": "stand",
+        "tool": "create_image_pro_flash",
+        "job_id": "3041ef9f-47dc-4fcb-819d-3bc3543682d2",
+        "image_id": "6e89fd0f-2bb3-56bb-8c3d-f2bbe206c2c8",
+        "generations_charged": 6,
+        "params": {
+          "width": 96,
+          "height": 112,
+          "no_background": true,
+          "seed": 21,
+          "palette": [
+            "#0e0b14",
+            "#3b2418",
+            "#5a2412",
+            "#6e3f2e",
+            "#8a5a32",
+            "#945124",
+            "#b55c32",
+            "#b98550",
+            "#de7d53",
+            "#f3aa75"
+          ],
+          "description": "A slim wooden book easel, empty, seen straight on from slightly above. One thin rail of bent, hand-carved walnut rises to a narrow rounded top, opens like an A, and ends in two low feet that reach forward with small upturned hooks to hold a book. Open and empty in the middle. Worn, polished wood with visible grain, a knot and a few nicks. Pixel art with a closed 1 px dark outline, light from the upper left, about four tones. No book, no solid panel, no text.",
+          "style_image": {
+            "usage_description": "Keep this shape, size and position: an open easel made of one slim bent rail with two small hooks at the front. Redraw the wood properly."
+          },
+          "style_options": {
+            "color_palette": true,
+            "outline": true,
+            "detail": false,
+            "shading": false
+          }
+        }
+      },
+      {
+        "name": "case",
+        "tool": "create_image_pro_flash",
+        "job_id": "8e893042-6f1a-4dcb-b8bc-21b9605da252",
+        "image_id": "41e899da-1f22-5ee4-a89d-b07058fa870b",
+        "generations_charged": 9,
+        "params": {
+          "width": 256,
+          "height": 152,
+          "no_background": true,
+          "seed": 31,
+          "palette": [
+            "#0e0b14",
+            "#1d1b1f",
+            "#2a1f33",
+            "#3b2418",
+            "#5e3a22",
+            "#6e3f2e",
+            "#8a5a32",
+            "#b98550",
+            "#d3c1ad",
+            "#de7d53",
+            "#4c545d",
+            "#6c7992",
+            "#8b9ab1",
+            "#5a7f3a",
+            "#8aaa4a"
+          ],
+          "description": "An empty wide wooden bookcase for a haunted diner's cookbooks, seen perfectly straight on, filling the canvas. One long shelf only: a heavy crown board across the top with a flat blank face, a post at each side, a dark plank back, one thick shelf board and a plain base board below with a flat blank face. Old dark wood, worn edges, iron corner brackets and nails, a cobweb in one upper corner, a little moss at the base. The middle is plain and repeats evenly so it can be made wider. Pixel art, closed dark outline, light from the upper left. No books, no objects, no text, no sides seen in perspective.",
+          "style_image": {
+            "usage_description": "Match the pixel art style, the worn wood and the outline only. Do not draw a book or a character."
+          },
+          "style_options": {
+            "color_palette": false,
+            "outline": true,
+            "detail": true,
+            "shading": true
+          }
+        }
+      },
+      {
+        "name": "page-2",
+        "tool": "create_image_pro_flash",
+        "job_id": "aaa0ae1d-e6e6-4a6e-ba3e-cd2d5455e60f",
+        "image_id": "a35c7209-85b6-5820-9bd1-b0a062c09aab",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 12,
+          "palette": ["#e8e4d7", "#d3c1ad", "#a7a5a3", "#888373", "#b98550", "#8a5a32", "#5e3a22"],
+          "description": "One blank right-hand page of an old, well-used cookbook, seen straight on, filling the canvas right to its edges. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges in warm tan, never gray speckles. A soft shadow down the left edge where the page meets the binding, but no binding strip or spine. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. The top right corner is folded over, with small grease spots near the bottom."
+        }
+      },
+      {
+        "name": "page-3",
+        "tool": "create_image_pro_flash",
+        "job_id": "54afd73b-e924-4ff6-9e64-a2b0787fc662",
+        "image_id": "0149d27d-8176-5e3a-b0b9-7b83be69cd82",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 13,
+          "palette": ["#e8e4d7", "#d3c1ad", "#a7a5a3", "#888373", "#b98550", "#8a5a32", "#5e3a22"],
+          "description": "One blank right-hand page of an old, well-used cookbook, seen straight on, filling the canvas right to its edges. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges in warm tan, never gray speckles. A soft shadow down the left edge where the page meets the binding, but no binding strip or spine. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. The bottom right corner is torn off and a long crease runs in from the right edge."
+        }
+      },
+      {
+        "name": "page-4",
+        "tool": "create_image_pro_flash",
+        "job_id": "547b4379-4f4d-4d66-b4fa-ecd89fedde65",
+        "image_id": "b9501221-7213-568c-8031-48787504d0f8",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 14,
+          "palette": ["#e8e4d7", "#d3c1ad", "#a7a5a3", "#888373", "#b98550", "#8a5a32", "#5e3a22"],
+          "description": "One blank right-hand page of an old, well-used cookbook, seen straight on, filling the canvas right to its edges. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges in warm tan, never gray speckles. A soft shadow down the left edge where the page meets the binding, but no binding strip or spine. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. The lower edge is scorched dark brown and slightly burnt away, as if left by a stove."
+        }
+      },
+      {
+        "name": "page-5",
+        "tool": "create_image_pro_flash",
+        "job_id": "cb4486ea-c422-4b15-922f-75ab6e85db69",
+        "image_id": "70c3c257-f77f-53a6-903c-fdd6c439bc34",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 15,
+          "palette": [
+            "#e8e4d7",
+            "#d3c1ad",
+            "#a7a5a3",
+            "#888373",
+            "#b98550",
+            "#8a5a32",
+            "#5e3a22",
+            "#9e2834",
+            "#5c1420"
+          ],
+          "description": "One blank right-hand page of an old, well-used cookbook, seen straight on, filling the canvas right to its edges. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges in warm tan, never gray speckles. A soft shadow down the left edge where the page meets the binding, but no binding strip or spine. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. Dark red sauce drips near the top right and a faint red thumbprint on the right edge."
+        }
+      },
+      {
+        "name": "page-6",
+        "tool": "create_image_pro_flash",
+        "job_id": "f51f233a-3bd3-419f-a96e-38b0209d7b0a",
+        "image_id": "a9f544d0-31fe-54d3-aacd-835fc5fda129",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 16,
+          "palette": [
+            "#e8e4d7",
+            "#d3c1ad",
+            "#a7a5a3",
+            "#888373",
+            "#b98550",
+            "#8a5a32",
+            "#5e3a22",
+            "#8aaa4a",
+            "#5a7f3a"
+          ],
+          "description": "One blank right-hand page of an old, well-used cookbook, seen straight on, filling the canvas right to its edges. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges in warm tan, never gray speckles. A soft shadow down the left edge where the page meets the binding, but no binding strip or spine. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. A bite taken out of the right edge with small teeth marks, and a little green slime at the bottom corner."
+        }
+      }
+    ]
+  },
+  {
+    "balance_before": 920.55,
+    "balance_after": 908.55,
+    "upload_id": "f353394b-bb24-49a4-870d-e41e44f47a5c",
+    "calls": [
+      {
+        "name": "W1",
+        "job_id": "f09b3174-9c83-49b9-918d-10786a21c952",
+        "image_id": "afe02cab-41e9-5d49-947a-c11b707870e7",
+        "generations": 6,
+        "params": {
+          "tool": "create_image_pro_flash",
+          "width": 128,
+          "height": 128,
+          "no_background": true,
+          "seed": 51,
+          "palette": [
+            "#0e0b14",
+            "#3b2418",
+            "#5e3a22",
+            "#8a5a32",
+            "#b98550",
+            "#d3c1ad",
+            "#e8e4d7",
+            "#a7a5a3",
+            "#f3aa75",
+            "#9e2834",
+            "#5c1420"
+          ],
+          "style_image": "upload:f353394b-bb24-49a4-870d-e41e44f47a5c",
+          "style_options": {
+            "color_palette": false,
+            "outline": true,
+            "detail": true,
+            "shading": true
+          }
+        }
+      },
+      {
+        "name": "W2",
+        "job_id": "338e5a9c-d5ed-446d-bb42-20abe9950534",
+        "image_id": "da7ee3cb-20f0-53fa-aef7-3311f1d0bdff",
+        "generations": 6,
+        "params": {
+          "tool": "create_image_pro_flash",
+          "width": 128,
+          "height": 128,
+          "no_background": true,
+          "seed": 52,
+          "palette": [
+            "#0e0b14",
+            "#3b2418",
+            "#5e3a22",
+            "#8a5a32",
+            "#b98550",
+            "#d3c1ad",
+            "#e8e4d7",
+            "#a7a5a3",
+            "#f3aa75",
+            "#9e2834",
+            "#5c1420"
+          ],
+          "style_image": "upload:f353394b-bb24-49a4-870d-e41e44f47a5c",
+          "style_options": {
+            "color_palette": false,
+            "outline": true,
+            "detail": true,
+            "shading": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "balance_before": 908.55,
+    "balance_after": 884.55,
+    "note": "pages 7 and 9 failed, not charged, not retried",
+    "calls": [
+      {
+        "page": 8,
+        "tool": "create_image_pro_flash",
+        "job_id": "78ad0f3a-ae65-48c1-bed9-00f84eba0a15",
+        "image_id": "a01b502b-feb2-5497-98f2-60fbfb30bad3",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 42,
+          "palette": ["#e8e4d7", "#d3c1ad", "#a7a5a3", "#888373", "#b98550", "#8a5a32", "#5e3a22"]
+        }
+      },
+      {
+        "page": 10,
+        "tool": "create_image_pro_flash",
+        "job_id": "42c2f44c-cba1-4e5e-8b58-fa8272b27bfd",
+        "image_id": "0c6832d4-0ae3-5415-9b7a-abbfdfc823a9",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 44,
+          "palette": [
+            "#e8e4d7",
+            "#d3c1ad",
+            "#a7a5a3",
+            "#888373",
+            "#b98550",
+            "#8a5a32",
+            "#5e3a22",
+            "#9e2834",
+            "#5c1420"
+          ]
+        }
+      },
+      {
+        "page": 11,
+        "tool": "create_image_pro_flash",
+        "job_id": "729e1285-2b80-47f3-995a-787c375b8b38",
+        "image_id": "7e3ecbd9-3b2a-5ae0-98b2-030a42dd5d1f",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 45,
+          "palette": [
+            "#e8e4d7",
+            "#d3c1ad",
+            "#a7a5a3",
+            "#888373",
+            "#b98550",
+            "#8a5a32",
+            "#5e3a22",
+            "#9e2834",
+            "#5c1420"
+          ]
+        }
+      },
+      {
+        "page": 12,
+        "tool": "create_image_pro_flash",
+        "job_id": "1dd7f659-31bc-4acb-b662-48b70d5a6ab6",
+        "image_id": "5f711ada-981f-514c-b577-30ada6ffb8e9",
+        "generations_charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": true,
+          "seed": 46,
+          "palette": [
+            "#e8e4d7",
+            "#d3c1ad",
+            "#a7a5a3",
+            "#888373",
+            "#b98550",
+            "#8a5a32",
+            "#5e3a22",
+            "#f5a947",
+            "#e07228"
+          ]
+        }
+      },
+      {
+        "page": 7,
+        "job_id": "04eb39c3-cab8-4c70-b15f-397e6768c782",
+        "image_id": "b104f3c4-9783-5718-a63f-ea0d24595b8c",
+        "generations_charged": 0,
+        "error": "Came back as one flat colour"
+      },
+      {
+        "page": 9,
+        "job_id": "d174547a-8238-49bf-abca-c5db7f558f74",
+        "image_id": "1352a15e-f9fa-50e4-a57a-fe07f049dc1a",
+        "generations_charged": 0,
+        "error": "Background removal erased the whole image"
+      }
+    ]
+  },
+  {
+    "balance_before": 884.55,
+    "balance_after": 872.55,
+    "calls": [
+      {
+        "page": 7,
+        "tool": "create_image_pro_flash",
+        "job_id": "b5ac1c44-1eb5-4bee-ac67-f9e96a683f77",
+        "image_id": "2957326f-302c-5533-8b06-b861a9a48b5d",
+        "charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": false,
+          "seed": 47,
+          "palette": ["#e8e4d7", "#d3c1ad", "#b98550", "#8a5a32"]
+        }
+      },
+      {
+        "page": 9,
+        "tool": "create_image_pro_flash",
+        "job_id": "e2827bca-7e05-4e0a-bd9f-969e0b53c1b6",
+        "image_id": "eca698f7-04bb-5951-a3d0-be2f87fa7a73",
+        "charged": 6,
+        "params": {
+          "width": 168,
+          "height": 208,
+          "no_background": false,
+          "seed": 48,
+          "palette": ["#e8e4d7", "#d3c1ad", "#b98550", "#8a5a32", "#eb9cb4", "#f987c3", "#f0cf4e"]
+        }
+      }
+    ]
+  },
+  {
+    "start_balance": 872.55,
+    "end_balance": 867.55,
+    "total_spent": 5,
+    "wobble": {
+      "tool": "animate_image_pixminimax",
+      "job_id": "1cf82d0f-2735-4e44-a292-da0bb432f1d4",
+      "first_frame": "unwrap-first.png",
+      "frame_count": 8,
+      "no_background": true,
+      "seed": 61,
+      "charge": 1,
+      "frames_returned": 9
+    },
+    "unwrap": {
+      "tool": "animate_image",
+      "job_id": "740a47d8-742e-4d16-b557-f11654341254",
+      "first_frame": "unwrap-first.png",
+      "last_frame": "unwrap-last.png",
+      "frame_count": 16,
+      "no_background": true,
+      "seed": 62,
+      "charge": 4,
+      "frames_returned": 17
+    }
+  },
+  {
+    "tool": "create_image_pro_flash",
+    "job_id": "616a03aa-fd86-484f-af1d-92598b65917b",
+    "image_id": "82fbfec5-02a0-5bd6-bc84-6fcc8bab04e4",
+    "balance_before": 971.55,
+    "balance_after": 965.55,
+    "generations_charged": 6,
+    "params": {
+      "width": 168,
+      "height": 208,
+      "no_background": true,
+      "seed": 11,
+      "palette": ["#e8e4d7", "#d3c1ad", "#a7a5a3", "#888373", "#b98550", "#8a5a32", "#5e3a22"],
+      "description": "One blank right-hand page of an old, well-used cookbook, seen straight on and filling the canvas. Aged parchment, almost flat plain colour across the whole middle so text can be printed over it; all wear stays near the edges and corners. Browned, uneven outer edges. A soft shadow down the left edge where the page meets the binding. Pixel art, clean clusters, light from the upper left. No text, no lines, no drawings, no book cover, no border. A faint ring from a mug near the bottom right corner and two tiny tears on the right edge."
+    }
+  }
+]

@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HUD_IMAGES, HUD_IMAGES_URL, type HudImage } from '../../src/game/artUrls.ts';
+import {
+  BOOKCASE_IMAGES,
+  BOOKCASE_IMAGES_URL,
+  HUD_IMAGES,
+  HUD_IMAGES_URL,
+  type HudImage,
+} from '../../src/game/artUrls.ts';
 import {
   drawPixels,
   feetOf,
@@ -88,6 +94,19 @@ describe('HUD art', () => {
     expect(all.flat().filter((color) => color && !palette.has(color))).toEqual([]);
     expect(outlined(withoutOutline(all))).toEqual(all);
   });
+});
+
+describe('bookcase art', () => {
+  it.each(BOOKCASE_IMAGES)(
+    '%s in public/assets is the approved file, in palette colours',
+    (name) => {
+      const file = join(ROOT, 'art', 'final', 'bookcase', `${name}.png`);
+      const served = readFileSync(join(ROOT, 'public', BOOKCASE_IMAGES_URL, `${name}.png`));
+      expect(served.equals(readFileSync(file))).toBe(true);
+      const colors = pixels(readPng(file)).flat();
+      expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
+    },
+  );
 });
 
 describe('the painted shelves', () => {

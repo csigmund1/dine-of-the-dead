@@ -9,6 +9,8 @@
  *                                                 cookbook covers (public/assets/cookbooks), and
  *                                                 the /objects page's files
  *   node scripts/objects/cli.ts hud               copy the HUD's approved art to public/assets/hud
+ *   node scripts/objects/cli.ts bookcase          copy the cookbook screen's approved art to
+ *                                                 public/assets/bookcase
  *
  * After build, `npm run sprites:pack dishes` packs the in-game frames. The plates themselves are
  * art/final/plates (the `plates` sprite, drawn by art/tools/draw-plates.py).
@@ -27,6 +29,8 @@ import { readPng, writePng } from '../sprites/image.ts';
 import { parsePalette } from '../sprites/palette.ts';
 import { gameFrame, parseDishPrompt, servedFrame, type LibraryDish } from './dishes.ts';
 import {
+  BOOKCASE_IMAGES,
+  BOOKCASE_IMAGES_URL,
   COVER_IMAGES_URL,
   DISH_IMAGES_URL,
   HUD_IMAGES,
@@ -108,14 +112,18 @@ function build(): void {
   );
 }
 
-/** The HUD's pictures, as approved. */
-function buildHud(): void {
-  const hud = join(ROOT, 'public', HUD_IMAGES_URL);
-  rmSync(hud, { recursive: true, force: true });
-  mkdirSync(hud, { recursive: true });
-  for (const name of HUD_IMAGES)
-    copyFileSync(join(ART, 'final', HUD_SOURCES[name]), join(hud, `${name}.png`));
-  console.log(`${HUD_IMAGES.length} pictures: public${HUD_IMAGES_URL}`);
+/** Fills a folder of public/assets with approved pictures; `sourceOf` is each one's file in art/final. */
+function copyApproved<T extends string>(
+  url: string,
+  names: readonly T[],
+  sourceOf: (name: T) => string,
+): void {
+  const folder = join(ROOT, 'public', url);
+  rmSync(folder, { recursive: true, force: true });
+  mkdirSync(folder, { recursive: true });
+  for (const name of names)
+    copyFileSync(join(ART, 'final', sourceOf(name)), join(folder, `${name}.png`));
+  console.log(`${names.length} pictures: public${url}`);
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -129,8 +137,11 @@ switch (command) {
     build();
     break;
   case 'hud':
-    buildHud();
+    copyApproved(HUD_IMAGES_URL, HUD_IMAGES, (name) => HUD_SOURCES[name]);
+    break;
+  case 'bookcase':
+    copyApproved(BOOKCASE_IMAGES_URL, BOOKCASE_IMAGES, (name) => `bookcase/${name}.png`);
     break;
   default:
-    console.log('Commands: import <folder…>, build, hud');
+    console.log('Commands: import <folder…>, build, hud, bookcase');
 }
