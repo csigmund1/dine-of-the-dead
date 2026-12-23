@@ -386,17 +386,25 @@ export async function noArrivals(page: Page): Promise<void> {
   await page.evaluate(() => (window.__session!.state.nextArrivalMs = Number.MAX_SAFE_INTEGER));
 }
 
-/** The cookbook a tapped stove or oven opens, at the shelf. */
+/** The cookbook: the bookcase, or a book open in front of it. */
 export const cookbook = (page: Page) => page.getByRole('dialog', { name: 'Cookbook' });
 
 /** A recipe's row in the open cookbook. */
 export const cookbookRecipe = (page: Page, name: string) =>
   cookbook(page).locator('.cookbook-recipe', { hasText: name });
 
-/** Taps the station on `tile`, opens the first cookbook (the Grill) and cooks `recipe` there. */
+/** Opens the book on the stand once it is there (the Grill comes out by itself). */
+export async function openBook(page: Page, name = 'The Graveyard Grill'): Promise<void> {
+  await cookbook(page)
+    .getByRole('button', { name: `Cook from ${name}` })
+    .click();
+  await expect(cookbook(page).locator('.cookbook-recipe').first()).toBeAttached();
+}
+
+/** Taps the station on `tile`, opens the Grill and cooks `recipe` there. */
 export async function cookAt(page: Page, tile: Tile, recipe = 'Brain Burger'): Promise<void> {
   await clickTile(page, tile);
-  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await openBook(page);
   await cookbookRecipe(page, recipe).getByRole('button', { name: /^Cook/ }).click();
 }
 

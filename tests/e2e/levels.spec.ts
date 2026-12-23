@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { clickTile, cookbook, cookbookRecipe, itemOfKind, jar, startGame } from './helpers';
+import {
+  clickTile,
+  cookbook,
+  cookbookRecipe,
+  itemOfKind,
+  jar,
+  openBook,
+  startGame,
+} from './helpers';
 
 test('levelling up shows a banner, grants brains and teaches a recipe', async ({ page }) => {
   const errors = await startGame(page, '?dev');
@@ -17,7 +25,7 @@ test('levelling up shows a banner, grants brains and teaches a recipe', async ({
   await page.screenshot({ path: 'test-results/level-up.png' });
 
   await clickTile(page, (await itemOfKind(page, 'stove')).tile);
-  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await openBook(page);
   await expect(
     cookbookRecipe(page, 'Finger Fries').getByRole('button', { name: /^Cook/ }),
   ).toBeEnabled();

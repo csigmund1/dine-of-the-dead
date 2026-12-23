@@ -63,6 +63,44 @@ test('the shelves show the restaurant and follow it', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a new cookbook comes as a parcel that hops with a New sticker until it is looked at', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev');
+  await drawn(page);
+  // The Grill alone, then a bookend.
+  await shelfShot(page, 'right', 'hud-one-book.png');
+  await page.getByRole('button', { name: 'Level up' }).click();
+  await expect(page.getByRole('status')).toContainText('A parcel has come for you');
+  await expect(page.getByRole('status')).not.toContainText('Dead of Morning');
+
+  /** How many of the sticker's red pixels the shelf shows, and the row the highest is in. */
+  const sticker = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.shelf-side.right canvas')!;
+      const { data } = canvas.getContext('2d')!.getImageData(80, 70, 62, 40);
+      const red = [];
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] === 0xd8 && data[i + 1] === 0x50 && data[i + 2] === 0x4a)
+          red.push(Math.floor(i / 4 / 62));
+      return { count: red.length, top: Math.min(...red) };
+    });
+  await expect.poll(async () => (await sticker()).count).toBeGreaterThan(100);
+  const rest = 128 - 7 - 35 - 70 + 1;
+  await expect.poll(async () => (await sticker()).top).toBe(rest);
+  await shelfShot(page, 'right', 'hud-parcel.png');
+  await expect
+    .poll(async () => (await sticker()).top, { intervals: [30], timeout: 6000 })
+    .toBeLessThan(rest); // it hops
+
+  // Looked at in the cookbook: no sticker, and it stays put.
+  await page.getByRole('button', { name: 'Cookbook' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect.poll(async () => (await sticker()).count).toBeLessThan(20);
+  await shelfShot(page, 'right', 'hud-parcel-seen.png');
+  expect(errors).toEqual([]);
+});
+
 test('pressing the Edit sign turns edit mode on, and pressing it again ends it', async ({
   page,
 }) => {

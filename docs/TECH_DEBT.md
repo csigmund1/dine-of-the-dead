@@ -24,16 +24,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
   code in `advance` into an `onSeated(state, customer, events)`; add a message
   `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).
-- The counter and cookbook openers are still in `RestaurantScene.ts` (about 400
-  lines after the probes moved, 2026-12-21). Move them to a small panel
+- The counter opener is still in `RestaurantScene.ts` (about 400
+  lines after the probes moved, 2026-12-21). Move it to a small panel
   controller when the next step adds to the scene.
 - `tests/e2e/worker.spec.ts` ("clicking furniture does not send the worker")
   waits 200 ms to check nothing happened; a negative check, so kept.
 
 ## From the whole-codebase review after V6 (2026-12-21)
 
-- `cookbookView.ts`: `coverView` and `secretCoverView` each build the same open
-  button. Extract it when a third kind of cover appears.
 - Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
   `seating`, `tasks`, `walking`, `check`. They are covered through other suites;
   add focused unit tests the next time one of them changes.
@@ -86,8 +84,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## Necronomicuisine art (V7)
 
-- The Necronomicuisine has no cover: a plain panel with its name (`hud.css`
-  `.book-placeholder`). Needs a PixelLab cover like the others, approved by the user.
-- The ten secret dishes have no pictures: a found one shows a plate emoji in its
-  frame (`secretRow` in `cookbookView.ts`). Needs dish art, made when the Chef can
-  bring them (V8).
+- The Necronomicuisine has no cover: the bookcase draws a stand-in (`secretCoverArt` in
+  `src/game/ui/bookcase/spineArt.ts`). Needs a PixelLab cover like the others, approved by the user.
+- The ten secret dishes have no pictures: each is under a silver cover (`drawCloche` in
+  `printedPage.ts`). Needs dish art.
+
+## The bookcase (B1 to B5)
+
+- Which parcels the player has looked at is not saved: after a reload a book still on sale hops
+  with its New sticker once more, until the bookcase is opened.
+- `tests/e2e/vip.spec.ts` ("a Sous-Chef takes 2 h off…") failed once in the full parallel run
+  (2026-12-23): a second Sous-Chef came in. 3 of 3 alone.

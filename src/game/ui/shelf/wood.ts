@@ -7,6 +7,8 @@ import { GOLD, INK, PAPER, type Feet, type Fill, type Rect } from './pixels';
  */
 const TOP_DEPTH = 8;
 const FACE_HEIGHT = 5;
+/** Screen pixels to one HUD pixel. */
+export const HUD_PIXEL = 2;
 /** Every object's lowest pixel lands this far behind the front edge. */
 export const STAND_BACK = 2;
 
@@ -92,6 +94,17 @@ export function drawTag(
   fill(x, y + 1, 1, 2, '#a7a5a3');
   fill(x + w - 2, y + 11, 2, 1, INK);
   drawText(fill, text, x + 4, y + 2, disabled ? '#3a3632' : '#2a1f33', { bold });
+}
+
+/** A red sticker, its middle at `centre`: something new, not looked at yet. */
+export function drawSticker(fill: Fill, centre: number, y: number): void {
+  const w = textWidth('New') + 6;
+  const x = Math.round(centre - w / 2);
+  fill(x, y, w, 11, INK);
+  fill(x - 1, y + 1, w + 2, 9, INK);
+  fill(x, y + 1, w, 9, '#d8504a');
+  fill(x, y + 9, w, 1, '#9e2834');
+  drawText(fill, 'New', x + 3, y + 2, PAPER);
 }
 
 /** The ring round the button the keyboard is on. */

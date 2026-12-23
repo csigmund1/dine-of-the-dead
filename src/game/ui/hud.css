@@ -127,15 +127,17 @@
   }
 }
 
-/* A panel that fills about three quarters of the screen (the cookbook and the brain), with Close in its top right
-   corner. What it holds stretches to fill it. */
+/* A window as big as the bookcase and in its place (hud.ts sets --case-*): the brain. Close is in its top
+   right corner, and what it holds stretches to fill it. */
 .panel.panel-wide {
   box-sizing: border-box;
-  width: calc(72vw + 40px);
-  height: calc(72vh + 36px);
-  top: 50%;
+  left: var(--case-x);
+  top: var(--case-y);
   bottom: auto;
-  transform: translate(-50%, -50%);
+  width: var(--case-w);
+  height: var(--case-h);
+  max-height: none;
+  transform: none;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -145,4 +147,14 @@
   top: 10px;
   right: 12px;
   margin: 0;
+}
+
+/* For screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

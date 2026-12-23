@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, BOOKS, recipesTaught } from './books';
-import { booksOwned, cookbookPages, cookbookShelf } from './cookbook';
+import { cookbookPages, cookbookShelf, isOwned } from './cookbook';
 import { stations } from './kitchen';
 import { gainXp, grantCoins } from './ledger';
 import { xpForLevel } from './levels';
@@ -80,13 +80,34 @@ describe('buying a book', () => {
 });
 
 describe('the cookbook shelf', () => {
-  it('lists every book with how many of its recipes are known', () => {
-    const shelf = cookbookShelf(reachedLevel(2));
-    expect(shelf.map((b) => b.id)).toEqual([...BOOK_IDS, 'necronomicuisine']);
-    expect(shelf[0]).toEqual({ id: 'graveyardGrill', result: 'owned', learned: 3 });
-    expect(shelf[1]).toEqual({ id: 'deadOfMorning', result: 'notEnoughCoins', learned: 0 });
-    expect(shelf[2]?.result).toBe('needsLevel');
-    expect(shelf[6]).toEqual({ id: 'necronomicuisine', result: 'secret', learned: 0 });
+  it('lists the books owned and on sale, with how many of their recipes are known', () => {
+    expect(cookbookShelf(reachedLevel(2))).toEqual([
+      { id: 'graveyardGrill', result: 'owned', learned: 3 },
+      { id: 'deadOfMorning', result: 'notEnoughCoins', learned: 0 },
+    ]);
+  });
+
+  it('keeps a book from the player until its level is reached', () => {
+    const ids = (level: number) => cookbookShelf(reachedLevel(level)).map((b) => b.id);
+    expect(ids(1)).toEqual(['graveyardGrill']);
+    expect(ids(3)).toEqual(['graveyardGrill', 'deadOfMorning']);
+    expect(ids(10)).toEqual(BOOK_IDS);
+  });
+
+  it('is in book order, whatever order they were bought in', () => {
+    const state = createInitialState();
+    state.ownedBooks.push('butchersCrypt', 'deadOfMorning');
+    const shelf = cookbookShelf(state);
+    expect(shelf.map((b) => b.id)).toEqual(['graveyardGrill', 'deadOfMorning', 'butchersCrypt']);
+    expect(shelf.every(isOwned)).toBe(true);
+  });
+
+  it('has the Necronomicuisine once one of its dishes is found', () => {
+    const state = createInitialState();
+    state.discoveredDishes.push('brainWellington');
+    const secret = cookbookShelf(state).at(-1)!;
+    expect(secret).toEqual({ id: 'necronomicuisine', result: 'secret', learned: 1 });
+    expect(isOwned(secret)).toBe(true);
   });
 });
 
@@ -136,20 +157,5 @@ describe('a book opened from a tapped station', () => {
     expect(pizza).toMatchObject({ cook: 'wrongEquipment', stationId: stove.id });
     stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill', null, stove.id)[0]?.cook).toBe('busy');
-  });
-});
-
-describe('the books owned', () => {
-  it('are in shelf order, whatever order they were bought in', () => {
-    const state = createInitialState();
-    expect(booksOwned(state)).toEqual(['graveyardGrill']);
-    state.ownedBooks.push('butchersCrypt', 'deadOfMorning');
-    expect(booksOwned(state)).toEqual(['graveyardGrill', 'deadOfMorning', 'butchersCrypt']);
-  });
-
-  it('include the Necronomicuisine once one of its dishes is found', () => {
-    const state = createInitialState();
-    state.discoveredDishes.push('brainWellington');
-    expect(booksOwned(state)).toEqual(['graveyardGrill', 'necronomicuisine']);
   });
 });

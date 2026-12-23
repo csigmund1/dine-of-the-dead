@@ -11,6 +11,7 @@ import {
   jar,
   leaveEditMode,
   noArrivals,
+  openBook,
   selectedItemId,
   startGame,
 } from './helpers';
@@ -29,7 +30,7 @@ test('tapping the stove opens the cookbook for it; a dish cooked there reaches t
   const book = cookbook(page);
   await expect(book).toContainText('Cook on this stove');
   await page.screenshot({ path: 'test-results/cooking-stove-shelf.png' });
-  await book.locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await openBook(page);
   await page.screenshot({ path: 'test-results/cooking-stove-book.png' });
   await cookbookRecipe(page, 'Brain Burger').getByRole('button', { name: /^Cook/ }).click();
 
@@ -63,7 +64,7 @@ test('recipes you cannot afford are disabled', async ({ page }) => {
   await startGame(page, '?dev');
   await page.evaluate(() => (window.__session!.state.coins = 5));
   await clickTile(page, STOVE);
-  await cookbook(page).locator('.book-cover').first().getByRole('button', { name: 'Open' }).click();
+  await openBook(page);
   const cook = cookbookRecipe(page, 'Brain Burger').getByRole('button', { name: /^Cook/ });
   await expect(cook).toBeDisabled();
   await expect(cookbookRecipe(page, 'Brain Burger')).toContainText('Not enough coins');

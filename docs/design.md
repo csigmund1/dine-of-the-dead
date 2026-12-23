@@ -312,7 +312,7 @@ All numbers are starting points for tuning.
 
 - A seventh book, **Necronomicuisine**, holds 10 secret dishes. It is never
   sold and its dishes can't be cooked: they come only with the Wandering Chef.
-  Its cover sits on the shelf with the others.
+  It joins the others in the bookcase once its first dish is found.
 - A secret dish unlocks for the Chef's pick at its level. In the open book a
   dish not yet discovered shows "???" and its silhouette, like other locked
   recipes; a discovered one shows its picture and price per serving, and
@@ -581,31 +581,33 @@ Earmarked by the user, 2026-12-15. Not in v1 and not designed in detail.
 
 ## Cookbook
 
-Opened from the Cookbook button, or by tapping a free stove or oven (the
-plaque then says "Cook on this stove" and dishes are cooked there; a dish for
-the other kind of station is greyed out as "Cooked in the oven"). There is no
-separate cook menu; its layout follows the user's reference
-(2026-12-13) until the user's own menu art replaces it.
+A bookcase you take books out of (user, 2026-12-23; [art](../art/final/bookcase/README.md)).
+It grows out of the HUD's row of books, from the Cookbook button or by tapping a free
+stove or oven. The title then says "Cook on this stove" and dishes are cooked there; a
+dish for the other kind of station is greyed out as "Cooked in the oven". There is no
+separate cook menu.
 
-- The cookbook takes 80% of the screen each way (user, 2026-12-14); the shelf
-  or the open book stretches to fill it.
-- **Shelf:** "Dishes learned" (over all books), a "Choose a cookbook" plaque
-  and the level, over one row of covers, each a square as tall as the shelf
-  (user, 2026-12-14). As many as fit are shown, centred; the ◀ ▶ arrows either
-  side slide the row one book at a time in a quick animation, and grey out at
-  either end. The shelf keeps its place when a book is bought or the player
-  comes Back from one. Tapping an owned cover opens the book; its corner shows
-  the share of its recipes learned. A book on sale shows Buy with its price
-  over the bottom of its cover (greyed out without the coins); one not yet on
-  sale is greyed out with its level.
-- **Open book:** Back, the book's name on the plaque, "Dishes learned" for
-  that book, and a two-page spread of four recipes with page arrows and
-  "Page N of M". A known recipe shows its picture, cook time, servings, what a
-  pot earns (servings × price) and its XP, and a Cook button with its cost.
-  Cook starts the dish on the first free stove or oven it needs and closes the
-  book; the button is greyed out, with the reason, when there is no free
-  station or not enough coins. A locked recipe shows "???", a silhouette of
-  the dish and the recipe level that teaches it.
+- **Bookcase:** one row of spines, each as thick as its book is wide, beside a stand. The
+  book used last comes out by itself and stands there showing its cover; the others never
+  move. Books are chosen by the arrows at the case's sides, by their spines, or with the
+  arrow keys. Under the book: Cook, its theme and how much of it is learned. The crown
+  shows the level and the dishes learned over all cookbooks.
+- **What the player can see:** only books owned or on sale. A book whose level is not
+  reached is not shown at all, nor the Necronomicuisine before its first dish is found.
+- **A new book is a parcel** in brown paper. It drops onto the HUD's shelf ("A parcel has
+  come for you") and hops there with a New sticker until the bookcase is opened. On the
+  stand it knocks from inside, its label hints at the theme only, and Buy has the price
+  (greyed out without the coins). Buying it takes the paper off.
+- **Open book:** a two-page spread of four dishes (one page of four on an upright phone),
+  with Back, Close, page arrows and "Page N of M". A known dish shows its picture, cook
+  time, servings, what a pot earns (servings × price) and its XP, and a Cook tag with its
+  cost. Cook starts the dish on the first free stove or oven it needs and closes the
+  cookbook; it is greyed out, with the reason, when there is no free station or not enough
+  coins. A locked dish shows "???", its silhouette and the level that teaches it.
+- **Pages** are worn to suit the book, and a torn one shows the next page under it. A page
+  turns with one big flop and lies still when it lands.
+- Escape goes back one step, Enter opens the book. With reduced motion every change is
+  made at once. The Brain window is the same size and in the same place.
 - Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
   "Feeding and dish records") and a favourite customer per dish.
 

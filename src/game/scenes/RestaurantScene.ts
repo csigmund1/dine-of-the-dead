@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
 import { isStation, type PlacedItem, type Station } from '../../sim/items';
-import { SHOP } from '../../sim/catalog';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
-import type { BookId } from '../../sim/books';
-import { booksOwned, cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
+import {
+  cookbookPages,
+  cookbookShelf,
+  secretPages,
+  type CookbookEntry,
+  type ShelfBook,
+} from '../../sim/cookbook';
 import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellStatus, ringBell } from '../../sim/dinnerBell';
@@ -34,7 +38,7 @@ import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { BrainView } from '../ui/brainView';
-import { bookView, secretBookView, shelfView } from '../ui/cookbookView';
+import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
@@ -67,8 +71,8 @@ export class RestaurantScene extends Phaser.Scene {
   private motion!: Motion;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
-  /** The first book in view on the cookbook shelf, so Back and buying show the shelf where it was. */
-  private shelfStart = 0;
+  /** The stove or oven the cookbook was opened for, if one was tapped. */
+  private cookOn: Station | null = null;
   /**
    * Play mode: tapping a free stove or oven opens the cookbook for it, a counter with food its
    * panel. Edit mode: tapping/dragging moves furniture.
@@ -124,6 +128,8 @@ export class RestaurantScene extends Phaser.Scene {
       onCook: () => this.openCookbook(),
       onBrains: () => this.openBrain(),
       onBell: () => ringBell(this.session.state),
+      onBuyBook: (book) => buyBook(this.session.state, book),
+      onCookDish: (entry) => this.cookFromBook(entry),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -160,7 +166,8 @@ export class RestaurantScene extends Phaser.Scene {
         level: state.level,
         progress: levelProgress(state),
         brains: state.brains,
-        books: booksOwned(state),
+        shelf: cookbookShelf(state),
+        dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
       },
@@ -177,62 +184,23 @@ export class RestaurantScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * The cookbook shelf, from the Cookbook button or for a tapped stove or oven (`station`), which
-   * is then where its dishes are cooked. Buying a book shows the shelf again with it owned.
-   */
-  private openCookbook(station: Station | null = null, start = 0): void {
-    const state = this.session.state;
-    const plaque = station ? `Cook on this ${SHOP[station.kind].name.toLowerCase()}` : undefined;
-    this.shelfStart = start;
-    this.hud.openCookbook(
-      shelfView(
-        state.level,
-        cookbookShelf(state),
-        {
-          onOpen: (id) =>
-            id === SECRET_BOOK_ID ? this.openSecretBook(0, station) : this.openBook(id, 0, station),
-          onBuy: (id) => {
-            buyBook(state, id);
-            this.openCookbook(station, this.shelfStart);
-          },
-          onMove: (to) => (this.shelfStart = to),
-        },
-        plaque,
-        start,
-      ),
-    );
+  /** Opens the cookbook, for a tapped stove or oven (`station`) or for any that is free. */
+  private openCookbook(station: Station | null = null): void {
+    this.cookOn = station;
+    this.hud.openCookbook(station?.kind ?? null);
   }
 
-  /** The Necronomicuisine at a spread: its secret dishes, none of them cookable. */
-  private openSecretBook(spread: number, station: Station | null): void {
-    const state = this.session.state;
-    this.hud.openCookbook(
-      secretBookView(state.level, secretPages(state), spread, {
-        onBack: () => this.openCookbook(station, this.shelfStart),
-        onPage: (to) => this.openSecretBook(to, station),
-      }),
-    );
-  }
-
-  /**
-   * An open cookbook at a spread. Cooking from it starts the dish on `station`, or else on the free
-   * station the page named, and closes the book.
-   */
-  private openBook(book: BookId, spread: number, station: Station | null): void {
-    const state = this.session.state;
+  /** A book's dishes as the cookbook shows them, cooked on the tapped station if there is one. */
+  private dishesOf(book: ShelfBook['id']): DishRow[] {
+    const { state } = this.session;
+    if (book === SECRET_BOOK_ID) return secretPages(state).map(secretRow);
     const { cookMs } = this.settings;
-    const pages = cookbookPages(state, book, cookMs, station?.id ?? null);
-    this.hud.openCookbook(
-      bookView(state.level, book, pages, spread, {
-        onBack: () => this.openCookbook(station, this.shelfStart),
-        onPage: (to) => this.openBook(book, to, station),
-        onCook: ({ id, stationId }) => {
-          if (stationId !== null) startCooking(state, stationId, id, cookMs);
-          this.hud.closeMenu();
-        },
-      }),
-    );
+    return cookbookPages(state, book, cookMs, this.cookOn?.id ?? null).map(recipeRow);
+  }
+
+  private cookFromBook({ id, stationId }: CookbookEntry): void {
+    if (stationId !== null) startCooking(this.session.state, stationId, id, this.settings.cookMs);
+    this.hud.closeMenu();
   }
 
   private openBrain(): void {

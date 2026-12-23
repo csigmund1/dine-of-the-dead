@@ -75,12 +75,11 @@ describe('discovering a secret dish', () => {
 });
 
 describe('the Necronomicuisine on the shelf and in its pages', () => {
-  it('is the seventh cover, with how many dishes are found, and not a cookbook', () => {
+  it('comes after the cookbooks, with how many dishes are found, and not a cookbook', () => {
     const state = createInitialState();
     discoverDish(state, 'brainWellington');
     const shelf = cookbookShelf(state);
-    expect(shelf).toHaveLength(BOOK_IDS.length + 1);
-    expect(shelf[BOOK_IDS.length]).toEqual({
+    expect(shelf.at(-1)).toEqual({
       id: SECRET_BOOK_ID,
       result: 'secret',
       learned: 1,

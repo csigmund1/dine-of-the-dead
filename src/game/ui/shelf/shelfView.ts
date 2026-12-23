@@ -1,8 +1,10 @@
 import './shelf.css';
+import type { BookId } from '../../../sim/books';
 import type { BellStatus } from '../../../sim/dinnerBell';
 import type { LevelProgress } from '../../../sim/levels';
 import { HUD_IMAGES, hudImageUrl, type HudImage } from '../../artUrls';
 import { countOf, formatCoins, formatDuration } from '../../format';
+import { fillOn, loadPicture, pixelsOf, type Art } from '../canvasArt';
 import { button, contextOf, el } from '../dom';
 import { createJarRenderer, JAR_SIZE, type DrawJar } from './jar';
 import {
@@ -13,16 +15,16 @@ import {
   paintLeft,
   paintRight,
   RIGHT,
+  type Parcel,
   type ShelfArt,
   type ShelfButton,
   type ShelfStatus,
   type Touch,
 } from './paintShelf';
-import { feetOf, withoutOutline, type Feet, type Fill, type Pixels, type Rect } from './pixels';
-import { STAND_BACK } from './wood';
+import { feetOf, withoutOutline, type Feet, type Fill, type Rect } from './pixels';
+import { dropHeight, hopHeight } from './hop';
+import { HUD_PIXEL, STAND_BACK } from './wood';
 
-/** Screen pixels to one HUD pixel. */
-const HUD_PIXEL = 2;
 /** How quickly the brine moves to a new level of XP (per second). */
 const JAR_EASE = 6;
 /** The coin stack within its 24×24 picture. */
@@ -37,7 +39,7 @@ export interface ShelfActions {
 }
 
 /** Everything the shelves show. */
-export interface HudStatus extends ShelfStatus {
+export interface ShelvesStatus extends ShelfStatus {
   level: number;
   progress: LevelProgress;
 }
@@ -69,6 +71,9 @@ export class ShelfView {
   /** The fill the jar shows, on its way to the real one; null until first drawn. */
   private shownFill: number | null = null;
   private lastMs = 0;
+  /** The parcel last drawn, and when it came (a while ago, if it was there from the start). */
+  private parcel: BookId | null | undefined;
+  private parcelCameMs = -Infinity;
 
   constructor(actions: ShelfActions) {
     this.buttons = {
@@ -95,14 +100,14 @@ export class ShelfView {
   }
 
   /** Shows the restaurant as it is at `nowMs` (real time, which moves the brine). */
-  update(status: HudStatus, nowMs: number): void {
+  update(status: ShelvesStatus, nowMs: number): void {
     this.describe(status);
     if (this.loaded) this.draw(this.loaded, status, nowMs);
     this.lastMs = nowMs;
   }
 
   /** Names for screen readers; the pictures say the rest. */
-  private describe({ coins, brains, editing, bell, level, progress }: HudStatus): void {
+  private describe({ coins, brains, editing, bell, level, progress }: ShelvesStatus): void {
     setAttribute(this.coins, 'aria-label', `${formatCoins(coins)} coins`);
     setAttribute(
       this.jar,
@@ -124,12 +129,13 @@ export class ShelfView {
     for (const key of keys) if (this.touch[key] === id) this.touch[key] = null;
   }
 
-  private draw({ art, jarFeet, drawJar }: Loaded, status: HudStatus, nowMs: number): void {
-    const { coins, brains, books, editing, bell, level, progress } = status;
+  private draw({ art, jarFeet, drawJar }: Loaded, status: ShelvesStatus, nowMs: number): void {
+    const { coins, brains, books, parcel, booksOut, editing, bell, level, progress } = status;
     const touch = this.touch;
-    const right = JSON.stringify([coins, brains, books, editing, touch]);
+    const lift = this.parcelLift(parcel, nowMs);
+    const right = JSON.stringify([coins, brains, books, parcel, booksOut, lift, editing, touch]);
     if (right !== this.drawnRight) {
-      paintRight(cleared(this.right), art, status, touch);
+      paintRight(cleared(this.right), art, status, touch, lift);
       this.drawnRight = right;
     }
     // The bell's label counts whole seconds.
@@ -146,10 +152,23 @@ export class ShelfView {
     drawJar(this.shownFill, still ? 0 : nowMs / 1000, level);
   }
 
+  /** How high the parcel is: it drops onto the shelf when it comes, then hops until looked at. */
+  private parcelLift(parcel: Parcel | null, nowMs: number): number {
+    if (parcel?.book !== this.parcel) {
+      if (parcel && this.parcel !== undefined) this.parcelCameMs = nowMs;
+      this.parcel = parcel?.book ?? null;
+    }
+    if (!parcel || this.stillness.matches) return 0;
+    const drop = dropHeight(nowMs - this.parcelCameMs);
+    return drop > 0 || !parcel.isNew ? drop : hopHeight(nowMs);
+  }
+
   private async load(): Promise<void> {
     const images = Object.fromEntries(
-      await Promise.all(HUD_IMAGES.map(async (name) => [name, await loadImage(name)] as const)),
-    ) as Record<HudImage, HTMLImageElement>;
+      await Promise.all(
+        HUD_IMAGES.map(async (name) => [name, await loadPicture(hudImageUrl(name))] as const),
+      ),
+    ) as Record<HudImage, Art>;
     const object = (name: HudImage) => withoutOutline(pixelsOf(images[name]));
     const drawJar = createJarRenderer(
       this.jar,
@@ -227,34 +246,7 @@ function canvas(w: number, h: number): HTMLCanvasElement {
 function cleared(node: HTMLCanvasElement): Fill {
   const context = contextOf(node);
   context.clearRect(0, 0, node.width, node.height);
-  return (x, y, w, h, color) => {
-    context.fillStyle = color;
-    context.fillRect(x, y, w, h);
-  };
-}
-
-async function loadImage(name: HudImage): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = hudImageUrl(name);
-  await image.decode();
-  return image;
-}
-
-function pixelsOf(
-  source: HTMLImageElement | HTMLCanvasElement,
-  { x, y, w, h } = { x: 0, y: 0, w: source.width, h: source.height },
-): Pixels {
-  const copy = document.createElement('canvas');
-  Object.assign(copy, { width: w, height: h });
-  const context = contextOf(copy);
-  context.drawImage(source, -x, -y);
-  const { data } = context.getImageData(0, 0, w, h);
-  return Array.from({ length: h }, (_, row) =>
-    Array.from({ length: w }, (_, column) => {
-      const [r = 0, g = 0, b = 0, a = 0] = data.subarray(4 * (row * w + column));
-      return a ? `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}` : null;
-    }),
-  );
+  return fillOn(context);
 }
 
 function setAttribute(node: Element, name: string, value: string): void {

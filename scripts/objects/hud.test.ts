@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HUD_IMAGES, HUD_IMAGES_URL, type HudImage } from '../../src/game/artUrls.ts';
+import {
+  BOOKCASE_IMAGES,
+  BOOKCASE_IMAGES_URL,
+  HUD_IMAGES,
+  HUD_IMAGES_URL,
+  type HudImage,
+} from '../../src/game/artUrls.ts';
 import {
   drawPixels,
   feetOf,
@@ -10,7 +16,9 @@ import {
   type Fill,
   type Pixels,
 } from '../../src/game/ui/shelf/pixels.ts';
+import { BOOK_PIXELS } from '../../src/game/ui/shelf/spines.ts';
 import {
+  bookRow,
   BUTTON_RECTS,
   LEFT,
   paintLeft,
@@ -56,6 +64,8 @@ const status: ShelfStatus = {
   coins: 8011,
   brains: 3,
   books: ['graveyardGrill', 'deadOfMorning'],
+  parcel: null,
+  booksOut: false,
   editing: false,
   bell: { state: 'ready', leftMs: 0 },
 };
@@ -90,12 +100,26 @@ describe('HUD art', () => {
   });
 });
 
+describe('bookcase art', () => {
+  it.each(BOOKCASE_IMAGES)(
+    '%s in public/assets is the approved file, in palette colours',
+    (name) => {
+      const file = join(ROOT, 'art', 'final', 'bookcase', `${name}.png`);
+      const served = readFileSync(join(ROOT, 'public', BOOKCASE_IMAGES_URL, `${name}.png`));
+      expect(served.equals(readFileSync(file))).toBe(true);
+      const colors = pixels(readPng(file)).flat();
+      expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
+    },
+  );
+});
+
 describe('the painted shelves', () => {
   it('use only palette colours, in every state', () => {
     const pictures = [
       right(),
       right({ editing: true, brains: 0 }, { hovered: 'cook', focused: 'brains' }),
       right({}, { hovered: 'shop', pressed: 'shop' }),
+      right({ parcel: { book: 'sweetRotSweets', isNew: true } }),
       left({ state: 'ready', leftMs: 0 }, { hovered: 'bell', focused: 'bell' }),
       left({ state: 'rush', leftMs: 45_000 }),
       left({ state: 'cooldown', leftMs: 540_000 }),
@@ -137,6 +161,8 @@ describe('the painted shelves', () => {
     const plain = right();
     for (const change of [
       { books: [...status.books, 'necronomicuisine' as const] },
+      { parcel: { book: 'sweetRotSweets' as const, isNew: false } },
+      { booksOut: true },
       { brains: 0 },
       { brains: 1 },
       { editing: true },
@@ -144,6 +170,17 @@ describe('the painted shelves', () => {
     ])
       expect(right(change)).not.toEqual(plain);
     expect(left(null)).not.toEqual(left({ state: 'ready', leftMs: 0 }));
+  });
+
+  it('stand a parcel as tall as the books beside them', () => {
+    const height = (pixels: Pixels) => pixels.length;
+    const row = bookRow({
+      books: ['graveyardGrill'],
+      parcel: { book: 'witchsCauldron', isNew: true },
+    });
+    expect(row.map(({ id }) => id)).toEqual(['graveyardGrill', 'witchsCauldron', null]);
+    expect(height(row[1]!.pixels)).toBe(height(row[0]!.pixels));
+    expect(row[1]!.pixels[0]!.length).toBeGreaterThan(BOOK_PIXELS.witchsCauldron[0]!.length);
   });
 
   it('fit all seven books within Cook', () => {
@@ -161,7 +198,7 @@ describe('the painted shelves', () => {
       row.flatMap((color, x) => (color === seven[y]![x] ? [] : [x])),
     );
     const { x, w } = BUTTON_RECTS.cook;
-    expect(Math.min(...changed)).toBeGreaterThanOrEqual(x);
+    expect(Math.min(...changed)).toBeGreaterThanOrEqual(x - 1); // the first book's outline
     expect(Math.max(...changed)).toBeLessThan(x + w + 3); // a shadow falls to the right
   });
 });

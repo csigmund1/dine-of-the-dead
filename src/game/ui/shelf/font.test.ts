@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { drawText, textWidth } from './font';
+import { BOOKS } from '../../../sim/books';
+import { RECIPES } from '../../../sim/recipes';
+import { SECRET_DISHES } from '../../../sim/secretDishes';
+import { COIN, drawText, textWidth, wrapText } from './font';
 
 function render(text: string, bold = false): string[] {
   const rows = Array.from({ length: 9 }, () => new Array<string>(textWidth(text, bold)).fill('.'));
@@ -41,6 +44,26 @@ describe('the HUD font', () => {
       '2B',
     ])
       expect(textWidth(text)).toBeGreaterThan(0);
-    expect(() => textWidth('é')).toThrow('no "é"');
+    expect(() => textWidth('€')).toThrow('no "€"');
+  });
+
+  it('can write every name the cookbook does, plain and bold', () => {
+    const names = [
+      ...Object.values(BOOKS),
+      ...Object.values(RECIPES),
+      ...Object.values(SECRET_DISHES),
+    ];
+    for (const { name } of names)
+      for (const bold of [false, true]) expect(textWidth(name, bold)).toBeGreaterThan(0);
+  });
+
+  it('leaves accents off, and draws a coin before an amount', () => {
+    expect(render('Soufflé')).toEqual(render('Souffle'));
+    expect(textWidth(`${COIN}5`)).toBe(8 + textWidth('5'));
+  });
+
+  it('breaks lines between words', () => {
+    expect(wrapText('Bubbling Cauldron Stew', 60)).toEqual(['Bubbling', 'Cauldron Stew']);
+    expect(wrapText('Bubbling Cauldron Stew', 500)).toEqual(['Bubbling Cauldron Stew']);
   });
 });

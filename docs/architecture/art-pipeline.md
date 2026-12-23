@@ -67,5 +67,7 @@ flowchart LR
 - The HUD's art (`art/final/hud-shelf`, `coin-stack`, `xp-jar`) is copied to
   `public/assets/hud` by `node scripts/objects/cli.ts hud`. A unit test fails if the
   copies are out of date.
-- Cookbook covers are HTML pictures, not sprites: they keep PixelLab's own
+- The cookbook screen's art goes from `art/final/bookcase` to `public/assets/bookcase` by
+  `node scripts/objects/cli.ts bookcase`; the same unit test checks the copies.
+- Cookbook covers are single pictures, not sprites: they keep PixelLab's own
   colours and are copied by `scripts/objects/cli.ts build`.

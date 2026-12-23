@@ -1,6 +1,6 @@
 /**
  * Pictures shown as HTML (the cookbook, /objects) rather than drawn on the game's canvas, each a
- * file of its own, copied into public/assets by `node scripts/objects/cli.ts build`.
+ * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase).
  */
 
 /** Each dish's in-game picture (the canvas draws the packed `dishes` sprite instead). */
@@ -31,3 +31,21 @@ export const HUD_IMAGES = [
 export type HudImage = (typeof HUD_IMAGES)[number];
 
 export const hudImageUrl = (name: HudImage): string => `${HUD_IMAGES_URL}/${name}.png`;
+
+/** The cookbook screen's pictures: the bookcase, the stand, the pages and the parcel. */
+export const BOOKCASE_IMAGES_URL = '/assets/bookcase';
+export const PAGE_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export type PageNumber = (typeof PAGE_NUMBERS)[number];
+export const BOOKCASE_IMAGES = [
+  'case',
+  'stand',
+  'parcel',
+  'parcel-knock',
+  'parcel-unwrap',
+  'page-end',
+  ...PAGE_NUMBERS.map((n) => `page-${n}` as const),
+] as const;
+export type BookcaseImage = (typeof BOOKCASE_IMAGES)[number];
+
+export const bookcaseImageUrl = (name: BookcaseImage): string =>
+  `${BOOKCASE_IMAGES_URL}/${name}.png`;

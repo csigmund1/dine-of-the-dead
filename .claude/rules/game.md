@@ -29,6 +29,9 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - Plates from departing zombies go to the sink.
 - No patience bar over waiting zombies (user, 2026-12-20): a seated zombie shows
   only its order bubble.
+- The cookbook is a bookcase (user, 2026-12-23; `docs/design.md`, Cookbook): the chosen book
+  stands beside the row and the others never move; books not on sale yet and the secret book
+  are not shown; a new book is a brown paper parcel; nothing moves once a turned page has landed.
 - Locked cookbook recipes show as "???" (with real art: a silhouette of the
   dish).
 - The HUD is objects on wooden shelves, not framed buttons; paper tags only on
