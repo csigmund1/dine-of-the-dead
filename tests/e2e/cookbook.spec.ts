@@ -8,19 +8,18 @@ test('the cookbook shelf opens a book, cooks from it, and sells the next book', 
   await page.getByRole('button', { name: 'Cookbook' }).click();
   const book = page.getByRole('dialog', { name: 'Cookbook' });
 
-  // The shelf: six cookbooks and the Necronomicuisine, the Grill owned, the rest waiting for their level.
+  // The shelf: only the Grill; books not on sale yet are kept from the player.
   // It takes 80% of the screen each way.
   const box = (await book.boundingBox())!;
   const screen = page.viewportSize()!;
   expect(box.width / screen.width).toBeCloseTo(0.8, 1);
   expect(box.height / screen.height).toBeCloseTo(0.8, 1);
   const covers = book.locator('.book-cover');
-  await expect(covers).toHaveCount(7);
+  await expect(covers).toHaveCount(1);
   await expect(book).toContainText('Choose a cookbook');
   await expect(book).toContainText('Dishes learned: 1');
   await expect(covers.nth(0)).toContainText('The Graveyard Grill');
   await expect(covers.nth(0)).toContainText('9%');
-  await expect(covers.nth(1)).toContainText('Level 2');
   // Each cover is the book's own art, loaded.
   await expect
     .poll(() =>
@@ -35,7 +34,6 @@ test('the cookbook shelf opens a book, cooks from it, and sells the next book', 
   const first = (await covers.nth(0).boundingBox())!;
   expect(first.height).toBeCloseTo(shelf.height, 0);
   expect(first.width).toBeCloseTo(first.height, 0);
-  expect((await covers.nth(5).boundingBox())!.y).toBeCloseTo(first.y, 0);
 
   // Inside the Grill: a two-page spread of four recipes, only the first known.
   await covers.nth(0).getByRole('button', { name: 'Open' }).click();
@@ -64,7 +62,7 @@ test('the cookbook shelf opens a book, cooks from it, and sells the next book', 
 
   // Level 2 puts Dead of Morning on sale; buying it opens it on the shelf.
   await page.getByRole('button', { name: 'Level up' }).click();
-  await expect(page.getByRole('status')).toContainText('New cookbook for sale: Dead of Morning');
+  await expect(page.getByRole('status')).toContainText('A parcel has come for you');
   await page.getByRole('button', { name: '+100 coins' }).click();
   await page.getByRole('button', { name: 'Cookbook' }).click();
   await page.screenshot({ path: 'test-results/cookbook-for-sale.png' });
@@ -84,7 +82,7 @@ test('the cookbook shelf opens a book, cooks from it, and sells the next book', 
 test('the shelf arrows slide the covers one book at a time, and stop at either end', async ({
   page,
 }) => {
-  await startGame(page, '?dev');
+  await startGame(page, '?dev&preset=endgame');
   await page.getByRole('button', { name: 'Cookbook' }).click();
   const book = page.getByRole('dialog', { name: 'Cookbook' });
   const covers = book.locator('.book-cover');

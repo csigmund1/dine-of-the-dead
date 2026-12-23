@@ -4,7 +4,7 @@ import { SHOP } from '../../sim/catalog';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import type { BookId } from '../../sim/books';
-import { booksOwned, cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
+import { cookbookPages, cookbookShelf, secretPages } from '../../sim/cookbook';
 import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellStatus, ringBell } from '../../sim/dinnerBell';
@@ -160,7 +160,7 @@ export class RestaurantScene extends Phaser.Scene {
         level: state.level,
         progress: levelProgress(state),
         brains: state.brains,
-        books: booksOwned(state),
+        shelf: cookbookShelf(state),
         editing: this.editMode,
         bell: bellStatus(state),
       },
@@ -185,10 +185,11 @@ export class RestaurantScene extends Phaser.Scene {
     const state = this.session.state;
     const plaque = station ? `Cook on this ${SHOP[station.kind].name.toLowerCase()}` : undefined;
     this.shelfStart = start;
+    const shelf = cookbookShelf(state);
     this.hud.openCookbook(
       shelfView(
         state.level,
-        cookbookShelf(state),
+        shelf,
         {
           onOpen: (id) =>
             id === SECRET_BOOK_ID ? this.openSecretBook(0, station) : this.openBook(id, 0, station),
@@ -201,6 +202,7 @@ export class RestaurantScene extends Phaser.Scene {
         plaque,
         start,
       ),
+      shelf,
     );
   }
 
@@ -212,6 +214,7 @@ export class RestaurantScene extends Phaser.Scene {
         onBack: () => this.openCookbook(station, this.shelfStart),
         onPage: (to) => this.openSecretBook(to, station),
       }),
+      cookbookShelf(state),
     );
   }
 
@@ -232,6 +235,7 @@ export class RestaurantScene extends Phaser.Scene {
           this.hud.closeMenu();
         },
       }),
+      cookbookShelf(state),
     );
   }
 

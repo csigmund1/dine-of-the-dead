@@ -1,7 +1,8 @@
 import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
-import { BOOKS } from '../../sim/books';
+import type { BookId } from '../../sim/books';
+import type { ShelfBook } from '../../sim/cookbook';
 import type { ItemKind } from '../../sim/items';
 import { STAFF_SLOT_LEVELS, type Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
@@ -9,7 +10,14 @@ import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
 import type { HireResult } from '../../sim/workers';
 import { countOf, formatCoins } from '../format';
 import { button, choiceList, el } from './dom';
-import { ShelfView, type HudStatus, type ShelfActions } from './shelf/shelfView';
+import { booksOnHud, forSale } from './shelf/parcel';
+import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
+
+/** The restaurant as the HUD shows it. */
+export interface HudStatus extends Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'> {
+  /** The books owned and on sale. */
+  shelf: readonly ShelfBook[];
+}
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions extends ShelfActions {
@@ -74,6 +82,8 @@ export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
   private menu: HTMLElement | null = null;
+  /** The books on sale the player has seen in the cookbook; the others wear a New sticker. */
+  private readonly lookedAt = new Set<BookId>();
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
 
@@ -98,15 +108,16 @@ export class Hud {
   }
 
   /** Shows the restaurant as it is; called every frame, with the frame's time in ms. */
-  update(status: HudStatus, nowMs: number): void {
-    this.shelves.update(status, nowMs);
+  update({ shelf, ...status }: HudStatus, nowMs: number): void {
+    this.shelves.update({ ...status, ...booksOnHud(shelf, this.lookedAt), booksOut: false }, nowMs);
   }
 
   /** Announces a new level and what it brought. */
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${countOf(unlocks.brains, 'brain')}`];
     for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
-    for (const id of unlocks.books) gains.push(`New cookbook for sale: ${BOOKS[id].name}`);
+    // Which book it is stays a surprise until the parcel is looked at.
+    if (unlocks.books.length > 0) gains.push('A parcel has come for you');
     for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);
     if (unlocks.expansion) gains.push('A bigger floor is for sale');
     if (unlocks.staffSlot) gains.push('You can hire another worker');
@@ -181,7 +192,8 @@ export class Hud {
   }
 
   /** The cookbook: a shelf or an open book, built by cookbookView.ts. */
-  openCookbook(content: HTMLElement): void {
+  openCookbook(content: HTMLElement, shelf: readonly ShelfBook[]): void {
+    for (const id of forSale(shelf)) this.lookedAt.add(id);
     this.openPanel('Cookbook', content, 'panel-wide panel-cookbook');
   }
 

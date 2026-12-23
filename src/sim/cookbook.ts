@@ -13,32 +13,33 @@ import { buyBookCheck, type BuyBookResult } from './shop';
 import { SECRET_BOOK_ID, SECRET_DISH_IDS, SECRET_DISHES, type SecretDishId } from './secretDishes';
 import type { GameState } from './state';
 
-/** One book on the cookbook shelf: a cookbook, or the Necronomicuisine. */
+/** One book on the bookcase: a cookbook owned or on sale, or the Necronomicuisine. */
 export interface ShelfBook {
   id: BookId | typeof SECRET_BOOK_ID;
-  /** 'owned', or whether it can be bought now and why not; 'secret' for the Necronomicuisine. */
-  result: BuyBookResult | 'secret';
+  /** 'owned', or whether the player can pay for it; 'secret' for the Necronomicuisine. */
+  result: Exclude<BuyBookResult, 'needsLevel'> | 'secret';
   /** How many of its recipes are known (the secret dishes discovered, for the Necronomicuisine). */
   learned: number;
 }
 
-/** Every cookbook, in order, then the Necronomicuisine, for the shelf. */
+/**
+ * The books on the bookcase, in order: those owned or on sale, then the Necronomicuisine once one
+ * of its dishes is found. A book not on sale yet is left out, so the player doesn't know of it.
+ */
 export function cookbookShelf(state: GameState): ShelfBook[] {
-  return [
-    ...BOOK_IDS.map((id) => ({
-      id,
-      result: buyBookCheck(state, id).result,
-      learned: BOOKS[id].recipes.filter((r) => state.knownRecipes.includes(r)).length,
-    })),
-    { id: SECRET_BOOK_ID, result: 'secret' as const, learned: state.discoveredDishes.length },
-  ];
+  const shelf = BOOK_IDS.flatMap((id): ShelfBook[] => {
+    const { result } = buyBookCheck(state, id);
+    if (result === 'needsLevel') return [];
+    const learned = BOOKS[id].recipes.filter((r) => state.knownRecipes.includes(r)).length;
+    return [{ id, result, learned }];
+  });
+  const found = state.discoveredDishes.length;
+  return found > 0 ? [...shelf, { id: SECRET_BOOK_ID, result: 'secret', learned: found }] : shelf;
 }
 
-/** The books the player has, in shelf order; the Necronomicuisine once one of its dishes is found. */
-export const booksOwned = (state: GameState): ShelfBook['id'][] => [
-  ...BOOK_IDS.filter((id) => state.ownedBooks.includes(id)),
-  ...(state.discoveredDishes.length > 0 ? [SECRET_BOOK_ID] : []),
-];
+/** Whether the player has a book (rather than it being on sale). */
+export const isOwned = ({ result }: ShelfBook): boolean =>
+  result === 'owned' || result === 'secret';
 
 /** One secret dish in the Necronomicuisine. Its name and picture show once discovered. */
 export interface SecretEntry {

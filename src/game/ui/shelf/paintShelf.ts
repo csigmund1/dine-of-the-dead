@@ -1,8 +1,10 @@
+import type { BookId } from '../../../sim/books';
 import type { ShelfBook } from '../../../sim/cookbook';
 import type { BellStatus } from '../../../sim/dinnerBell';
 import { formatClock, shortCoins } from '../../format';
 import { drawText, textWidth } from './font';
-import { BOOK_PIXELS, BOOKEND, LOOSE_COIN } from './objects';
+import { BOOKEND, LOOSE_COIN } from './objects';
+import { BOOK_PIXELS, parcelPixels } from './spines';
 import {
   drawPixels,
   feetOf,
@@ -22,6 +24,7 @@ import {
   drawFocus,
   drawShadow,
   drawShelf,
+  drawSticker,
   drawTag,
   STAND_BACK,
   type TagLook,
@@ -44,11 +47,22 @@ export interface ShelfArt {
   coins: Pixels;
 }
 
+export interface Parcel {
+  book: BookId;
+  /** Not looked at yet: it wears a New sticker. */
+  isNew: boolean;
+}
+
 export interface ShelfStatus {
   coins: number;
   /** Brains to spend. */
   brains: number;
+  /** The books owned. */
   books: readonly ShelfBook['id'][];
+  /** A book on sale, standing beside them in its paper. */
+  parcel: Parcel | null;
+  /** The bookcase is open, so the books are in it. */
+  booksOut: boolean;
   editing: boolean;
   /** Null until the player has one. */
   bell: BellStatus | null;
@@ -143,31 +157,50 @@ const tagLook = (button: ShelfButton, touch: Touch, look: ObjectLook = {}): TagL
   disabled: look.disabled ?? false,
 });
 
-/** One spine per book owned; a hovered row has a book pulled up out of it. */
-function drawBooks(fill: Fill, books: ShelfStatus['books'], touch: Touch): void {
+/** Where each thing in the row of books stands: the books owned, the parcel, then a bookend. */
+export function bookRow({ books, parcel }: Pick<ShelfStatus, 'books' | 'parcel'>): {
+  id: ShelfBook['id'] | null;
+  pixels: Pixels;
+  at: number;
+}[] {
   const { x, w } = BUTTON_RECTS.cook;
-  const row: { pixels: Pixels; pulled: boolean; fixed: boolean }[] = books.map((id, i) => ({
+  const row: { id: ShelfBook['id'] | null; pixels: Pixels }[] = books.map((id) => ({
+    id,
     pixels: BOOK_PIXELS[id],
-    pulled: touch.hovered === 'cook' && !touch.pressed && i === Math.min(3, books.length - 1),
-    fixed: false,
   }));
-  if (books.length <= SHORT_ROW) row.push({ pixels: BOOKEND, pulled: false, fixed: true });
+  if (parcel) row.push({ id: parcel.book, pixels: parcelPixels(parcel.book) });
+  if (row.length <= SHORT_ROW) row.push({ id: null, pixels: BOOKEND });
   const total = row.reduce((width, { pixels }) => width + widthOf(pixels) + 1, -1);
   let left = Math.round(x + (w - total) / 2);
-  const placed = row.map((book) => {
+  return row.map((book) => {
     const at = left;
     left += widthOf(book.pixels) + 1;
     return { ...book, at };
   });
-  for (const { pixels, at } of placed) shade(fill, pixels, at, LOW_RIGHT);
-  for (const { pixels, at, pulled, fixed } of placed)
-    drawObject(
-      fill,
-      pixels,
-      at,
-      LOW_RIGHT,
-      pulled ? { lift: 4, outline: PAPER } : { lift: touch.pressed === 'cook' && !fixed ? -1 : 0 },
-    );
+}
+
+/** The row of books; hovering pulls one up out of it. `parcelLift` is how high the parcel is. */
+function drawBooks(fill: Fill, status: ShelfStatus, touch: Touch, parcelLift: number): void {
+  const row = bookRow(status);
+  const books = row.filter(({ id }) => id !== null).length;
+  if (!status.booksOut) {
+    for (const { pixels, at } of row) shade(fill, pixels, at, LOW_RIGHT);
+    row.forEach(({ id, pixels, at }, i) => {
+      const pulled =
+        touch.hovered === 'cook' && !touch.pressed && i === Math.min(SHORT_ROW, books) - 1;
+      const hop = id === status.parcel?.book ? parcelLift : 0;
+      const pushed = touch.pressed === 'cook' && id !== null ? 1 : 0;
+      const lift = (pulled ? 4 : 0) + hop - pushed;
+      drawObject(fill, pixels, at, LOW_RIGHT, pulled ? { lift, outline: PAPER } : { lift });
+      if (id === status.parcel?.book && status.parcel?.isNew)
+        drawSticker(
+          fill,
+          Math.min(at + widthOf(pixels) / 2 + 4, RIGHT.w - 13),
+          LOW_RIGHT - 7 - pixels.length - lift,
+        );
+    });
+  }
+  const { x, w } = BUTTON_RECTS.cook;
   drawTag(fill, 'Cook', x + w / 2, LOW_RIGHT, tagLook('cook', touch));
 }
 
@@ -187,18 +220,24 @@ function drawCoins(fill: Fill, stack: Pixels, coins: number): void {
 const brainsLabel = (brains: number): string =>
   brains === 0 ? 'Brains' : `${brains} ${brains === 1 ? 'pt' : 'pts'}`;
 
-export function paintRight(fill: Fill, art: ShelfArt, status: ShelfStatus, touch: Touch): void {
+export function paintRight(
+  fill: Fill,
+  art: ShelfArt,
+  status: ShelfStatus,
+  touch: Touch,
+  parcelLift = 0,
+): void {
   drawShelf(fill, 4, LOW_RIGHT, RIGHT.w, 'left');
   for (const shelf of [BRAIN_SHELF, COIN_SHELF]) {
     drawShelf(fill, UPPER_X, shelf, 66, 'left');
     drawBracket(fill, UPPER_X + 8, shelf);
     drawBracket(fill, RIGHT.w - 9, shelf);
   }
-  drawBooks(fill, status.books, touch);
   drawButton(fill, 'shop', art.bag, LOW_RIGHT, touch, 'Shop');
   drawButton(fill, 'edit', status.editing ? art.signOn : art.sign, LOW_RIGHT, touch);
   drawButton(fill, 'brains', art.brain, BRAIN_SHELF, touch, brainsLabel(status.brains));
   drawCoins(fill, art.coins, status.coins);
+  drawBooks(fill, status, touch, parcelLift); // last: a hopping parcel reaches over the tag above
   drawFocused(fill, touch, ['cook', 'shop', 'edit', 'brains']);
 }
 

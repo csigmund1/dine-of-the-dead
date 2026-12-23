@@ -9,20 +9,16 @@ test('the Necronomicuisine shows its ten dishes as ??? until the Chef brings the
   await page.getByRole('button', { name: 'Cookbook' }).click();
   const book = page.getByRole('dialog', { name: 'Cookbook' });
 
-  // The seventh cover: never for sale, and showing how many dishes are found.
+  // Beside the Grill: never for sale, and showing how many dishes are found.
   const covers = book.locator('.book-cover');
-  await expect(covers).toHaveCount(7);
-  await expect(covers.nth(6)).toContainText('Necronomicuisine');
-  await expect(covers.nth(6)).toContainText('Found: 1/10');
-  await expect(covers.nth(6).getByRole('button', { name: /Buy/ })).toHaveCount(0);
-  // The seventh cover is past the end of the shelf window: slide it there first.
-  const next = book.getByRole('button', { name: 'Next book' });
-  while (await next.isEnabled()) await next.click();
-  await expect(covers.nth(6)).toBeInViewport({ ratio: 1 }); // after the slide's transition
+  await expect(covers).toHaveCount(2);
+  await expect(covers.nth(1)).toContainText('Necronomicuisine');
+  await expect(covers.nth(1)).toContainText('Found: 1/10');
+  await expect(covers.nth(1).getByRole('button', { name: /Buy/ })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/necronomicuisine-shelf.png' });
 
   // Inside: three pages of four dishes; the found one shows its name and price, the rest ???.
-  await covers.nth(6).getByRole('button', { name: 'Open Necronomicuisine' }).click();
+  await covers.nth(1).getByRole('button', { name: 'Open Necronomicuisine' }).click();
   await expect(book.locator('.cookbook-plaque')).toHaveText('Necronomicuisine');
   await expect(book).toContainText('Dishes found: 1/10');
   await expect(book).toContainText('Page 1 of 3');

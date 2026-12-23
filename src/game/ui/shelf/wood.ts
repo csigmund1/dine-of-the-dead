@@ -94,6 +94,17 @@ export function drawTag(
   drawText(fill, text, x + 4, y + 2, disabled ? '#3a3632' : '#2a1f33', { bold });
 }
 
+/** A red sticker, its middle at `centre`: something new, not looked at yet. */
+export function drawSticker(fill: Fill, centre: number, y: number): void {
+  const w = textWidth('New') + 6;
+  const x = Math.round(centre - w / 2);
+  fill(x, y, w, 11, INK);
+  fill(x - 1, y + 1, w + 2, 9, INK);
+  fill(x, y + 1, w, 9, '#d8504a');
+  fill(x, y + 9, w, 1, '#9e2834');
+  drawText(fill, 'New', x + 3, y + 2, PAPER);
+}
+
 /** The ring round the button the keyboard is on. */
 export function drawFocus(fill: Fill, { x, y, w, h }: Rect): void {
   fill(x + 1, y - 2, w - 2, 1, GOLD);

@@ -42,7 +42,7 @@ export interface BookActions {
 /**
  * The shelf: every cookbook's cover in one row, each as tall as the shelf, starting at book
  * `start`. The arrows slide it one book at a time. An owned cover opens its book; the rest show
- * Buy or the level they go on sale at. `plaque` is the line over it.
+ * Buy. `plaque` is the line over it.
  */
 export function shelfView(
   level: number,
@@ -99,7 +99,7 @@ function coverView(book: ShelfBook, actions: ShelfActions): HTMLElement {
   if (book.id === SECRET_BOOK_ID) return secretCoverView(book, actions);
   // Not the secret book, so a cookbook (ShelfBook's id is not narrowed by the check above).
   const id = book.id as BookId;
-  const { name, theme, price, recipes, level } = BOOKS[id];
+  const { name, theme, price, recipes } = BOOKS[id];
   const owned = book.result === 'owned';
   const cover = el('li', {
     className: owned ? 'book-cover' : 'book-cover unowned',
@@ -117,13 +117,9 @@ function coverView(book: ShelfBook, actions: ShelfActions): HTMLElement {
     cover.append(open, el('span', { className: 'book-progress', textContent: `${percent}%` }));
   } else {
     const band = el('div', { className: 'book-band' });
-    if (book.result === 'needsLevel') {
-      band.append(el('span', { textContent: `🔒 Level ${level}` }));
-    } else {
-      const buy = button(`Buy · ${price} coins`, () => actions.onBuy(id));
-      buy.disabled = book.result !== 'ok';
-      band.append(buy);
-    }
+    const buy = button(`Buy · ${price} coins`, () => actions.onBuy(id));
+    buy.disabled = book.result !== 'ok';
+    band.append(buy);
     cover.append(art, band);
   }
   cover.append(label);
