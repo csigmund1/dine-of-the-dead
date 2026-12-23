@@ -11,13 +11,13 @@ Keep the top and center clear for the diner, customers, orders and stock counts.
 Temporary level-up announcements can use the open space. Keep both clusters
 anchored to the viewport as the player pans and zooms.
 
-| Location                    | Decision                                                                                                                                                                                                                                                                                                               |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bottom left                 | A large glass pickle jar tracks progress through the current level. A red lid, a paper label reading **LV 10**, a floating eyeball and loose bones give it a kitchen silhouette. Slightly transparent green brine rises with XP. Keep the number legible even when the jar is empty or full. The jar is passive in v1. |
-| Beside the jar              | Show **Ring** with a service bell only after Dinner Bell unlocks. Preserve rush and cooldown feedback. The jar stays put when the bell is absent.                                                                                                                                                                      |
-| Bottom right, left to right | **Edit** uses the small four-arrow icon alone. **Shop** uses a shopping bag and includes hiring. **Cook** uses a closed green cookbook with a red bookmark, a green accent and the largest button. It opens the existing cookbook. Tapping a free station still opens its cooking flow.                                |
-| Above Cook                  | **Brains** opens the skill tree. Show the pink brain with the unspent count (e.g. **3 pts**) when positive. At zero, keep the button available with the Brains label. No separate brain counter.                                                                                                                       |
-| Above Brains                | Center a small **coin stack over the gold number**, both unframed. Leave more air below the balance than between buttons. Keep the icon smaller than the action icons. No hit target, hover, press or pointer cursor.                                                                                                  |
+| Location                    | Decision                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bottom left                 | A large glass pickle jar tracks progress through the current level. A red lid, a paper label reading **LV 10**, a floating eyeball and loose bones give it a kitchen silhouette. Slightly transparent green brine rises with XP. Keep the number legible even when the jar is empty or full. The jar is passive in v1.                                                                      |
+| Beside the jar              | Show **Ring** with a service bell only after Dinner Bell unlocks. Preserve rush and cooldown feedback. The jar stays put when the bell is absent.                                                                                                                                                                                                                                           |
+| Bottom right, left to right | **Edit** uses the small four-arrow icon alone. **Shop** uses a shopping bag and includes hiring. **Cook** uses a closed green cookbook with a red bookmark, a green accent and the largest button. It opens the cookbook, since 2026-12-23 a [bookcase](../../art/final/bookcase/README.md) that grows out of these books. Tapping a free station opens the same bookcase for that station. |
+| Above Cook                  | **Brains** opens the skill tree. Show the pink brain with the unspent count (e.g. **3 pts**) when positive. At zero, keep the button available with the Brains label. No separate brain counter.                                                                                                                                                                                            |
+| Above Brains                | Center a small **coin stack over the gold number**, both unframed. Leave more air below the balance than between buttons. Keep the icon smaller than the action icons. No hit target, hover, press or pointer cursor.                                                                                                                                                                       |
 
 Hiring is infrequent in v1 (three additional workers). Keep the price, unlock
 conditions and worker cap discoverable in Shop. Leave the precise Shop layout
@@ -36,9 +36,11 @@ section and the older parts of this page differ, follow this section.
 - **Bottom right, top to bottom:** the approved coin stack, the brain, then the
   Edit sign, shopping bag and cookbooks.
 - **Cook** is a row of loose books, one spine per book owned, in its cover's
-  colours. A bookend holds up a short row. The secret book appears once found.
-  The spines stay simple until the cookbook screen is redesigned
-  ([future work](../future-work.md), idea 11).
+  colours and as thick as on the bookcase, all equally tall (`spines.ts`). A bookend
+  holds up a short row. The secret book appears once found. A book on sale stands
+  beside them as a brown paper parcel with a red New sticker, and hops until the
+  bookcase is opened (user, 2026-12-23; the picture above has the older spines).
+  While the bookcase is open the books are in it, not on the shelf.
 - **Edit** is a small status sign. It turns pale with dark arrows while Edit mode
   is on. Pressing it again ends Edit mode; there is no Done tag.
 - **Brains** rests on its shelf as if it had been put down there, seen from the
@@ -98,7 +100,9 @@ The [shelf](#the-shelf) and its art are approved and in the game.
 
 No separate artwork is needed for a dedicated Hire button, numbers, text,
 each XP increment, each timer value or each button state. Keep the skill-tree
-node artwork and Shop interior outside this HUD batch.
+node artwork and Shop interior outside this HUD batch. Whole screens such as the
+bookcase, the brain or the Shop follow
+[make-ui-screen](../../.claude/skills/make-ui-screen/SKILL.md).
 
 - Follow [art style](../art-style.md) and the [art pipeline](../architecture/art-pipeline.md).
   Use the approved palette and binary alpha for source sprites. Create the

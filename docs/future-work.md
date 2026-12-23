@@ -15,6 +15,8 @@ encyclopedia** that fills in as new types of zombie visit the restaurant.
 
 - An entry unlocks the first time a type of zombie comes in. Until then it
   shows as "???" with a silhouette, the same way locked cookbook recipes do.
+  (Whole cookbooks are different since the bookcase: one not on sale yet is not
+  shown at all, so it is a discovery. Decide which fits a zombie type.)
 - New zombie types should keep turning up as the restaurant levels up, so
   levelling keeps the feeling of discovery (user, 2026-12-20). The VIPs
   (`design.md`, VIP customers) are the first types the rules know.
@@ -24,8 +26,8 @@ encyclopedia** that fills in as new types of zombie visit the restaurant.
   - "More monster types" and rare special customers (`design.md`,
     Customers → Later versions).
   - Feeding and dish records (`design.md`): per-type feeding counts and
-    milestones would live naturally in the encyclopedia, as dish counts would in
-    the cookbook.
+    milestones would live naturally in the encyclopedia, as dish counts would on
+    the cookbook's pages (`src/game/ui/bookcase/printedPage.ts`).
   - The "???" rare-zombies node off Dinner Bell in the skill tree.
 - To decide:
   - What makes a zombie a "type" in the rules. Today's looks (first, blonde,
@@ -180,7 +182,8 @@ unlock rare dishes, and rare dishes pay better and bring in better monsters.
   better monsters (the "better monsters" are the rare zombie types in idea 1).
 - Ties in with:
   - The cookbook and dish records (`design.md`): recipes would be the next
-    thing the cookbook tracks.
+    thing the cookbook tracks. A page has four dishes and little spare room, so
+    ingredients need a place in that layout.
   - The encyclopedia (idea 1): rare zombies are the ones a rare dish brings.
   - Decorations (idea 4): an ingredient could be what draws a zombie type.
 - To decide:
@@ -219,28 +222,21 @@ Try occasional bubbles, a blinking eye, a small slosh on XP gain and a brief
 burst of bubbles before the jar drains on level-up. A coin could land on the
 stack as earnings count up. Keep amounts readable throughout and check whether
 frequent rewards distract from orders. Decide which effects merit animation
-frames and which can use the existing layers, including a reduced-motion option.
+frames and which can use the existing layers. The HUD and the bookcase already
+skip their movement when the system asks for reduced motion; new effects should
+too. The parcel's drop and hops (`src/game/ui/shelf/hop.ts`) are the first of
+these in the game.
 
-### 11. The cookbook bookcase
+### 11. The cookbook bookcase (built)
 
-User, 2026-12-21. The Cook button becomes a small bookcase on the HUD shelf.
-Pressing it expands the bookcase until it fills the cookbook screen, with every
-book standing spine out. The arrows pull a book off the shelf and turn it to
-show its cover. Pressing Cook opens that book, and the player pages through its
-recipes.
+Built 2026-12-23 (B1 to B5 in the [build plan](build-plan.md)). How it works is in
+`design.md`, Cookbook; its art is in `art/final/bookcase/`. Left for later:
 
-- The cookbook screen already has the covers, the arrows, buying and paging
-  (`design.md`, Cookbook). This changes how the shelf looks and moves, not the
-  rules.
-- For now only the HUD icon resembles a bookcase; it opens today's cookbook
-  screen.
-- To decide:
-  - What the button that opens a book is called. "Cook" would also be the HUD
-    button and the action that starts a dish.
-  - How books not bought yet, their price and their level show on a spine.
-  - Where the secret book stands before it is found.
-  - How it opens when the player taps a free stove or oven, away from the
-    bookcase, and the reduced-motion version.
+- A PixelLab cover for the Necronomicuisine and pictures of its ten dishes
+  ([TECH_DEBT.md](TECH_DEBT.md), Necronomicuisine art).
+- The one shelf is full with all seven books. An eighth would need thinner spines
+  or a second shelf on a wide screen (`caseLayout` in
+  `src/game/ui/bookcase/layout.ts`).
 
 ### 12. Offline catch-up
 
@@ -262,3 +258,65 @@ design as it stood:
   occupancy grid).
 - It must count skill bonuses, simmering dishes and the bell's cooldown. Offline
   nodes for the skill tree could follow.
+
+### 13. Cars on the road
+
+User, 2026-12-22. A car drives by on the road outside now and then.
+
+- The road is already drawn, with two lanes between the near and far sidewalks
+  (`docs/art-style.md`, the backdrop). It is empty today.
+- To decide:
+  - Whether cars are only scenery or ever matter to play (a car dropping off
+    zombies, say). Scenery alone needs no rules in `src/sim`.
+  - What drives by (a hearse, a rusty wreck, a bus) and who is driving.
+  - How often, how fast, and whether both lanes are used.
+  - Art: each vehicle needs a view for each direction of travel along the
+    street, and must draw behind the shopfront and the zombies on the near
+    sidewalk.
+
+### 14. Kitchen equipment upgrades
+
+User, 2026-12-22. The player can upgrade kitchen equipment.
+
+- Today every stove, oven, counter and sink of a kind is the same, and the only
+  way to improve the kitchen is to buy more of them or spend brains in the
+  Kitchen lobe (`design.md`, Shop table and Skill tree).
+- To decide:
+  - Which equipment upgrades, and what each upgrade does (a faster stove, a
+    counter that holds more, a sink that washes faster once idea 15 exists).
+  - Whether an upgrade improves the piece already on the floor or is a better
+    model bought in Shop, and how many tiers there are.
+  - What it costs and which level unlocks it.
+  - How it adds up with the Kitchen lobe's cook time and Big Pots bonuses, so
+    the two don't make each other pointless.
+  - Art: whether each tier looks different, which needs every facing drawn.
+
+### 15. Dish management: washing and plating
+
+User, 2026-12-22. Plates become something the restaurant can run out of. Dirty
+plates must be washed, and food needs a free clean plate before it can be
+served.
+
+- Serving gains a plating step: a worker takes a clean plate, walks to the food
+  (or brings the food to the plate), plates it, then serves it.
+- Today a worker takes a serving straight from the counter to the zombie, and
+  dirty plates are finished with once they reach the sink (`design.md`, steps 4
+  and 6 of the core loop).
+- Ties in with:
+  - The job order in `jobs.ts`: washing becomes a new job, and serving gets
+    longer and can be blocked by having no clean plate.
+  - The Two Hands and Stacked Plates skills, which change how much a worker
+    carries.
+  - Dedicated roles (idea 5): a dishwasher.
+  - Equipment upgrades (idea 14): a better sink or a dishwashing machine.
+  - VIPs that order a stack of plates, which would use up several at once.
+- To decide:
+  - Plate to food, or food to plate.
+  - Where clean plates are kept (at the sink, on a counter, or on a new piece
+    of furniture) and who moves them there after washing.
+  - How many plates the player starts with, and how they get more.
+  - How long washing takes, whether a worker must stand at the sink for it, and
+    whether the sink has a limit on dirty plates.
+  - Where washing goes in the job order, so workers can't get stuck with
+    zombies waiting and every plate dirty.
+  - How the player sees that plates are the bottleneck.

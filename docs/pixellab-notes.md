@@ -492,3 +492,32 @@ description alone it had more character but ignored several of the requested
 sizes. So style-match with approved art of a **different** object, never with a
 draft of the thing being made. Assets: `2e94cbaa-0da9-4e22-bf3e-cf08a9521627`,
 `1a70095d-d69e-40f0-8581-c8b2222c8d6e`.
+
+## UI screens (the bookcase, 2026-12-23)
+
+104 generations in all: 51 on the bookcase, stand and first six pages, 48 on the parcels and six
+more pages, 5 on the parcel's animations. Every call as sent is in
+`art/final/bookcase/pixellab/calls.json`.
+
+- **`create_image_pro_flash`** made all the stills. Price by the longest side: 5 up to 96 px, 6 for
+  100 to 208 px, 9 for 212 to 256 px (the most it does). Sides are multiples of 4. It kept to the
+  palette it was given every time. A style image adds nothing to the price but must fit the canvas.
+- **It ignores sizes.** Asked for about 98×114, two parcels came 74×106 and 88×115; pages meant to
+  fill 168×208 came anywhere from 114×151 up. Measure the visible box, and plan to grow art to size
+  by repeating plain parts.
+- **It draws the whole thing.** "One page" came once as a whole book with a binding; a one-shelf
+  bookcase came with two shelves. Say what must not be there, and expect to cut.
+- **Too plain fails.** A nearly blank page with `no_background: true` failed twice ("one flat
+  colour", "background removal erased the whole image"; not charged). With `no_background: false`
+  and the paper covering the whole canvas it worked.
+- **Torn corners come filled.** Look at every corner over a bright colour: some tears had flat brown
+  or tan painted behind them, and small holes elsewhere showed the background through.
+- **Our own drawing as the style image** works for a layout, unlike in the note above, when `detail`
+  and `shading` are false and the usage says to keep the shape and redraw the material (the stand).
+- **A big change (paper torn off):** `animate_image` with a first and a last frame, 16 frames, 4
+  generations at 128×128. The last frame was a flat bright blue block where the book is; the blue
+  is cut out afterwards, so one animation serves every cover.
+- **A small motion (the parcel knocking):** `animate_image_pixminimax`, 8 frames, 1 generation. It
+  added comic shake marks round the parcel. The fix: keep only the moving part (the bow) from its
+  frames, over the clean still. Neither tool takes a palette, so snap the frames afterwards.
+- `animate_image`'s price for a size isn't in the help; ask for a cap instead of a price.

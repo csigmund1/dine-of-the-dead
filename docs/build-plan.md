@@ -35,7 +35,9 @@ moved to [future work](future-work.md) the same day (user).
 **The bookcase** (B1–B5): the cookbook window becomes a bookcase you take books out of. Design and
 art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). Done (B1 to B5).
 
-**Next:** nothing is planned; ask the user. The user's review of the skill tree is still
+**Next:** redesign the Brain window the way the bookcase was made (user, 2026-12-23): the
+`make-ui-screen` skill, starting with free mockups. No steps are planned until the user approves a
+look. The user's review of the skill tree is still
 open. Open review items are in [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review
 is due.
 

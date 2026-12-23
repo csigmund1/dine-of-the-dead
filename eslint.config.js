@@ -11,6 +11,7 @@ export default tseslint.config(
       'test-results',
       'art/tools',
       'art/review',
+      '.claude/skills', // example scripts to copy
     ],
   },
   js.configs.recommended,
