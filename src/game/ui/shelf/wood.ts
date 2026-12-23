@@ -7,6 +7,8 @@ import { GOLD, INK, PAPER, type Feet, type Fill, type Rect } from './pixels';
  */
 const TOP_DEPTH = 8;
 const FACE_HEIGHT = 5;
+/** Screen pixels to one HUD pixel. */
+export const HUD_PIXEL = 2;
 /** Every object's lowest pixel lands this far behind the front edge. */
 export const STAND_BACK = 2;
 

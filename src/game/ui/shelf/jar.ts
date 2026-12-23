@@ -53,9 +53,9 @@ export type DrawJar = (fraction: number, seconds: number, level: number) => void
  */
 export function createJarRenderer(
   canvas: HTMLCanvasElement,
-  shell: HTMLImageElement,
-  iris: HTMLImageElement,
-  bone: HTMLImageElement,
+  shell: HTMLImageElement | HTMLCanvasElement,
+  iris: HTMLImageElement | HTMLCanvasElement,
+  bone: HTMLImageElement | HTMLCanvasElement,
 ): DrawJar {
   const ctx = contextOf(canvas);
   ctx.imageSmoothingEnabled = false;

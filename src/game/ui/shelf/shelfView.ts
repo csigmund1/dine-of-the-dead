@@ -4,6 +4,7 @@ import type { BellStatus } from '../../../sim/dinnerBell';
 import type { LevelProgress } from '../../../sim/levels';
 import { HUD_IMAGES, hudImageUrl, type HudImage } from '../../artUrls';
 import { countOf, formatCoins, formatDuration } from '../../format';
+import { fillOn, loadPicture, pixelsOf, type Art } from '../canvasArt';
 import { button, contextOf, el } from '../dom';
 import { createJarRenderer, JAR_SIZE, type DrawJar } from './jar';
 import {
@@ -20,12 +21,10 @@ import {
   type ShelfStatus,
   type Touch,
 } from './paintShelf';
-import { feetOf, withoutOutline, type Feet, type Fill, type Pixels, type Rect } from './pixels';
+import { feetOf, withoutOutline, type Feet, type Fill, type Rect } from './pixels';
 import { dropHeight, hopHeight } from './hop';
-import { STAND_BACK } from './wood';
+import { HUD_PIXEL, STAND_BACK } from './wood';
 
-/** Screen pixels to one HUD pixel. */
-const HUD_PIXEL = 2;
 /** How quickly the brine moves to a new level of XP (per second). */
 const JAR_EASE = 6;
 /** The coin stack within its 24×24 picture. */
@@ -166,8 +165,10 @@ export class ShelfView {
 
   private async load(): Promise<void> {
     const images = Object.fromEntries(
-      await Promise.all(HUD_IMAGES.map(async (name) => [name, await loadImage(name)] as const)),
-    ) as Record<HudImage, HTMLImageElement>;
+      await Promise.all(
+        HUD_IMAGES.map(async (name) => [name, await loadPicture(hudImageUrl(name))] as const),
+      ),
+    ) as Record<HudImage, Art>;
     const object = (name: HudImage) => withoutOutline(pixelsOf(images[name]));
     const drawJar = createJarRenderer(
       this.jar,
@@ -245,34 +246,7 @@ function canvas(w: number, h: number): HTMLCanvasElement {
 function cleared(node: HTMLCanvasElement): Fill {
   const context = contextOf(node);
   context.clearRect(0, 0, node.width, node.height);
-  return (x, y, w, h, color) => {
-    context.fillStyle = color;
-    context.fillRect(x, y, w, h);
-  };
-}
-
-async function loadImage(name: HudImage): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = hudImageUrl(name);
-  await image.decode();
-  return image;
-}
-
-function pixelsOf(
-  source: HTMLImageElement | HTMLCanvasElement,
-  { x, y, w, h } = { x: 0, y: 0, w: source.width, h: source.height },
-): Pixels {
-  const copy = document.createElement('canvas');
-  Object.assign(copy, { width: w, height: h });
-  const context = contextOf(copy);
-  context.drawImage(source, -x, -y);
-  const { data } = context.getImageData(0, 0, w, h);
-  return Array.from({ length: h }, (_, row) =>
-    Array.from({ length: w }, (_, column) => {
-      const [r = 0, g = 0, b = 0, a = 0] = data.subarray(4 * (row * w + column));
-      return a ? `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}` : null;
-    }),
-  );
+  return fillOn(context);
 }
 
 function setAttribute(node: Element, name: string, value: string): void {

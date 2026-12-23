@@ -1,0 +1,30 @@
+/* The cookbook (bookcaseView.ts): one picture over the game, and see-through buttons on it. */
+.bookcase-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+/* Covers the case, so a press on its wood does not reach the game. */
+.bookcase {
+  position: absolute;
+  outline: 0;
+  pointer-events: auto;
+}
+.bookcase-dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#ui .bookcase button {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0; /* the ring is drawn on the picture */
+  touch-action: manipulation;
+}
+#ui .bookcase button[aria-disabled='true'] {
+  cursor: not-allowed;
+}

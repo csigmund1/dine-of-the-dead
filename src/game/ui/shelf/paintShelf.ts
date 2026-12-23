@@ -102,6 +102,9 @@ export const COINS_RECT: Rect = { x: 85, y: 5, w: 50, h: 33 };
 /** Where the jar stands: its canvas's left edge, and the shelf under it. */
 export const JAR = { x: -1, shelf: LOW_LEFT };
 
+/** The row their feet are in. */
+export const BOOKS_FLOOR = LOW_RIGHT - STAND_BACK;
+
 /** Books this few leave room for a bookend. */
 const SHORT_ROW = 4;
 
