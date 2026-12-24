@@ -16,7 +16,7 @@ import { drawTurnedBook, HINGE, turnedWidth } from './bookDrawing';
 import { BookcaseMotion } from './bookcaseMotion';
 import { drawBookend, drawFootShadow, drawGap, drawStand } from './casework';
 import { PER_SPREAD, spreadCount, type DishRow } from './dishRows';
-import { HitLayer } from './hitLayer';
+import { HitLayer } from '../hitLayer';
 import {
   BOOK_HEIGHT,
   caseLayout,
@@ -34,7 +34,7 @@ import { drawGrowing } from './growing';
 import { Looks } from './looks';
 import { drawKnock, drawUnwrapping, knockFrame, UNWRAP_OPENS } from './parcelArt';
 import { SPINE_WIDTH } from './spineArt';
-import { Tags } from './tags';
+import { Tags } from '../tags';
 
 /** What the bookcase shows. */
 export interface BookcaseStatus {
@@ -82,7 +82,7 @@ const ROOM_FOR_WORDS = 15;
 export class BookcaseView {
   private readonly canvas = el('canvas', { className: 'bookcase-canvas', 'aria-hidden': 'true' });
   private readonly dialog = el('div', {
-    className: 'bookcase',
+    className: 'bookcase on-picture',
     role: 'dialog',
     'aria-label': 'Cookbook',
     tabindex: '-1',

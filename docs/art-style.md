@@ -9,7 +9,7 @@ given to AI tools.
 
 ## Restaurant HUD
 
-Whole screens (the bookcase, later the brain) follow the same rules, drawn on a canvas in the game's pixel font: see the
+Whole screens (the bookcase, the brain) follow the same rules, drawn on a canvas in the game's pixel font: see the
 `make-ui-screen` skill and the [bookcase's art](../art/final/bookcase/README.md).
 
 Objects on wooden shelves, all in the jar's style: see the [shelf object rules](plans/hud-baseline.md#rules-for-shelf-objects) and the [final art](../art/final/hud-shelf/README.md). The indicators are the [pickle jar](../art/final/xp-jar/README.md) and
@@ -215,6 +215,11 @@ them to `public/assets/cookbooks/`.
 The bookcase, its stand, the worn pages and the brown paper parcel (user, 2026-12-23) are in
 `art/final/bookcase/` with their [notes](../art/final/bookcase/README.md); all are on the palette,
 and `node scripts/objects/cli.ts bookcase` copies them to `public/assets/bookcase/`.
+
+The brain (user, 2026-12-23) is PixelLab's, joined from two pictures, in `art/final/brain/` with its
+[notes](../art/final/brain/README.md). Everything on it is drawn in code, on the palette; the nodes'
+pictures are in `src/game/ui/brain/icons.ts`: six tones of their lobe's colour, lit from the upper
+left, with a cast shadow and at least one dark pixel round them.
 
 Dish library (user, 2026-12-13): 63 dishes the user made in PixelLab (16×16,
 low top-down, one view), kept as delivered in `art/final/dish-library/`

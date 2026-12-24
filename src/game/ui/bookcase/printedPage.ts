@@ -6,7 +6,7 @@ import { PAPER, type Fill, type Rect } from '../shelf/pixels';
 import { PER_PAGE, PER_SPREAD, spreadCount, type DishRow } from './dishRows';
 import type { CaseLayout } from './layout';
 import type { Side } from './leaves';
-import type { Tags } from './tags';
+import type { Tags } from '../tags';
 
 /** What is printed on the pages of an open book: its dishes, and a Cook tag for each. */
 

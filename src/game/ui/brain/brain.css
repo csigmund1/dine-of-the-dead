@@ -1,0 +1,23 @@
+/* The skill tree (brainView.ts): one picture that fills the window, and see-through buttons on it. */
+.brain-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+.brain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.brain:active {
+  cursor: grabbing;
+}
+#ui .brain button {
+  touch-action: none; /* a drag may start on a node */
+}

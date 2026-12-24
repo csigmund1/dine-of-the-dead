@@ -1,10 +1,16 @@
-import { button, el } from '../dom';
-import type { CaseLayout } from './layout';
+import { button, el } from './dom';
 import type { Hit, Touched } from './tags';
 
+/** A picture that fills the window: screen pixels to one of its own, and its size in those. */
+export interface PictureSize {
+  scale: number;
+  screen: { w: number; h: number };
+}
+
 /**
- * Real, see-through buttons over what is drawn on the bookcase, so the mouse, touch, the keyboard
- * and screen readers all work. A button is kept for as long as its thing is on screen.
+ * Real, see-through buttons over what is drawn on a canvas (the bookcase, the brain), so the mouse,
+ * touch, the keyboard and screen readers all work. A button is kept for as long as its thing is on
+ * screen. Give `parent` the class `on-picture` (hud.css).
  */
 export class HitLayer {
   readonly touched: Touched = { hovered: null, pressed: null, focused: null };
@@ -20,11 +26,7 @@ export class HitLayer {
   }
 
   /** Shows `hits`, laid out from the corner of `box`; what is off the screen is cut off. */
-  sync(
-    hits: readonly Hit[],
-    box: { x: number; y: number },
-    { scale, screen }: Pick<CaseLayout, 'scale' | 'screen'>,
-  ): void {
+  sync(hits: readonly Hit[], box: { x: number; y: number }, { scale, screen }: PictureSize): void {
     const px = (n: number) => `${n * scale}px`;
     const here = new Set(hits.map(({ id }) => id));
     for (const [id, node] of this.buttons) if (!here.has(id)) this.remove(id, node);
@@ -34,7 +36,7 @@ export class HitLayer {
       const [left, top] = [Math.max(0, hit.x), Math.max(0, hit.y)];
       const w = Math.min(screen.w, hit.x + hit.w) - left;
       const h = Math.min(screen.h, hit.y + hit.h) - top;
-      const style = `left:${px(left - box.x)};top:${px(top - box.y)};width:${px(w)};height:${px(h)}`;
+      const style = `left:${px(left - box.x)};top:${px(top - box.y)};width:${px(w)};height:${px(h)}${hit.onTop ? ';z-index:1' : ''}`;
       if (node.dataset.place !== style) {
         node.dataset.place = style;
         node.style.cssText = style;
@@ -45,6 +47,11 @@ export class HitLayer {
       if (node.getAttribute('aria-disabled') !== disabled)
         node.setAttribute('aria-disabled', disabled);
     }
+  }
+
+  /** Puts the keyboard on one of the buttons, if it is there. */
+  focus(id: string): void {
+    this.buttons.get(id)?.focus({ preventScroll: true });
   }
 
   /** The dishes a screen reader finds on the open pages. */
@@ -71,6 +78,7 @@ export class HitLayer {
       const now = this.hits.get(id);
       if (now && !now.disabled) now.onPress();
     });
+    node.dataset.hit = id;
     if (hit.extra) {
       node.tabIndex = -1;
       node.setAttribute('aria-hidden', 'true');

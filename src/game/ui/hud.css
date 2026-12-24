@@ -90,6 +90,7 @@
 }
 .banners {
   position: absolute;
+  z-index: 2; /* also over the brain, which fills the window */
   top: 25%;
   left: 50%;
   transform: translateX(-50%);
@@ -127,26 +128,18 @@
   }
 }
 
-/* A window as big as the bookcase and in its place (hud.ts sets --case-*): the brain. Close is in its top
-   right corner, and what it holds stretches to fill it. */
-.panel.panel-wide {
-  box-sizing: border-box;
-  left: var(--case-x);
-  top: var(--case-y);
-  bottom: auto;
-  width: var(--case-w);
-  height: var(--case-h);
-  max-height: none;
-  transform: none;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-}
-.panel-wide .panel-close {
+/* See-through buttons over what is drawn on a canvas (hitLayer.ts). */
+#ui .on-picture button {
   position: absolute;
-  top: 10px;
-  right: 12px;
-  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0; /* the ring is drawn on the picture */
+  touch-action: manipulation;
+}
+#ui .on-picture button[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 /* For screen readers only. */

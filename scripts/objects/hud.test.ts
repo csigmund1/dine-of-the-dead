@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BOOKCASE_IMAGES,
   BOOKCASE_IMAGES_URL,
+  BRAIN_FOLDS_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
   type HudImage,
@@ -111,6 +112,24 @@ describe('bookcase art', () => {
       expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
     },
   );
+});
+
+describe('brain art', () => {
+  const folder = join(ROOT, 'art', 'final', 'brain');
+
+  it('the folds in public/assets, and which patch is whose, are the approved files', () => {
+    const served = readFileSync(join(ROOT, 'public', BRAIN_FOLDS_URL));
+    expect(served.equals(readFileSync(join(folder, 'folds.png')))).toBe(true);
+    const patches = readFileSync(join(ROOT, 'src/game/ui/brain/folds.json'), 'utf8');
+    expect(JSON.parse(patches)).toEqual(
+      JSON.parse(readFileSync(join(folder, 'folds.json'), 'utf8')),
+    );
+  });
+
+  it('the brain they were traced from is in palette colours', () => {
+    const colors = pixels(readPng(join(folder, 'brain.png'))).flat();
+    expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
+  });
 });
 
 describe('the painted shelves', () => {

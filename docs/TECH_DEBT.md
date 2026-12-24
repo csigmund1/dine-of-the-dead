@@ -95,3 +95,12 @@ Mostly preparation for the next VIP steps; do each with the step named.
   with its New sticker once more, until the bookcase is opened.
 - `tests/e2e/vip.spec.ts` ("a Sous-Chef takes 2 h off…") failed once in the full parallel run
   (2026-12-23): a second Sous-Chef came in. 3 of 3 alone.
+
+## The brain screen (BR1 to BR4)
+
+- `HitLayer` still holds the bookcase's list of dishes for screen readers, empty on the brain. Give
+  it to the bookcase when a third screen comes.
+- `camera.ts` takes the pixel size from the bookcase's `caseLayout`; the scale could move to a place
+  of its own.
+- The browser tests time out in many places at once when the computer goes to sleep during a run
+  (2026-12-23, on battery). Run them with `caffeinate -i npm run check`.

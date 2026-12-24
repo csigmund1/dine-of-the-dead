@@ -26,7 +26,7 @@ browser once with `npx playwright install chromium`.
   `atLevel`, `owning(...nodes)`, `oneSeat`, `noArrivals`, `stockBrainBites`,
   `seatZombie`, `runUntil`, and `placeAnyway` for a layout the game would refuse.
   `createInitialState(seed)` takes a fixed seed, so runs repeat exactly.
-- Pure helpers in `src/game` (geometry, poses, layout of the brain screen) get
+- Pure helpers in `src/game` (geometry, poses, the brain screen's camera) get
   unit tests too; keep Phaser out of them so they run without a browser.
 - `src/game/spriteIndex.test.ts` reads the packed `public/assets/sprites/index.json`:
   it fails if the packed `place` animation no longer matches the sim's

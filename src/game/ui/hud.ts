@@ -10,7 +10,8 @@ import type { HireResult } from '../../sim/workers';
 import { countOf, formatCoins } from '../format';
 import { button, choiceList, el } from './dom';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
-import { casePlace } from './bookcase/layout';
+import { BrainView, type BrainActions } from './brain/brainView';
+import type { BrainStatus } from './brain/brainWords';
 import { booksOnHud, forSale } from './shelf/parcel';
 import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
 
@@ -18,10 +19,12 @@ import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfV
 export interface HudStatus
   extends
     Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'>,
-    Omit<BookcaseStatus, 'hud' | 'station'> {}
+    Omit<BookcaseStatus, 'hud' | 'station'> {
+  skills: BrainStatus;
+}
 
 /** Callbacks for the HUD's buttons. */
-export interface HudActions extends ShelfActions, BookcaseActions {
+export interface HudActions extends ShelfActions, BookcaseActions, BrainActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -76,14 +79,16 @@ const BANNER_MS = 4000;
 
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
- * (shop, brain, counter), the cookbook (bookcase/bookcaseView.ts) and the level-up banner. Holds no game rules; it shows what it
- * is given and reports clicks.
+ * (shop, counter), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts) and the
+ * level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
+  /** The skill tree. */
+  private readonly brain: BrainView;
   /** The stove or oven the cookbook was opened for, if one was tapped. */
   private station: StationKind | null = null;
   private menu: HTMLElement | null = null;
@@ -98,6 +103,7 @@ export class Hud {
     this.banners = el('div', { className: 'banners' });
     this.root.append(this.shelves.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
+    this.brain = new BrainView(this.root, actions);
     const { dev } = actions;
     if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -111,16 +117,7 @@ export class Hud {
       this.root.append(cheats);
     }
     parent.append(this.root);
-    this.placeWindows();
-    window.addEventListener('resize', this.placeWindows);
   }
-
-  /** The big windows take the bookcase's place (see .panel-wide in hud.css). */
-  private readonly placeWindows = (): void => {
-    const { x, y, w, h } = casePlace(window.innerWidth, window.innerHeight);
-    for (const [name, value] of Object.entries({ x, y, w, h }))
-      this.root.style.setProperty(`--case-${name}`, `${value}px`);
-  };
 
   /** Shows the restaurant as it is; called every frame, with the frame's time in ms. */
   update(status: HudStatus, nowMs: number): void {
@@ -129,6 +126,7 @@ export class Hud {
     if (bookcase.isWhole) for (const id of forSale(shelf)) this.lookedAt.add(id);
     const hud = booksOnHud(shelf, this.lookedAt);
     bookcase.update({ ...status, hud, station: this.station }, nowMs);
+    this.brain.update(status.skills, nowMs);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 
@@ -215,6 +213,7 @@ export class Hud {
   openCookbook(station: StationKind | null): void {
     this.menu?.remove();
     this.menu = null;
+    this.brain.close();
     this.station = station;
     this.bookcase.show();
   }
@@ -224,9 +223,9 @@ export class Hud {
     this.openPanel('Counter', content);
   }
 
-  /** The brain screen: the skill tree, built by brainView.ts. */
-  openBrain(content: HTMLElement): void {
-    this.openPanel('Brain', content, 'panel-wide panel-brain');
+  openBrain(): void {
+    this.closeMenu();
+    this.brain.show();
   }
 
   /** A panel of choices, under a line of text if there is one; picking one closes it. */
@@ -250,10 +249,9 @@ export class Hud {
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
-  private openPanel(title: string, list: HTMLElement, variant = ''): void {
+  private openPanel(title: string, list: HTMLElement): void {
     this.closeMenu();
-    const className = variant ? `panel ${variant}` : 'panel';
-    this.menu = el('div', { className, role: 'dialog', 'aria-label': title });
+    this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': title });
     const close = button('Close', () => this.closeMenu());
     close.className = 'panel-close';
     this.menu.append(el('h2', { textContent: title }), list, close);
@@ -262,13 +260,14 @@ export class Hud {
 
   closeMenu(): void {
     this.bookcase.close();
+    this.brain.close();
     this.menu?.remove();
     this.menu = null;
   }
 
   destroy(): void {
-    window.removeEventListener('resize', this.placeWindows);
     this.bookcase.destroy();
+    this.brain.destroy();
     this.root.remove();
   }
 }

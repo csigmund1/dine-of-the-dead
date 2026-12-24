@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOKS } from '../../../sim/books';
 import { RECIPES } from '../../../sim/recipes';
 import { SECRET_DISHES } from '../../../sim/secretDishes';
+import { SKILL_NODES } from '../../../sim/skillNodes';
 import { COIN, drawText, textWidth, wrapText } from './font';
 
 function render(text: string, bold = false): string[] {
@@ -45,6 +46,11 @@ describe('the HUD font', () => {
     ])
       expect(textWidth(text)).toBeGreaterThan(0);
     expect(() => textWidth('€')).toThrow('no "€"');
+  });
+
+  it('has every sign the skill tree’s texts need', () => {
+    for (const { name, text } of SKILL_NODES)
+      for (const line of [name, text]) expect(textWidth(line)).toBeGreaterThan(0);
   });
 
   it('can write every name the cookbook does, plain and bold', () => {
