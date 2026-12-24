@@ -42,7 +42,7 @@ Keep the two shell layers and interior mask on the original full canvas. Store
 each insert's center pivot separately. Record the inner floor, fill ceiling,
 label rectangle and safe horizontal range from the chosen art.
 
-1. Draw the back glass and dark empty interior.
+1. Draw the back glass. The empty interior is clear with a faint tint (since 2026-12-23), not dark.
 2. Clip the contents to a binary interior mask traced inside the walls. Include
    the space behind the label. Draw the deep brine color up to the fill line.
 3. Within the same mask, place bone instances with separate positions and
