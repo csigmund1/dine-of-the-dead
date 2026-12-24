@@ -132,6 +132,12 @@ test('the jar fills with the XP of this level and starts again on a new one', as
     });
   await expect(jar(page)).toHaveAccessibleName('Level 1, 0 of 10 XP');
   expect(await brine()).toBe(0);
+  // The empty glass is clear: only a faint tint over whatever is behind the jar.
+  const glass = await page.evaluate(() => {
+    const context = document.querySelector<HTMLCanvasElement>('.shelf-jar')!.getContext('2d')!;
+    return [22, 40, 60].map((y) => context.getImageData(45, y, 1, 1).data[3]!);
+  });
+  for (const alpha of glass) expect(alpha).toBeLessThan(80);
   await shelfShot(page, 'left', 'hud-jar-empty.png');
   await xp(9);
   await expect(jar(page)).toHaveAccessibleName('Level 1, 9 of 10 XP');
