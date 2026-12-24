@@ -530,3 +530,17 @@ out like an export and imported with `import-zombie.cjs`. The user approved eigh
 of his speaker the way he faces, behind him when he faces away. No sim or save change. Tests:
 `soundWaves.test.ts`; `zombie-sprite.spec.ts` plays every pose of each new look, and the "every
 look comes in" test uses the late preset, because nine looks take twelve customers.
+
+**The brain screen, BR1 to BR4 (2026-12-23).** The skill tree's window became a brain that fills
+the screen: ten rounds of free mockups with the user, whose goal was Baldur's Gate 3's illithid
+powers, and two PixelLab batches (42 generations), then built in one go. The user chose the brain
+from above, upright, whole at first with four parts to go into; dull purple flesh waking to pink;
+eyes closing; lightning; cracks and black holes after BG3; plum holes and icons in the lobe's
+colour. The Dining Room is gold now, because purple vanished on the sleeping flesh. No rule, cost or
+save change. `HitLayer` and `Tags` moved up to `ui/` and are shared with the bookcase; the font got
+`+ − × ! ( )`. The last wish, a dark pixel between every icon and the flesh, was not true of the
+mockup and is now a test. Compared with the mockup in 60 views (four diners, three screens, five
+views): identical but for that dark border (at most 136 of 82,290 pixels) and four corner pixels of
+the greyed-out Reset tag. Removed: `brainView.ts`, `brainLayout.ts`, `brainIcons.ts`, `brain.css`,
+`casePlace`, `.panel-wide` and the SVG helper. `docs:check` no longer asks for drafts in
+`art/review/`, which git ignores: the new customers' notes failed it on a fresh checkout.

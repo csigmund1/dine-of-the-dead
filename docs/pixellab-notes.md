@@ -524,3 +524,16 @@ more pages, 5 on the parcel's animations. Every call as sent is in
   added comic shake marks round the parcel. The fix: keep only the moving part (the bow) from its
   frames, over the clean still. Neither tool takes a palette, so snap the frames afterwards.
 - `animate_image`'s price for a size isn't in the help; ask for a cap instead of a price.
+
+**The brain (2026-12-23), 42 generations.** Calls are in `art/final/brain/pixellab/calls.json`.
+
+- **`create_image_pixflux` over our own drawing** is the best value there is for a redraw: 1
+  generation at up to 400×400, on our palette through `color_image`. At `init_image_strength` 150 it
+  cleaned the lines and kept every fold where it was; 250 and 350 hardly changed anything.
+- **`create_image_pro` copies what a reference picture shows,** not only how it looks, whatever its
+  usage note says. To change a layout, send only the drawing of the new layout.
+- **It draws up to the canvas edge.** The brain's top, foot and one side were cut off. Ask for a
+  margin, and compare the visible box with the canvas.
+- **`animate_image_pixminimax` recolours** (a purple brain went pink, a strike turned everything
+  magenta). Good for ideas of movement, which were then drawn in code (the lashes, the splinters).
+- The account's balance also went down by amounts we did not spend (16 between two batches).

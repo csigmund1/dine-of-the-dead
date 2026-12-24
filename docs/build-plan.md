@@ -22,7 +22,7 @@ police officer, dentist; five more came later); all furniture, turning all ways 
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
-fallback bowl, the order bubble, the coins of the High Roller's burst; also the brain screen's icons.
+fallback bowl, the order bubble, the coins of the High Roller's burst.
 
 **VIP steps:** V1 (seat at the door), V2 (order bubble) and V3 (throw out) are
 done (2026-12-20), with the whole-codebase review after V3. V4 (zombie kinds, the
@@ -38,11 +38,10 @@ art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). Do
 **Five more customer looks** (2026-12-23): pirate, astronaut, acrobat, DJ (with sound waves) and
 clown are in the game ([record](plans/additional-characters/README.md)).
 
-**The brain screen** (BR1–BR4): the skill tree becomes a real brain that fills the screen. Look
-approved by the user 2026-12-23 after ten rounds ([art](../art/final/brain/README.md)). BR1 is
-done.
+**The brain screen** (BR1–BR4): the skill tree is a real brain that fills the window. Look
+approved by the user 2026-12-23 after ten rounds ([art](../art/final/brain/README.md)). Done.
 
-**Next:** BR2. The user's review of the skill tree is still open. Open review items are in
+**Next:** nothing is planned; ask the user. The user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review is due.
 
 ## Steps

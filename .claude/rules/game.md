@@ -32,6 +32,9 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - The cookbook is a bookcase (user, 2026-12-23; `docs/design.md`, Cookbook): the chosen book
   stands beside the row and the others never move; books not on sale yet and the secret book
   are not shown; a new book is a brown paper parcel; nothing moves once a turned page has landed.
+- The skill tree is a brain that fills the window (user, 2026-12-23; `docs/design.md`, The brain
+  screen): it opens whole; pressing a part only goes closer; the label at the foot is there exactly
+  while the nodes show; there is no "whole brain" button; an icon never touches the flesh.
 - Locked cookbook recipes show as "???" (with real art: a silhouette of the
   dish).
 - The HUD is objects on wooden shelves, not framed buttons; paper tags only on

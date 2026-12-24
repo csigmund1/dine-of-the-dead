@@ -536,15 +536,35 @@ Two base rules keep small bonuses from vanishing in the rounding:
 
 **The brain screen**
 
-Opened from a Brains button that shows the unspent brains. The brain can be
-dragged around on small screens. Tapping a node shows its name, effect and cost
-with a Buy button, greyed out with the reason when it can't be bought. Owned
-nodes, nodes that can be bought now and the rest look clearly different. Reset
-shows its price and asks first. Dinner Bell gets its own button at the bottom
-left of the main screen once owned, showing the rush and its cooldown; ringing it
-brings the next zombie at once. The brain and its icons are drawn in code for
-now. The window has the bookcase's size and place, but not yet its look: it is next
-to be redesigned (user, 2026-12-23).
+Opened from the brain on the shelf, which shows the unspent brains (user, 2026-12-23, after ten
+rounds of mockups; the goal was Baldur's Gate 3's illithid powers).
+
+- **Getting in:** your own eyes close, and in the dark behind them there is your brain, seen
+  from above. It fills the window. Closing gives the diner back at once while the eyes open.
+- **The whole brain** comes first: each lobe's name and how many of its 13 nodes are awake, and
+  the nodes as small lights. Pressing one of the four parts goes closer, where the nodes are;
+  nothing else happens.
+- **Moving about:** drag, the wheel, two fingers, or + and −. In a lobe's view all its nodes fit
+  on any screen, each at least 38 px to press.
+- **The flesh** sleeps in dull purple. A patch wakes to pink when its node is owned, and the
+  patches between wake once most of the nodes round them are.
+- **Nodes:** an owned one is a hole with cracks running out of it, joined to its neighbours by
+  bigger cracks. One in reach has a gold ring, a dull ring when there are too few brains. Medium
+  and big ones further off are dark discs with their picture; small ones are knots. Pressing any
+  of them shows its name, effect and cost. Pictures are in their lobe's colour (the Dining Room
+  is gold) and always have a dark pixel between them and the flesh.
+- **The label** at the foot holds the picked node and its price, or why it can't be bought. It
+  stays for as long as the nodes show, and is gone when only lights do.
+- **Buying:** lightning runs to the node, splinters fly and the flesh wakes round it. For a big
+  node the lights drop first and it comes all the way from the stem.
+- **At rest** the brain swells very slightly now and then, and a thought runs along the nerves.
+- **Reset** shows its price and asks first; greyed out, it still says why when pressed.
+- **Keys:** arrows go between parts or nodes, Enter goes in, + − 0 zoom, Escape goes back a step.
+  With reduced motion every change is made at once.
+- "???" beside the Dinner Bell is for a later version's rare zombies and can't be picked.
+
+Dinner Bell gets its own button at the bottom left of the main screen once owned, showing the
+rush and its cooldown; ringing it brings the next zombie at once.
 
 **Balance, first look** (simulated at level 10 over 6 hours, 2026-12-15; not
 yet judged by playing)
@@ -608,7 +628,7 @@ separate cook menu.
 - **Pages** are worn to suit the book, and a torn one shows the next page under it. A page
   turns with one big flop and lies still when it lands.
 - Escape goes back one step, Enter opens the book. With reduced motion every change is
-  made at once. The Brain window is the same size and in the same place.
+  made at once.
 - Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
   "Feeding and dish records") and a favourite customer per dish.
 

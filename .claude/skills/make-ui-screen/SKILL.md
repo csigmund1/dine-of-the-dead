@@ -84,8 +84,7 @@ to build it all. Never push without asking.
 
 - One canvas at a whole-number scale, with real buttons over it. Share the bookcase's parts rather
   than copying them: `hitLayer.ts` (buttons, focus, words for screen readers), `tags.ts` (paper tags
-  and arrows), `canvasArt.ts`, `easing.ts`, the font in `shelf/font.ts`, `casePlace` (the window's
-  size and place). Move them up to `src/game/ui/` when a second screen uses them.
+  and arrows), `canvasArt.ts`, `easing.ts`, the font in `shelf/font.ts`.
 - Keep apart, each with unit tests where it is pure: **layout** (every screen size), **motion** (what
   it is doing; time goes in, no drawing), **words**, **drawing**, and a thin **view** that joins them.
   Split a file before it passes about 500 lines.
