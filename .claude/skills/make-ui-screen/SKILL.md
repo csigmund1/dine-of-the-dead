@@ -6,9 +6,10 @@ description: Design and build a whole UI screen for Dine of the Dead the way the
 # Make a UI screen
 
 The order is fixed: **mockup → approved look → art → approved art → build**. The game's code does
-not change until the user approves the look. The worked example is the bookcase:
-`src/game/ui/bookcase/`, [its art](../../../art/final/bookcase/README.md), its entry in
-[the build log](../../../docs/build-log.md).
+not change until the user approves the look. There are two worked examples, each with an entry in
+[the build log](../../../docs/build-log.md): the bookcase (`src/game/ui/bookcase/`,
+[art](../../../art/final/bookcase/README.md)), an object over the diner, and the brain
+(`src/game/ui/brain/`, [art](../../../art/final/brain/README.md)), which fills the window and zooms.
 
 Read first: [the game rules](../../rules/game.md), [design.md](../../../docs/design.md) for the
 screen, [shelf object rules](../../../docs/plans/hud-baseline.md#rules-for-shelf-objects),
@@ -22,12 +23,19 @@ screen, [shelf object rules](../../../docs/plans/hud-baseline.md#rules-for-shelf
 3. Take pictures of today's screen at 1280×720, 844×390 and 390×844. Look for things already broken.
 4. Ask what the screen should **be** as an object in the diner, and which of today's rules may
    change. Say what you would pick. Leave the rest to the mockups.
+5. Ask for a reference: a game or a picture that has the feeling they want. The brain's first round
+   offered three things it could be; one screenshot from the user after it set the real direction.
+   Look at pictures of the reference yourself (written guides describe its rules, not its look), say
+   what makes it work, and measure its colours against `art/palette.hex` instead of guessing.
 
 ## 2. Mockup rounds (free)
 
 - One self-contained HTML file per round in a new folder, `art/review/<screen>/roundN/`. Keep
   earlier rounds. Use the real game's pictures, names, numbers and font over real screenshots of
   the diner, so it is judged in place. `assets/build.py` packs a round into one file.
+- Draw with the game's own code (`assets/rolldown.config.mjs` bundles it into the mockup). What is
+  approved is then what the game can draw: apart from one change made on
+  purpose, the built brain differed from its mockup by four pixels.
 - Make it work: pressing, moving, buying, going back, the keyboard, reduced motion, both phone
   sizes, and speed controls for anything that moves. Put the open choices in a bar under the stage.
 - Offer **two to four options that really differ** for each open question, numbered the same in the
@@ -50,6 +58,12 @@ screen, [shelf object rules](../../../docs/plans/hud-baseline.md#rules-for-shelf
 - **Drama in the one big movement**, not many small ones.
 - **Discovery:** don't show what the player can't have yet. Hint, and make its arrival an event.
 - **Variety where things repeat** (each page worn differently), suited to what it belongs to.
+- **Small pictures with depth.** Flat one-colour icons on flat black looked "messy". About six tones
+  of one colour, lit from the upper left, on a tidy shape, with at least one dark pixel between the
+  icon and what is behind it.
+- **Nothing looks cut off:** leave air between a picture and the edge of the screen.
+- **Nothing rests half-way.** What a gesture brings in or takes away (a label while zooming) is all
+  there or gone, wherever the gesture stops. Test it at many stops.
 
 ## 3. Art
 
@@ -93,7 +107,11 @@ to build it all. Never push without asking.
 - Reduced motion makes every change at once. Every button is on the screen, at least 38 px, and has
   a name that gives no secret away.
 - **Compare with the mockup:** the same diner in both, counting differing pixels per screen
-  (`assets/compare-view.mjs`). Explain every difference that is left. Compare again after a refactor.
+  (`assets/compare-view.mjs`), with reduced motion in both so nothing moves. For a change made on
+  purpose after approval, switch it off for a moment: the count must drop to nothing. Compare again
+  after a refactor.
+- **A rule about pixels from the user becomes a unit test** over every item, size and state, seen to
+  fail with the rule switched off. The approved mockup itself broke the one about icon edges.
 - Time a frame, and photograph the screen while it opens, not only at rest.
 
 ## Pitfalls
@@ -104,5 +122,6 @@ to build it all. Never push without asking.
 - After a hot reload, importing a module by its plain address can give a second copy. Reach live
   objects through `window.__game`.
 - Commit only if `npm run check` passed (`&&`, never `;`). If a test you didn't touch fails, run it
-  alone before calling it flaky, and write it down.
+  alone before calling it flaky, and write it down. Run long checks with `caffeinate -i`: a laptop
+  that falls asleep makes many unrelated tests time out at once.
 - Leave the user's own uncommitted files out of commits.
