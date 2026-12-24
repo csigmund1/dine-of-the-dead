@@ -8,7 +8,7 @@ import type { CaseLayout } from './layout';
 import { leafOf, leavesUnder, paperOf, spreadOf, type Side } from './leaves';
 import { bentPage, LANDED, lifted } from './pageBend';
 import { BOOK_COLORS } from './spineArt';
-import { Tags } from './tags';
+import { Tags } from '../tags';
 
 /** An open book: its cover's edge, its paper with the dishes printed on it, and turning a page. */
 

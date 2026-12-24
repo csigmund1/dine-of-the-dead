@@ -149,6 +149,20 @@
   margin: 0;
 }
 
+/* See-through buttons over what is drawn on a canvas (hitLayer.ts). */
+#ui .on-picture button {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0; /* the ring is drawn on the picture */
+  touch-action: manipulation;
+}
+#ui .on-picture button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 /* For screen readers only. */
 .visually-hidden {
   position: absolute;

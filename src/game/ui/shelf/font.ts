@@ -1,7 +1,7 @@
 import type { Fill } from './pixels';
 
 /**
- * The game's hand-drawn pixel font, for the shelves and the cookbook: 7 rows for a capital or
+ * The game's hand-drawn pixel font, for the shelves, the cookbook and the brain: 7 rows for a capital or
  * digit, 9 with a tail. Each glyph is its rows from the top ('0' for an empty one). An accented
  * letter is written without its accent.
  */
@@ -75,6 +75,12 @@ const GLYPH_ROWS = {
   '-': '0 0 0 111 0 0 0',
   '?': '0110 1001 0001 0010 0100 0000 0100',
   '/': '001 001 010 010 010 100 100',
+  '+': '00000 00100 00100 11111 00100 00100 00000',
+  '−': '0 0 0 11111 0 0 0',
+  '×': '0 0 101 010 101 0 0',
+  '!': '1 1 1 1 1 0 1',
+  '(': '01 10 10 10 10 10 01',
+  ')': '10 01 01 01 01 01 10',
   '%': '1001 1001 0010 0010 0100 1001 1001',
   '<': '0001 0011 0111 1111 0111 0011 0001',
   '>': '1000 1100 1110 1111 1110 1100 1000',

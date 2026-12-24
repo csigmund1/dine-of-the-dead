@@ -1,7 +1,7 @@
-import type { Fill, Rect } from '../shelf/pixels';
-import { INK, PAPER } from '../shelf/pixels';
-import { textWidth } from '../shelf/font';
-import { drawFocus, drawTag } from '../shelf/wood';
+import type { Fill, Rect } from './shelf/pixels';
+import { INK, PAPER } from './shelf/pixels';
+import { textWidth } from './shelf/font';
+import { drawFocus, drawTag } from './shelf/wood';
 
 /** What the player is doing to the thing with this id. */
 export interface Touched {
@@ -10,7 +10,7 @@ export interface Touched {
   focused: string | null;
 }
 
-/** Something on the bookcase that can be pressed; becomes a real button (hitLayer.ts). */
+/** Something on a picture that can be pressed; becomes a real button (hitLayer.ts). */
 export interface Hit extends Rect {
   id: string;
   /** What a screen reader calls it. */
@@ -22,9 +22,14 @@ export interface Hit extends Rect {
   extra?: boolean;
   /** The dish it belongs to. */
   row?: string;
+  /** It lies over the others where they overlap. */
+  onTop?: boolean;
 }
 
-export interface TagSpec extends Pick<Hit, 'id' | 'name' | 'onPress' | 'disabled' | 'row'> {
+export interface TagSpec extends Pick<
+  Hit,
+  'id' | 'name' | 'onPress' | 'disabled' | 'row' | 'onTop'
+> {
   text: string;
   bold?: boolean;
 }
