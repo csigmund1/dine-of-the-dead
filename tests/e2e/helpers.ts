@@ -71,6 +71,15 @@ export function customerLook(page: Page, index = 0) {
   }, index);
 }
 
+/** A customer's sound waves (see SceneProbe.soundWaves), or null if it has none. */
+export function soundWaves(page: Page, index = 0) {
+  return page.evaluate((i) => {
+    const scene = window.__game!.scene.getScene('Restaurant') as RestaurantScene;
+    const customer = window.__session!.state.customers[i];
+    return (customer && scene.probe.soundWaves(customer.id)) ?? null;
+  }, index);
+}
+
 /** Every customer's id, kind and the sprite (texture) it is drawn with, in one snapshot. */
 export function customerSprites(page: Page) {
   return page.evaluate(() => {

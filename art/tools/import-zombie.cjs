@@ -23,6 +23,14 @@ const [src, out, look = 'zombie'] = process.argv.slice(2);
 if (!src || !out) throw new Error('Usage: import-zombie.cjs <export dir> <out dir> [look]');
 const OUTLINE = [0x0e, 0x0b, 0x14, 255]; // the palette's outline black
 const DIRS = { se: 'south-east', ne: 'north-east' };
+/** The folder names of an export that holds a look's approved frames only (2026-12-23). */
+const APPROVED = {
+  walkState: 'walking',
+  sitState: 'sit',
+  walks: { se: 'walk', ne: 'walk' },
+  eats: { se: 'eat', ne: 'eat' },
+};
+
 /**
  * Per look: the blank columns added on each side of the 48 px wide rotation (the frame is
  * 48 + 2 × pad wide, anchor x 24 + pad), the walk's state folder and the start of each view's
@@ -162,6 +170,45 @@ const LOOKS = {
     walkDx: 0,
     walkNudge: { ne: { 5: 3 } }, // its feet sit 3.5 px left of the anchor without it
     eats: { se: 'eat', ne: 'eat' },
+  },
+  // Five looks of 2026-12-23 (docs/plans/additional-characters/README.md). Their exports,
+  // art/review/zombie-<look>-approved, hold the approved frames only: picked, cleaned and numbered
+  // in playing order, so nothing is cut here.
+  'zombie-pirate': {
+    size: 56,
+    height: 56,
+    pad: 4,
+    drop: 6,
+    walkDx: 1,
+    ...APPROVED,
+  },
+  'zombie-astronaut': {
+    pad: 4,
+    drop: 6,
+    walkDx: 1,
+    ...APPROVED,
+  },
+  'zombie-acrobat': {
+    pad: 4,
+    drop: 6,
+    walkDx: 3,
+    ...APPROVED,
+  },
+  'zombie-dj': {
+    size: 56,
+    height: 56,
+    pad: 0,
+    drop: 5,
+    walkDx: 0,
+    ...APPROVED,
+  },
+  'zombie-clown': {
+    size: 72, // he stands and walks on a ball
+    height: 60,
+    pad: 0,
+    drop: -1,
+    walkDx: 0,
+    ...APPROVED,
   },
 };
 

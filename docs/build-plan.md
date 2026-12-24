@@ -18,7 +18,7 @@ cookbook), and T1–T4 (the brain skill tree, 2026-12-15).
 **Step 12, real art (mostly done):** palette and sprite scripts (12a); the
 worker's idle, fidget, walk, walk-carry, place and stand-carry (12b; `cook` is
 shelved, a cooking worker stands idle); four zombie looks (12c; first, blonde,
-police officer, dentist); all furniture, turning all ways for chairs (12d);
+police officer, dentist; five more came later); all furniture, turning all ways for chairs (12d);
 dishes, plates and cookbook covers (12e); the backdrop: street, walls,
 graveyard (12f). Still drawn in code (`src/game/placeholderArt.ts`): the floor
 tiles, door mat, tile select/blocked overlays, turn arrows, the pot and the
@@ -34,6 +34,9 @@ moved to [future work](future-work.md) the same day (user).
 
 **The bookcase** (B1–B5): the cookbook window becomes a bookcase you take books out of. Design and
 art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). Done (B1 to B5).
+
+**Five more customer looks** (2026-12-23): pirate, astronaut, acrobat, DJ (with sound waves) and
+clown are in the game ([record](plans/additional-characters/README.md)).
 
 **Next:** redesign the Brain window the way the bookcase was made (user, 2026-12-23): the
 `make-ui-screen` skill, starting with free mockups. No steps are planned until the user approves a

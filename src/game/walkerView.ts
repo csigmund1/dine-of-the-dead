@@ -1,7 +1,7 @@
 import { DOOR_TILE, type Direction, type Tile } from '../sim/grid';
 import { OUTSIDE_DOOR } from '../sim/street';
 import { wallDepth } from './backdrop';
-import { depthAt, ON_TILE, tileToWorld } from './iso';
+import { depthAt, ON_TILE, tileToWorld, type Point } from './iso';
 
 /** The drawn directions of a character sprite (worker, zombie): SE faces down-right, NE up-right. */
 export const FIGURE_VIEWS = ['se', 'ne'] as const;
@@ -45,8 +45,15 @@ export function walkerDepth(pos: Tile): number {
 }
 
 /**
- * Depth of what a worker carries in front of its belly, from the worker's own depth: over the
- * worker facing the viewer, hidden behind its back when it walks away.
+ * Depth of anything on a figure's front (a worker's load, the DJ's sound waves), from the figure's
+ * own depth: over it facing the viewer, hidden behind its back when it faces away.
  */
-export const carriedDepth = (workerDepth: number, facing: Direction): number =>
-  workerDepth + (FIGURE_FACING[facing].view === 'se' ? 0.1 : -0.1);
+export const frontDepth = (figureDepth: number, facing: Direction): number =>
+  figureDepth + (FIGURE_FACING[facing].view === 'se' ? 0.1 : -0.1);
+
+/** A point measured per drawn view, from the feet, mirrored with the figure for its facing. */
+export function pointFacing(points: Record<FigureView, Point>, facing: Direction): Point {
+  const { view, flipX } = FIGURE_FACING[facing];
+  const { x, y } = points[view];
+  return { x: flipX ? -x : x, y };
+}

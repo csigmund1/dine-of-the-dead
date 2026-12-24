@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECTION_NAMES, type Direction } from '../sim/grid';
-import { carriedDepth, FIGURE_FACING, FIGURE_VIEWS } from './walkerView';
+import { frontDepth, FIGURE_FACING, FIGURE_VIEWS } from './walkerView';
 
-describe('carriedDepth', () => {
+describe('frontDepth', () => {
   it('draws a carried load over a worker facing the viewer and behind one walking away', () => {
-    expect(carriedDepth(10, 'colPlus')).toBeGreaterThan(10);
-    expect(carriedDepth(10, 'rowPlus')).toBeGreaterThan(10);
-    expect(carriedDepth(10, 'rowMinus')).toBeLessThan(10);
-    expect(carriedDepth(10, 'colMinus')).toBeLessThan(10);
+    expect(frontDepth(10, 'colPlus')).toBeGreaterThan(10);
+    expect(frontDepth(10, 'rowPlus')).toBeGreaterThan(10);
+    expect(frontDepth(10, 'rowMinus')).toBeLessThan(10);
+    expect(frontDepth(10, 'colMinus')).toBeLessThan(10);
   });
 });
 

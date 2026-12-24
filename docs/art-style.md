@@ -58,7 +58,7 @@ Its visible 21×20 px start at (1, 2).
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 59 colours in
+- **Palette:** a fixed palette of 67 colours in
   `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
   Ramps, dark to light: outline black and bruised purples (5), sickly greens
   (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
@@ -127,6 +127,22 @@ frame: ceil blue scrubs, a head mirror, brown curls and a white grin. She was
 made from the blonde's Idle so she keeps the cast's proportions; a first try
 from scratch (a big head on a small body) was rejected as goofy. Her walk is 11
 frames: PixelLab's 12th and 13th replayed the start of the step. Her `eat` is 13. No palette colours were added; snapping gives her the blonde's skin.
+
+Five more looks (2026-12-23; prompts, ids and picks in
+[plans/additional-characters](plans/additional-characters/README.md)), all at 6 fps with a
+13-frame `eat`:
+
+| Look               | Frame, anchor   | Walk | Notes                                                              |
+| ------------------ | --------------- | ---- | ------------------------------------------------------------------ |
+| `zombie-pirate`    | 64×56, (32, 54) | 12   | Hook, parrot, and a rigid peg leg redrawn by hand in both walks    |
+| `zombie-astronaut` | 56×52, (28, 50) | 10   | Orange suit, no helmet                                             |
+| `zombie-acrobat`   | 56×52, (28, 50) | 10   | 1980s aerobics: pink leotard, teal leggings, headband              |
+| `zombie-dj`        | 56×56, (28, 54) | 10   | The game draws his speaker's sound waves (`soundWaves.ts`)         |
+| `zombie-clown`     | 72×60, (36, 58) | 6    | Rides a yellow ball, stepping backwards on it; no ball when seated |
+
+Eight colours were added to the palette for them (user, 2026-12-23): dark red `6e222a`, plum
+`7b365c` and `54203f`, mustard `d8a741`, hot pink `ee3f8e` and `b42a68`, teal `235a62` and
+parrot green `55b032`.
 
 The Glutton (`zombie-glutton`, 2026-12-20) is the first VIP look: drawn by kind
 (`VIP_SPRITES`), never picked at random. He is 33×49 px standing, in 72×56

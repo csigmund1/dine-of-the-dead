@@ -57,7 +57,7 @@ anchors are in [docs/art-style.md](../art-style.md).
   `motion.drawn(walker)` (position, feet, depth, moving), never `walker.pos`.
 - **Depth** sorts by the screen Y of each thing's foot point (`depthAt` in
   `iso.ts`). Special cases: a carried load draws behind a worker walking away
-  (`carriedDepth`); people on the sidewalk are behind the shopfront and someone
+  (`frontDepth`); people on the sidewalk are behind the shopfront and someone
   in the doorway is between its jambs (`walkerDepth`, `wallSegments`); a chair
   seen from behind draws its backrest (`chair-back` sprite) over the sitter.
   The front cut-outs come from `art/tools/cut-fronts.cjs`: run it again if the
@@ -70,12 +70,14 @@ anchors are in [docs/art-style.md](../art-style.md).
   hashing. The sim knows and saves the kind, never the look. `spriteOf` in
   `RestaurantScene.create` is the one place that picks a zombie's sprite;
   `?dev&look=<sprite>` overrides it for every zombie and changes no rules. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
+- **The DJ's sound waves** (`soundWaves.ts`) are arcs drawn in code from his speaker (`SPEAKER`,
+  measured on the art), at real speed, over him facing the viewer and behind him facing away.
 - **Pixel art is drawn at whole-number zoom** with no smoothing. The widest zoom
   depends on the window (`widestZoom`); the camera centre stays on the ground
   diamond (`clampCentre`), which reaches `GROUND_MARGIN` tiles past the floor.
 - **Measured offsets:** `HEAD_HEIGHT` (44, payment amounts over heads, in `payments.ts`), `SEATED_HEAD_TOP` (each look's
   seated head, where the order bubble's tail rests; `pose.test.ts` re-measures it) in
-  `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `ITEM_TOP`
+  `statusOverlay.ts`, `CARRY_HANDS` and `PLACE_HANDS` in `pose.ts`, `SPEAKER` (the DJ's cone) in `soundWaves.ts`, `ITEM_TOP`
   (each item's top surface) in `furnitureArt.ts`. They were measured on the
   real art; re-measure them when that art changes.
 

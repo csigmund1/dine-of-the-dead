@@ -521,3 +521,12 @@ In the sim only `cookbookShelf` changed (books not on sale yet are left out; `is
 screens: identical but for a page number one pixel over and the bookend's rounded corners. The
 review split `bookcaseView.ts` and `openBook.ts` and removed `cookbookView.ts` and
 `cookbook.css`. The Brain window now follows the bookcase's size and place.
+
+**Five more customers (2026-12-23).** The pirate, astronaut, acrobat, DJ and clown are ordinary
+zombies' looks (`CUSTOMER_SPRITES`, now nine), made over four PixelLab rounds with the user
+([record](plans/additional-characters/README.md)). The approved frames were cleaned by hand, laid
+out like an export and imported with `import-zombie.cjs`. The user approved eight palette colours
+(now 67). The DJ's sound waves are drawn by the game (`src/game/soundWaves.ts`): arcs pulsing out
+of his speaker the way he faces, behind him when he faces away. No sim or save change. Tests:
+`soundWaves.test.ts`; `zombie-sprite.spec.ts` plays every pose of each new look, and the "every
+look comes in" test uses the late preset, because nine looks take twelve customers.
