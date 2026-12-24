@@ -1,4 +1,15 @@
 // Approved v4 artwork. One renderer per 90×90 canvas, with decoded source images.
+/** The see-through part of the jar, from shoulder to rounded base: x, y, width, height. */
+const CLEAR_GLASS = [
+  [23, 10, 34, 1],
+  [21, 11, 38, 1],
+  [19, 12, 42, 1],
+  [17, 13, 46, 55],
+  [18, 68, 44, 1],
+  [19, 69, 42, 1],
+  [20, 70, 40, 1],
+];
+
 export function createJarRenderer(canvas, shell, iris, bone) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -46,6 +57,15 @@ export function createJarRenderer(canvas, shell, iris, bone) {
           Math.round(surface + motion * (0.55 + impulse * 1.9) * Math.sin(t * 3 + x * 0.18)),
         ),
       );
+    // Clear glass: the shell's painted shoulder and middle come out, down to a faint tint, so
+    // whatever is behind the jar shows through.
+    for (const [x, y, w, h] of CLEAR_GLASS) {
+      ctx.clearRect(x, y, w, h);
+      rect(x, y, w, h, '#abbecf2e');
+    }
+    // The light on the shoulder.
+    rect(21, 14, 5, 1, '#d9e0e4b0');
+    rect(20, 15, 3, 2, '#f3f6efd0');
     ctx.save();
     ctx.beginPath();
 
@@ -53,7 +73,6 @@ export function createJarRenderer(canvas, shell, iris, bone) {
     ctx.rect(17, 19, 46, 49);
     for (let inset = 1; inset <= 3; inset++) ctx.rect(17 + inset, 67 + inset, 46 - 2 * inset, 1);
     ctx.clip();
-    rect(17, 19, 46, 52, '#373e5d');
     function water(front) {
       if (fill <= 0) return;
       for (let x = 17; x < 63; x++) {
@@ -62,6 +81,7 @@ export function createJarRenderer(canvas, shell, iris, bone) {
           rect(x, y, 1, 71 - y, '#91ce433d');
           continue;
         }
+        rect(x, y, 1, 71 - y, '#373e5d'); // keeps the brine's colour the same over any floor
         rect(x, y, 1, 71 - y, '#35552fcf');
         rect(x, y, 1, Math.min(71 - y, 9), '#5a7f3acf');
         rect(x, y, 1, 3, '#8aaa4a');

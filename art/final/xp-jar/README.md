@@ -13,6 +13,10 @@ the current level fraction (0–1), time in seconds, level number and an optiona
 eased toward the target at `1 - exp(-6 * elapsedSeconds)` per frame and decayed
 the impulse by 1.4 per second. The jar is display-only.
 
+The glass is clear (user, 2026-12-23): the renderer cuts the shell's painted shoulder and dark blue
+middle out, leaving a faint tint, so whatever is behind the jar shows through. The brine keeps a
+solid backing, so its colour is the same over any floor.
+
 The chamber continues behind the paper. Draw the label last, even at zero XP.
 Keep the brine 46 pixels wide across the straight section with three pixels of
 glass on each side. The jar uses screen coordinates and has no atlas entry yet.
