@@ -1,6 +1,6 @@
 /**
  * Pictures shown as HTML (the cookbook, /objects) rather than drawn on the game's canvas, each a
- * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase).
+ * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase, brain).
  */
 
 /** Each dish's in-game picture (the canvas draws the packed `dishes` sprite instead). */
@@ -49,3 +49,6 @@ export type BookcaseImage = (typeof BOOKCASE_IMAGES)[number];
 
 export const bookcaseImageUrl = (name: BookcaseImage): string =>
   `${BOOKCASE_IMAGES_URL}/${name}.png`;
+
+/** The brain screen's folds: not a picture but the smooth fields it is coloured from (ui/brain/flesh.ts). */
+export const BRAIN_FOLDS_URL = '/assets/brain/folds.png';

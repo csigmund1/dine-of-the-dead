@@ -1,0 +1,137 @@
+{
+  "calls": [
+    {
+      "n": "1a",
+      "tool": "create_image_pixflux",
+      "cost": 1,
+      "width": 300,
+      "height": 400,
+      "description": "pixel art of a real human brain seen straight from above, front at the top, two halves with a deep split between them, long plump winding folds, a little of the cerebellum showing under the back, wet pink flesh with dark red creases, light from the upper left, clean flat shading, dark outline, no background, no text",
+      "init_image": "guides/brain-300x400.png",
+      "init_image_strength": 350,
+      "color_image": "guides/palette.png",
+      "no_background": true
+    },
+    {
+      "n": "1b",
+      "tool": "create_image_pixflux",
+      "cost": 1,
+      "width": 300,
+      "height": 400,
+      "description": "pixel art of a real human brain seen straight from above, front at the top, two halves with a deep split between them, long plump winding folds, a little of the cerebellum showing under the back, wet pink flesh with dark red creases, light from the upper left, clean flat shading, dark outline, no background, no text",
+      "init_image": "guides/brain-300x400.png",
+      "init_image_strength": 250,
+      "color_image": "guides/palette.png",
+      "no_background": true
+    },
+    {
+      "n": "1c",
+      "tool": "create_image_pixflux",
+      "cost": 1,
+      "width": 300,
+      "height": 400,
+      "description": "pixel art of a real human brain seen straight from above, front at the top, two halves with a deep split between them, long plump winding folds, a little of the cerebellum showing under the back, wet pink flesh with dark red creases, light from the upper left, clean flat shading, dark outline, no background, no text",
+      "init_image": "guides/brain-300x400.png",
+      "init_image_strength": 150,
+      "color_image": "guides/palette.png",
+      "no_background": true
+    },
+    {
+      "n": "2",
+      "tool": "edit_image_pro_flash",
+      "cost": 9,
+      "source": "guides/brain-200x256.png",
+      "method": "text",
+      "description": "Redraw this brain with more natural anatomy: long winding folds of even width that curl round each other, smaller side creases, wet highlights from the upper left. Keep the same outline, size, position, split down the middle and cerebellum. Same colours. Nothing else in the picture.",
+      "use_color_palette_correction": true
+    },
+    {
+      "n": "3",
+      "tool": "animate_image_pixminimax",
+      "cost": 1,
+      "frames": 8,
+      "first_frame": "guides/brain-asleep-200x256.png",
+      "last_frame": "guides/brain-asleep-200x256.png",
+      "description": "A sleeping brain seen from above. It swells very slightly and sinks back, once, slowly, and a faint light passes over a few of its folds. Everything stays in place. No camera movement."
+    },
+    {
+      "n": "4",
+      "tool": "create_image_pixflux",
+      "cost": 1,
+      "width": 216,
+      "height": 96,
+      "description": "pixel art of the edge of an upper eyelid seen from inside the eye as it closes, dark red flesh thinning to a wet rim, a row of short dark curved eyelashes hanging below it, everything above is black, no eyeball, no face, no background",
+      "init_image": "guides/lid-216x96.png",
+      "init_image_strength": 200,
+      "color_image": "guides/palette.png",
+      "no_background": true
+    },
+    {
+      "n": "5",
+      "tool": "animate_image_pixminimax",
+      "cost": 1,
+      "frames": 8,
+      "first_frame": "guides/eye-open-256x144.png",
+      "last_frame": "guides/eye-shut-256x144.png",
+      "description": "Seen from inside your own eye: the upper and the lower eyelid close over a flat green view until everything is dark. The eyelashes meet last. No camera movement."
+    },
+    {
+      "n": "6",
+      "tool": "animate_image_pixminimax",
+      "cost": 1,
+      "frames": 8,
+      "first_frame": "guides/fold-asleep-128.png",
+      "last_frame": "guides/fold-awake-128.png",
+      "description": "Yellow-white lightning strikes the middle fold of a sleeping purple brain. The fold jolts, sparks crawl over it, and it wakes up pink. The other folds stay as they are. No camera movement."
+    },
+    {
+      "n": "7",
+      "tool": "vfx_workbench",
+      "cost": 0,
+      "note": "free: a lightning strike that branches, 128x128, 12 frames at 12 a second, on a clear background, colours #f3f6ef #fde3a0 #f0cf4e, only if its own list of parts can do it"
+    },
+    {
+      "n": "8",
+      "tool": "create_image_pro",
+      "cost": 25,
+      "width": 300,
+      "height": 400,
+      "description": "A real human brain seen from directly above, drawn as pixel art and true to anatomy. Front at the top, narrower in front and widest behind the middle, split down the middle by a deep straight fissure. The wrinkles must follow a real human brain: in the front half, long winding folds run from front to back beside the fissure; across the middle of each half, two broad slanting folds lie side by side with the central groove between them, starting behind the middle at the fissure and running forward to the sides; behind them, smaller curled folds of the parietal lobe around one long groove that runs backwards; at the very back, short tight folds. The folds are long, continuous and winding, of even width, about 40 to 50 folds in all, they branch and curl round each other and are never separate pebbles or blocks. The left and right halves are similar but not mirror images. A little of the cerebellum with fine stripes shows under the back. Wet pink flesh, dark creases, light from the upper left, crisp clean shading in few colours, dark outline, no speckles, no text, nothing else in the picture.",
+      "reference_images": [
+        {
+          "image": "guides/human-300x400.png",
+          "usage": "Where the grooves of a real brain run, its outline, size and position. Follow this layout; make the flesh rounder and more alive."
+        },
+        {
+          "image": "guides/winding-200x256.png",
+          "usage": "How the folds should look: plump, wet, winding. Not its speckles."
+        }
+      ],
+      "palette": [
+        "#0e0b14",
+        "#2a1f33",
+        "#5c1420",
+        "#9e2834",
+        "#d8504a",
+        "#f09990",
+        "#9a6a9e",
+        "#eb9cb4",
+        "#e8e4d7",
+        "#f3f6ef"
+      ],
+      "no_background": true
+    },
+    {
+      "n": "9",
+      "tool": "create_image_pixflux",
+      "cost": 1,
+      "width": 300,
+      "height": 400,
+      "description": "A real human brain seen from directly above, drawn as pixel art and true to anatomy. Front at the top, narrower in front and widest behind the middle, split down the middle by a deep straight fissure. The wrinkles must follow a real human brain: in the front half, long winding folds run from front to back beside the fissure; across the middle of each half, two broad slanting folds lie side by side with the central groove between them, starting behind the middle at the fissure and running forward to the sides; behind them, smaller curled folds of the parietal lobe around one long groove that runs backwards; at the very back, short tight folds. The folds are long, continuous and winding, of even width, about 40 to 50 folds in all, they branch and curl round each other and are never separate pebbles or blocks. The left and right halves are similar but not mirror images. A little of the cerebellum with fine stripes shows under the back. Wet pink flesh, dark creases, light from the upper left, crisp clean shading in few colours, dark outline, no speckles, no text, nothing else in the picture.",
+      "init_image": "guides/human-300x400.png",
+      "init_image_strength": 150,
+      "color_image": "guides/palette.png",
+      "no_background": true
+    }
+  ]
+}
