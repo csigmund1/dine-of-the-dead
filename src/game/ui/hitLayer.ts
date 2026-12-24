@@ -49,6 +49,11 @@ export class HitLayer {
     }
   }
 
+  /** Puts the keyboard on one of the buttons, if it is there. */
+  focus(id: string): void {
+    this.buttons.get(id)?.focus({ preventScroll: true });
+  }
+
   /** The dishes a screen reader finds on the open pages. */
   describe(rows: readonly { id: string; spoken: string }[]): void {
     const text = JSON.stringify(rows);
@@ -73,6 +78,7 @@ export class HitLayer {
       const now = this.hits.get(id);
       if (now && !now.disabled) now.onPress();
     });
+    node.dataset.hit = id;
     if (hit.extra) {
       node.tabIndex = -1;
       node.setAttribute('aria-hidden', 'true');

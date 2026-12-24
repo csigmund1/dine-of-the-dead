@@ -11,7 +11,6 @@ import {
 
 const status: BrainStatus = {
   level: 2,
-  coins: 0,
   brains: 3,
   owned: [],
   stateOf: () => 'ok',
@@ -21,7 +20,7 @@ const small = skillNode('kitchen-1');
 
 describe('what the brain screen says', () => {
   it('offers a node, or says why not', () => {
-    expect(nodeText(small, 'ok', 3, false).buy).toBe('Spend 1 brain');
+    expect(nodeText(small, 'ok', 3, false).price).toBe('1 brain');
     expect(nodeText(skillNode('street-big'), 'notEnoughBrains', 1, false).note?.text).toBe(
       'Needs 5 brains, you have 1',
     );

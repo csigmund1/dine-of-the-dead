@@ -16,7 +16,6 @@ export type NodeState = BuyNodeResult;
 /** The skill tree as the screen shows it. */
 export interface BrainStatus {
   level: number;
-  coins: number;
   brains: number;
   owned: readonly NodeId[];
   /** Whether a node can be bought now, or why not. */
@@ -43,8 +42,8 @@ export interface LabelText {
   text: string;
   /** Under it: that it is owned, or why it can't be bought. */
   note?: { text: string; good: boolean };
-  /** What the button that buys it says. */
-  buy?: string;
+  /** Its price, when it can be bought. */
+  price?: string;
 }
 
 /** A node's words; `onItsWay` while the lightning is. */
@@ -59,7 +58,7 @@ export function nodeText(
   if (onItsWay) return { title, text };
   switch (state) {
     case 'ok':
-      return { title, text, buy: `Spend ${cost}` };
+      return { title, text, price: cost };
     case 'owned':
       return { title, text, note: { text: 'Awake', good: true } };
     case 'notJoined':

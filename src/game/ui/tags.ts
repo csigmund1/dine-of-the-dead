@@ -32,6 +32,8 @@ export interface TagSpec extends Pick<
 > {
   text: string;
   bold?: boolean;
+  /** It looks as if it can't be used, and says why when it is pressed. */
+  dull?: boolean;
 }
 
 const HEIGHT = 13;
@@ -47,7 +49,8 @@ export class Tags {
 
   /** A tag with its middle at `x`; it can be pressed `pad` pixels to either side of it too. */
   text(spec: TagSpec, x: number, y: number, pad = 5): void {
-    const { text, bold = false, disabled = false, id } = spec;
+    const { text, bold = false, id } = spec;
+    const disabled = spec.disabled ?? spec.dull ?? false;
     const lift = this.lift(id, disabled);
     const pressed = this.touched?.pressed === id;
     drawTag(this.fill, text, x, y + lift, { bold, pressed, disabled });

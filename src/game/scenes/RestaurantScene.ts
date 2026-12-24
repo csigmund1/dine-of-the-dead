@@ -16,7 +16,7 @@ import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
-import { buyNode, resetTree } from '../../sim/skillTree';
+import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
 import { throwOut, throwOutSplit } from '../../sim/throwOut';
 import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
@@ -37,7 +37,6 @@ import { searchForPreset, type Settings } from '../settings';
 import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
-import { BrainView } from '../ui/brainView';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
@@ -59,8 +58,6 @@ export class RestaurantScene extends Phaser.Scene {
   private settings!: Settings;
   private view!: View;
   private hud!: Hud;
-  /** The brain screen last opened; only kept up to date while it is on screen. */
-  private brain: BrainView | undefined;
   private overlay!: StatusOverlay;
   private debugText: Phaser.GameObjects.Text | undefined;
   private backdrop!: BackdropView;
@@ -130,10 +127,12 @@ export class RestaurantScene extends Phaser.Scene {
       onEdit: () => this.setEditMode(!this.editMode),
       onShop: () => this.openShop(),
       onCook: () => this.openCookbook(),
-      onBrains: () => this.openBrain(),
+      onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
       onBuyBook: (book) => buyBook(this.session.state, book),
       onCookDish: (entry) => this.cookFromBook(entry),
+      onBuyNode: (id) => buyNode(this.session.state, id),
+      onResetBrain: () => resetTree(this.session.state),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -175,10 +174,16 @@ export class RestaurantScene extends Phaser.Scene {
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
+        skills: {
+          level: state.level,
+          brains: state.brains,
+          owned: state.ownedNodes,
+          stateOf: (id) => buyNodeCheck(state, id).result,
+          reset: { result: resetCheck(state).result, cost: resetCost(state) },
+        },
       },
       time,
     );
-    if (this.brain?.root.isConnected) this.brain.refresh();
     for (const event of events) {
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
       if (event.kind === 'sousChefCut') {
@@ -206,16 +211,6 @@ export class RestaurantScene extends Phaser.Scene {
   private cookFromBook({ id, stationId }: CookbookEntry): void {
     if (stationId !== null) startCooking(this.session.state, stationId, id, this.settings.cookMs);
     this.hud.closeMenu();
-  }
-
-  private openBrain(): void {
-    const state = this.session.state;
-    this.brain = new BrainView(state, {
-      onBuy: (id) => buyNode(state, id),
-      onReset: () => resetTree(state),
-    });
-    this.hud.openBrain(this.brain.root);
-    this.brain.centre();
   }
 
   /** The level-up cheat only adds XP; the next tick grants the level like any other. */
