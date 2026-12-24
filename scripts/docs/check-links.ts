@@ -5,7 +5,8 @@
  * - Every relative Markdown link `[text](path)` in every checked file must resolve.
  * - Every backticked repo path (`src/…`, `docs/…`, `art/…`, …) in the current docs must exist.
  *   History (docs/build-log.md, docs/plans/completed/) is exempt from this one: it may name
- *   files that have since gone.
+ *   files that have since gone. So are drafts in art/review/, which git ignores: they are only on
+ *   the computer that made them.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -13,6 +14,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '../..');
 const SKIP_DIRS = new Set(['node_modules', '.git', '.venv-sprites', 'test-results', 'dist']);
 const HISTORY = ['docs/build-log.md', 'docs/plans/completed/'];
+const DRAFTS = 'art/review/';
 const REPO_DIRS = ['src/', 'docs/', 'art/', 'scripts/', 'tests/', '.claude/', 'public/'];
 
 function markdownFiles(dir: string): string[] {
@@ -27,7 +29,7 @@ function markdownFiles(dir: string): string[] {
 /** A backticked path worth checking: a repo path with no placeholders, globs or options. */
 function repoPath(text: string): string | null {
   const path = text.replace(/[:#].*$/, '').replace(/\/$/, '');
-  if (!REPO_DIRS.some((dir) => path.startsWith(dir))) return null;
+  if (!REPO_DIRS.some((dir) => path.startsWith(dir)) || path.startsWith(DRAFTS)) return null;
   return /[\s<>*{}|…]/.test(path) ? null : path;
 }
 
