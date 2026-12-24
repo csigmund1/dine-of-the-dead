@@ -4,6 +4,7 @@ import type { CustomerFigures } from '../customerFigures';
 import type { ItemEditor } from '../itemEditor';
 import type { TurnSide } from '../pixels';
 import { lookOf } from '../spriteSync';
+import type { SoundWaves } from '../soundWaves';
 import type { StatusOverlay } from '../statusOverlay';
 import type { View } from '../view';
 import type { WorkerFigures } from '../workerFigures';
@@ -18,6 +19,7 @@ export interface ProbeParts {
   chairBacks: ReadonlyMap<number, Phaser.GameObjects.Image>;
   workers: WorkerFigures;
   customers: CustomerFigures;
+  soundWaves: SoundWaves;
   overlay: StatusOverlay;
 }
 
@@ -72,6 +74,15 @@ export class SceneProbe {
   /** The texture a customer's sprite is drawn with. */
   customerSprite(id: number): string | undefined {
     return this.parts.customers.sprite(id)?.texture.key;
+  }
+
+  /** A DJ's sound waves: the picture, whether it shows, its mirroring, and whether it is over him; else undefined. */
+  soundWaves(customerId: number) {
+    const image = this.parts.soundWaves.image(customerId);
+    const figure = this.parts.customers.sprite(customerId);
+    if (!image || !figure) return undefined;
+    const { visible, flipX, flipY, depth } = image;
+    return { ...lookOf(image), visible, flipX, flipY, overFigure: depth > figure.depth };
   }
 
   private figureLook(sprite: Phaser.GameObjects.Sprite | undefined) {

@@ -52,11 +52,12 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 
 ## History
 
-| Document                                          | What it is                                                                                                  | Read it when                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| [build-log.md](build-log.md)                      | Dated record of steps 0–12 and T1–T4, with the user's decisions                                             | You need the reason or date behind something        |
-| [plans/vip-sprites/](plans/vip-sprites/README.md) | Handoff prompts for the four VIP looks, one per session (`/make-character`)                                 | Starting a VIP sprite session                       |
-| [plans/completed/](plans/completed/)              | Old session handoffs for step 12 art; `handoff-worker-animations.md` logs every failed worker-animation try | Before retrying the worker's `cook` or `walk-carry` |
+| Document                                                              | What it is                                                                                                  | Read it when                                        |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [build-log.md](build-log.md)                                          | Dated record of steps 0–12 and T1–T4, with the user's decisions                                             | You need the reason or date behind something        |
+| [plans/vip-sprites/](plans/vip-sprites/README.md)                     | Handoff prompts for the four VIP looks, one per session (`/make-character`)                                 | Starting a VIP sprite session                       |
+| [plans/additional-characters/](plans/additional-characters/README.md) | The pirate, astronaut, acrobat, DJ and clown: prompts, PixelLab ids, frame picks, what failed               | Redoing one of their animations                     |
+| [plans/completed/](plans/completed/)                                  | Old session handoffs for step 12 art; `handoff-worker-animations.md` logs every failed worker-animation try | Before retrying the worker's `cook` or `walk-carry` |
 
 ## Path-scoped rules (loaded automatically)
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER_SPRITES, customerSprite, VIP_SPRITES } from '../../src/game/pose';
+import { CUSTOMER_SPRITES, customerSprite, ZOMBIE_SPRITES } from '../../src/game/pose';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
@@ -11,6 +11,7 @@ import {
   itemDepth,
   items,
   shotAround,
+  soundWaves,
   startGame,
   stockCounter,
   tileScreenPos,
@@ -99,9 +100,9 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
 });
 
 test('zombies come in with different looks', async ({ page }) => {
-  const errors = await startGame(page, '?dev&speed=4');
-  // customerSprite spreads ids so that the first n customers bring all n looks.
-  await stockCounter(page, Math.max(4, CUSTOMER_SPRITES.length));
+  const errors = await startGame(page, '?dev&preset=late&speed=8');
+  // customerSprite spreads ids: a few more customers than looks bring every look.
+  await stockCounter(page, 5 * CUSTOMER_SPRITES.length);
   // Each zombie is drawn with its own look's sprite, and every look comes in.
   const seen = new Set<string>();
   await expect
@@ -112,18 +113,19 @@ test('zombies come in with different looks', async ({ page }) => {
           expect(sprite).toBe(customerSprite(zombie));
           seen.add(sprite);
         }
-        return [...seen].sort();
+        return [...seen];
       },
-      { timeout: 30_000 },
+      { timeout: 25_000, intervals: [50] },
     )
-    .toEqual([...CUSTOMER_SPRITES].sort());
+    .toEqual(expect.arrayContaining([...CUSTOMER_SPRITES]));
   await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
   expect(errors).toEqual([]);
 });
 
-for (const look of Object.values(VIP_SPRITES)) {
-  test(`${look} (a VIP) walks in, sits and eats, seen from both sides`, async ({ page }) => {
-    const errors = await startGame(page, `?dev&speed=4&look=${look}`);
+for (const look of ZOMBIE_SPRITES) {
+  test(`${look} walks in, sits and eats, seen from both sides`, async ({ page }) => {
+    test.setTimeout(75_000); // two zombies come, sit and eat; slow when many tests run at once
+    const errors = await startGame(page, `?dev&speed=8&look=${look}`);
     // Two chairs, so both views show: its back (NE), and facing the viewer (SE) across the table.
     await page.evaluate(() => {
       const [, second] = window.__session!.state.items.filter((i) => i.kind === 'chair');
@@ -144,6 +146,7 @@ for (const look of Object.values(VIP_SPRITES)) {
             const chair = chairs.find((item) => item.id === zombie.chairId);
             const tile = anim.includes('walk') || !chair ? nearestTile(zombie.pos) : chair.tile;
             seen.add(anim);
+            expect((await soundWaves(page, i)) !== null).toBe(look === 'zombie-dj');
             const name = anim.replace(':', '-');
             await shotAround(page, tile, `test-results/${name}.png`);
           }
@@ -162,3 +165,34 @@ for (const look of Object.values(VIP_SPRITES)) {
     expect(errors).toEqual([]);
   });
 }
+
+test('sound waves pulse out of the DJ, over him facing us and behind him facing away', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&speed=4&look=zombie-dj');
+  await stockCounter(page, 1);
+  const seen = new Map<string, boolean>();
+  await expect
+    .poll(
+      async () => {
+        const [zombie] = await customers(page);
+        const [waves, dj] = await Promise.all([soundWaves(page), customerLook(page)]);
+        if (!zombie || !waves?.visible || !dj?.anim || !besideDiner(zombie.pos)) return seen.size;
+        const view = waves.flipY ? 'ne' : 'se';
+        if (!dj.anim.endsWith(view)) return seen.size; // turned between the two readings
+        const key = `${view} ${waves.texture}`;
+        if (!seen.has(key))
+          await shotAround(
+            page,
+            nearestTile(zombie.pos),
+            `test-results/dj-waves-${key.replace(' ', '-')}.png`,
+          );
+        seen.set(key, waves.flipX === dj.flipX && waves.overFigure === (view === 'se'));
+        return seen.size;
+      },
+      { timeout: 30_000, intervals: [40] },
+    )
+    .toBeGreaterThanOrEqual(4);
+  expect([...seen.values()].every(Boolean)).toBe(true);
+  expect(errors).toEqual([]);
+});

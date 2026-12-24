@@ -2,7 +2,7 @@ import type { Customer } from '../sim/customers';
 import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/workers';
 import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
-import { FIGURE_FACING, type FigureView } from './walkerView';
+import { pointFacing, type FigureView } from './walkerView';
 import type { CustomerKind, VipKind } from '../sim/vips';
 
 /**
@@ -70,6 +70,11 @@ export const CUSTOMER_SPRITES = [
   'zombie-blonde',
   'zombie-cop',
   'zombie-dentist',
+  'zombie-pirate',
+  'zombie-astronaut',
+  'zombie-acrobat',
+  'zombie-dj',
+  'zombie-clown',
 ] as const;
 
 /** The VIPs' looks, by kind. Never picked at random. */
@@ -110,6 +115,11 @@ export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = 
   'zombie-blonde': { se: { x: 2, y: -43 }, ne: { x: 2.5, y: -43 } },
   'zombie-cop': { se: { x: 0.5, y: -45 }, ne: { x: 0.5, y: -45 } },
   'zombie-dentist': { se: { x: 1, y: -44 }, ne: { x: -0.5, y: -44 } },
+  'zombie-pirate': { se: { x: 0.5, y: -43 }, ne: { x: -0.5, y: -45 } },
+  'zombie-astronaut': { se: { x: 0, y: -42 }, ne: { x: 0, y: -41 } },
+  'zombie-acrobat': { se: { x: 0, y: -43 }, ne: { x: -1, y: -41 } },
+  'zombie-dj': { se: { x: 0.5, y: -47 }, ne: { x: 0, y: -46 } },
+  'zombie-clown': { se: { x: -0.5, y: -45 }, ne: { x: -1, y: -45 } },
   'zombie-glutton': { se: { x: 0, y: -47 }, ne: { x: -2, y: -46 } },
   'zombie-high-roller': { se: { x: 0.5, y: -45 }, ne: { x: 0, y: -45 } },
   'zombie-sous-chef': { se: { x: -0.5, y: -44 }, ne: { x: 1.5, y: -42 } },
@@ -121,9 +131,7 @@ export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = 
  * flips about the frame's centre, which is where every zombie's anchor is, so x just changes sign.
  */
 export function seatedHeadTop(look: ZombieSprite, facing: Direction): Point {
-  const { view, flipX } = FIGURE_FACING[facing];
-  const head = SEATED_HEAD_TOP[look][view];
-  return { x: flipX ? -head.x : head.x, y: head.y };
+  return pointFacing(SEATED_HEAD_TOP[look], facing);
 }
 
 /** The zombie's animations (keys from docs/art-style.md): `sit` and `eat` are seated. */

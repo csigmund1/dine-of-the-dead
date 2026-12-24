@@ -128,6 +128,118 @@
       },
       "seated": ["sit", "eat"]
     },
+    "zombie-pirate": {
+      "kind": "character",
+      "sourceFolders": ["zombie-pirate"],
+      "frame": {
+        "w": 64,
+        "h": 56
+      },
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "figure": {
+        "w": [22, 40],
+        "h": [41, 48]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"]
+    },
+    "zombie-astronaut": {
+      "kind": "character",
+      "sourceFolders": ["zombie-astronaut"],
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "figure": {
+        "w": [22, 40],
+        "h": [41, 48]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"],
+      "anchorSlackX": 4
+    },
+    "zombie-acrobat": {
+      "kind": "character",
+      "sourceFolders": ["zombie-acrobat"],
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "figure": {
+        "w": [22, 40],
+        "h": [41, 48]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"],
+      "anchorSlackX": 4
+    },
+    "zombie-dj": {
+      "kind": "character",
+      "sourceFolders": ["zombie-dj"],
+      "frame": {
+        "w": 56,
+        "h": 56
+      },
+      "anchor": {
+        "x": 28,
+        "y": 54
+      },
+      "figure": {
+        "w": [22, 40],
+        "h": [41, 49]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"]
+    },
+    "zombie-clown": {
+      "kind": "character",
+      "sourceFolders": ["zombie-clown"],
+      "frame": {
+        "w": 72,
+        "h": 60
+      },
+      "anchor": {
+        "x": 36,
+        "y": 58
+      },
+      "figure": {
+        "w": [22, 42],
+        "h": [53, 58]
+      },
+      "directions": ["se", "ne"],
+      "fps": {
+        "walk": 6,
+        "eat": 6
+      },
+      "seated": ["sit", "eat"]
+    },
     "zombie-glutton": {
       "kind": "character",
       "sourceFolders": ["zombie-glutton"],

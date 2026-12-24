@@ -5,6 +5,7 @@ import {
   mirrored,
   outlined,
   parsePixels,
+  soundWavePixels,
   originOf,
   thoughtBubblePixels,
   TURN_ARC,
@@ -32,6 +33,8 @@ export const TEX = {
   thoughtBubble: 'ph-thought-bubble',
   /** A gold coin of the High Roller's burst. */
   coin: 'ph-coin',
+  /** The DJ's sound waves, from the first picture of a pulse to the last. */
+  soundWaves: ['ph-sound-wave-0', 'ph-sound-wave-1', 'ph-sound-wave-2'],
 } as const;
 
 /** The thought bubble's grid, with where its picture is centred and where its tail ends. */
@@ -45,6 +48,14 @@ const COIN = ['..DDD..', '.DHHGD.', 'DHGGGGD', 'DHGGGGD', 'DGGGGGD', '.DGGGD.', 
 const COIN_KEY: Record<string, number> = { D: 1, G: 2, H: 3 };
 /** Palette colours: a brown rim, gold, and a pale shine. */
 const COIN_COLORS = { 1: '#945124', 2: '#f0cf4e', 3: '#fde3a0' };
+
+/** The radii (world px) of the arcs in each picture of the DJ's sound waves, and their off-white. */
+const SOUND_WAVES = [
+  [TEX.soundWaves[0], [8]],
+  [TEX.soundWaves[1], [8, 12]],
+  [TEX.soundWaves[2], [12, 16]],
+] as const;
+const SOUND_WAVE_COLORS = { 1: '#f3f6ef' };
 
 const POT = ['..KKKKKK..', '.KKKKKKKK.', 'HMMMMMMMMH', '.MMMMMMMM.', '.MMMMMMMM.', '..MMMMMM..'];
 const BOWL = ['..GGGGG..', '.GGGGGGG.', 'BBBBBBBBB', '.BBBBBBB.', '..BBBBB..'];
@@ -101,6 +112,8 @@ export function createPlaceholderArt(scene: Phaser.Scene): void {
   makePixels(scene, TEX.turnLeft, mirrored(TURN_RIGHT.grid), arrowColors, TURN_ARROW_SCALE);
   makePixels(scene, TEX.thoughtBubble, THOUGHT_BUBBLE_ART.grid, BUBBLE_COLORS);
   makePixels(scene, TEX.coin, parsePixels(COIN, COIN_KEY), COIN_COLORS);
+  for (const [key, radii] of SOUND_WAVES)
+    makePixels(scene, key, soundWavePixels(radii), SOUND_WAVE_COLORS);
   const drawn: Array<[string, string[], Record<string, number>, Record<number, string>]> = [
     [TEX.pot, POT, PROP_KEY, PROP_COLORS],
     [TEX.bowl, BOWL, PROP_KEY, PROP_COLORS],

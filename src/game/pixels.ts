@@ -150,3 +150,17 @@ export function thoughtBubblePixels(): { grid: PixelGrid; content: Pt; tip: Pt }
     tip: { x: lowest.x + 1, y: grid.length },
   };
 }
+
+/** Sound waves: the largest arc's radius, the way they go (down-right along the floor), half their spread. */
+const SOUND_WAVE = { maxRadius: 18, towardDeg: 27, spreadDeg: 48 } as const;
+
+/** Arcs of the given radii round the middle of a square, all the same size whatever the radii. */
+export function soundWavePixels(radii: readonly number[]): PixelGrid {
+  const { maxRadius, towardDeg, spreadDeg } = SOUND_WAVE;
+  return gridOf(2 * maxRadius, 2 * maxRadius, (c) => {
+    const x = c.x - maxRadius;
+    const y = c.y - maxRadius;
+    const offDeg = Math.abs((Math.atan2(y, x) * 180) / Math.PI - towardDeg);
+    return offDeg <= spreadDeg && radii.some((r) => Math.abs(Math.hypot(x, y) - r) <= 0.5);
+  });
+}

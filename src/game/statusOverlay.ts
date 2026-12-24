@@ -19,7 +19,7 @@ import { OrderBubbles, type BubbleAt } from './orderBubbles';
 import { cargoParts, itemParts, PLATE_STEP, servingCounts } from './props';
 import { Payments } from './payments';
 import { seatedHeadTop, type ZombieSprite } from './pose';
-import { carriedDepth } from './walkerView';
+import { frontDepth } from './walkerView';
 
 /** Progress bar size in screen px, and its gap above the item's top in world px. */
 const BAR = { width: 40, height: 7, gap: 15 };
@@ -122,7 +122,7 @@ export class StatusOverlay {
         const hands = this.hands(worker.id);
         setLookIfChanged(sprite, part.look);
         sprite.setPosition(foot.x + hands.x + part.x, foot.y + hands.y + part.y);
-        setDepthIfChanged(sprite, carriedDepth(depth, worker.facing));
+        setDepthIfChanged(sprite, frontDepth(depth, worker.facing));
       },
     );
 

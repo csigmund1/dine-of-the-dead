@@ -44,6 +44,7 @@ import { Hud, type DevActions } from '../ui/hud';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
+import { SoundWaves } from '../soundWaves';
 import { customerSprite } from '../pose';
 import { sendAway, type Customer } from '../../sim/customers';
 import { WorkerFigures } from '../workerFigures';
@@ -68,6 +69,7 @@ export class RestaurantScene extends Phaser.Scene {
   private readonly chairBacks = new Map<number, Phaser.GameObjects.Image>();
   private workers!: WorkerFigures;
   private customers!: CustomerFigures;
+  private soundWaves!: SoundWaves;
   private motion!: Motion;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
@@ -103,6 +105,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
     const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
+    this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(
       this,
@@ -120,6 +123,7 @@ export class RestaurantScene extends Phaser.Scene {
       chairBacks: this.chairBacks,
       workers: this.workers,
       customers: this.customers,
+      soundWaves: this.soundWaves,
       overlay: this.overlay,
     });
     this.hud = new Hud(document.body, {
@@ -152,6 +156,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.syncItems();
     this.workers.update(state, time);
     this.customers.update(state);
+    this.soundWaves.update(state);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.updateHud(events, time);

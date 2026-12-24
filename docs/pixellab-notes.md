@@ -234,6 +234,9 @@ with a 9-generation gap the account showed that we did not spend, see below):
 Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.
 
+The pirate, astronaut, acrobat, DJ and clown (2026-12-23) have their own record, with every id,
+prompt and failed run: [plans/additional-characters](plans/additional-characters/README.md).
+
 ## Recipes
 
 **New character** (2 generations):

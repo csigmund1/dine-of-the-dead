@@ -2597,6 +2597,687 @@
           "loop": true
         }
       ]
+    },
+    "zombie-pirate": {
+      "image": "zombie-pirate.png",
+      "atlas": "zombie-pirate.json",
+      "frame": {
+        "w": 64,
+        "h": 56
+      },
+      "anchor": {
+        "x": 32,
+        "y": 54
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9",
+            "walk-ne-10",
+            "walk-ne-11"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9",
+            "walk-se-10",
+            "walk-se-11"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-astronaut": {
+      "image": "zombie-astronaut.png",
+      "atlas": "zombie-astronaut.json",
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-acrobat": {
+      "image": "zombie-acrobat.png",
+      "atlas": "zombie-acrobat.json",
+      "frame": {
+        "w": 56,
+        "h": 52
+      },
+      "anchor": {
+        "x": 28,
+        "y": 50
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-dj": {
+      "image": "zombie-dj.png",
+      "atlas": "zombie-dj.json",
+      "frame": {
+        "w": 56,
+        "h": 56
+      },
+      "anchor": {
+        "x": 28,
+        "y": 54
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5",
+            "walk-ne-6",
+            "walk-ne-7",
+            "walk-ne-8",
+            "walk-ne-9"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5",
+            "walk-se-6",
+            "walk-se-7",
+            "walk-se-8",
+            "walk-se-9"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
+    },
+    "zombie-clown": {
+      "image": "zombie-clown.png",
+      "atlas": "zombie-clown.json",
+      "frame": {
+        "w": 72,
+        "h": 60
+      },
+      "anchor": {
+        "x": 36,
+        "y": 58
+      },
+      "kind": "character",
+      "animations": [
+        {
+          "key": "eat-ne",
+          "base": "eat",
+          "direction": "ne",
+          "frames": [
+            "eat-ne-0",
+            "eat-ne-1",
+            "eat-ne-2",
+            "eat-ne-3",
+            "eat-ne-4",
+            "eat-ne-5",
+            "eat-ne-6",
+            "eat-ne-7",
+            "eat-ne-8",
+            "eat-ne-9",
+            "eat-ne-10",
+            "eat-ne-11",
+            "eat-ne-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "eat-se",
+          "base": "eat",
+          "direction": "se",
+          "frames": [
+            "eat-se-0",
+            "eat-se-1",
+            "eat-se-2",
+            "eat-se-3",
+            "eat-se-4",
+            "eat-se-5",
+            "eat-se-6",
+            "eat-se-7",
+            "eat-se-8",
+            "eat-se-9",
+            "eat-se-10",
+            "eat-se-11",
+            "eat-se-12"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "idle-ne",
+          "base": "idle",
+          "direction": "ne",
+          "frames": [
+            "idle-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "idle-se",
+          "base": "idle",
+          "direction": "se",
+          "frames": [
+            "idle-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-ne",
+          "base": "sit",
+          "direction": "ne",
+          "frames": [
+            "sit-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sit-se",
+          "base": "sit",
+          "direction": "se",
+          "frames": [
+            "sit-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "walk-ne",
+          "base": "walk",
+          "direction": "ne",
+          "frames": [
+            "walk-ne-0",
+            "walk-ne-1",
+            "walk-ne-2",
+            "walk-ne-3",
+            "walk-ne-4",
+            "walk-ne-5"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        {
+          "key": "walk-se",
+          "base": "walk",
+          "direction": "se",
+          "frames": [
+            "walk-se-0",
+            "walk-se-1",
+            "walk-se-2",
+            "walk-se-3",
+            "walk-se-4",
+            "walk-se-5"
+          ],
+          "fps": 6,
+          "loop": true
+        }
+      ]
     }
   }
 }
