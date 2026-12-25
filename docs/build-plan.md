@@ -41,8 +41,15 @@ clown are in the game ([record](plans/additional-characters/README.md)).
 **The brain screen** (BR1–BR4): the skill tree is a real brain that fills the window. Look
 approved by the user 2026-12-23 after ten rounds ([art](../art/final/brain/README.md)). Done.
 
+**The shop** (S1–S5): the Shop list becomes Mort's shop: a zombie merchant behind a counter with a
+catalogue, a blueprint for a bigger floor, a staff board and a board for what is new. Look approved
+by the user 2026-12-25 after six rounds ([art](../art/final/shop/README.md)). Decided with it: only
+Kitchen and Seats have tabs in v1; buying goes straight to the floor, as before; the shop doors are
+skipped for 20 seconds after buying; the New label on the blueprint is not saved, so it comes back
+when the game loads. Done (S1 to S5).
+
 **Next:** nothing is planned; ask the user. The user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review is due.
+[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was S5's (2026-12-25).
 
 ## Steps
 
@@ -89,6 +96,11 @@ approved by the user 2026-12-23 after ten rounds ([art](../art/final/brain/READM
 | BR2 | Brain screen: shared buttons and tags moved to `ui/`, the font's missing signs, and the pure parts (places, camera, motion, words, icons, cracks, flesh) | Unit tests; nothing visible changes                                                                                                                                                                                                            |
 | BR3 | Brain screen: the screen itself replaces the old window                                                                                                  | Browser tests on three screens; every action of the old window works; the old code is gone                                                                                                                                                     |
 | BR4 | Brain screen: compared with the mockup, reviewed, docs                                                                                                   | Differing pixels are counted and explained; `npm run check` passes                                                                                                                                                                             |
+| S1  | The shop: the approved art, copied into the game's assets by script                                                                                      | The game's files are the approved ones                                                                                                                                                                                                         |
+| S2  | The shop's rules: the board on the left wall (what is new, or what the diner is short of), and the New label                                             | Sim tests: new until owned or the next level; each suggestion and its reason; no save change                                                                                                                                                   |
+| S3  | The shop's drawing code: places on three screens, motion, words, the counter, the catalogue, the staff board, the doors (nothing visible yet)            | Unit tests: everything fits every screen size; every button at least 38 px; words stay on their paper                                                                                                                                          |
+| S4  | The shop replaces the Shop list: buy, hire, expand, back, close                                                                                          | Browser tests for each on three screens; every action of the old list works; the old code is gone                                                                                                                                              |
+| S5  | The shop: phones, keyboard, reduced motion, compared with the mockup, review, docs                                                                       | Differing pixels are counted and explained; `npm run check` passes                                                                                                                                                                             |
 
 Art can be made alongside the code from step 4 onward.
 

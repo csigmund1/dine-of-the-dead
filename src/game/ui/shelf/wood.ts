@@ -12,7 +12,13 @@ export const HUD_PIXEL = 2;
 /** Every object's lowest pixel lands this far behind the front edge. */
 export const STAND_BACK = 2;
 
-const WOOD = { top: '#8a5a32', lip: '#b98550', face: '#5e3a22', dark: '#3b2418', nick: '#de7d53' };
+export const WOOD = {
+  top: '#8a5a32',
+  lip: '#b98550',
+  face: '#5e3a22',
+  dark: '#3b2418',
+  nick: '#de7d53',
+};
 
 /** Grain on the top (x, y, length) and along the front (x, length). */
 const TOP_GRAIN = [

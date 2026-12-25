@@ -197,13 +197,6 @@ test('on a phone in landscape the same shelves fit, with every button on screen'
   for (const name of ['Edit', 'Shop', 'Cookbook', /^Brains/])
     await expect(page.getByRole('button', { name }).first()).toBeInViewport({ ratio: 1 });
   await expect(coinStack(page)).toBeInViewport({ ratio: 1 });
-
-  // The shop's list is longer than the screen, so it scrolls.
-  await page.getByRole('button', { name: 'Shop' }).click();
-  const shop = page.getByRole('dialog', { name: 'Shop' });
-  await expect(shop).toBeInViewport({ ratio: 1 });
-  await shop.getByRole('button', { name: 'Close' }).click();
-  await expect(shop).toBeHidden();
 });
 
 test('on an upright phone the left shelf keeps clear of the right one', async ({ page }) => {

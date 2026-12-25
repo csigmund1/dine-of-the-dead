@@ -7,6 +7,8 @@ import {
   BRAIN_FOLDS_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
+  SHOP_IMAGES,
+  SHOP_IMAGES_URL,
   type HudImage,
 } from '../../src/game/artUrls.ts';
 import {
@@ -101,17 +103,28 @@ describe('HUD art', () => {
   });
 });
 
-describe('bookcase art', () => {
-  it.each(BOOKCASE_IMAGES)(
-    '%s in public/assets is the approved file, in palette colours',
-    (name) => {
-      const file = join(ROOT, 'art', 'final', 'bookcase', `${name}.png`);
-      const served = readFileSync(join(ROOT, 'public', BOOKCASE_IMAGES_URL, `${name}.png`));
-      expect(served.equals(readFileSync(file))).toBe(true);
-      const colors = pixels(readPng(file)).flat();
-      expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
-    },
-  );
+describe.each([
+  { screen: 'bookcase', names: BOOKCASE_IMAGES, url: BOOKCASE_IMAGES_URL },
+  { screen: 'shop', names: SHOP_IMAGES, url: SHOP_IMAGES_URL },
+])('$screen art', ({ screen, names, url }) => {
+  it.each(names)('%s in public/assets is the approved file, in palette colours', (name) => {
+    const file = join(ROOT, 'art', 'final', screen, `${name}.png`);
+    const served = readFileSync(join(ROOT, 'public', url, `${name}.png`));
+    expect(served.equals(readFileSync(file))).toBe(true);
+    const colors = pixels(readPng(file)).flat();
+    expect(colors.filter((color) => color && !palette.has(color))).toEqual([]);
+  });
+});
+
+describe('shop art', () => {
+  it("the merchant's frames are the same size, so he doesn't move when he blinks or talks", () => {
+    const size = (name: string) => {
+      const { width, height } = readPng(join(ROOT, 'art', 'final', 'shop', `${name}.png`));
+      return { width, height };
+    };
+    expect(size('merchant-blink')).toEqual(size('merchant'));
+    expect(size('merchant-talk')).toEqual(size('merchant'));
+  });
 });
 
 describe('brain art', () => {

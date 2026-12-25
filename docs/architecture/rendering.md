@@ -15,17 +15,17 @@ anchors are in [docs/art-style.md](../art-style.md).
 
 ## Parts
 
-| Part                | Files                                                                                                                                                                    | Job                                                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                                                         | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground                                            |
-| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                                           | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused                                       |
-| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                                                        | Which animation and frame each walker shows; drawing between ticks                                                              |
-| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `props.ts`, `countLabel.ts`, `orderBubbles.ts`, `payments.ts`, `spriteSync.ts`                                      | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles; payment amounts and the coin burst |
-| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                                                         | Ground, street, walls, graveyard props (pure placement in the first two)                                                        |
-| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                                           | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry                                             |
-| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                                                         | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)                                         |
-| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/bookcase/`, `ui/counterView.ts`, `ui/brain/`, `ui/hitLayer.ts`, `ui/tags.ts`, `ui/dom.ts`, `ui/canvasArt.ts`, `ui/easing.ts`, `ui/shelf/` | HTML over the canvas: the shelves in the bottom corners, panels, banners                                                        |
-| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                                                | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
+| Part                | Files                                                                                                                                                                                | Job                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Geometry and camera | `iso.ts`, `camera.ts`, `view.ts`                                                                                                                                                     | Tile ↔ world (48×24 tiles), depth by the foot point, pan and zoom kept on the ground                                            |
+| Input               | `gestures.ts`, `itemEditor.ts`                                                                                                                                                       | Tap vs drag; Edit mode: drag furniture, the turn arrows, red tint where a move is refused                                       |
+| Figures             | `workerFigures.ts`, `customerFigures.ts`, `pose.ts`, `walkerView.ts`, `motion.ts`                                                                                                    | Which animation and frame each walker shows; drawing between ticks                                                              |
+| Furniture and props | `furnitureArt.ts`, `dishArt.ts`, `statusOverlay.ts`, `props.ts`, `countLabel.ts`, `orderBubbles.ts`, `payments.ts`, `spriteSync.ts`                                                  | Item frames per kind and facing; dishes, plates, pots, cooking progress bars; order bubbles; payment amounts and the coin burst |
+| Backdrop            | `backdrop.ts`, `graveyard.ts`, `backdropView.ts`                                                                                                                                     | Ground, street, walls, graveyard props (pure placement in the first two)                                                        |
+| Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                                                       | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry                                             |
+| Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                                                                     | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)                                         |
+| HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/bookcase/`, `ui/counterView.ts`, `ui/brain/`, `ui/shop/`, `ui/hitLayer.ts`, `ui/tags.ts`, `ui/dom.ts`, `ui/canvasArt.ts`, `ui/easing.ts`, `ui/shelf/` | HTML over the canvas: the shelves in the bottom corners, panels, banners                                                        |
+| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                                                            | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
 
 ## Contracts and invariants
 
@@ -61,8 +61,19 @@ anchors are in [docs/art-style.md](../art-style.md).
   places (`places.ts`); moving a node means tracing again ([how](../../art/final/brain/README.md)).
 - **What a purchase changes waits for the lightning:** the sim owns the node at once, the screen
   shows it from `hasLanded` on (`shownState` in `scene.ts`).
-- **A third screen like these** should share, not copy: `HitLayer` (give its parent the class
-  `on-picture`), `Tags`, `canvasArt.ts`, `easing.ts` and the font.
+- **The shop** (`ui/shop/`) is built like the brain. `shopView.ts` asks the scene for a `ShopStatus`
+  while it is open (four times a second, and whenever the coins change: whether an item fits depends
+  on who stands where) and joins: `goods.ts` (what is for sale and every word about it),
+  `layout.ts` (where everything stands in any window) and `shopMotion.ts` (doors, sheets, speech,
+  the stamp), all three without drawing and unit tested; `counterScene.ts` (the counter and the
+  walls), `sheets.ts` (catalogue, plan, staff board) and `doors.ts`. They draw with `boards.ts` and
+  `materials.ts`. A new part of the catalogue is a line in each table of `goods.ts` and a colour in
+  `boards.ts`. The sim owns what was bought at once; `onBought` puts it in the player's hand when
+  the shop has closed.
+- **Another screen like these** should share, not copy: `HitLayer` (give its parent the class
+  `on-picture`), `Tags`, `canvasArt.ts` (`wiped` sizes and clears the canvas), `spritePictures.ts`
+  (the game's sprites outside Phaser), `easing.ts` and the font; `window-canvas` and
+  `window-picture` in `hud.css` make it fill the window.
 - **Draw walkers through `Motion`.** The sim moves walkers once per 100 ms tick;
   `Motion` interpolates between ticks. Anything drawn on or over a walker uses
   `motion.drawn(walker)` (position, feet, depth, moving), never `walker.pos`.

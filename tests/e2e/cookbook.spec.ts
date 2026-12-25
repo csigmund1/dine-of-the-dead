@@ -133,6 +133,8 @@ test('nothing in an open book moves when a page lands, and tears show paper', as
   await open(page);
   await cookbook(page).getByRole('button', { name: "Take out The Witch's Cauldron" }).click();
   await openBook(page, "The Witch's Cauldron");
+  // Out of the way: a button that lands under the pointer lights up a moment later.
+  await page.mouse.move(2, 2);
   await page.waitForTimeout(700); // open, and its pictures in
   await page.keyboard.press('ArrowRight');
   await expect(cookbook(page)).toContainText('Page 2 of 3');

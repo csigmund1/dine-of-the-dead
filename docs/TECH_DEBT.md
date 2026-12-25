@@ -57,6 +57,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 - `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
   once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
+  "zombie-sous-chef walks in…" did the same on 2026-12-25; 2 of 2 alone.
 
 ## Art pipeline
 
@@ -98,9 +99,20 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The brain screen (BR1 to BR4)
 
-- `HitLayer` still holds the bookcase's list of dishes for screen readers, empty on the brain. Give
-  it to the bookcase when a third screen comes.
 - `camera.ts` takes the pixel size from the bookcase's `caseLayout`; the scale could move to a place
   of its own.
 - The browser tests time out in many places at once when the computer goes to sleep during a run
   (2026-12-23, on battery). Run them with `caffeinate -i npm run check`.
+
+## The shop (S1 to S5)
+
+- The wall, the counter and the catalogue's pages are drawn in code, beside PixelLab's art.
+- `bookcaseView.ts` is the only file well past 500 lines (675): its drawing could move out, as in the
+  brain and the shop.
+- `tests/e2e/customers.spec.ts` ("with no one to serve it, a zombie sits…") failed once in the full
+  parallel run (2026-12-25): at 20× speed the zombie was still "arriving" when the 5 s poll ended.
+  Passed alone.
+- With the computer busy (Spotlight indexing, load near 30), a different browser test failed in each
+  full run that day: `worker-place.spec.ts` (a missed animation frame), `brain.spec.ts` "with less
+  motion" (its 500 ms limit), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
+  alone; `npx playwright test --workers=3` gets through.

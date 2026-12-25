@@ -2,17 +2,17 @@ import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
-import type { ItemKind, StationKind } from '../../sim/items';
-import { STAFF_SLOT_LEVELS, type Unlocks } from '../../sim/levels';
+import type { StationKind } from '../../sim/items';
+import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
-import type { BuyResult, ExpansionOption, ShopOption } from '../../sim/shop';
-import type { HireResult } from '../../sim/workers';
-import { countOf, formatCoins } from '../format';
+import { countOf } from '../format';
 import { button, choiceList, el } from './dom';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
 import type { BrainStatus } from './brain/brainWords';
 import { booksOnHud, forSale } from './shelf/parcel';
+import type { ShopStatus } from './shop/goods';
+import { ShopView, type ShopActions } from './shop/shopView';
 import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
 
 /** The restaurant as the HUD shows it. */
@@ -21,10 +21,12 @@ export interface HudStatus
     Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'>,
     Omit<BookcaseStatus, 'hud' | 'station'> {
   skills: BrainStatus;
+  /** What the shop shows; only asked for while it is open. */
+  shop: () => ShopStatus;
 }
 
 /** Callbacks for the HUD's buttons. */
-export interface HudActions extends ShelfActions, BookcaseActions, BrainActions {
+export interface HudActions extends ShelfActions, BookcaseActions, BrainActions, ShopActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -37,26 +39,6 @@ export interface DevActions {
   onPreset: (preset: PresetId | null) => void;
 }
 
-/** The next worker: whether one can be hired, the price, and the level that opens the place. */
-export interface HireOption {
-  result: HireResult;
-  cost: number;
-  /** Null once the staff is as big as it gets. */
-  slotLevel: number | null;
-}
-
-/** What the shop sells now, and what picking each does. */
-export interface ShopMenu {
-  coins: number;
-  hire: HireOption;
-  /** Null once the floor is as big as it gets. */
-  expansion: ExpansionOption | null;
-  items: ShopOption[];
-  onHire: () => void;
-  onExpand: () => void;
-  onPick: (kind: ItemKind) => void;
-}
-
 interface MenuOption {
   label: string;
   detail: string;
@@ -64,23 +46,13 @@ interface MenuOption {
   onPick: () => void;
 }
 
-/** A line about what each item is for, in the shop. */
-const ITEM_BLURBS: Record<ItemKind, string> = {
-  stove: 'Cooks most dishes',
-  oven: 'Bakes pies',
-  counter: 'Holds one dish for serving',
-  table: 'Zombies eat here (needs a chair beside it)',
-  chair: 'A seat beside a table',
-  sink: 'Where dirty plates go',
-};
-
 /** How long the level-up banner stays up (it fades out over the end of it, see hud.css). */
 const BANNER_MS = 4000;
 
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
- * (shop, counter), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts) and the
- * level-up banner. Holds no game rules; it shows what it is given and reports clicks.
+ * (a counter's food), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts),
+ * the shop (shop/shopView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
@@ -89,6 +61,7 @@ export class Hud {
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
   private readonly brain: BrainView;
+  private readonly shop: ShopView;
   /** The stove or oven the cookbook was opened for, if one was tapped. */
   private station: StationKind | null = null;
   private menu: HTMLElement | null = null;
@@ -104,6 +77,7 @@ export class Hud {
     this.root.append(this.shelves.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
+    this.shop = new ShopView(this.root, actions);
     const { dev } = actions;
     if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -127,6 +101,7 @@ export class Hud {
     const hud = booksOnHud(shelf, this.lookedAt);
     bookcase.update({ ...status, hud, station: this.station }, nowMs);
     this.brain.update(status.skills, nowMs);
+    this.shop.update(status.coins, status.shop, nowMs);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 
@@ -158,38 +133,11 @@ export class Hud {
     setTimeout(() => banner.remove(), BANNER_MS);
   }
 
-  /**
-   * Shows what the shop sells: the next worker, a bigger floor (if there is one left) and the
-   * items. Locked or unaffordable ones are disabled.
-   */
-  openShop({ coins, hire, expansion, items, onHire, onExpand, onPick }: ShopMenu): void {
-    const bigger: MenuOption[] = expansion
-      ? [
-          {
-            label: `Bigger floor (${expansion.size}×${expansion.size}) — ${expansion.price} coins`,
-            detail:
-              expansion.result === 'needsLevel'
-                ? unlocksAtText(expansion.level)
-                : 'Adds a row and a column; nothing moves',
-            enabled: expansion.result === 'ok',
-            onPick: onExpand,
-          },
-        ]
-      : [];
-    this.openMenu(
-      'Shop',
-      [
-        { ...hireText(hire), enabled: hire.result === 'ok', onPick: onHire },
-        ...bigger,
-        ...items.map(({ kind, name, price, level, result }) => ({
-          label: `${name} — ${price} coins`,
-          detail: buyDetail(kind, level, result),
-          enabled: result === 'ok',
-          onPick: () => onPick(kind),
-        })),
-      ],
-      `You have ${formatCoins(coins)} coins`,
-    );
+  openShop(): void {
+    this.closeMenu();
+    // Back for more: the notice of what was just bought would cover the merchant.
+    for (const notice of this.banners.querySelectorAll('.notice-banner')) notice.remove();
+    this.shop.show();
   }
 
   /** Dev mode: the ready-made restaurants, and the way back to the player's own. */
@@ -214,6 +162,7 @@ export class Hud {
     this.menu?.remove();
     this.menu = null;
     this.brain.close();
+    this.shop.close();
     this.station = station;
     this.bookcase.show();
   }
@@ -228,8 +177,8 @@ export class Hud {
     this.brain.show();
   }
 
-  /** A panel of choices, under a line of text if there is one; picking one closes it. */
-  private openMenu(title: string, options: MenuOption[], note = ''): void {
+  /** A panel of choices; picking one closes it. */
+  private openMenu(title: string, options: MenuOption[]): void {
     const picks = options.map((option) => {
       const pick = button('', () => {
         this.closeMenu();
@@ -242,10 +191,7 @@ export class Hud {
       );
       return pick;
     });
-    const content = el('div', {});
-    if (note) content.append(el('p', { className: 'menu-note', textContent: note }));
-    content.append(choiceList(...picks));
-    this.openPanel(title, content);
+    this.openPanel(title, choiceList(...picks));
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
@@ -261,6 +207,7 @@ export class Hud {
   closeMenu(): void {
     this.bookcase.close();
     this.brain.close();
+    this.shop.close();
     this.menu?.remove();
     this.menu = null;
   }
@@ -268,29 +215,7 @@ export class Hud {
   destroy(): void {
     this.bookcase.destroy();
     this.brain.destroy();
+    this.shop.destroy();
     this.root.remove();
   }
-}
-
-const unlocksAtText = (level: number): string => `Unlocks at level ${level}`;
-
-/** The most workers a restaurant can have. */
-const MOST_WORKERS = STAFF_SLOT_LEVELS.length;
-
-/** The shop's line for the next worker, with its price or why there is none. */
-function hireText({ result, cost, slotLevel }: HireOption): Pick<MenuOption, 'label' | 'detail'> {
-  if (result === 'staffFull' || slotLevel === null)
-    return { label: 'Hire worker', detail: `Staff full: ${MOST_WORKERS} is the most you can have` };
-  const detail =
-    result === 'needsLevel'
-      ? unlocksAtText(slotLevel)
-      : `Cooks, serves and clears plates (up to ${MOST_WORKERS} workers)`;
-  return { label: `Hire worker — ${cost} coins`, detail };
-}
-
-/** The line under a shop item: why it can't be bought, or else what it is for. */
-function buyDetail(kind: ItemKind, level: number, result: BuyResult): string {
-  if (result === 'needsLevel') return unlocksAtText(level);
-  if (result === 'noRoom') return 'No room on the floor';
-  return ITEM_BLURBS[kind];
 }

@@ -70,6 +70,7 @@ flowchart LR
 - The cookbook screen's art goes from `art/final/bookcase` to `public/assets/bookcase` by
   `node scripts/objects/cli.ts bookcase`; the same unit test checks the copies. The brain screen's
   folds go from `art/final/brain` to `public/assets/brain` by `node scripts/objects/cli.ts brain`;
-  they are data, not a picture ([rendering.md](rendering.md)).
+  they are data, not a picture ([rendering.md](rendering.md)). The shop's art goes from
+  `art/final/shop` to `public/assets/shop` by `node scripts/objects/cli.ts shop`, checked the same way.
 - Cookbook covers are single pictures, not sprites: they keep PixelLab's own
   colours and are copied by `scripts/objects/cli.ts build`.

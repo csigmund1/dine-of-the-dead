@@ -11,7 +11,7 @@ import {
 import { BRAIN_FOLDS_URL, hudImageUrl } from '../../artUrls';
 import { countOf } from '../../format';
 import type { Point } from '../../iso';
-import { fillOn, loadPicture, picture, type Art } from '../canvasArt';
+import { fillOn, loadPicture, picture, type Art, wiped } from '../canvasArt';
 import { contextOf, el } from '../dom';
 import { clamp } from '../easing';
 import { HitLayer } from '../hitLayer';
@@ -67,9 +67,12 @@ const ARROWS: Record<string, Point> = {
  * fills the window, with real buttons over what can be pressed (hitLayer.ts).
  */
 export class BrainView {
-  private readonly canvas = el('canvas', { className: 'brain-canvas', 'aria-hidden': 'true' });
+  private readonly canvas = el('canvas', {
+    className: 'brain-canvas window-canvas',
+    'aria-hidden': 'true',
+  });
   private readonly dialog = el('div', {
-    className: 'brain on-picture',
+    className: 'brain window-picture on-picture',
     role: 'dialog',
     'aria-label': 'Brain',
     tabindex: '-1',
@@ -314,7 +317,7 @@ export class BrainView {
     if (drawn === this.drawn) return;
     this.drawn = drawn;
 
-    const context = this.cleared(layout);
+    const context = wiped(this.canvas, layout);
     const fill = fillOn(context);
     if (shown < 1) {
       this.drawOpening(context, pictures, layout, status);
@@ -343,21 +346,6 @@ export class BrainView {
     drawFront(scene, pictures.brain, resetting, this.front);
     this.hits.sync(motion.isOpen ? tags.hits : [], CORNER, layout);
     this.describe(scene);
-  }
-
-  private cleared({ screen, scale }: BrainLayout): CanvasRenderingContext2D {
-    const { canvas } = this;
-    if (canvas.width !== screen.w || canvas.height !== screen.h) {
-      Object.assign(canvas, { width: screen.w, height: screen.h });
-      Object.assign(canvas.style, {
-        width: `${screen.w * scale}px`,
-        height: `${screen.h * scale}px`,
-      });
-    }
-    const context = contextOf(canvas);
-    context.imageSmoothingEnabled = false;
-    context.clearRect(0, 0, screen.w, screen.h);
-    return context;
   }
 
   /** The eyes closing over the diner, then the brain coming out of the dark. */

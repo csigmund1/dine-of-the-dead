@@ -1,0 +1,4 @@
+/* The shop (shopView.ts): one picture that fills the window, and see-through buttons on it. */
+.shop {
+  touch-action: manipulation;
+}

@@ -40,3 +40,6 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - The HUD is objects on wooden shelves, not framed buttons; paper tags only on
   what can be pressed. Pressing the Edit sign again ends Edit mode (no Done).
   Hiring is in Shop (user, 2026-12-21; `docs/plans/hud-baseline.md`).
+- The shop is a place with a zombie merchant (user, 2026-12-25; `docs/design.md`, The shop): one
+  catalogue with a tab for each part, not a book for each; what is locked is faded, with its level;
+  buying goes straight to the floor; things on the counter lie flat at the counter's own angle.

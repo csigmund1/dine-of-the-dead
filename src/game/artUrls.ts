@@ -50,5 +50,27 @@ export type BookcaseImage = (typeof BOOKCASE_IMAGES)[number];
 export const bookcaseImageUrl = (name: BookcaseImage): string =>
   `${BOOKCASE_IMAGES_URL}/${name}.png`;
 
+/** The shop's pictures: the merchant, what is on his counter and wall, and the doors. */
+export const SHOP_IMAGES_URL = '/assets/shop';
+export const SHOP_IMAGES = [
+  'merchant',
+  'merchant-blink',
+  'merchant-talk',
+  'catalogue',
+  'register',
+  'blueprint',
+  'poster',
+  'staff-board',
+  'felt',
+  'door',
+  'door-panel',
+  'door-narrow',
+  'door-narrow-panel',
+  'door-sign',
+] as const;
+export type ShopImage = (typeof SHOP_IMAGES)[number];
+
+export const shopImageUrl = (name: ShopImage): string => `${SHOP_IMAGES_URL}/${name}.png`;
+
 /** The brain screen's folds: not a picture but the smooth fields it is coloured from (ui/brain/flesh.ts). */
 export const BRAIN_FOLDS_URL = '/assets/brain/folds.png';

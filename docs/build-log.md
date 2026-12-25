@@ -544,3 +544,33 @@ views): identical but for that dark border (at most 136 of 82,290 pixels) and fo
 the greyed-out Reset tag. Removed: `brainView.ts`, `brainLayout.ts`, `brainIcons.ts`, `brain.css`,
 `casePlace`, `.panel-wide` and the SVG helper. `docs:check` no longer asks for drafts in
 `art/review/`, which git ignores: the new customers' notes failed it on a fresh checkout.
+
+**The shop, S1 (2026-12-25).** The approved art for the new Shop screen: Mort the merchant (still,
+blinking, talking), the catalogue, register, blueprint, poster and staff board, in `art/final/shop`
+and copied by `node scripts/objects/cli.ts shop`. Six rounds of free mockups first: the user began
+from Ocarina of Time's shops and Red Dead Redemption 2's catalogues and chose one catalogue with
+tabs over a rack of several; two PixelLab batches (106 generations). Nothing shows in the game yet.
+
+S2 (the same day): `shopBoard` in `src/sim/shopBoard.ts` picks what the board on the wall shows,
+from the furniture and the level alone, so the save did not change. Nothing shows in the game yet.
+
+S3 (the same day): the shop's parts in `src/game/ui/shop/`, not yet shown: what is said (`goods.ts`),
+where everything stands (`layout.ts`), what it is doing (`shopMotion.ts`) and the drawing. The mockup
+had three window sizes; the layout is tested in fourteen, and gives up the sign, the lamp or the
+register on small phones so that no tag is covered.
+
+S4 (the same day): the shop is in the game and the old list is gone from `hud.ts`. Compared with the
+mockup in 60 views (five diners, three screens, four views): identical but for the plan of a floor
+that is full size, where the mockup still marked a new row. Two more changes on purpose: on a small
+phone held sideways there is no register and the coins move to the right, and what is picked stays
+picked while its page slides away.
+
+S5 (the same day): the list of dishes for screen readers moved out of the shared `HitLayer` into the
+bookcase (`dishHits.ts`), now that three screens use it. A frame of the shop takes under 2 ms on
+average, and 13 to 18 ms once, when its doors are first made. A sweep of `src` found no unused
+exports or styles. The browser tests cover four phone sizes, the keyboard and less motion.
+
+**The shop's doors (2026-12-25).** PixelLab doors instead of the ones drawn in code (user): three were
+made and the plum one with an arched window of amber diamonds went in, with a narrow one for phones
+held upright and a blank sign for the window (41 generations). They are never stretched: a wide
+window gets a plain post beside them, a tall one more of their carved panels above.
