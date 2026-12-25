@@ -198,8 +198,8 @@ straight out and the body facing its way. The difference:
    `/sprites.html` at the new section and look at it.
 8. Finish the walk and the eat in Aseprite: "A refinement, step by step" in
    `docs/architecture/art-pipeline.md`, starting with
-   `npm run sprites:ase -- motion <name>-drafts`. Chart the steps before changing
-   anything, keep every frame, and pass the gate and the blind review.
+   `npm run sprites:ase -- motion <name>-drafts`. Chart the steps and the bites
+   before changing anything, keep every frame, and pass the gate and the blind review.
 9. When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare looks at the same scale, facing and pose against the approved cast. For motion, synchronize loops and include pause and frame stepping.
 10. Show the user: what was made, generations spent and left, anything off,
     and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop

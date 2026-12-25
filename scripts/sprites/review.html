@@ -417,7 +417,8 @@
           image.src = src;
         });
 
-      const FACING = { se: 'Walking toward the viewer (SE)', ne: 'Walking away (NE)' };
+      const FACING = { se: 'toward the viewer (SE)', ne: 'seen from behind (NE)' };
+      const ACTION = { walk: 'Walking', eat: 'Eating', sit: 'Sitting' };
 
       async function build() {
         document.title = review.title;
@@ -435,9 +436,10 @@
               playerView('before', sprite, animation, before),
               playerView('after', sprite, animation, after),
             ];
-            const facing = FACING[animation.split('-').at(-1)] ?? '';
+            const facing = FACING[animation.split('-').at(-1)];
+            const action = ACTION[animation.split('-')[0]];
             section.append(
-              el('h3', { textContent: facing || animation }),
+              el('h3', { textContent: facing && action ? `${action} ${facing}` : animation }),
               el('div', { className: 'pair' }, ...views.map((v) => v.figure)),
               el('div', { className: 'strips' }, ...views.map((v) => v.strip)),
             );

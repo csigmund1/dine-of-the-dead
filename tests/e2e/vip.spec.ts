@@ -194,7 +194,7 @@ test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which
       totalMs: 6 * 3_600_000,
     };
   });
-  await stockCounter(page, 4);
+  await stockCounter(page, 1); // for one zombie: a second chef would cut the time again
 
   await expect
     .poll(async () => (await customers(page))[0]?.stage, { timeout: 20_000 })

@@ -1,0 +1,56 @@
+{
+  "title": "The astronaut’s eating",
+  "intro": [
+    "The astronaut’s eating, cleaned up from her own 13 frames at the original speed (6 fps). No PixelLab generations were used. The game still has the original.",
+    "Both sides run on one clock. Click any frame in a strip to stop there. Space plays and pauses, the arrow keys step. “Walking over the floor” is for walks; leave the view on “In place”.",
+    "Both views passed an automatic check (hands rise to the mouth and go back down, all three bites are there, no pose lost, no new gaps) and a reviewer who compared the versions without knowing which was new."
+  ],
+  "notes": [
+    "Her sitting pose is the first frame of eating. If you approve this, it gets the new first frame too, so that nothing jumps when she starts to eat.",
+    "In the game, SW and NW are these views mirrored, so they change with them."
+  ],
+  "sprites": [
+    {
+      "name": "The Astronaut",
+      "before": "zombie-astronaut",
+      "after": "zombie-astronaut-refined-drafts",
+      "source": "art/sprites/zombie-astronaut-refined-drafts/zombie-astronaut.aseprite",
+      "animations": ["eat-se", "eat-ne"],
+      "tilesPerSecond": 0,
+      "findings": [
+        {
+          "problem": "Her hair and face are drawn anew in every frame, so they flicker while she eats.",
+          "fix": "One head, which follows the head’s own movement in the original frames. Her mouth keeps its own frames, so she still chews."
+        },
+        {
+          "problem": "Toward the viewer, her lips come and go between bites, and are garbled in frame 6.",
+          "fix": "She has closed lips whenever she isn’t biting. The three bites (4, 7, 9) are the original ones."
+        },
+        {
+          "problem": "A loose dark dot sits behind her neck in frames 0, 1, 2 and 12, and a spur in 4.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Seen from behind, dark specks float in front of her face and change from frame to frame.",
+          "fix": "Removed."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "63, 89",
+          "after": "32, 63"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "97%, 98%"
+        }
+      ],
+      "limits": [
+        "Her hands still change shape a little as they move, as in the original. Seen from behind, the hand is a little larger in frame 7.",
+        "Most of the redrawn pixels that are left are her hands and collar passing by the head."
+      ]
+    }
+  ]
+}

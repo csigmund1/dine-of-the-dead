@@ -6,10 +6,10 @@ import {
   gateProblems,
   newIs,
   verdictProblems,
-  type Gait,
   type GateInput,
   type Verdict,
 } from './gate.ts';
+import type { Chart } from './chart.ts';
 import { crop, readPng, setPixel, type Image } from './image.ts';
 
 const ART = join(import.meta.dirname, '..', '..', 'art');
@@ -48,14 +48,15 @@ function unchanged(sprite: string, animation: string): GateInput {
   const before = originals(sprite, animation);
   const charts = JSON.parse(readFileSync(join(ART, 'gait', `${sprite}.json`), 'utf8')) as Record<
     string,
-    Gait
+    Chart
   >;
   return {
     before,
     after: before.map((f) => ({ ...f, data: f.data.slice() })),
     from: before.map((_, n) => n),
     dropped: {},
-    gait: charts[animation] ?? null,
+    chart: charts[animation] ?? null,
+    loops: true,
     floor: FLOOR[sprite] ?? 0,
     tempo: 1,
   };
@@ -117,8 +118,8 @@ describe('the gate', () => {
 
   it('rejects a step chart that does not match the picture', () => {
     const input = unchanged('worker', 'walk-se');
-    const near = input.gait!['near']!.map((e) => (e === 'planted 29' ? 'planted 5' : e));
-    expect(gateProblems({ ...input, gait: { ...input.gait, near } }).join('\n')).toContain(
+    const near = input.chart!['near']!.map((e) => (e === 'planted 29' ? 'planted 5' : e));
+    expect(gateProblems({ ...input, chart: { ...input.chart, near } }).join('\n')).toContain(
       'nothing is there',
     );
   });

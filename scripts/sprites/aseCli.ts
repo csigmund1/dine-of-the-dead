@@ -14,18 +14,21 @@
  * approved frames are replaced by moving them, after the user's OK. `review` refuses to make the
  * page until `gate` passes and a blind review of exactly these frames is on file.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { exportFrames, readTags, runLua } from './aseprite.ts';
+import { LAP_ROWS } from './actionChart.ts';
+import type { Chart } from './chart.ts';
 import { checkSprite } from './check.ts';
-import {
-  fingerprint,
-  gateProblems,
-  newIs,
-  verdictProblems,
-  type Gait,
-  type Verdict,
-} from './gate.ts';
+import { fingerprint, gateProblems, newIs, verdictProblems, type Verdict } from './gate.ts';
 import { createImage, crop, opaqueBounds, readPng, writePng, type Image } from './image.ts';
 import { groupFrames, namedDirections, parseManifest, type SpriteSpec } from './manifest.ts';
 import { motionReport } from './motionReport.ts';
@@ -164,22 +167,28 @@ const printOf = (s: Reviewed): string =>
 function gate(review: ReviewText, blind: boolean): string[] {
   return review.sprites.flatMap((s) => {
     const chartFile = join(GAIT, `${s.before}.json`);
-    const charts = (existsSync(chartFile) ? readJson(chartFile) : {}) as Record<string, Gait>;
+    const charts = (existsSync(chartFile) ? readJson(chartFile) : {}) as Record<
+      string,
+      Chart | null
+    >;
     const recipe = readJson(join(ROOT, dirname(s.source), 'recipe.json')) as Recipe;
     const problems = s.animations.flatMap((animation) => {
       const before = framesOf(s.before, animation);
       const after = framesOf(s.after, animation);
       const plan = recipe.animations[animation];
       if (!plan) return [`${animation}: not in the recipe`];
-      const gait = charts[animation] ?? null;
-      if (!gait && animation.startsWith('walk'))
-        return [`${animation}: no step chart in art/gait/${s.before}.json`];
+      const chart = charts[animation];
+      const base = animation.replace(/-[a-z]+$/, '');
+      // Anything else that moves may say `null`: looked at, and nothing to chart.
+      if (chart === undefined || (chart === null && ['walk', 'eat'].includes(base)))
+        return [`${animation}: no chart in art/gait/${s.before}.json`];
       return gateProblems({
         before: before.frames,
         after: after.frames,
         from: plan.frames.map((stem) => before.stems.indexOf(stem)),
         dropped: plan.dropped ?? {},
-        gait,
+        chart,
+        loops: !specFor(s.before).playOnce?.includes(base),
         floor: specFor(s.before).anchor.y,
         tempo: after.frames.length / after.fps / (before.frames.length / before.fps),
       }).map((p) => `${animation}: ${p}`);
@@ -218,6 +227,7 @@ function strip(frames: Image[], scale: number): Image {
 /** Sheets named X and Y, without a word on which is the new one. */
 function blindSheets(review: ReviewText, folder: string): void {
   mkdirSync(folder, { recursive: true });
+  copyFileSync(join(import.meta.dirname, 'blind-brief.md'), join(folder, 'brief.md'));
   for (const s of review.sprites) {
     const print = printOf(s);
     console.log(`${s.before} fingerprint ${print}`);
@@ -233,7 +243,10 @@ function blindSheets(review: ReviewText, folder: string): void {
         x1: Math.max(...bounds.map((r) => r.x1)),
         y1: Math.max(...bounds.map((r) => r.y1)),
       };
-      const legs = { ...box, y0: anchor.y - 20 };
+      // What to look at closely: the feet of a walk, the face and hands of anything else.
+      const near = animation.startsWith('walk')
+        ? { part: '-legs', cut: { ...box, y0: anchor.y - 20 } }
+        : { part: '-face', cut: { ...box, y1: anchor.y - LAP_ROWS } };
       for (const letter of ['X', 'Y'] as const) {
         const frames = letter === ours ? all.slice(old.length) : old;
         const name = join(folder, `${s.before}-${animation}-${letter}`);
@@ -244,7 +257,7 @@ function blindSheets(review: ReviewText, folder: string): void {
           if (next) row.push(next);
           for (const [part, cut] of [
             ['', box],
-            ['-legs', legs],
+            [near.part, near.cut],
           ] as const)
             writePng(
               `${name}${part}-from${from}.png`,

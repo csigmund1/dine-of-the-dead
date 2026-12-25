@@ -4,31 +4,17 @@
  * On 2026-12-25 four refined walks had lost half of each step cycle, and every check passed,
  * because the checks only measured what was being improved. The gate asks the other question: is
  * everything the original did still there? Those four walks are its test cases
- * (fixtures/rejected-walks).
+ * (fixtures/rejected-walks). Walks have a step chart (stepChart.ts), eating and other actions an
+ * action chart (actionChart.ts).
  */
 import { createHash } from 'node:crypto';
 import { getPixel, type Image } from './image.ts';
-import { changedPixels, footprints, headFlicker } from './motionReport.ts';
+import { checkAction, checkActionChart, LAP_ROWS } from './actionChart.ts';
+import type { Chart } from './chart.ts';
+import { difference, neighbours, rows, shape } from './compare.ts';
+import { changedPixels, headFlicker } from './motionReport.ts';
+import { checkGait, checkSteps } from './stepChart.ts';
 
-/**
- * The step chart of a walk's ORIGINAL frames (art/gait/<sprite>.json): per foot and frame, what
- * the foot does and the column of its toe ("planted 48"), or "~" when it is hidden ("swing ~").
- * Written by looking at every enlarged frame, before anything is changed.
- */
-export type FootChart = string[];
-export type Gait = Record<string, FootChart>;
-
-const PHASES = ['land', 'planted', 'push', 'swing'] as const;
-type Phase = (typeof PHASES)[number];
-interface Foot {
-  phase: Phase;
-  toe: number | null;
-}
-
-/** A planted toe in the chart must be this close to a footprint in the frame. */
-const TOE_SLACK = 2;
-/** How much further than in the original a foot may move between two frames, in px. */
-const EXTRA_STRIDE = 2;
 /** The bottom rows of the figure compared as its legs. */
 const LEG_ROWS = 13;
 /** Leg pixels that may differ before a pose counts as another pose. */
@@ -49,127 +35,19 @@ export interface GateInput {
   from: number[];
   /** Why an original frame was left out, by its number. */
   dropped: Record<string, string>;
-  /** The step chart; null for an animation without steps. */
-  gait: Gait | null;
+  /** The step chart of a walk or the action chart of anything else; null if there is nothing to chart. */
+  chart: Chart | null;
   floor: number;
+  /** False for an animation that plays once. */
+  loops: boolean;
   /** One loop's time over the original's. */
   tempo: number;
 }
 
-function parseFoot(entry: string): Foot {
-  const [phase, toe] = entry.split(' ');
-  const known = PHASES.find((p) => p === phase);
-  if (!known || toe === undefined || !(toe === '~' || /^\d+$/.test(toe)))
-    throw new Error(`Bad step chart entry "${entry}": use "planted 48" or "swing ~"`);
-  return { phase: known, toe: toe === '~' ? null : Number(toe) };
-}
-
-/** The phases a foot goes through in one loop, repeats taken out, starting at its first change. */
-function cycle(feet: Foot[]): string {
-  const start = feet.findIndex((f, i) => f.phase !== feet.at(i - 1)?.phase);
-  const turned = [...feet.slice(Math.max(0, start)), ...feet.slice(0, Math.max(0, start))];
-  const runs = turned.filter((f, i) => i === 0 || f.phase !== turned[i - 1]?.phase);
-  const names = runs.map((f) => f.phase);
-  // The same cycle may start anywhere: use the start that sorts first.
-  return (
-    names
-      .map((_, i) => [...names.slice(i), ...names.slice(0, i)].join(' → '))
-      .sort()
-      .at(0) ?? ''
-  );
-}
-
-const furthest = (feet: Foot[]): number =>
-  Math.max(
-    0,
-    ...feet.map(({ toe }, i) => {
-      const next = feet[(i + 1) % feet.length]?.toe ?? null;
-      return toe === null || next === null ? 0 : Math.abs(next - toe);
-    }),
-  );
-
-/** Whether the chart says what the original frames show, and describes a whole walk. */
-export function checkGait(gait: Gait, before: Image[], floor: number): string[] {
-  const problems: string[] = [];
-  const names = Object.keys(gait);
-  if (names.length < 2) problems.push('the step chart needs both feet');
-  for (const [foot, entries] of Object.entries(gait)) {
-    if (entries.length !== before.length) {
-      problems.push(
-        `the chart has ${entries.length} entries for foot ${foot}, not ${before.length}`,
-      );
-      continue;
-    }
-    const feet = entries.map(parseFoot);
-    for (const phase of ['planted', 'swing'] as const)
-      if (!feet.some((f) => f.phase === phase))
-        problems.push(`foot ${foot} is never "${phase}": the chart is not a whole step cycle`);
-    feet.forEach(({ phase, toe }, n) => {
-      const frame = before[n];
-      if (phase !== 'planted' || toe === null || !frame) return;
-      const near = footprints(frame, floor).some(
-        // Two feet close together make one footprint, so the toe may be inside it.
-        ([left, right]) => toe >= left && toe <= right + TOE_SLACK,
-      );
-      if (!near)
-        problems.push(`frame ${n}: the chart has foot ${foot} at ${toe}, nothing is there`);
-    });
-  }
-  before.forEach((_, n) => {
-    const standing = names.some((foot) => gait[foot]?.[n] && !gait[foot][n].startsWith('swing'));
-    if (!standing) problems.push(`frame ${n}: the chart has no foot on the floor`);
-  });
-  return problems;
-}
-
-/** Whether every foot still does everything it did, without skipping. */
-function checkSteps(gait: Gait, from: number[]): string[] {
-  return Object.entries(gait).flatMap(([foot, entries]) => {
-    const before = entries.map(parseFoot);
-    const after = from.flatMap((n) => before[n] ?? []);
-    const problems: string[] = [];
-    if (cycle(after) !== cycle(before))
-      problems.push(`foot ${foot} lost part of its step: ${cycle(before)} became ${cycle(after)}`);
-    const limit = furthest(before) + EXTRA_STRIDE;
-    if (furthest(after) > limit)
-      problems.push(`foot ${foot} jumps ${furthest(after)} px between frames (limit ${limit})`);
-    return problems;
-  });
-}
-
-/** `img` with only rows `from` up to `to`. */
-function rows(img: Image, from: number, to: number): Image {
-  const w = img.width * 4;
-  return { width: img.width, height: to - from, data: img.data.slice(from * w, to * w) };
-}
-
-/** Changed pixels between two frames, with a shift of up to `reach` px taken out. */
-function difference(a: Image, b: Image, reach: number): number {
-  let best = Infinity;
-  for (let dy = -reach; dy <= reach; dy++)
-    for (let dx = -reach; dx <= reach; dx++) {
-      const moved = { ...a, data: new Uint8Array(a.data.length) };
-      for (let y = Math.max(0, dy); y < Math.min(a.height, a.height + dy); y++) {
-        const w = (a.width - Math.abs(dx)) * 4;
-        const source = ((y - dy) * a.width + Math.max(0, -dx)) * 4;
-        moved.data.set(a.data.subarray(source, source + w), (y * a.width + Math.max(0, dx)) * 4);
-      }
-      best = Math.min(best, changedPixels(moved, b));
-    }
-  return best;
-}
-
-/** Only the figure's shape, so that taking out colour flicker does not count as lost movement. */
-function shape(img: Image): Image {
-  const data = new Uint8Array(img.data.length);
-  for (let i = 3; i < data.length; i += 4) data[i] = (img.data[i] ?? 0) > 0 ? 255 : 0;
-  return { ...img, data };
-}
-
 /** How much the upper body's shape changes per frame, both moving and bending. */
-export function upperMovement(frames: Image[], floor: number): number {
-  const upper = frames.map((f) => shape(rows(f, 0, floor - LEG_ROWS - 6)));
-  const steps = upper.map((f, i) => changedPixels(f, upper[(i + 1) % upper.length] ?? f));
+export function upperMovement(frames: Image[], floor: number, loops = true): number {
+  const upper = frames.map((f) => shape(rows(f, 0, floor - LAP_ROWS)));
+  const steps = neighbours(upper, loops).map(([a, b]) => changedPixels(a, b));
   return steps.reduce((a, b) => a + b, 0) / Math.max(1, steps.length);
 }
 
@@ -241,12 +119,17 @@ export function specks(img: Image): number {
 
 /** Everything wrong with a refined animation; empty when it may go on to the blind review. */
 export function gateProblems(input: GateInput): string[] {
-  const { before, after, from, dropped, gait, floor, tempo } = input;
+  const { before, after, from, dropped, chart, floor, loops, tempo } = input;
   if (from.length !== after.length)
     return [`${after.length} frames, but the recipe names ${from.length} originals`];
   const problems: string[] = [];
 
-  if (gait) problems.push(...checkGait(gait, before, floor), ...checkSteps(gait, from));
+  if (chart?.['hand'])
+    problems.push(
+      ...checkActionChart({ chart, before, floor, loops }),
+      ...checkAction({ chart, before, after, from, floor, loops }),
+    );
+  else if (chart) problems.push(...checkGait(chart, before, floor), ...checkSteps(chart, from));
 
   const legs = (f: Image) => rows(f, floor - LEG_ROWS, floor);
   before.forEach((frame, n) => {
@@ -256,7 +139,8 @@ export function gateProblems(input: GateInput): string[] {
     else if (!from.includes(n)) problems.push(`original frame ${n} is left out without a reason`);
   });
 
-  const share = upperMovement(after, floor) / Math.max(1, upperMovement(before, floor));
+  const share =
+    upperMovement(after, floor, loops) / Math.max(1, upperMovement(before, floor, loops));
   if (share < MOVEMENT_KEPT)
     problems.push(`the upper body keeps only ${Math.round(share * 100)}% of its movement`);
 
@@ -272,7 +156,7 @@ export function gateProblems(input: GateInput): string[] {
   });
 
   const flicker = (frames: Image[]) =>
-    frames.reduce((sum, f, i) => sum + headFlicker(f, frames[(i + 1) % frames.length] ?? f), 0);
+    neighbours(frames, loops).reduce((sum, [a, b]) => sum + headFlicker(a, b), 0);
   if (flicker(after) > flicker(before)) problems.push('the head flickers more than before');
   if (tempo < 0.75 || tempo > 1.25)
     problems.push(`a loop takes ${Math.round(tempo * 100)}% of its old time: ask the user first`);

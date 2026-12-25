@@ -60,29 +60,34 @@ tag per animation and direction (`walk-se`), and an `anchor` slice at the feet.
 
 A refinement, step by step:
 
-1. **Chart the steps first.** Look at every original frame enlarged and write `art/gait/<sprite>.json`:
-   what each foot does in each frame (`land`, `planted`, `push`, `swing`) and the column of its toe. A walk
+1. **Chart the action first.** Look at every original frame enlarged and write `art/gait/<sprite>.json`.
+   For a walk: what each foot does in each frame (`land`, `planted`, `push`, `swing`) and the column of its toe. A walk
    has two steps, one per leg. A foot that seems to swap or jump halfway is usually the other leg's turn,
-   not a fault. Then run `motion` and list what is wrong.
+   not a fault. For eating and other actions in place: the hand (`rest`, `raise`, `hold`, `lower`, with the
+   furthest column it reaches) and the mouth (`open`, `closed`, `hidden`), format in
+   `scripts/sprites/actionChart.ts`. An animation with nothing to chart, such as a fidget, says `null`. Then run `motion` and list what is wrong.
 2. Write a recipe with **every original frame, in order, at the original speed**. Remove flicker, not
    movement: a `still` head follows the movement measured in the originals (`match`), `settle` removes
    colours that flash for one frame, and `paint` repairs single pixels. Don't freeze a torso, add limbs or
-   change the design. Leaving out a frame needs a reason in the recipe (`dropped`), and part of a step can
-   never go. Another speed is the user's decision, before the work.
+   change the design. For eating, the still head stops above the lips: the mouth keeps its own frames, or
+   the figure no longer chews. Leaving out a frame needs a reason in the recipe (`dropped`), and part of a step
+   or a bite can never go. Another speed is the user's decision, before the work.
 3. `build`, `export`, look at every frame again. Later changes can be made in the `.aseprite` itself, by
    hand or with Lua. **From then on don't run `build` again: it overwrites the file.**
 4. Run `gate`. When it fails, fix the art. Changing a limit in `gate.ts` to get a walk through is only
-   right if the check misreads the picture; `gate.test.ts` must still reject the walks in
-   `scripts/sprites/fixtures/rejected-walks`.
-5. **Blind review.** Run `blind` into a temporary folder. Give a fresh subagent only those pictures, not
-   what was changed or which letter is new, and slip in one rejected walk as a control: a reviewer who
-   misses it doesn't count. It describes each foot's steps and says which version is worse. Record its answer
+   right if the check misreads the picture; `gate.test.ts` and `actionChart.test.ts` must still reject their bad examples (`fixtures/rejected-walks`,
+   eating without the hands at the mouth, with a bite fewer or with a frozen mouth).
+5. **Blind review.** Run `blind` into a temporary folder. It writes the reviewer's `brief.md` too. Give a fresh subagent
+   only that folder, with the pairs renamed to `pair1`, `pair2`…, not what was changed or which letter is new,
+   and slip in one bad version as a control: a reviewer who misses it doesn't count. Record its answer
    in `art/gait/<sprite>.verdict.json` (`Verdict` in `gate.ts`) as given. Fix the faults it names, or answer them in the review file (`answers`): the user's
    page shows those. A walk it finds worse never passes. Any change to a frame makes the verdict void.
 6. `review` makes the page. Look at it playing, also with "Walking over the floor", and only then show the
-   user. The gate finds missing steps, stiffness and gaps; whether a walk has charm is the user's call.
-7. After the user's OK: replace that animation's PNGs in `art/final/<asset>/`, move the `.aseprite` there
-   as `<asset>.aseprite`, remove the drafts sprite, and pack.
+   user. The gate finds missing steps and bites, stiffness and gaps; it can't tell flicker from a real bite in
+   the chart, and whether a movement has charm is the user's call.
+7. After the user's OK: replace that animation's PNGs in `art/final/<asset>/` (`sit` is frame 0 of `eat`:
+   replace both), move the `.aseprite` there
+   as `<asset>.aseprite` (a later animation of the same asset gets its own file, `<asset>-eat.aseprite`), remove the drafts sprite, and pack.
 
 The game plays an animation at one speed, so every frame of a tag must last `1000 / fps` ms (`export`
 checks it).

@@ -50,5 +50,69 @@
       "push 23",
       "push 23"
     ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 44",
+      "rest 44",
+      "raise 43",
+      "raise 40",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 40",
+      "lower 42",
+      "lower 44"
+    ],
+    "mouth": [
+      "closed 32,21",
+      "closed 32,20",
+      "closed 32,21",
+      "closed 33,22",
+      "open 33,23",
+      "closed 33,23",
+      "closed 32,23",
+      "open 33,23",
+      "closed 33,22",
+      "open 33,23",
+      "closed 33,23",
+      "closed 32,22",
+      "closed 32,21"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 46",
+      "rest 46",
+      "raise 44",
+      "raise 41",
+      "hold 39",
+      "hold 39",
+      "hold 38",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 38",
+      "lower 41",
+      "lower 46"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
   }
 }
