@@ -564,3 +564,8 @@ mockup in 60 views (five diners, three screens, four views): identical but for t
 that is full size, where the mockup still marked a new row. Two more changes on purpose: on a small
 phone held sideways there is no register and the coins move to the right, and what is picked stays
 picked while its page slides away.
+
+S5 (the same day): the list of dishes for screen readers moved out of the shared `HitLayer` into the
+bookcase (`dishHits.ts`), now that three screens use it. A frame of the shop takes under 2 ms on
+average, and 13 to 18 ms once, when its doors are first made. A sweep of `src` found no unused
+exports or styles. The browser tests cover four phone sizes, the keyboard and less motion.

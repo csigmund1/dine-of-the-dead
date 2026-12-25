@@ -15,8 +15,8 @@ import { loadBookcaseArt } from './bookcaseArt';
 import { drawTurnedBook, HINGE, turnedWidth } from './bookDrawing';
 import { BookcaseMotion } from './bookcaseMotion';
 import { drawBookend, drawFootShadow, drawGap, drawStand } from './casework';
+import { DishHits } from './dishHits';
 import { PER_SPREAD, spreadCount, type DishRow } from './dishRows';
-import { HitLayer } from '../hitLayer';
 import {
   BOOK_HEIGHT,
   caseLayout,
@@ -88,7 +88,7 @@ export class BookcaseView {
     tabindex: '-1',
   });
   private readonly words = el('p', { className: 'visually-hidden' });
-  private readonly hits: HitLayer;
+  private readonly hits: DishHits;
   private readonly motion = new BookcaseMotion();
   private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private open: OpenBook | null = null;
@@ -113,7 +113,7 @@ export class BookcaseView {
     private readonly actions: BookcaseActions,
   ) {
     this.dialog.append(this.words);
-    this.hits = new HitLayer(this.dialog);
+    this.hits = new DishHits(this.dialog);
     window.addEventListener('keydown', this.onKey);
     void loadBookcaseArt(() => {
       this.dishesLoaded++;
