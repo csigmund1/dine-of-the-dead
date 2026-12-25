@@ -553,3 +553,8 @@ tabs over a rack of several; two PixelLab batches (106 generations). Nothing sho
 
 S2 (the same day): `shopBoard` in `src/sim/shopBoard.ts` picks what the board on the wall shows,
 from the furniture and the level alone, so the save did not change. Nothing shows in the game yet.
+
+S3 (the same day): the shop's parts in `src/game/ui/shop/`, not yet shown: what is said (`goods.ts`),
+where everything stands (`layout.ts`), what it is doing (`shopMotion.ts`) and the drawing. The mockup
+had three window sizes; the layout is tested in fourteen, and gives up the sign, the lamp or the
+register on small phones so that no tag is covered.

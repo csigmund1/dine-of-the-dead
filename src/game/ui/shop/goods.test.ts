@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { SHOP_KINDS } from '../../../sim/catalog';
+import type { ShopBoard } from '../../../sim/shopBoard';
+import {
+  boardAdvice,
+  boardHeading,
+  boughtNotice,
+  buyName,
+  floorOnSale,
+  goodOf,
+  goodsIn,
+  hasPrice,
+  PARTS,
+  partOf,
+  pickName,
+  pitch,
+  priceText,
+  staffNote,
+} from './goods';
+import { statusAt } from './testStatus';
+
+describe('the catalogue', () => {
+  it('has every item the shop sells, once, in the part it says', () => {
+    const status = statusAt(1, 100);
+    const all = PARTS.flatMap((part) => goodsIn(status, part).map(({ id }) => id));
+    expect([...all].sort()).toEqual([...SHOP_KINDS].sort());
+    for (const kind of SHOP_KINDS)
+      expect(goodsIn(status, partOf(kind)).map(({ id }) => id)).toContain(kind);
+  });
+
+  it('shows a price, or the level it is for sale from, and says why it cannot be bought', () => {
+    const poor = statusAt(2, 30);
+    const [stove, oven, chair] = [
+      goodOf(poor, 'stove'),
+      goodOf(poor, 'oven'),
+      goodOf(poor, 'chair'),
+    ];
+    expect([stove, oven, chair].map(priceText)).toEqual(['¢150', 'Level 6', '¢20']);
+    expect([stove, oven, chair].map(hasPrice)).toEqual([true, false, true]);
+    expect(pickName(oven, 30)).toBe('Oven, 600 coins, for sale from level 6');
+    expect(buyName(stove, 30)).toBe('Buy Stove for 150 coins, you need 120 more coins');
+    expect(buyName(chair, 30)).toBe('Buy Chair for 20 coins');
+    expect(pitch(stove, 30)).toBe('Cooks most dishes. You are 120 short.');
+    expect(pitch(oven, 30)).toBe('Bakes pies. For sale from level 6.');
+    expect(pitch(chair, 30)).toBe('A seat beside a table.');
+    expect(pitch({ ...chair, result: 'noRoom' }, 30)).toBe(
+      'A seat beside a table. No room on your floor.',
+    );
+  });
+});
+
+describe('the bigger floor and the staff', () => {
+  it('the floor is on sale from its level, whatever the coins, until it is full size', () => {
+    expect(floorOnSale(statusAt(2, 9000))).toBe(false);
+    expect(floorOnSale(statusAt(3, 0))).toBe(true);
+    const full = { ...statusAt(9, 9000), expansion: null, floorSize: 10 };
+    expect(floorOnSale(full)).toBe(false);
+    expect(goodOf(full, 'floor')).toMatchObject({ result: 'full', have: 'Yours is 10×10' });
+    expect(priceText(goodOf(full, 'floor'))).toBe('Full');
+  });
+
+  it('the staff board says what the next worker costs, needs, or that there is no more', () => {
+    expect(staffNote(statusAt(1, 100))).toBe('Next at level 2');
+    expect(staffNote(statusAt(2, 0))).toBe('Hire one ¢50');
+    const status = statusAt(9, 9000);
+    const full = { ...status, workers: 4, hire: { ...status.hire, result: 'staffFull' as const } };
+    expect(staffNote(full)).toBe('Everyone is here');
+    expect(pitch(goodOf(full, 'worker'), 9000)).toContain('4 is the most you can have');
+  });
+
+  it('says what was bought', () => {
+    const status = statusAt(3, 0);
+    expect(boughtNotice(status, 'chair')).toBe('Chair bought. Drag it into place.');
+    expect(boughtNotice(status, 'floor')).toBe('Your floor is now 6×6.');
+    expect(boughtNotice(status, 'worker')).toBe('Your new worker is at the door.');
+  });
+});
+
+describe('the board on the wall', () => {
+  const board = (reason: ShopBoard['reason'], bareTables = 0): ShopBoard => ({
+    ...{ kind: 'chair', reason, bareTables },
+  });
+  it('says New in, or gives a reason', () => {
+    expect(boardHeading(board('new'))).toBe('New in');
+    expect(boardAdvice(board('new'))).toBeUndefined();
+    expect(boardHeading(board('fewSinks'))).toBe('Mort says');
+    expect(boardAdvice(board('tablesWithoutChairs', 1))).toBe('One table has no chair.');
+    expect(boardAdvice(board('tablesWithoutChairs', 3))).toBe('3 tables have no chair.');
+  });
+});
