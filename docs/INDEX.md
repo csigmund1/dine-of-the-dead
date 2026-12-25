@@ -49,6 +49,7 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 | `.claude/skills/make-ui-screen`, `make-hud-object`            | From mockup to game for a whole screen; HUD pictures and icons                      | Designing or redesigning UI                       |
 | [Bookcase art](../art/final/bookcase/README.md)               | The cookbook screen's files and how each is used                                    | Changing the bookcase, or making a screen like it |
 | [Brain art](../art/final/brain/README.md)                     | The skill tree's brain, its folds and how they are traced                           | Changing the brain screen, or moving a node       |
+| [Shop art](../art/final/shop/README.md)                       | The shop's merchant, counter and boards, and how each is used                       | Changing the shop screen                          |
 | `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work                         |
 
 ## History

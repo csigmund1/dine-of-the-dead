@@ -544,3 +544,9 @@ views): identical but for that dark border (at most 136 of 82,290 pixels) and fo
 the greyed-out Reset tag. Removed: `brainView.ts`, `brainLayout.ts`, `brainIcons.ts`, `brain.css`,
 `casePlace`, `.panel-wide` and the SVG helper. `docs:check` no longer asks for drafts in
 `art/review/`, which git ignores: the new customers' notes failed it on a fresh checkout.
+
+**The shop, S1 (2026-12-25).** The approved art for the new Shop screen: Mort the merchant (still,
+blinking, talking), the catalogue, register, blueprint, poster and staff board, in `art/final/shop`
+and copied by `node scripts/objects/cli.ts shop`. Six rounds of free mockups first: the user began
+from Ocarina of Time's shops and Red Dead Redemption 2's catalogues and chose one catalogue with
+tabs over a rack of several; two PixelLab batches (106 generations). Nothing shows in the game yet.

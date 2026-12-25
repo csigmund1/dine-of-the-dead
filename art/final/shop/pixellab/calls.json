@@ -1,0 +1,884 @@
+{
+  "note": "Every call as it was sent. The pictures used are in this folder; the others were not picked and are not kept.",
+  "used": ["poster-1", "merchant-2b", "till-3", "catalogue-3", "blueprint-3", "board-4"],
+  "batches": [
+    {
+      "balance_before": 599.55,
+      "balance_after": 554.55,
+      "total_charged": 45,
+      "calls": [
+        {
+          "n": "merchant-1",
+          "job_id": "a80eb2b7-5304-44fd-b786-ca74b68a175f",
+          "image_id_or_asset_id": "079d0f61-197f-536d-b64f-39296c5eee5e",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "An old zombie shopkeeper seen from the front, head and shoulders down to the elbows, cut off flat at the bottom where a counter will hide him. Tired and dry-witted, not scary. Grey-green dead skin with hollow cheeks, deep-set eyes with one lid lower than the other, a small stitched cut on one cheek, big ears, a large drooping white moustache, one lone tooth. A clerk's green eyeshade over a balding head with grey tufts at the sides. White shirt with puffed sleeves held by red sleeve garters, a purple waistcoat with small brass buttons and a pencil in the pocket, a red bow tie. Both arms rest forward and out of sight. He looks straight at the viewer, mouth closed. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 41,
+            "style_image": {
+              "image": "guides/merchant-128x128.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "merchant-2",
+          "job_id": "df8e94d1-8764-4a0c-8bcd-2fbb7fb3199e",
+          "image_id_or_asset_id": "5a24cc15-edab-5ed9-b89b-d6e8c5c05139",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "An old zombie shopkeeper seen from the front, head and shoulders down to the elbows, cut off flat at the bottom where a counter will hide him. Tired and dry-witted, not scary. Grey-green dead skin with hollow cheeks, deep-set eyes with one lid lower than the other, a small stitched cut on one cheek, big ears, a large drooping white moustache, one lone tooth. A clerk's green eyeshade over a balding head with grey tufts at the sides. White shirt with puffed sleeves held by red sleeve garters, a purple waistcoat with small brass buttons and a pencil in the pocket, a red bow tie. Both arms rest forward and out of sight. He looks straight at the viewer, mouth closed. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 61
+          }
+        },
+        {
+          "n": "merchant-3",
+          "job_id": "fe75ab50-98b4-44bb-98e5-4ec1b83a98c9",
+          "image_id_or_asset_id": "9882869f-c4d3-58bc-8bf3-856832effe1e",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 128,
+            "height": 128,
+            "description": "pixel art: An old zombie shopkeeper seen from the front, head and shoulders down to the elbows, cut off flat at the bottom where a counter will hide him. Tired and dry-witted, not scary. Grey-green dead skin with hollow cheeks, deep-set eyes with one lid lower than the other, a small stitched cut on one cheek, big ears, a large drooping white moustache, one lone tooth. A clerk's green eyeshade over a balding head with grey tufts at the sides. White shirt with puffed sleeves held by red sleeve garters, a purple waistcoat with small brass buttons and a pencil in the pocket, a red bow tie. Both arms rest forward and out of sight. He looks straight at the viewer, mouth closed. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/merchant-128x128.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        },
+        {
+          "n": "till-1",
+          "job_id": "8acb22f1-7499-49e1-a451-1c016c6f586f",
+          "image_id_or_asset_id": "a215cdeb-7156-5816-ba43-5732bcbd4ce4",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 64,
+            "height": 56,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#2a1f33",
+              "#54203f",
+              "#7b365c",
+              "#b42a68",
+              "#eb9cb4",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#d8a741",
+              "#fde3a0",
+              "#9e2834",
+              "#d8504a"
+            ],
+            "description": "The BACK of a small old cash register standing on a shop counter, as a customer sees it, straight on and slightly above. The keys and the drawer are on the far side and cannot be seen. Plum-coloured enamel back panel, worn at the edges, with a raised border, four brass screws and a small blank brass maker's plate in the middle. A wooden back of the price window rises in the middle on top. A brass crank with a red knob sticks out at the left side. It stands on a plain wooden base. No keys, no buttons, no drawer handle, no screen. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 42,
+            "style_image": {
+              "image": "guides/till-64x56.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "till-2",
+          "job_id": "06853983-9739-43db-ab5f-9f773aecb195",
+          "image_id_or_asset_id": "bdc20251-f16e-5146-97ee-9ddfed2df924",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 64,
+            "height": 56,
+            "description": "pixel art: The BACK of a small old cash register standing on a shop counter, as a customer sees it, straight on and slightly above. The keys and the drawer are on the far side and cannot be seen. Plum-coloured enamel back panel, worn at the edges, with a raised border, four brass screws and a small blank brass maker's plate in the middle. A wooden back of the price window rises in the middle on top. A brass crank with a red knob sticks out at the left side. It stands on a plain wooden base. No keys, no buttons, no drawer handle, no screen. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/till-64x56.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        },
+        {
+          "n": "blueprint-1",
+          "job_id": "bd31826b-43bb-45fd-957c-9043f6498ef8",
+          "image_id_or_asset_id": "bae8bc19-667b-55cb-a639-673f725d8e61",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 80,
+            "height": 44,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#191c37",
+              "#373e5d",
+              "#455f87",
+              "#779abd",
+              "#abbecf",
+              "#d9e0e4",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a"
+            ],
+            "description": "A builder's blueprint lying on a table, seen from the front and slightly above. The far part is still a thick roll tied with a red ribbon, the near part is unrolled flat toward the viewer. Blue paper with a fine pale blue grid and no drawing on it, curled worn corners, the spiral of the roll showing at the left end. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 43,
+            "style_image": {
+              "image": "guides/blueprint-80x44.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "blueprint-2",
+          "job_id": "66a2aec5-b610-4c79-9eef-c0243a3a32f0",
+          "image_id_or_asset_id": "a1d02635-b250-5220-8499-08ea650464dc",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 80,
+            "height": 44,
+            "description": "pixel art: A builder's blueprint lying on a table, seen from the front and slightly above. The far part is still a thick roll tied with a red ribbon, the near part is unrolled flat toward the viewer. Blue paper with a fine pale blue grid and no drawing on it, curled worn corners, the spiral of the roll showing at the left end. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/blueprint-80x44.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        },
+        {
+          "n": "catalogue-1",
+          "job_id": "84021aee-d309-4d18-85cc-fd3298c2b303",
+          "image_id_or_asset_id": "43793c33-dc6a-56ca-9aee-5d54c323ef1e",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 84,
+            "height": 52,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#e8e4d7",
+              "#f3f6ef",
+              "#d3c1ad",
+              "#a7a5a3",
+              "#888373",
+              "#5c1420",
+              "#9e2834",
+              "#6c7992",
+              "#8b9ab1",
+              "#abbecf",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550"
+            ],
+            "description": "A thick, much-used mail-order catalogue lying open in the middle on a table, seen from the front and slightly above, so the near edge is wider than the far edge. Cream pages with a deep fold between them, a thick stack of page edges at the front, small faded pictures of kitchen goods and wooden furniture in neat rows, a thin red line across the top of each page. No tabs or bookmarks sticking out. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 44,
+            "style_image": {
+              "image": "guides/catalogue-84x52.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "catalogue-2",
+          "job_id": "4ddf28d9-4204-4983-a224-ba1641e142ea",
+          "image_id_or_asset_id": "9df6cb7a-5652-5f7e-be46-5b576d179f74",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 84,
+            "height": 52,
+            "description": "pixel art: A thick, much-used mail-order catalogue lying open in the middle on a table, seen from the front and slightly above, so the near edge is wider than the far edge. Cream pages with a deep fold between them, a thick stack of page edges at the front, small faded pictures of kitchen goods and wooden furniture in neat rows, a thin red line across the top of each page. No tabs or bookmarks sticking out. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/catalogue-84x52.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        },
+        {
+          "n": "board-1",
+          "job_id": "7e6afb29-29ec-4506-b22b-8ac87961cee4",
+          "image_id_or_asset_id": "bfaf692b-cb23-55ca-856e-7d926b5bc71a",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 136,
+            "height": 104,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#945124",
+              "#6e3f2e",
+              "#b55c32",
+              "#de7d53",
+              "#4c545d",
+              "#8b9ab1"
+            ],
+            "description": "An empty cork notice board in a wooden frame hanging on a wall, seen perfectly straight on, filling the canvas apart from the margin. Dark worn wood frame with small nails at the corners, warm brown cork with fine crumbs and a few old pin holes. The middle is plain and even so photographs can be pinned over it. Nothing pinned to it. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 45,
+            "style_image": {
+              "image": "guides/board-136x104.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "board-2",
+          "job_id": "2c390551-40ae-4599-b210-4f2f1d830729",
+          "image_id_or_asset_id": "85c02f8f-efb0-5389-a255-8d62b0623397",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 136,
+            "height": 104,
+            "description": "pixel art: An empty cork notice board in a wooden frame hanging on a wall, seen perfectly straight on, filling the canvas apart from the margin. Dark worn wood frame with small nails at the corners, warm brown cork with fine crumbs and a few old pin holes. The middle is plain and even so photographs can be pinned over it. Nothing pinned to it. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/board-136x104.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        },
+        {
+          "n": "poster-1",
+          "job_id": "50127223-a5c0-4a43-ae61-4b8e5854c01d",
+          "image_id_or_asset_id": "84fd1838-8d58-5ac2-8026-18c35fc43b2f",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 112,
+            "height": 104,
+            "no_background": true,
+            "palette": [
+              "#0e0b14",
+              "#e8e4d7",
+              "#f3f6ef",
+              "#d3c1ad",
+              "#a7a5a3",
+              "#888373",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#f09990"
+            ],
+            "description": "A blank shop poster pinned to a wall, seen perfectly straight on, filling the canvas apart from the margin. Aged cream paper, slightly curled at the lower corners, a plain dark red band across the top with nothing on it, a red pin in each top corner. The rest is almost flat plain paper so a picture can be put on it; wear stays near the edges. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "seed": 46,
+            "style_image": {
+              "image": "guides/poster-112x104.png",
+              "usage_description": "Keep this shape, size, position and viewing angle. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          }
+        },
+        {
+          "n": "poster-2",
+          "job_id": "d26750e9-f5cc-4828-84b0-99bf2b0127c2",
+          "image_id_or_asset_id": "978e552c-f5fc-55ef-ac08-31ecfb7752e1",
+          "generations_charged": 1,
+          "parameters": {
+            "tool": "create_image_pixflux",
+            "width": 112,
+            "height": 104,
+            "description": "pixel art: A blank shop poster pinned to a wall, seen perfectly straight on, filling the canvas apart from the margin. Aged cream paper, slightly curled at the lower corners, a plain dark red band across the top with nothing on it, a red pin in each top corner. The rest is almost flat plain paper so a picture can be put on it; wear stays near the edges. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. Leave a small empty margin all round. No words, no letters, no background, no shadow on the ground.",
+            "init_image": "guides/poster-112x104.png",
+            "init_image_strength": 150,
+            "color_image": "guides/palette.png",
+            "no_background": true
+          }
+        }
+      ]
+    },
+    {
+      "balance_before": 554.55,
+      "balance_after": 493.55,
+      "total_charged": 61,
+      "calls": [
+        {
+          "n": "merchant-2a",
+          "job_id": "21781ad8-88d4-4996-ba97-88ce16852c44",
+          "image_id": "915a45e0-27f4-57e9-bd84-2a6ec58dec5b",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "seed": 71,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "The same old zombie shopkeeper as in the style picture: grey-green skin, big ears, green eyeshade, tufts of white hair at the sides, a long drooping white moustache, white shirt with red sleeve garters, purple waistcoat with brass buttons and a pencil in the pocket, red bow tie. Seen from the front, head to elbows, cut off flat at the bottom where a counter will hide him, about 92 wide and 98 tall. He looks straight at the viewer, one eyelid lower than the other, mouth closed, tired and unimpressed. Keep his face and pose exactly; only the drawing becomes calmer and clearer. The shirt is shaded in smooth folds of cream and pale blue-grey, with no green or purple specks and no dithering. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/merchant-2.png",
+              "usage_description": "Keep this man, his face, pose, size and position. Clean up the shading."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": true,
+              "shading": false
+            }
+          },
+          "visible_box": [3, 2, 126, 126],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "merchant-2b",
+          "job_id": "e106e4d3-f464-4032-92f9-a9065c84d447",
+          "image_id": "a337f92d-123d-5a60-b4ca-32497d4126cc",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "seed": 72,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "The same old zombie shopkeeper as in the style picture: grey-green skin, big ears, green eyeshade, tufts of white hair at the sides, a long drooping white moustache, white shirt with red sleeve garters, purple waistcoat with brass buttons and a pencil in the pocket, red bow tie. Seen from the front, head to elbows, cut off flat at the bottom where a counter will hide him, about 92 wide and 98 tall. A sly salesman: one eyebrow raised, a crooked knowing half-smile under the moustache showing one gold tooth, head tilted a little. His folded forearms rest on the counter in front of him. The shirt is shaded in smooth folds of cream and pale blue-grey, with no green or purple specks and no dithering. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/merchant-2.png",
+              "usage_description": "This is the man to draw. Keep his face, clothes and colours recognisably the same."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": true,
+              "shading": false
+            }
+          },
+          "visible_box": [13, 13, 116, 115],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "merchant-2c",
+          "job_id": "c2cd06b3-4212-440b-93b6-57e743b60896",
+          "image_id": "2036dd7e-4a26-51c1-a9ca-ee25d7d9085a",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "seed": 73,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "The same old zombie shopkeeper as in the style picture: grey-green skin, big ears, green eyeshade, tufts of white hair at the sides, a long drooping white moustache, white shirt with red sleeve garters, purple waistcoat with brass buttons and a pencil in the pocket, red bow tie. Seen from the front, head to elbows, cut off flat at the bottom where a counter will hide him, about 92 wide and 98 tall. Bored to death: he leans his cheek on one fist, elbow on the counter, both eyelids heavy, looking at the viewer from under the eyeshade. His other forearm lies flat in front of him. The shirt is shaded in smooth folds of cream and pale blue-grey, with no green or purple specks and no dithering. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/merchant-2.png",
+              "usage_description": "This is the man to draw. Keep his face, clothes and colours recognisably the same."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": true,
+              "shading": false
+            }
+          },
+          "visible_box": [17, 15, 114, 112],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "merchant-2d",
+          "job_id": "6a6f2f45-4660-4af4-80c0-d793e259b6b6",
+          "image_id": "359b0309-59fa-5248-9392-5512229b41f0",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 128,
+            "height": 128,
+            "no_background": true,
+            "seed": 74,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#c1d26a",
+              "#737a5f",
+              "#9aa67b",
+              "#b4bc8c",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#e8e4d7",
+              "#d8a741"
+            ],
+            "description": "The same old zombie shopkeeper as in the style picture: grey-green skin, big ears, green eyeshade, tufts of white hair at the sides, a long drooping white moustache, white shirt with red sleeve garters, purple waistcoat with brass buttons and a pencil in the pocket, red bow tie. Seen from the front, head to elbows, cut off flat at the bottom where a counter will hide him, about 92 wide and 98 tall. A little more dead: hollow cheeks, a notch missing from one ear, neat black stitches across the forehead and one cheek, one cloudy white eye and one green eye. Friendly rather than frightening, no blood, no wounds. Mouth closed, arms resting forward. The shirt is shaded in smooth folds of cream and pale blue-grey, with no green or purple specks and no dithering. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/merchant-2.png",
+              "usage_description": "This is the man to draw. Keep his face, clothes and colours recognisably the same."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": true,
+              "shading": false
+            }
+          },
+          "visible_box": [10, 7, 119, 122],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "catalogue-3",
+          "job_id": "38259150-af4c-427b-99a3-b4be5f540696",
+          "image_id": "0a50d264-70a6-5316-a6bb-7dc3a4650801",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 88,
+            "height": 40,
+            "no_background": true,
+            "seed": 81,
+            "palette": [
+              "#0e0b14",
+              "#e8e4d7",
+              "#f3f6ef",
+              "#d3c1ad",
+              "#a7a5a3",
+              "#888373",
+              "#5c1420",
+              "#9e2834",
+              "#6c7992",
+              "#8b9ab1",
+              "#abbecf",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550"
+            ],
+            "description": "A thick, much-used mail-order catalogue lying open and completely flat on a shop counter, seen from low in front, so the pages are strongly foreshortened: about 76 wide and only 21 tall. Cream pages with a soft fold in the middle, small pictures of pots and pans on the left page and wooden furniture on the right page, squashed flat by the angle, a thin red line across the top of each page. It does not stand, tilt or rise at the back. No tabs or bookmarks. A thin stack of page edges at the front. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/catalogue-flat.png",
+              "usage_description": "Keep this shape, height, position and flat viewing angle exactly. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "visible_box": [3, 8, 85, 31],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "catalogue-4",
+          "job_id": "890ffa6c-6e97-4778-909a-1915dea4ae4c",
+          "image_id": "551459b1-27f7-5bc7-b96c-359cf6596556",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 88,
+            "height": 40,
+            "no_background": true,
+            "seed": 82,
+            "palette": [
+              "#0e0b14",
+              "#e8e4d7",
+              "#f3f6ef",
+              "#d3c1ad",
+              "#a7a5a3",
+              "#888373",
+              "#5c1420",
+              "#9e2834",
+              "#6c7992",
+              "#8b9ab1",
+              "#abbecf",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550"
+            ],
+            "description": "A thick, much-used mail-order catalogue lying open and completely flat on a shop counter, seen from low in front, so the pages are strongly foreshortened: about 76 wide and only 21 tall. Cream pages with a soft fold in the middle, small pictures of pots and pans on the left page and wooden furniture on the right page, squashed flat by the angle, a thin red line across the top of each page. It does not stand, tilt or rise at the back. No tabs or bookmarks. A fat, slightly wavy stack of page edges at the front, with a few dog-eared corners. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/catalogue-thick.png",
+              "usage_description": "Keep this shape, height, position and flat viewing angle exactly. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "visible_box": [3, 5, 85, 33],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "till-3",
+          "job_id": "654bf194-8bd4-424e-85fc-7f21b477e389",
+          "image_id": "2640c20e-f774-5684-a481-0886497a2d22",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 72,
+            "height": 64,
+            "no_background": true,
+            "seed": 83,
+            "palette": [
+              "#0e0b14",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#d8a741",
+              "#f0cf4e",
+              "#fde3a0",
+              "#54203f",
+              "#7b365c",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a",
+              "#8b9ab1",
+              "#abbecf"
+            ],
+            "description": "The BACK of an antique brass cash register on a shop counter, as a customer sees it, straight on, about 56 wide and 46 tall. A tall curved brass body that narrows upward, an arched crown on top with a small dark blank window, embossed scrollwork on the back panel round a small blank plate, tarnished in the creases, on a dark wooden base. A crank with a red knob at the left side. Clearly a cash register, not a box or a suitcase. The keys and the drawer are on the far side and cannot be seen. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/till-brass.png",
+              "usage_description": "Keep this shape, height, position and viewing angle exactly. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "visible_box": [6, 2, 64, 56],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "till-4",
+          "job_id": "dbbe3652-a0e0-4d19-b321-d29d3dbceb4e",
+          "image_id": "ab0e35cb-7500-5879-b57f-3afcc6b769dc",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 72,
+            "height": 64,
+            "no_background": true,
+            "seed": 84,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#235a62",
+              "#4f7f7a",
+              "#9aa67b",
+              "#c1d26a",
+              "#4c545d",
+              "#8b9ab1",
+              "#abbecf",
+              "#d9e0e4",
+              "#f3f6ef",
+              "#d3c1ad",
+              "#e8e4d7",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a"
+            ],
+            "description": "The BACK of a 1950s diner cash register on a shop counter, as a customer sees it, straight on, about 56 wide and 46 tall. A rounded teal enamel shell with worn chrome bands and a small vent, a chrome base, and three blank cream price flags standing up on top. A chrome crank with a red knob at the left side. Slightly chipped and old. Clearly a cash register, not a box or a suitcase. The keys and the drawer are on the far side and cannot be seen. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/till-diner.png",
+              "usage_description": "Keep this shape, height, position and viewing angle exactly. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "visible_box": [5, 4, 64, 55],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "board-3",
+          "job_id": "7d5d70c0-5be4-46a1-beba-3f862d1cdc7b",
+          "image_id": "8bbc3fbf-7fda-5704-8ebc-43df530c5c4a",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 136,
+            "height": 104,
+            "no_background": true,
+            "seed": 85,
+            "palette": [
+              "#0e0b14",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#f3aa75",
+              "#d3c1ad",
+              "#66543c",
+              "#d8a741",
+              "#e8e4d7"
+            ],
+            "description": "An empty cork notice board hanging on a wall. A slim, light oak frame with neat mitred corners, and pale tan natural cork with soft, varied grains in close tones, not evenly scattered dots. A little worn and faded at the edges. Seen perfectly straight on, a wide rectangle about 126 wide and 94 tall. The middle is plain and even so photographs can be pinned over it and it can be made larger. Nothing pinned to it. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground."
+          },
+          "visible_box": [15, 14, 121, 88],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "board-4",
+          "job_id": "e6359e39-069d-45b2-abdf-5a6bde3cb195",
+          "image_id": "f063a5fa-684c-54f1-9f6c-ff44399a6831",
+          "generations_charged": 6,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 136,
+            "height": 104,
+            "no_background": true,
+            "seed": 86,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#d8a741",
+              "#fde3a0"
+            ],
+            "description": "An empty notice board covered in dark green felt, hanging on a wall. A dark polished wooden frame with small worn brass corners, soft felt with faint wear and barely visible weave in close tones. Old hotel staff-room feeling. Seen perfectly straight on, a wide rectangle about 126 wide and 94 tall. The middle is plain and even so photographs can be pinned over it and it can be made larger. Nothing pinned to it. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground."
+          },
+          "visible_box": [19, 16, 116, 84],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        },
+        {
+          "n": "blueprint-3",
+          "job_id": "c33c9644-3f63-4d2b-9e31-86c8d7f0ee06",
+          "image_id": "11a06c70-1b8a-532a-bd51-7662de29dbf2",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 80,
+            "height": 40,
+            "no_background": true,
+            "seed": 87,
+            "palette": [
+              "#0e0b14",
+              "#191c37",
+              "#373e5d",
+              "#455f87",
+              "#779abd",
+              "#abbecf",
+              "#d9e0e4",
+              "#5c1420",
+              "#9e2834",
+              "#d8504a"
+            ],
+            "description": "A builder's blueprint lying completely flat on a shop counter, seen from low in front, so the sheet is strongly foreshortened: about 62 wide and 25 tall. A thick roll tied with a red ribbon at the back, the sheet unrolled flat toward the viewer. Blue paper with a neat pale blue grid of straight lines and no drawing on it. The spiral of the roll shows at the left end. Pixel art with a closed 1 px dark outline, clean clusters, about six tones for each material, light from the upper left. No words, no letters, no background, no shadow on the ground.",
+            "style_image": {
+              "image": "guides/blueprint-flat.png",
+              "usage_description": "Keep this shape, height, position and flat viewing angle exactly. Redraw the material and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "visible_box": [5, 3, 76, 37],
+          "off_palette": 0,
+          "half_see_through": 0,
+          "touches_edge": false
+        }
+      ]
+    }
+  ]
+}

@@ -221,6 +221,10 @@ The brain (user, 2026-12-23) is PixelLab's, joined from two pictures, in `art/fi
 pictures are in `src/game/ui/brain/icons.ts`: six tones of their lobe's colour, lit from the upper
 left, with a cast shadow and at least one dark pixel round them.
 
+The shop's merchant and the things round him (user, 2026-12-25) are in `art/final/shop/` with their
+[notes](../art/final/shop/README.md); `node scripts/objects/cli.ts shop` copies them to
+`public/assets/shop/`. Things on his counter lie at the counter's own low angle.
+
 Dish library (user, 2026-12-13): 63 dishes the user made in PixelLab (16×16,
 low top-down, one view), kept as delivered in `art/final/dish-library/`
 (`<id>.png` plus `dishes.json`: id, name, description). `node

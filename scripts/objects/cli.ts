@@ -12,6 +12,7 @@
  *   node scripts/objects/cli.ts bookcase          copy the cookbook screen's approved art to
  *                                                 public/assets/bookcase
  *   node scripts/objects/cli.ts brain             copy the brain screen's folds to public/assets/brain
+ *   node scripts/objects/cli.ts shop              copy the shop's approved art to public/assets/shop
  *
  * After build, `npm run sprites:pack dishes` packs the in-game frames. The plates themselves are
  * art/final/plates (the `plates` sprite, drawn by art/tools/draw-plates.py).
@@ -37,6 +38,8 @@ import {
   DISH_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
+  SHOP_IMAGES,
+  SHOP_IMAGES_URL,
 } from '../../src/game/artUrls.ts';
 import { HUD_SOURCES } from './hudSources.ts';
 import type { ObjectsIndex, PlateEntry } from '../../src/preview/objectsIndex.ts';
@@ -147,6 +150,9 @@ switch (command) {
   case 'brain':
     copyApproved(dirname(BRAIN_FOLDS_URL), ['folds'], (name) => `brain/${name}.png`);
     break;
+  case 'shop':
+    copyApproved(SHOP_IMAGES_URL, SHOP_IMAGES, (name) => `shop/${name}.png`);
+    break;
   default:
-    console.log('Commands: import <folder…>, build, hud, bookcase, brain');
+    console.log('Commands: import <folder…>, build, hud, bookcase, brain, shop');
 }

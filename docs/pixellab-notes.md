@@ -537,3 +537,13 @@ more pages, 5 on the parcel's animations. Every call as sent is in
 - **`animate_image_pixminimax` recolours** (a purple brain went pink, a strike turned everything
   magenta). Good for ideas of movement, which were then drawn in code (the lashes, the splinters).
 - The account's balance also went down by amounts we did not spend (16 between two batches).
+
+**The shop (2026-12-24 and 25), 106 generations.** Calls are in `art/final/shop/pixellab/calls.json`.
+
+- **`create_image_pro_flash` with an approved picture as the style image** kept a character the same
+  man in four new poses (6 generations each at 128×128). Sizes still wander: one came a quarter larger.
+- **The angle follows the guide drawing.** A catalogue drawn from too high came back so; a flat guide
+  gave a flat one. Try the guide in the mockup before paying. One of seven ignored its guide's angle.
+- **`create_image_pixflux` over a small drawing** (under about 100 px) mostly adds specks, and it
+  erased a cork board but for its outline. It is worth it for large pictures only.
+- A blink and an open mouth are quicker painted over the still than bought.
