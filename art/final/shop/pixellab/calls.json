@@ -1,6 +1,16 @@
 {
   "note": "Every call as it was sent. The pictures used are in this folder; the others were not picked and are not kept.",
-  "used": ["poster-1", "merchant-2b", "till-3", "catalogue-3", "blueprint-3", "board-4"],
+  "used": [
+    "poster-1",
+    "merchant-2b",
+    "till-3",
+    "catalogue-3",
+    "blueprint-3",
+    "board-4",
+    "doors-2",
+    "door-tall",
+    "sign"
+  ],
   "batches": [
     {
       "balance_before": 599.55,
@@ -877,6 +887,238 @@
           "off_palette": 0,
           "half_see_through": 0,
           "touches_edge": false
+        }
+      ]
+    },
+    {
+      "upload_ref": "upload:81eb940f-4733-4411-9c5d-a32ddd4fdd12",
+      "balance_before": 493.55,
+      "balance_after": 466.55,
+      "total_charged": 27,
+      "calls": [
+        {
+          "n": "doors-1",
+          "job_id": "b77d52b9-183e-4b9b-8cfd-1c94b9da49fd",
+          "image_id": "8068b9ba-ff52-52ef-a79f-056e13b1b1e1",
+          "generations_charged": 9,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 212,
+            "height": 240,
+            "no_background": false,
+            "seed": 91,
+            "palette": [
+              "#0e0b14",
+              "#1f3324",
+              "#35552f",
+              "#5a7f3a",
+              "#8aaa4a",
+              "#737a5f",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#6e3f2e",
+              "#b55c32",
+              "#e07228",
+              "#f5a947",
+              "#fde3a0",
+              "#d8a741",
+              "#b98550"
+            ],
+            "description": "The left-hand leaf of an old shop's double door. Dark green painted wood, chipped and peeling at the edges and round the handle so the brown wood shows. A large window of four panes in the upper half with a lighter green moulding, a raised wooden panel below it, a scuffed brass kick plate along the bottom. Seen perfectly straight on and flat, no perspective, the door fills the whole canvas right to all four edges. Hinges on the left edge, a long worn brass pull handle near the right edge. Warm lamplight glows evenly through old wavy glass, brighter toward the upper right, nothing readable behind it. Pixel art with clean clusters, about six tones for each material, dark 1 px lines between parts, light from the upper left. No frame or wall round the door, no words, no letters, no sign, no people, no curtains.",
+            "style_image": {
+              "image": "guides/leaf-212x240.png",
+              "usage_description": "Keep this layout: where the window, the panel and the handle are. Redraw the materials and the details properly."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "size": [212, 240],
+          "visible_box": [0, 0, 211, 239],
+          "off_palette_pixels": 0,
+          "off_palette_colours": 0,
+          "not_fully_opaque_pixels": 0
+        },
+        {
+          "n": "doors-2",
+          "job_id": "904edd7b-aaa6-455f-a618-87765bfec6c9",
+          "image_id": "b092becd-edac-528a-adbc-dcd2c5cab24a",
+          "generations_charged": 9,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 212,
+            "height": 240,
+            "no_background": false,
+            "seed": 92,
+            "palette": [
+              "#0e0b14",
+              "#1d1b1f",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#54203f",
+              "#3b2418",
+              "#6e3f2e",
+              "#b55c32",
+              "#e07228",
+              "#f5a947",
+              "#fde3a0",
+              "#d8a741",
+              "#b98550",
+              "#8a5a32"
+            ],
+            "description": "The left-hand leaf of a crooked old curiosity shop's double door, slightly spooky but friendly. Deep plum painted wood, worn at the edges. A large window in the upper half with an arched top and leaded diamond panes in amber glass, two carved panels below it, small iron nails, a cobweb in one upper corner of the glass. Seen perfectly straight on and flat, no perspective, the door fills the whole canvas right to all four edges. Hinges on the left edge, a long worn brass pull handle near the right edge. Warm lamplight glows evenly through old wavy glass, brighter toward the upper right, nothing readable behind it. Pixel art with clean clusters, about six tones for each material, dark 1 px lines between parts, light from the upper left. No frame or wall round the door, no words, no letters, no sign, no people, no curtains.",
+            "style_image": {
+              "image": "guides/leaf-212x240.png",
+              "usage_description": "Only the layout: a window filling most of the upper half, a panel below, the handle near the right edge, the door reaching every edge. Not its colours."
+            },
+            "style_options": {
+              "color_palette": false,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "size": [212, 240],
+          "visible_box": [0, 0, 211, 239],
+          "off_palette_pixels": 0,
+          "off_palette_colours": 0,
+          "not_fully_opaque_pixels": 0
+        },
+        {
+          "n": "doors-3",
+          "job_id": "01344c81-4115-46fc-8e32-3b1805e57aa9",
+          "image_id": "0f54db3f-cd4f-5be1-b4c7-d2520d2d96ab",
+          "generations_charged": 9,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 212,
+            "height": 240,
+            "no_background": false,
+            "seed": 93,
+            "palette": [
+              "#0e0b14",
+              "#1d1b1f",
+              "#3b2418",
+              "#5a2412",
+              "#5e3a22",
+              "#6e3f2e",
+              "#8a5a32",
+              "#b98550",
+              "#b55c32",
+              "#e07228",
+              "#f5a947",
+              "#fde3a0",
+              "#d8a741",
+              "#235a62",
+              "#4f7f7a",
+              "#9e2834"
+            ],
+            "description": "The left-hand leaf of an old general store's double door. Dark polished oak with deep grain, knots and scratches. A large window in the upper half with six panes and a narrow row of small teal and red stained glass squares across its top, a carved raised panel below, a dented brass kick plate along the bottom. Seen perfectly straight on and flat, no perspective, the door fills the whole canvas right to all four edges. Hinges on the left edge, a long worn brass pull handle near the right edge. Warm lamplight glows evenly through old wavy glass, brighter toward the upper right, nothing readable behind it. Pixel art with clean clusters, about six tones for each material, dark 1 px lines between parts, light from the upper left. No frame or wall round the door, no words, no letters, no sign, no people, no curtains.",
+            "style_image": {
+              "image": "guides/leaf-212x240.png",
+              "usage_description": "Only the layout: a window filling most of the upper half, a panel below, the handle near the right edge, the door reaching every edge. Not its colours."
+            },
+            "style_options": {
+              "color_palette": false,
+              "outline": true,
+              "detail": false,
+              "shading": false
+            }
+          },
+          "size": [212, 240],
+          "visible_box": [0, 0, 211, 239],
+          "off_palette_pixels": 0,
+          "off_palette_colours": 0,
+          "not_fully_opaque_pixels": 0
+        }
+      ]
+    },
+    {
+      "upload_ref": "upload:2bc6443f-b20a-483b-8d6b-5d016385c32c",
+      "balance_before": 466.55,
+      "balance_after": 452.55,
+      "calls": [
+        {
+          "n": "door-tall",
+          "job_id": "eda10a27-9c02-49d5-9b2d-0d33227f5ce2",
+          "image_id": "1a8c2c75-ce48-53ca-bac3-076df7bbbaad",
+          "generations_charged": 9,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 100,
+            "height": 256,
+            "no_background": false,
+            "seed": 101,
+            "palette": [
+              "#0e0b14",
+              "#1d1b1f",
+              "#2a1f33",
+              "#47304f",
+              "#6b4473",
+              "#9a6a9e",
+              "#54203f",
+              "#3b2418",
+              "#6e3f2e",
+              "#b55c32",
+              "#e07228",
+              "#f5a947",
+              "#fde3a0",
+              "#d8a741",
+              "#b98550",
+              "#8a5a32"
+            ],
+            "description": "The left-hand leaf of a crooked old curiosity shop's double door, tall and narrow, slightly spooky but friendly. Deep plum painted wood, worn at the edges, small iron nails. One narrow window in the upper half, about 60 wide, with a whole arched top and leaded diamond panes in amber glass, warm lamplight glowing through it, brighter toward the upper right. Below it one carved raised panel with a four-petalled flower. Two black iron hinges on the left edge, one curved brass pull handle near the right edge at mid height. The window and the panel are centred and whole, not cut off. Seen perfectly straight on and flat, no perspective, the door fills the whole canvas right to all four edges. Pixel art with clean clusters, about six tones for each material, dark 1 px lines between parts, light from the upper left. No frame or wall round the door, no words, no sign, no people.",
+            "style_image": {
+              "image": "guides/plum-100x240.png",
+              "usage_description": "Part of the wide door this one belongs with. Match its wood, colours, amber glass, ironwork, handle, carving and pixel style exactly. Do not copy the cut-off window: draw a whole, narrower one."
+            },
+            "style_options": {
+              "color_palette": true,
+              "outline": true,
+              "detail": true,
+              "shading": true
+            }
+          },
+          "size": [100, 256],
+          "visible_box": [0, 0, 99, 255],
+          "off_palette_pixels": 0,
+          "half_see_through": 0
+        },
+        {
+          "n": "sign",
+          "job_id": "60a16c71-e16c-4468-89d0-1a6071cec8f2",
+          "image_id": "8d978e5e-bd8c-5482-ad76-3c0d9a6ed7ae",
+          "generations_charged": 5,
+          "parameters": {
+            "tool": "create_image_pro_flash",
+            "width": 64,
+            "height": 48,
+            "no_background": true,
+            "seed": 102,
+            "palette": [
+              "#0e0b14",
+              "#3b2418",
+              "#5e3a22",
+              "#8a5a32",
+              "#b98550",
+              "#d3c1ad",
+              "#e8e4d7",
+              "#f3f6ef",
+              "#a7a5a3",
+              "#d8a741"
+            ],
+            "description": "A small blank wooden shop sign hanging from a short thin brass chain that rises from its two top corners to one nail in the middle. A flat cream painted board, about 48 wide and 20 tall, with a thin dark wood border and lightly worn corners. The middle of the board is completely plain. Seen perfectly straight on. Pixel art with a closed 1 px dark outline, light from the upper left. No words, no letters, no symbols, no background, no shadow."
+          },
+          "size": [64, 48],
+          "visible_box": [12, 3, 51, 39],
+          "off_palette_pixels": 0,
+          "half_see_through": 0
         }
       ]
     }

@@ -569,3 +569,8 @@ S5 (the same day): the list of dishes for screen readers moved out of the shared
 bookcase (`dishHits.ts`), now that three screens use it. A frame of the shop takes under 2 ms on
 average, and 13 to 18 ms once, when its doors are first made. A sweep of `src` found no unused
 exports or styles. The browser tests cover four phone sizes, the keyboard and less motion.
+
+**The shop's doors (2026-12-25).** PixelLab doors instead of the ones drawn in code (user): three were
+made and the plum one with an arched window of amber diamonds went in, with a narrow one for phones
+held upright and a blank sign for the window (41 generations). They are never stretched: a wide
+window gets a plain post beside them, a tall one more of their carved panels above.

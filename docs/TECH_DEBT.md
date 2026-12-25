@@ -57,6 +57,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 - `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
   once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
+  "zombie-sous-chef walks in…" did the same on 2026-12-25; 2 of 2 alone.
 
 ## Art pipeline
 
@@ -105,8 +106,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The shop (S1 to S5)
 
-- The doors, the wall, the counter and the catalogue's pages are drawn in code. The user may want
-  PixelLab doors once they have been seen in the game (2026-12-25).
+- The wall, the counter and the catalogue's pages are drawn in code, beside PixelLab's art.
 - `bookcaseView.ts` is the only file well past 500 lines (675): its drawing could move out, as in the
   brain and the shop.
 - `tests/e2e/customers.spec.ts` ("with no one to serve it, a zombie sits…") failed once in the full

@@ -301,10 +301,10 @@ export class ShopView {
       keep: (key, make) => this.keep(key, make),
     };
     if (shown < 1 && way === 'doors') {
-      const leaf = (sign: string) => () => doorLeaf(Math.ceil(w / 2), h, sign);
+      const leaf = (hasSign: boolean) => () => doorLeaf(pictures.art, Math.ceil(w / 2), h, hasSign);
       const leaves = {
-        left: this.keep('door left', leaf('Open')),
-        right: this.keep('door', leaf('')),
+        left: this.keep('door left', leaf(true)),
+        right: this.keep('door', leaf(false)),
       };
       if (!doorsFading(shown)) this.drawShop(scene);
       drawDoors(context, fill, leaves, shown);

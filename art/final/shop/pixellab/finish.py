@@ -98,3 +98,18 @@ for _ in range(felt.width * felt.height // 16):
         if at[0] < felt.width and at[1] < felt.height:
             felt.putpixel(at, rgb("1f3324"))
 felt.save("../felt.png")
+
+# The doors. The narrow one came mirrored, with a flat band above and below it.
+narrow = original("door-tall").crop((0, 9, 100, 247)).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+for name, door, top, handle, clear in (
+    ("door", original("doors-2"), 139, (190, 167), 170),
+    ("door-narrow", narrow, 136, (86, 158), 165),
+):
+    door.save(f"../{name}.png")
+    # The carved lower part again, to stand above the door in a tall window: without the handle, which
+    # the plain wood just below it is copied over.
+    (left, end), panel = handle, door.copy()
+    wood = door.crop((left, clear, door.width, clear + end - top))
+    panel.paste(wood, (left, top))
+    panel.crop((0, top, door.width, door.height)).save(f"../{name}-panel.png")
+cropped(original("sign")).save("../door-sign.png")
