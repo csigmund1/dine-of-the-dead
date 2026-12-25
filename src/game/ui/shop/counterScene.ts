@@ -4,7 +4,7 @@ import { drawSticker, WOOD } from '../shelf/wood';
 import { formatCoins } from '../../format';
 import type { Art } from '../canvasArt';
 import { halfOf, poster, staffBoard, tabbedCatalogue } from './boards';
-import { boardHeading, itemGood, MERCHANT, priceText, SHOP_SIGN, staffNote } from './goods';
+import { boardHeading, itemGood, MERCHANT, PARTS, priceText, SHOP_SIGN, staffNote } from './goods';
 import type { Spot } from './layout';
 import {
   drawBoard,
@@ -76,7 +76,9 @@ function drawBoards(scene: ShopScene): void {
   );
   drawHung(context, fill, news, wall.rect.x, wall.rect.y);
   addPress(scene, wall, {
-    ...{ id: 'board', name: `${heading}: ${name}`, text: 'Have a look' },
+    id: 'board',
+    name: `${heading}: ${name}`,
+    text: 'Have a look',
     onPress: press.onBoard,
   });
 
@@ -92,26 +94,33 @@ function drawBoards(scene: ShopScene): void {
   });
   drawHung(context, fill, people, staff.rect.x, staff.rect.y);
   addPress(scene, staff, {
-    ...{ id: 'staff', name: 'Staff', text: 'Staff' },
+    id: 'staff',
+    name: 'Staff',
+    text: 'Staff',
     onPress: () => press.onOpen('worker'),
   });
 }
 
 function drawThings(scene: ShopScene): void {
-  const { fill, layout, pictures, parts, press, floorIsNew, keep } = scene;
+  const { fill, layout, pictures, press, floorIsNew, keep } = scene;
   const { blueprint, catalogue } = layout;
   drawOnCounter(scene, blueprint, pictures.art.blueprint);
   addPress(scene, blueprint, {
-    ...{ id: 'blueprint', name: `Bigger floor${floorIsNew ? ', new' : ''}`, text: 'Bigger floor' },
+    id: 'blueprint',
+    name: `Bigger floor${floorIsNew ? ', new' : ''}`,
+    text: 'Bigger floor',
     onPress: () => press.onOpen('floor'),
   });
   const { x, y, w } = blueprint.rect;
   if (floorIsNew) drawSticker(fill, x + w - 8, y - 4);
 
-  const book = keep('catalogue', () => tabbedCatalogue(pictures.art.catalogue, parts));
+  const book = keep('catalogue', () => tabbedCatalogue(pictures.art.catalogue, PARTS));
   drawOnCounter(scene, catalogue, book);
   addPress(scene, catalogue, {
-    ...{ id: 'catalogue', name: 'Catalogue', text: 'Catalogue', bold: true },
+    id: 'catalogue',
+    name: 'Catalogue',
+    text: 'Catalogue',
+    bold: true,
     onPress: press.onCatalogue,
   });
 }

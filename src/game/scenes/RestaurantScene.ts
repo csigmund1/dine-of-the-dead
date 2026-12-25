@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { isStation, type PlacedItem, type Station } from '../../sim/items';
+import { isStation, type ItemKind, type PlacedItem, type Station } from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import {
@@ -16,9 +16,17 @@ import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
+import { shopBoard } from '../../sim/shopBoard';
 import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
 import { throwOut, throwOutSplit } from '../../sim/throwOut';
-import { hireCheck, hireCost, hireWorker, nextSlotLevel, sendWorker } from '../../sim/workers';
+import {
+  hireCheck,
+  hireCost,
+  hireWorker,
+  MAX_WORKERS,
+  nextSlotLevel,
+  sendWorker,
+} from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { BackdropView } from '../backdropView';
@@ -40,6 +48,7 @@ import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
+import { boughtNotice, type GoodId, type ShopStatus } from '../ui/shop/goods';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
@@ -78,6 +87,8 @@ export class RestaurantScene extends Phaser.Scene {
    */
   private editMode = false;
   editor!: ItemEditor;
+  /** The item just bought, until the shop gives the diner back. */
+  private bought: PlacedItem | null = null;
 
   constructor() {
     super('Restaurant');
@@ -125,7 +136,7 @@ export class RestaurantScene extends Phaser.Scene {
     });
     this.hud = new Hud(document.body, {
       onEdit: () => this.setEditMode(!this.editMode),
-      onShop: () => this.openShop(),
+      onShop: () => this.hud.openShop(),
       onCook: () => this.openCookbook(),
       onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
@@ -133,6 +144,10 @@ export class RestaurantScene extends Phaser.Scene {
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
       onResetBrain: () => resetTree(this.session.state),
+      onBuyItem: (kind) => this.buyFromShop(kind),
+      onExpand: () => expandFloor(this.session.state) === 'ok',
+      onHire: () => hireWorker(this.session.state) === 'ok',
+      onBought: (id) => this.leaveShop(id),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -174,6 +189,7 @@ export class RestaurantScene extends Phaser.Scene {
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
+        shop: () => this.shopStatus(),
         skills: {
           level: state.level,
           brains: state.brains,
@@ -353,26 +369,43 @@ export class RestaurantScene extends Phaser.Scene {
     );
   }
 
-  /** A bought item lands on a free tile, selected in edit mode so the player can move it. */
-  private openShop(): void {
-    const state = this.session.state;
-    this.hud.openShop({
+  // --- The shop ---
+
+  private shopStatus(): ShopStatus {
+    const { state } = this.session;
+    const owned = (kind: ItemKind) => state.items.filter((item) => item.kind === kind).length;
+    return {
       coins: state.coins,
+      items: shopOptions(state).map((option) => ({ ...option, owned: owned(option.kind) })),
       hire: {
         result: hireCheck(state).result,
         cost: hireCost(state),
         slotLevel: nextSlotLevel(state),
       },
+      workers: state.workers.length,
+      maxWorkers: MAX_WORKERS,
       expansion: expansionOption(state),
-      items: shopOptions(state),
-      onHire: () => hireWorker(state),
-      onExpand: () => expandFloor(state),
-      onPick: (kind) => {
-        const item = buyItem(state, kind);
-        if (typeof item === 'string') return; // the menu only offers what can be bought
-        this.setEditMode(true);
-        this.editor.selectItem(item);
-      },
-    });
+      floorSize: state.floorSize,
+      furniture: state.items.map(({ tile }) => ({ ...tile })),
+      board: shopBoard(state),
+    };
+  }
+
+  private buyFromShop(kind: ItemKind): boolean {
+    const item = buyItem(this.session.state, kind);
+    if (typeof item === 'string') return false;
+    this.bought = item;
+    return true;
+  }
+
+  /** Back in the diner: a bought item is selected in edit mode, so the player can move it. */
+  private leaveShop(id: GoodId): void {
+    const { bought } = this;
+    this.bought = null;
+    if (bought) {
+      this.setEditMode(true);
+      this.editor.selectItem(bought);
+    }
+    this.hud.showNotice(boughtNotice(this.shopStatus(), id));
   }
 }

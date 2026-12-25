@@ -424,3 +424,14 @@ export function findSecretDish(page: Page, id: SecretDishId): Promise<void> {
     if (!discoveredDishes.includes(dish)) discoveredDishes.push(dish);
   }, id);
 }
+
+export const shop = (page: Page) => page.getByRole('dialog', { name: 'Shop' });
+/** A button in the shop, by what it says or by its id on the picture. */
+export const inShop = (page: Page, name: string | RegExp) =>
+  shop(page).getByRole('button', { name });
+
+/** Opens the shop and waits until you are through its doors. */
+export async function openShop(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Shop', exact: true }).click();
+  await expect(inShop(page, 'Catalogue')).toBeVisible();
+}

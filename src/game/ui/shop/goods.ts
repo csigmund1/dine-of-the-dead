@@ -74,12 +74,21 @@ export function floorGood({ expansion, floorSize }: ShopStatus): Good {
   const have = `Yours is ${floorSize}×${floorSize}`;
   if (!expansion)
     return {
-      ...{ id: 'floor', name: 'Bigger floor', text: 'Your floor is as big as it gets.', have },
-      ...{ price: 0, level: 0, result: 'full' },
+      id: 'floor',
+      name: 'Bigger floor',
+      text: 'Your floor is as big as it gets.',
+      have,
+      price: 0,
+      level: 0,
+      result: 'full',
     };
   const { size, price, level, result } = expansion;
   return {
-    ...{ id: 'floor', name: `Bigger floor ${size}×${size}`, have, price, level },
+    id: 'floor',
+    name: `Bigger floor ${size}×${size}`,
+    have,
+    price,
+    level,
     text: 'Adds a row and a column. Nothing moves.',
     result: result === 'maxSize' ? 'full' : result,
   };

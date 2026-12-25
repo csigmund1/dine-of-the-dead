@@ -71,6 +71,7 @@ describe('at the counter', () => {
     expect(motion.drawnSheet).toBe('kitchen');
     run(motion, 400);
     expect(motion.drawnSheet).toBeNull();
+    expect(motion.words).toBe('Anything else?');
   });
 
   it('another part of the catalogue opens where the last one lies', () => {

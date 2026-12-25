@@ -558,3 +558,9 @@ S3 (the same day): the shop's parts in `src/game/ui/shop/`, not yet shown: what 
 where everything stands (`layout.ts`), what it is doing (`shopMotion.ts`) and the drawing. The mockup
 had three window sizes; the layout is tested in fourteen, and gives up the sign, the lamp or the
 register on small phones so that no tag is covered.
+
+S4 (the same day): the shop is in the game and the old list is gone from `hud.ts`. Compared with the
+mockup in 60 views (five diners, three screens, four views): identical but for the plan of a floor
+that is full size, where the mockup still marked a new row. Two more changes on purpose: on a small
+phone held sideways there is no register and the coins move to the right, and what is picked stays
+picked while its page slides away.

@@ -78,7 +78,9 @@ describe('the bigger floor and the staff', () => {
 
 describe('the board on the wall', () => {
   const board = (reason: ShopBoard['reason'], bareTables = 0): ShopBoard => ({
-    ...{ kind: 'chair', reason, bareTables },
+    kind: 'chair',
+    reason,
+    bareTables,
   });
   it('says New in, or gives a reason', () => {
     expect(boardHeading(board('new'))).toBe('New in');

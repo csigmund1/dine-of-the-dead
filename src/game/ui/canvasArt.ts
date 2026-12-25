@@ -100,3 +100,20 @@ export function toAndFro(step: number, from: number, length: number): number {
   const k = ((step % (2 * length)) + 2 * length) % (2 * length);
   return from + (k < length ? k : 2 * length - 1 - k);
 }
+
+/** A canvas made as large as the window's picture, one of its pixels `scale` wide, and wiped. */
+export function wiped(
+  canvas: HTMLCanvasElement,
+  { screen, scale }: { screen: { w: number; h: number }; scale: number },
+): CanvasRenderingContext2D {
+  const { w, h } = screen;
+  if (canvas.width !== w || canvas.height !== h) {
+    Object.assign(canvas, { width: w, height: h });
+    Object.assign(canvas.style, { width: `${w * scale}px`, height: `${h * scale}px` });
+  }
+  const context = contextOf(canvas);
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.imageSmoothingEnabled = false;
+  context.clearRect(0, 0, w, h);
+  return context;
+}

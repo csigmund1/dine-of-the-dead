@@ -3,8 +3,8 @@ import { BOOKS, type BookId } from '../../../sim/books';
 import { isOwned, type CookbookEntry, type ShelfBook } from '../../../sim/cookbook';
 import type { StationKind } from '../../../sim/items';
 import { formatCoins } from '../../format';
-import { fillOn } from '../canvasArt';
-import { contextOf, el } from '../dom';
+import { fillOn, wiped } from '../canvasArt';
+import { el } from '../dom';
 import { clamp, easeInOut, easeOut, lerp } from '../easing';
 import { COIN, drawText, textWidth } from '../shelf/font';
 import { hopHeight } from '../shelf/hop';
@@ -237,7 +237,7 @@ export class BookcaseView {
 
     const spines = status.shelf.map(({ id }) => SPINE_WIDTH[id]);
     const layout = caseLayout(innerWidth, innerHeight, spines);
-    const context = this.cleared(layout);
+    const context = wiped(this.canvas, layout);
     const fill = fillOn(context);
     if (motion.grown < 1) {
       drawGrowing(context, fill, looks, status.shelf, status.hud, layout, motion.grown);
@@ -255,22 +255,6 @@ export class BookcaseView {
     const box = this.frame(layout);
     this.hits.sync(this.isOpen ? tags.hits : [], box, layout);
     this.describe(status, book);
-  }
-
-  private cleared({ screen, scale }: CaseLayout): CanvasRenderingContext2D {
-    const { canvas } = this;
-    if (canvas.width !== screen.w || canvas.height !== screen.h) {
-      Object.assign(canvas, { width: screen.w, height: screen.h });
-      Object.assign(canvas.style, {
-        width: `${screen.w * scale}px`,
-        height: `${screen.h * scale}px`,
-      });
-    }
-    const context = contextOf(canvas);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.imageSmoothingEnabled = false;
-    context.clearRect(0, 0, screen.w, screen.h);
-    return context;
   }
 
   /** Lays the dialog over the case, and over an open book that is wider; returns where it is. */

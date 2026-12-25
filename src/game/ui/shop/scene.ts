@@ -3,7 +3,7 @@ import type { ShopImage } from '../../artUrls';
 import type { Art } from '../canvasArt';
 import type { Fill } from '../shelf/pixels';
 import type { Tags, Touched } from '../tags';
-import type { Good, GoodId, Part, ShopStatus } from './goods';
+import type { Good, GoodId, ShopStatus } from './goods';
 import type { ShopLayout } from './layout';
 import type { Sheet, ShopMotion } from './shopMotion';
 
@@ -38,7 +38,6 @@ export interface ShopScene {
   status: ShopStatus;
   motion: ShopMotion;
   pictures: ShopPictures;
-  parts: readonly Part[];
   /** What is picked in the sheet that lies open. */
   picked: Good | null;
   /** The plan has something new on it that the player has not looked at. */

@@ -15,7 +15,7 @@ All numbers in this document are starting points for tuning, not final values.
 The controls stand on wooden shelves in the bottom corners
 ([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
 on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
-Hiring is the first line in Shop, which also writes the coin total out in full.
+Hiring is in the shop, on the staff board; the shop also writes the coin total out in full.
 
 ## Core loop
 
@@ -604,6 +604,25 @@ Earmarked by the user, 2026-12-15. Not in v1 and not designed in detail.
   upgrades, where the records are shown (the cookbook suits dishes), and what
   counts as a zombie type. Today's looks are only drawn and the rules don't
   know them, so per-type counts need real types first.
+
+## The shop
+
+A shop you walk into (user, 2026-12-25; [art](../art/final/shop/README.md)): two doors swing open and
+Mort, a zombie merchant, leans on his counter. A press skips the doors, and they stay away for 20
+seconds after buying, so that several things can be bought in a row.
+
+- **Catalogue**, on the counter: a tab for each part, Kitchen and Seats in v1 (Decor, Walls, Outfits
+  and Tiles are meant to come with their features). On the left page is everything in it, on the
+  right the picked one in a corner of a diner, with its use, how many you have and Buy. What is
+  locked is shown faded, with the level it is for sale from.
+- **Blueprint**, on the counter: the plan of your diner with the new row and column marked. It
+  has a New label from when a bigger floor is for sale until the player has looked at it. That is not
+  saved, so the label is back when the game loads.
+- **Staff board**, on the wall: a photo of everyone, a poster for the next, and what one costs.
+- **New in**, on the wall: what came last, or else what Mort says the diner is short of (see the
+  shop's rules above). It opens the catalogue there, with his reason.
+- **Buying** pays at once, a red stamp comes down, and the shop closes: an item is then selected in
+  edit mode, ready to be moved.
 
 ## Cookbook
 

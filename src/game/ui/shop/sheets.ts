@@ -18,6 +18,7 @@ import {
   goodsIn,
   hasPrice,
   PART_NAMES,
+  PARTS,
   pickName,
   priceText,
   verbOf,
@@ -52,8 +53,12 @@ const buyWidth = (good: Good): number => textWidth(buyText(good), true) + 24;
 function addBuy({ tags, status, press }: ShopScene, good: Good, x: number, y: number): void {
   tags.text(
     {
-      ...{ id: `buy-${good.id}`, name: buyName(good, status.coins), text: buyText(good) },
-      ...{ bold: true, disabled: good.result !== 'ok', onTop: true },
+      id: `buy-${good.id}`,
+      name: buyName(good, status.coins),
+      text: buyText(good),
+      bold: true,
+      disabled: good.result !== 'ok',
+      onTop: true,
       onPress: () => press.onBuy(good.id),
     },
     x,
@@ -92,12 +97,12 @@ function drawStamp(
 
 /** The tabs that stick out of the top; the open one is part of the page. */
 function drawTabs(scene: ShopScene, sheet: Rect, open: Part): void {
-  const { fill, tags, touched, layout, parts, press } = scene;
+  const { fill, tags, touched, layout, press } = scene;
   const h = tabHeight(layout);
-  const w = Math.min(58, Math.floor((sheet.w - 8) / parts.length) - 3);
+  const w = Math.min(58, Math.floor((sheet.w - 8) / PARTS.length) - 3);
   const top = sheet.y - h;
   fill(sheet.x - 1, sheet.y - 1, sheet.w + 2, 1, INK);
-  parts.forEach((part, i) => {
+  PARTS.forEach((part, i) => {
     const isOpen = part === open;
     const [x, y] = [sheet.x + 6 + i * (w + 3), top + (isOpen ? 0 : 1)];
     const [dark, middle, light] = PART_COLORS[part];
@@ -224,7 +229,10 @@ interface SlipLook {
   line: string;
 }
 const ON_PAPER: SlipLook = {
-  ...{ title: '#5c1420', text: '#2a1f33', soft: '#66543c', line: '#888373' },
+  title: '#5c1420',
+  text: '#2a1f33',
+  soft: '#66543c',
+  line: '#888373',
 };
 const ON_BLUE: SlipLook = { title: GOLD, text: PAPER, soft: '#abbecf', line: '#abbecf' };
 

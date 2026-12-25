@@ -84,10 +84,6 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.menu-note {
-  margin: 0 0 8px;
-  font-size: 13px;
-}
 .banners {
   position: absolute;
   z-index: 2; /* also over the brain, which fills the window */
@@ -126,6 +122,22 @@
   100% {
     opacity: 0;
   }
+}
+
+/* A screen that is one picture filling the window (the brain, the shop), and what takes its presses. */
+.window-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+.window-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: 0;
+  pointer-events: auto;
+  user-select: none;
 }
 
 /* See-through buttons over what is drawn on a canvas (hitLayer.ts). */

@@ -1,5 +1,5 @@
 import { towards } from '../easing';
-import { HELLO, type GoodId, type Part } from './goods';
+import { ANYTHING_ELSE, HELLO, type GoodId, type Part } from './goods';
 
 /** What the shop is doing: opening, what lies open on the counter, what is being said. No drawing. */
 
@@ -113,7 +113,11 @@ export class ShopMotion {
     const all = this.way === 'doors' ? DOORS_MS : SLIDE_MS;
     this.shown = towards(this.shown, this.isOpen ? 1 : 0, pace / all);
     this.sheetAt = towards(this.sheetAt, this.sheet ? 1 : 0, pace / SHEET_MS);
-    if (!this.sheet && this.sheetAt === 0) this.drawnSheet = null;
+    if (this.drawnSheet && !this.sheet && this.sheetAt === 0) {
+      this.drawnSheet = null;
+      this.say(ANYTHING_ELSE);
+      if (still) this.spoken = this.words.length;
+    }
     if (this.shown >= 1) this.spoken = Math.min(this.words.length, this.spoken + pace / LETTER_MS);
     const left = coins - this.coins;
     this.coins =

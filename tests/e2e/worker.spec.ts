@@ -6,7 +6,10 @@ import {
   coins,
   dragBetweenTiles,
   enterEditMode,
+  inShop,
   itemOfKind,
+  openShop,
+  shop,
   startGame,
   workers,
 } from './helpers';
@@ -66,33 +69,33 @@ test('furniture cannot be dropped on the worker', async ({ page }) => {
 
 test('hiring adds a worker at the door, and the next one costs more', async ({ page }) => {
   const errors = await startGame(page, '?dev');
-  const hire = page.getByRole('button', { name: /^Hire/ });
-  const openShop = () => page.getByRole('button', { name: 'Shop' }).click();
-  await openShop();
-  await expect(hire).toContainText('Unlocks at level 2');
-  await expect(hire).toBeDisabled();
-  await page.getByRole('button', { name: 'Level up' }).click();
-  await expect.poll(() => page.evaluate(() => window.__session!.state.level)).toBe(2);
-  await openShop();
-  await expect(hire).toContainText('Hire worker — 50 coins');
+  const levelUp = async (level: number) => {
+    await page.getByRole('button', { name: 'Level up' }).dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => window.__session!.state.level)).toBe(level);
+  };
+  await openShop(page);
+  await inShop(page, 'Staff').click();
+  await expect(shop(page)).toContainText('For sale from level 2.');
+  await expect(inShop(page, /^Hire/)).toHaveCount(0);
+  await levelUp(2);
+  await inShop(page, 'Hire Worker for 50 coins').click();
   await page.screenshot({ path: 'test-results/shop-hire.png' });
-
-  await hire.click();
+  await expect(shop(page)).toBeHidden();
   expect(await workers(page)).toHaveLength(2);
   expect(await coins(page)).toBe(50);
-  await page.getByRole('button', { name: 'Level up' }).click();
-  await expect.poll(() => page.evaluate(() => window.__session!.state.level)).toBe(3);
-  await openShop();
-  await expect(hire).toContainText('Hire worker — 150 coins');
-  await expect(hire).toBeDisabled(); // only 50 coins left
+
+  await levelUp(3);
+  await openShop(page);
+  await inShop(page, 'Staff').click();
+  const hire = inShop(page, 'Hire Worker for 150 coins, you need 100 more coins');
+  await expect(hire).toBeDisabled();
 
   // With every place taken there is no one more to hire.
   await page.evaluate(() => {
     const { workers } = window.__session!.state;
     while (workers.length < 4) workers.push({ ...workers[0]!, id: workers.length + 1 });
   });
-  await openShop();
-  await expect(hire).toContainText('Staff full');
-  await expect(hire).toBeDisabled();
+  await expect(shop(page)).toContainText('Your staff is full. 4 is the most you can have.');
+  await expect(inShop(page, /^Hire/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

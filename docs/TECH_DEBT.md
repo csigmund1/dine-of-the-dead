@@ -110,3 +110,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `tests/e2e/customers.spec.ts` ("with no one to serve it, a zombie sits…") failed once in the full
   parallel run (2026-12-25): at 20× speed the zombie was still "arriving" when the 5 s poll ended.
   Passed alone.
+- With the computer busy (Spotlight indexing, load near 30), a different browser test failed in each
+  full run that day: `worker-place.spec.ts` (a missed animation frame), `brain.spec.ts` "with less
+  motion" (its 500 ms limit), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
+  alone; `npx playwright test --workers=3` gets through.

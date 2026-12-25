@@ -80,7 +80,9 @@ function wideLayout(scale: number, screen: ShopLayout['screen']): ShopLayout {
   const noteX = Math.max(60, middle - 146);
   const { catalogue, blueprint } = SIZES;
   return {
-    ...{ scale, screen, upright: false },
+    scale,
+    screen,
+    upright: false,
     counter: { back, front },
     merchant: { x: middle, foot: back + 2 },
     lamp: spare > 0 ? 16 : 6,
@@ -114,10 +116,14 @@ function uprightLayout(scale: number, screen: ShopLayout['screen']): ShopLayout 
   const { catalogue, blueprint } = SIZES;
   const noteW = Math.min(292, w - 10);
   return {
-    ...{ scale, screen, upright: true },
+    scale,
+    screen,
+    upright: true,
     counter: { back, front },
     merchant: { x: middle, foot: back + 2 },
-    ...{ lamp: null, sign: !short, register: null },
+    lamp: null,
+    sign: !short,
+    register: null,
     board: hang(left),
     staff: hang(left + each + 5),
     blueprint: onCounter(40, front, blueprint.w, blueprint.h),
