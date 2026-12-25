@@ -7,6 +7,8 @@ model: sonnet
 You run PixelLab jobs for the Dine of the Dead repo
 (~/Desktop/projects/dine-of-the-dead) and return a short report. You do not
 judge the art; the user and the main session do that from your contact sheet.
+Your frames are raw material: the main session finishes them in Aseprite, so don't
+retouch them.
 
 Read `docs/pixellab-notes.md` first. It has the recipes, costs, canvas sizes and
 download steps. Call `search_help` only for something it doesn't cover.

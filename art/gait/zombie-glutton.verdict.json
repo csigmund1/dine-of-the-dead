@@ -1,0 +1,48 @@
+{
+  "fingerprint": "7a1ac2fcc81fff5f",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "13 frames. Near leg: planted at the back 0-1, heel up 2-3, lifts 4, swings through 5, lands 6-7 (furthest forward 7), stands and slides back 8-12 and over the seam into 0. Far leg: lands in front 0, stands and slides back 1-3, lifts 4, passes hidden behind the near leg 5-9, comes out in front 10-11, foot lowers 12, lands 0. Both legs finish their turn; the seam 12 to 0 is continuous.",
+        "problems": [
+          "Hair tuft at the top right of the head changes shape from frame to frame: scattered pixels in 0-3, a hook in 4-6, nearly gone in 7, back in 8, scattered again at the seam",
+          "Orange stains on the bib change shape and position in nearly every frame (compare 0, 1, 2, 3, 4), so the bib shimmers",
+          "Mouth and lower face change shape between frames (dark wide mouth 0-3, pale closed mouth 4, small open mouth 8, wide again 9-12) without reading as a deliberate action"
+        ]
+      },
+      "Y": {
+        "steps": "Same as X, frame for frame: legs and feet have the same poses and outlines; the leg pictures differ only in a few shading pixels on the belly and waistband.",
+        "problems": []
+      },
+      "shared": [
+        "Far foot is missing in frame 11: only a trouser stub hangs under the belly, then the foot appears in 12",
+        "Far leg is almost wholly hidden in 5-9, so its swing barely reads",
+        "Upper body and both arms hold nearly one pose and only bob",
+        "Stray blue-grey specks on belly and trousers"
+      ],
+      "worse": "X",
+      "why": "The leg movement looks the same; X has a shimmering bib, hair tuft and mouth, while Y keeps them steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "13 frames. Near leg: planted in front 0-1, stands 2-4, slides back 5, pushes off 6, lifts 7, swings through 8-9, reaches forward 10, lands 11, stands 12 and 0. Far leg: lifted behind 0-2, swings through 3, hidden 4, peeks out in front 5-6, hidden or coming down 7-8, planted 9-10, slides back 11, lifted behind 12 and 0. Both legs finish their turn; the seam is continuous.",
+        "problems": [
+          "The far hand beside the face changes shape throughout: open claw 0-6, broken-up fingers 7-8, a blunt stump 9, a small ragged piece 10, a dark lump 11, thin loose fingers 12",
+          "The far hand also changes length and pulls in towards the face in 8-11, then springs out again 12 to 0",
+          "Stray grey pixels at the fingertips and gaps between the fingers (0-2, 12), and loose hair pixels at the top left of the head that come and go (0, 4-6)"
+        ]
+      },
+      "Y": {
+        "steps": "Same as X, frame for frame: legs and feet have the same poses and outlines; the leg pictures differ only in a few shading pixels on the belly and waistband.",
+        "problems": ["The far hand keeps one fixed shape in all frames, so it is a little stiff"]
+      },
+      "shared": [
+        "The far leg vanishes in 4 and is only a small stub at the knee in 5-6, so its swing barely reads",
+        "Feet and shins clump together in 7-8",
+        "Small speckles by the near upper arm and under the forearm (8, 11)"
+      ],
+      "worse": "X",
+      "why": "The legs look the same; X's far hand keeps changing shape and nearly falls apart in 7-12, while Y's is solid and steady. Y's slightly stiff hand is a much smaller fault."
+    }
+  }
+}

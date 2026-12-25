@@ -7,6 +7,11 @@ learn. Art rules (sizes, palette, anchor) are in `docs/art-style.md`. The full
 log of the step-12b worker tries is in `docs/plans/completed/handoff-worker-animations.md`
 Part 2.
 
+Generated animations are raw material: they are finished in Aseprite
+([art-pipeline.md](architecture/art-pipeline.md), "Aseprite"). Refining the worker's, Glutton's and
+Sous-Chef's walks (2026-12-25) cost no generations. The PixelLab extension inside Aseprite (0.4.137)
+has only menu commands and dialogs, so agents can't use it; the user can.
+
 PixelLab work runs in the `pixellab` subagent (`.claude/agents/pixellab.md`),
 so its tool definitions, help text and long URL lists stay out of the main
 session.

@@ -1,0 +1,151 @@
+{
+  "sprite": "zombie-glutton",
+  "source": "art/final/zombie-glutton",
+  "animations": {
+    "walk-se": {
+      "fps": 6,
+      "frames": [
+        "walk-se-0",
+        "walk-se-1",
+        "walk-se-2",
+        "walk-se-3",
+        "walk-se-4",
+        "walk-se-5",
+        "walk-se-6",
+        "walk-se-7",
+        "walk-se-8",
+        "walk-se-9",
+        "walk-se-10",
+        "walk-se-11",
+        "walk-se-12"
+      ],
+      "layers": [
+        {
+          "name": "figure",
+          "match": { "from": "walk-se-8", "mask": [[30, 6, 42, 18]] },
+          "cut": [
+            [27, 0, 46, 12],
+            [32, 13, 42, 15]
+          ],
+          "settle": [14, 38],
+          "cels": [
+            { "from": "walk-se-0" },
+            { "from": "walk-se-1" },
+            { "from": "walk-se-2" },
+            { "from": "walk-se-3" },
+            { "from": "walk-se-4" },
+            { "from": "walk-se-5" },
+            { "from": "walk-se-6" },
+            { "from": "walk-se-7" },
+            { "from": "walk-se-8" },
+            { "from": "walk-se-9" },
+            { "from": "walk-se-10" },
+            { "from": "walk-se-11" },
+            { "from": "walk-se-12" }
+          ]
+        },
+        {
+          "name": "bib",
+          "match": { "from": "walk-se-8", "mask": [[30, 6, 42, 18]] },
+          "still": {
+            "from": "walk-se-8",
+            "mask": [[33, 17, 45, 24, "d9e0e4", "abbecf", "945124", "8a5a32"]]
+          }
+        },
+        {
+          "name": "head",
+          "match": { "from": "walk-se-8", "mask": [[30, 6, 42, 18]] },
+          "still": {
+            "from": "walk-se-8",
+            "mask": [
+              [20, 0, 49, 12],
+              [31, 13, 43, 13],
+              [32, 14, 42, 16],
+              [34, 17, 42, 17],
+              [35, 18, 41, 18],
+              [37, 19, 40, 19]
+            ],
+            "paint": [[40, 7, "3a3632"]]
+          }
+        }
+      ]
+    },
+    "walk-ne": {
+      "fps": 6,
+      "frames": [
+        "walk-ne-0",
+        "walk-ne-1",
+        "walk-ne-2",
+        "walk-ne-3",
+        "walk-ne-4",
+        "walk-ne-5",
+        "walk-ne-6",
+        "walk-ne-7",
+        "walk-ne-8",
+        "walk-ne-9",
+        "walk-ne-10",
+        "walk-ne-11",
+        "walk-ne-12"
+      ],
+      "layers": [
+        {
+          "name": "figure",
+          "match": { "from": "walk-ne-5", "mask": [[31, 8, 40, 16]] },
+          "cut": [
+            [28, 0, 51, 15],
+            [33, 16, 51, 16],
+            [39, 17, 51, 17],
+            [43, 18, 49, 18]
+          ],
+          "settle": [19, 36],
+          "cels": [
+            { "from": "walk-ne-0" },
+            { "from": "walk-ne-1" },
+            { "from": "walk-ne-2" },
+            { "from": "walk-ne-3" },
+            { "from": "walk-ne-4" },
+            { "from": "walk-ne-5" },
+            { "from": "walk-ne-6" },
+            { "from": "walk-ne-7" },
+            { "from": "walk-ne-8" },
+            { "from": "walk-ne-9" },
+            { "from": "walk-ne-10" },
+            { "from": "walk-ne-11" },
+            { "from": "walk-ne-12" }
+          ]
+        },
+        {
+          "name": "far hand",
+          "match": { "from": "walk-ne-5", "mask": [[31, 8, 40, 16]] },
+          "lag": true,
+          "still": {
+            "from": "walk-ne-5",
+            "mask": [
+              [42, 12, 51, 16],
+              [42, 17, 48, 17]
+            ],
+            "paint": [
+              [48, 15, "0e0b14"],
+              [45, 17, "0e0b14"],
+              [46, 17, "0e0b14"],
+              [47, 17, "0e0b14"],
+              [48, 17, "0e0b14"]
+            ]
+          }
+        },
+        {
+          "name": "head",
+          "match": { "from": "walk-ne-5", "mask": [[31, 8, 40, 16]] },
+          "still": {
+            "from": "walk-ne-5",
+            "mask": [
+              [28, 0, 42, 15],
+              [33, 16, 42, 16],
+              [39, 17, 42, 17]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

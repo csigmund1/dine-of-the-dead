@@ -1,0 +1,134 @@
+{
+  "title": "Three walks, second round",
+  "intro": [
+    "The first round is withdrawn: it had lost half of each zombie step. These are new versions, made from all the original frames at the original speed. The game still has the originals, and no PixelLab generations were used.",
+    "Both sides run on one clock. Choose “Walking over the floor” to see them cross the tiles at their speed in the game. Click any frame in a strip to stop there. Space plays and pauses, the arrow keys step.",
+    "Each walk shown here passed an automatic check (every step complete, no pose lost, the body still moving, no new gaps) and a reviewer who compared the two versions without knowing which was new."
+  ],
+  "notes": [
+    "Frame counts and speeds are unchanged.",
+    "The worker’s walk away from the viewer stays as it is. A calmer arm was tried, and the blind reviewer found it stiffer than the original.",
+    "Only the walks changed. Standing, sitting and eating are the approved frames.",
+    "In the game, SW and NW are these views mirrored, so they change with them."
+  ],
+  "sprites": [
+    {
+      "name": "Worker",
+      "before": "worker",
+      "after": "worker-refined-drafts",
+      "source": "art/sprites/worker-refined-drafts/worker.aseprite",
+      "animations": ["walk-se"],
+      "tilesPerSecond": 2,
+      "findings": [
+        {
+          "problem": "The body sinks as one foot lands (frame 1) but not the other (frame 5), a slight limp.",
+          "fix": "Frame 5 sinks by the same 1 px."
+        },
+        {
+          "problem": "A notch opens in the top of the hat for one frame (5), and frame 3 has a grey pixel in the sleeve’s outline.",
+          "fix": "The hat keeps one shape, and the outline is closed."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Hat’s top row",
+          "before": "3 4 3 2, 3 3 3 2",
+          "after": "3 4 3 2, 3 4 3 2"
+        }
+      ],
+      "limits": [
+        "The change is small: only frames 3 and 5 differ.",
+        "Walking with a dish is a separate animation. If you approve this walk, frame 5 of walk-carry should sink by 1 px too."
+      ]
+    },
+    {
+      "name": "The Glutton",
+      "before": "zombie-glutton",
+      "after": "zombie-glutton-refined-drafts",
+      "source": "art/sprites/zombie-glutton-refined-drafts/zombie-glutton.aseprite",
+      "animations": ["walk-se", "walk-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "His face and hair tufts are drawn anew in every frame, so they flicker.",
+          "fix": "One head, which follows the head’s own movement in the original frames."
+        },
+        {
+          "problem": "The stains on his bib move about.",
+          "fix": "One set of stains, moving with him."
+        },
+        {
+          "problem": "Walking away, his far hand changes shape: claw, stub, black lump, claw.",
+          "fix": "One hand, with a closed outline, which moves a frame behind his head."
+        },
+        {
+          "problem": "Single pixels on his clothes and skin flash for one frame.",
+          "fix": "Those are taken out. Anything that lasts two frames is movement and stays."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "68, 71",
+          "after": "34, 38"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "100%, 88%"
+        }
+      ],
+      "limits": [
+        "The planted foot still slides over the floor, as in the original. Fixing that needs new leg poses or another speed.",
+        "Toward the viewer, the far leg is hidden behind the belly in frames 5–9 and is a stump in 11, as in the original.",
+        "Walking away, the far hand still sits right in front of his face, as you approved it."
+      ],
+      "answers": {
+        "The far hand keeps one fixed shape in all frames, so it is a little stiff": "The changing shape was the flicker. The hand now moves a frame behind his head, but it doesn’t open or close: that would need newly drawn hands."
+      }
+    },
+    {
+      "name": "The Sous-Chef",
+      "before": "zombie-sous-chef",
+      "after": "zombie-sous-chef-refined-drafts",
+      "source": "art/sprites/zombie-sous-chef-refined-drafts/zombie-sous-chef.aseprite",
+      "animations": ["walk-se", "walk-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "A red mouth flashes on in frames 0, 3 and 9, and the bandana changes its patches.",
+          "fix": "One head, with the red mouth in every frame. The knot swings a frame late."
+        },
+        {
+          "problem": "Walking away, the whole body jumps sideways in frame 5 and back in 6.",
+          "fix": "Frame 5 is moved 2 px back in line."
+        },
+        {
+          "problem": "Walking away, the hat flashes purple in frame 0 and the far hand shrinks to a sliver in 3–6.",
+          "fix": "One hat and one hand."
+        },
+        {
+          "problem": "The swinging leg is a solid black lump in frames 8 and 9.",
+          "fix": "It has the trousers’ dark tone inside its outline."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "48, 44",
+          "after": "5, 11"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "97%, 78%"
+        }
+      ],
+      "limits": [
+        "Toward the viewer, the loop still hitches at the seam: the front foot lands in 11 and again in 0–1. Leaving out frames 11 and 12 would smooth it, but shorten the walk, so that is your choice.",
+        "The planted foot still slides over the floor, as in the original.",
+        "Walking away, part of the movement that is gone is the sideways jump in frame 5."
+      ]
+    }
+  ]
+}

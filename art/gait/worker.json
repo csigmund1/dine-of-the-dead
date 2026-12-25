@@ -1,0 +1,46 @@
+{
+  "walk-se": {
+    "near": [
+      "planted 18",
+      "push 16",
+      "swing 20",
+      "swing 26",
+      "land 32",
+      "planted 29",
+      "planted 26",
+      "planted 22"
+    ],
+    "far": [
+      "land 34",
+      "planted 31",
+      "planted 27",
+      "planted ~",
+      "planted 20",
+      "push 18",
+      "swing ~",
+      "swing 26"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "swing 29",
+      "land 33",
+      "planted 32",
+      "planted 30",
+      "planted 28",
+      "planted 25",
+      "push 23",
+      "swing 26"
+    ],
+    "far": [
+      "planted 24",
+      "planted 21",
+      "push 18",
+      "swing 21",
+      "swing ~",
+      "swing 29",
+      "land 29",
+      "planted 26"
+    ]
+  }
+}

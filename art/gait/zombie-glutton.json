@@ -1,0 +1,66 @@
+{
+  "walk-se": {
+    "near": [
+      "planted 31",
+      "push 28",
+      "push 26",
+      "push 27",
+      "swing 33",
+      "swing 36",
+      "swing 41",
+      "land 44",
+      "planted 41",
+      "planted 39",
+      "planted 37",
+      "planted 33",
+      "planted 31"
+    ],
+    "far": [
+      "land 51",
+      "planted 50",
+      "planted 48",
+      "planted 45",
+      "planted 42",
+      "push ~",
+      "push ~",
+      "push ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing 43",
+      "swing 47"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "planted 49",
+      "planted 47",
+      "planted 44",
+      "planted 42",
+      "planted 39",
+      "planted 38",
+      "push 34",
+      "swing 33",
+      "swing 37",
+      "swing 40",
+      "swing 44",
+      "land 48",
+      "planted 49"
+    ],
+    "far": [
+      "push 30",
+      "swing 28",
+      "swing 30",
+      "swing 32",
+      "swing ~",
+      "swing 43",
+      "swing 43",
+      "land ~",
+      "planted ~",
+      "planted 34",
+      "planted 34",
+      "planted 31",
+      "push 29"
+    ]
+  }
+}

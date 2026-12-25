@@ -26,16 +26,17 @@ visual reference and PixelLab versus code checklist.
 | ------------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------- |
 | [architecture/sim.md](architecture/sim.md)                   | `src/sim`: modules, check/act, jobs and tasks, bonuses, save | Changing game rules                          |
 | [architecture/rendering.md](architecture/rendering.md)       | `src/game`: scene, figures, depth, motion, camera, HUD       | Changing drawing, input or the HUD           |
-| [architecture/art-pipeline.md](architecture/art-pipeline.md) | From draft to atlas: manifest, scripts, generated assets     | Adding or changing sprites, dishes or covers |
+| [architecture/art-pipeline.md](architecture/art-pipeline.md) | From draft to atlas: Aseprite, manifest, scripts, assets     | Adding or changing sprites, dishes or covers |
 | [guides/testing.md](guides/testing.md)                       | Commands, targeted runs, test helpers, screenshots           | Writing or running tests                     |
 | [TECH_DEBT.md](TECH_DEBT.md)                                 | Deferred clean-ups and known weak spots                      | Refactor passes and whole-codebase reviews   |
-| [decisions/](decisions/)                                     | Why the big choices were made (records 0001–0005)            | Before changing one of them                  |
+| [decisions/](decisions/)                                     | Why the big choices were made (records 0001–0006)            | Before changing one of them                  |
 
 Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 [0002 ticks and drawing between them](decisions/0002-fixed-ticks-and-interpolated-drawing.md) ·
 [0003 save versions](decisions/0003-saves-discarded-on-version-change.md) ·
 [0004 48 px scale](decisions/0004-48px-art-scale.md) ·
-[0005 furniture from iso boxes](decisions/0005-furniture-from-exact-iso-boxes.md).
+[0005 furniture from iso boxes](decisions/0005-furniture-from-exact-iso-boxes.md) ·
+[0006 Aseprite-first animation](decisions/0006-aseprite-first-animation.md).
 
 ## Art
 

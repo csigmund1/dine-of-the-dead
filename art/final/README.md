@@ -1,7 +1,8 @@
 # Approved game art
 
 Each asset has its own folder. The folder holds its approved PNG frames and any
-editable source files approved with them. Keep contact sheets and experiments
+editable source files approved with them (`<asset>.aseprite`: change that and
+export, not the PNGs). Keep contact sheets and experiments
 under `art/review/`.
 
 One folder per asset: characters (`worker`, `zombie`, `zombie-blonde`,

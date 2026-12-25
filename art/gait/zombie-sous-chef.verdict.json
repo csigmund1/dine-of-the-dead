@@ -1,0 +1,48 @@
+{
+  "fingerprint": "8f6e4612062c5510",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "13 frames. Far leg: reaches out 10, lands 11, stands 12, is off the ground again in 0, lands a second time 1, slides back 2-3, hidden 4, lifted behind 5-6, passes 7, swings through 8-9. Near leg: behind and pushing off 11-2, swings through 3-4, lands 5, stands and slides back 6-10. Both legs finish their turn, with a hitch at the seam.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "13 frames. Far leg: reaches out 10, lands 11, stands 12, is off the ground again in 0, lands a second time 1, slides back 2-3, hidden 4, lifted behind 5-6, passes 7, swings through 8-9. Near leg: behind and pushing off 11-2, swings through 3-4, lands 5, stands and slides back 6-10. Both legs finish their turn, with a hitch at the seam.",
+        "problems": [
+          "Mouth flickers: red open mouth only in 0, 3 and 9, shut in the other frames, so it blinks at random",
+          "Bandana changes: dark patches in 0 disappear into nearly plain purple from 1 on and pop back at the seam (12 to 0)",
+          "Far trouser leg is a solid black blob in 8-9, and the lifted leg in 5-6 and shin in 10 also lose their shading; the leg changes colour in mid-swing"
+        ]
+      },
+      "shared": [
+        "Seam hitch: front foot lands 11, stands 12, is raised again in 0 and lands again in 1",
+        "Far leg almost hidden in 4",
+        "Arms and torso rigid, only bobbing"
+      ],
+      "worse": "Y",
+      "why": "Leg shapes and timing are the same; Y adds a blinking mouth, a changing bandana and a black far leg."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "13 frames. Near leg: planted ahead 0, slides back 1-4, toe-off 5-6, passes 7, forward 8, raised 9, heel strike 10, stands 11-12. Far leg: lifted behind 0-1, passes 2-3, reaches ahead 4-6, lands 7-8, stands 9, pushes off 10-11, lifted 12. Both turns complete; seam clean.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "13 frames. Near leg: planted ahead 0, slides back 1-4, toe-off 5-6, passes 7, forward 8, raised 9, heel strike 10, stands 11-12. Far leg: lifted behind 0-1, passes 2-3, reaches ahead 4-6, lands 7-8, stands 9, pushes off 10-11, lifted 12. Both turns complete; seam clean.",
+        "problems": [
+          "Whole figure jumps about 2 pixels forward in 5 and back in 6; the planted foot slips forward instead of sliding back",
+          "Far hand flickers: full in 0-2, cut to a sliver in 3-6, another shape in 7-12",
+          "Hat is mottled purple only in 0, so it flashes once a loop at the seam",
+          "Extra stain specks on the shirt in 7"
+        ]
+      },
+      "shared": [
+        "Lifted far foot is a dark purple lump in 4-6",
+        "Near toe-off foot is a thin dark spike in 6",
+        "Torso and arms mostly rigid"
+      ],
+      "worse": "Y",
+      "why": "Same steps, but Y has a sideways jolt in 5, a changing far hand and a hat flash in 0."
+    }
+  }
+}
