@@ -61,9 +61,8 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## Art pipeline
 
-- Four refined walks wait for the user's OK (`*-refined-drafts`, [astronaut](art-reviews/astronaut/index.html), the other three:
-  [review page](art-reviews/aseprite-first/index.html)). If the worker's is approved, `walk-carry-se-5`
-  should sink 1 px too.
+- The worker's `walk-se-5` sinks 1 px since 2026-12-25; `walk-carry-se-5` doesn't yet. Changing it is the
+  user's decision.
 - The cop's, blonde's and Wandering Chef's walks end on almost the same picture as frame 0, so their
   loops stall for a frame (`npm run sprites:ase -- motion <sprite>` lists more).
 - `node scripts/objects/cli.ts build` no longer reproduces the committed dishes: on

@@ -581,10 +581,19 @@ The user asked for animations to be finished in Aseprite instead of taken from P
 ([decision 0006](decisions/0006-aseprite-first-animation.md)). New: `npm run sprites:ase` (import, build,
 spread, export, motion, gate, blind, review). Shown on three
 walks, as drafts: the worker, the Glutton and the Sous-Chef
-([review page](art-reviews/aseprite-first/index.html)). No PixelLab generations. The approved art is
-unchanged until the user decides.
+([review page](art-reviews/aseprite-first/index.html)). No PixelLab generations. The approved art was
+unchanged until the user decided.
 
 The user rejected the first round: steadier, but half of each zombie step was missing. The walks were redone
 from all their frames at the old speed. New: a quality gate and a blind review that must pass before the user
 sees a walk; the four rejected walks are its test cases. The astronaut's walk
 followed the same way ([review page](art-reviews/astronaut/index.html)).
+
+The user approved the four walks (worker, Glutton, Sous-Chef, astronaut) the same day; they are in the game,
+with their `.aseprite` files in `art/final`. The review pages above show them next to the frames they replaced.
+
+**The gate for eating (2026-12-25, branch `art/eating-gate`).** The gate only knew steps, so an eating
+animation could have lost its bites. New: an action chart (what the hand and the mouth do in each frame), a
+check that every pose is the one it claims to be and that the mouth still moves, and support for animations
+that play once. Tried on the astronaut's eating ([review page](art-reviews/astronaut-eat/index.html)),
+which the user approved; it is in the game, with her sitting pose.

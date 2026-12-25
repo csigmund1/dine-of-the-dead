@@ -1,51 +1,47 @@
 {
-  "fingerprint": "b4e45867a83f65da",
+  "fingerprint": "279235c1ded75c59",
   "animations": {
-    "walk-se": {
+    "eat-se": {
       "X": {
-        "steps": "10 frames, legs the same as in the other version. Near (bright) leg: trailing with foot down in 0-1, drags through low in 2-3, planted in front from 4, stands 4-7 and slides back, trails in 8-9 up to the seam. Far (patched-knee) leg: lands in front at 0, stands 0-3, trails and pushes off 4, lifts behind 5-6, passes hidden behind the standing leg 7, comes forward lifted 8, reaches 9, lands at 0. Both legs finish their turn; the seam 9 to 0 is a clean landing.",
-        "problems": [
-          "Mouth changes for no reason: plain dark line in most frames, small pink/red mark at the face edge in 4, open red mouth in 8, closed again in 9; reads as a blink of red, not a groan",
-          "Hair outline and fringe change shape nearly every frame: black block on the right side in 0, flattened, notched top in 2, black corner in 3, different fringe in 4-9",
-          "White collar is redrawn every frame: broken in 0 and 3, thick on the left in 1-2, grey smear in 4 and 9, nearly straight bar in 7-8",
-          "Chin and neck shading jump (black wedge under the chin in 1-2, pale chin running into the collar in 3 and 7)",
-          "Stray dark pixel detached left of the neck in 0, so it pops at the seam"
-        ]
-      },
-      "Y": {
-        "steps": "10 frames, legs the same as in the other version. Near (bright) leg: trailing with foot down in 0-1, drags through low in 2-3, planted in front from 4, stands 4-7 and slides back, trails in 8-9 up to the seam. Far (patched-knee) leg: lands in front at 0, stands 0-3, trails and pushes off 4, lifts behind 5-6, passes hidden behind the standing leg 7, comes forward lifted 8, reaches 9, lands at 0. Both legs finish their turn; the seam 9 to 0 is a clean landing.",
+        "steps": "Front view, 13 frames. 0-1: one hand in the lap, the other reaching out. 2-3: both hands rise. 4-10: both hands at the mouth; mouth open in 4, 7, 9 and shut in 5, 6, 8, 10, a readable chew. 11: hands come away. 12: hands lowered; seam to 0 continues the movement. Mouth is present in every frame.",
         "problems": []
       },
-      "shared": [
-        "Near leg is hardly lifted in its swing (2-3), it drags",
-        "Far foot is almost hidden in 7",
-        "Arms hold almost one pose, only the near hand changes a little",
-        "Yellow/pale flash at the torn knee in 3"
-      ],
-      "worse": "X",
-      "why": "The step is identical, so steadiness decides. X's face, mouth, hair outline and collar flicker through the whole loop; Y holds one steady head that just bobs."
-    },
-    "walk-ne": {
-      "X": {
-        "steps": "10 frames, legs the same as in the other version. Bright leg: stands 0-3, heel rises 4-5, swings forward 6-7 (foot lifted in front at 7), lands 8, stands 9 and across the seam. Dark leg: pushes off 8, lifts behind 9-0, passes hidden 1, foot shows in front 2-3, sinks behind the bright leg 4, is down by 5, stands 5-7. Both legs finish their turn; the seam 9 to 0 continues the lift cleanly.",
-        "problems": ["Far hand keeps exactly one shape in all frames, slightly stiff"]
-      },
       "Y": {
-        "steps": "10 frames, legs the same as in the other version. Bright leg: stands 0-3, heel rises 4-5, swings forward 6-7 (foot lifted in front at 7), lands 8, stands 9 and across the seam. Dark leg: pushes off 8, lifts behind 9-0, passes hidden 1, foot shows in front 2-3, sinks behind the bright leg 4, is down by 5, stands 5-7. Both legs finish their turn; the seam 9 to 0 continues the lift cleanly.",
+        "steps": "Same arm, body and chewing action as X: hands rest 0-1, rise 2-3, at the mouth 4-10 (open 4, 7, 9), come away 11, lowered 12.",
         "problems": [
-          "Far hand beside the face is redrawn in every frame: dark-spotted fist 0, open claw 1, upright blob 2, small claw 3, fork 4, faded smudge 5, thin pointing hand 6, wide hand 7, ring shape 8, broken smudge 9; it flickers rather than moves",
-          "The far hand loses its black outline in 5 and partly in 9, so it blurs into the background",
-          "Dark green specks inside the far hand in 0",
-          "Stray brown pixels outside the left hip outline in 9"
+          "Mouth vanishes: no mouth on the face in frames 1, 2 and 11, and its line is missing in closed frame 6; it is there in 0, 3 and 12, so it blinks on and off",
+          "Stray dark pixel or spur left of the neck, detached in frames 0, 1, 2 and 12 and sticking out of the hair in 3 and 4",
+          "Cheek and eye shading lose their dark green marks in frames 1, 2, 11 and 12 and get them back, so the face flickers"
         ]
       },
       "shared": [
-        "Dark leg is hidden in 1 and its landing is not seen: foot in front in 3, nearly hidden in 4, down under the body in 5",
-        "Near arm and torso are stiff apart from the bob",
-        "Uneven step: the bright leg swings in two frames, the dark leg takes about five"
+        "Large step from the raised hands (3) to the mouth (4), and from the mouth (10) to hands away (11)",
+        "Reaching hand changes shape between frames 1, 2 and 3, and reads as an open ring in 11",
+        "Legs do not move (acceptable when seated)"
       ],
       "worse": "Y",
-      "why": "Legs, head and near arm match. The only real difference is the far hand: steady in X, a different shape every frame in Y, with outline gaps in 5 and 9 and a stray speck at the hip in 9."
+      "why": "Same motion, but in Y the mouth disappears in frames 1, 2, 6 and 11 and stray pixels hang by the neck. X keeps a steady face and a clean outline."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Seen from behind, 13 frames. 0-1: near hand reaches out over the table, far hand just visible by the neck. 2-3: forearm bends and the hand rises. 4-10: head dips, hand stays at the mouth with small shifts of head and hand. 11: hand comes off the mouth. 12: hand lowered; seam to 0 continues the reach. Mouth not visible.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Seen from behind, 13 frames. 0-1: near hand reaches out over the table, far hand just visible by the neck. 2-3: forearm bends and the hand rises. 4-10: head dips, hand stays at the mouth with small shifts of head and hand. 11: hand comes off the mouth. 12: hand lowered; seam to 0 continues the reach. Mouth not visible. Same arm and body action as X.",
+        "problems": [
+          "Detached dark stray pixels float in the air to the right of the head in frames 0, 1, 2, 3, 7, 11 and 12, with a gap of background between them and the head",
+          "The same bits sit against the hand or cheek as specks in frames 4-6 and 8-10, so the mark changes shape and seems to come and go",
+          "Hair at the lower left forms a lighter lump in the frames with the arm out (0-2, 12) and changes tone against the frames at the mouth"
+        ]
+      },
+      "shared": [
+        "Frame 7: hand is suddenly larger and further from the face, with a black patch between head and hand",
+        "Collar and the dark hair tail at the left of the neck change shape between frames 4-10",
+        "Hand gets from beside the face (3) to the mouth (4) in one quick step"
+      ],
+      "worse": "Y",
+      "why": "The action is the same, but Y has loose pixels floating beside the head through most of the loop; X has a clean head outline."
     }
   }
 }
