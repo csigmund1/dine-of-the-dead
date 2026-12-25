@@ -1,0 +1,22 @@
+{
+  "fingerprint": "227ecbbc0c82f929",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "8 frames, both legs complete. Wide stance f0; front foot stands f1-f3 while the other lifts behind (f1-f2) and passes (f3); it is in front at f4; roles swap for f5-f7 (trailing leg lifted f5, hidden f6, passing f7), back to the wide stance at f0. Seam 7->0 is smooth.",
+        "problems": [
+          "f5: the top of the hat is split by a notch, a shape seen in no other frame, so the hat pops for one frame",
+          "f5: head and body do not dip as they do in the matching frame f1, so the bob is uneven between the two steps",
+          "f3: one stray grey pixel at the far cuff"
+        ]
+      },
+      "Y": {
+        "steps": "8 frames, both legs complete. Wide stance f0; front foot stands f1-f3 while the other lifts behind (f1-f2) and passes (f3); it is in front at f4; roles swap for f5-f7 (trailing leg lifted f5, hidden f6, passing f7), back to the wide stance at f0. Seam 7->0 is smooth.",
+        "problems": []
+      },
+      "shared": ["Trailing leg is nearly black and hard to read f4-f5", "Far leg hidden at f6"],
+      "worse": "X",
+      "why": "Identical except f5 and one pixel in f3. X's notched hat and missing dip at f5 make a visible one-frame pop; Y has a whole hat and an even bob."
+    }
+  }
+}

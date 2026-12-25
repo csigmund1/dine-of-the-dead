@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Animation review</title>
+    <style>
+      :root {
+        --ground: #1b1722;
+        --panel: #251f2f;
+        --line: #41384f;
+        --ink: #efe9dc;
+        --muted: #b3a9bd;
+        --accent: #f0cf4e;
+        --before: #eb9cb4;
+        --after: #9ccb7c;
+        --stage: #6f7a86;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.15;
+        margin: 0 0 12px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 24px 0 8px;
+      }
+      p,
+      li,
+      td {
+        max-width: 72ch;
+      }
+      code {
+        font:
+          13px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: var(--accent);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .controls {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        align-items: center;
+      }
+      .controls label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        color: var(--ink);
+        background: var(--ground);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 6px 12px;
+        min-height: 34px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #play {
+        min-width: 76px;
+        background: var(--accent);
+        color: #1b1722;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      #clock {
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--muted);
+        min-width: 72px;
+      }
+      section {
+        border-top: 1px solid var(--line);
+        margin-top: 40px;
+        padding-top: 28px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        padding-bottom: 6px;
+      }
+      .before b {
+        color: var(--before);
+      }
+      .after b {
+        color: var(--after);
+      }
+      .frame-no {
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--muted);
+      }
+      .stage {
+        background: var(--stage);
+        border-radius: 4px;
+        overflow: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: safe center;
+        gap: 12px;
+        padding: 8px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+        flex: none;
+      }
+      .strips {
+        overflow-x: auto;
+        margin-top: 10px;
+        padding-bottom: 6px;
+      }
+      .strip {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 6px;
+        align-items: stretch;
+      }
+      .strip > span {
+        flex: 0 0 48px;
+        font-size: 13px;
+        align-self: center;
+        color: var(--muted);
+      }
+      .strip button {
+        flex: none;
+        padding: 0;
+        background: var(--stage);
+        border: 2px solid transparent;
+        color: #17131d;
+        font:
+          12px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      .strip button[aria-current='true'] {
+        border-color: var(--accent);
+      }
+      .strip button.dropped canvas {
+        opacity: 0.35;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 14px 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+      }
+      @media (max-width: 760px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="controls" role="toolbar" aria-label="Playback">
+        <button id="play" type="button">Pause</button>
+        <button id="back" type="button" title="Left arrow">Previous frame</button>
+        <button id="next" type="button" title="Right arrow">Next frame</button>
+        <label
+          >Speed
+          <select id="speed">
+            <option value="0.1">0.1×</option>
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1× (game)</option>
+            <option value="2">2×</option>
+          </select></label
+        >
+        <label
+          >Zoom
+          <select id="zoom">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option selected>5</option>
+            <option>6</option>
+            <option>8</option>
+            <option>10</option>
+          </select></label
+        >
+        <label
+          >View
+          <select id="view">
+            <option value="place">In place</option>
+            <option value="floor">Walking over the floor</option>
+          </select></label
+        >
+        <span id="clock"></span>
+      </div>
+    </div>
+    <main></main>
+    <script>
+      const review = /*REVIEW*/ null;
+
+      // The stage in art pixels, and where the feet stand on it.
+      const STAGE = { w: 88, h: 68, x: 40, y: 60 };
+      const TILE = { w: 48, h: 24 };
+
+      const el = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      };
+      const $ = (id) => document.getElementById(id);
+      const list = (items) => el('ul', {}, ...items.map((text) => el('li', { textContent: text })));
+      const table = (heads, rows) =>
+        el(
+          'div',
+          { className: 'scroll' },
+          el(
+            'table',
+            {},
+            el('tr', {}, ...heads.map((textContent) => el('th', { textContent }))),
+            ...rows.map((row) =>
+              el('tr', {}, ...row.map((textContent) => el('td', { textContent }))),
+            ),
+          ),
+        );
+
+      const players = [];
+      const state = { ms: 0, playing: true, speed: 1, zoom: 5, view: 'place' };
+
+      const frameAt = (clip, ms) => Math.floor((ms * clip.fps) / 1000 + 1e-6) % clip.images.length;
+
+      function drawFloor(ctx, player) {
+        // The camera follows the figure, so the floor moves back under it: a planted foot that
+        // does not slide stays on its line.
+        const walked = (player.tilesPerSecond * state.ms) / 1000;
+        const away = player.animation.endsWith('-ne');
+        const col = away ? 0 : walked % 1;
+        const row = away ? -(walked % 1) : 0;
+        ctx.fillStyle = '#59636f';
+        for (let c = -5; c <= 6; c++)
+          for (let r = -6; r <= 5; r++) {
+            const x = Math.round(STAGE.x + ((c - col - (r - row)) * TILE.w) / 2);
+            const y = Math.round(STAGE.y + ((c - col + (r - row)) * TILE.h) / 2);
+            // One px short all round, which leaves the seams between tiles.
+            for (let line = 1; line < TILE.h - 1; line++) {
+              const half = 2 * (line < TILE.h / 2 ? line : TILE.h - 1 - line);
+              ctx.fillRect(x - half, y - TILE.h / 2 + line, half * 2, 1);
+            }
+          }
+      }
+
+      function draw() {
+        for (const player of players) {
+          const { clip } = player;
+          const n = frameAt(clip, state.ms);
+          for (const canvas of player.canvases) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, STAGE.w, STAGE.h);
+            if (state.view === 'floor') drawFloor(ctx, player);
+            ctx.drawImage(clip.images[n], STAGE.x - clip.anchor.x, STAGE.y - clip.anchor.y);
+          }
+          if (n === player.shown) continue;
+          player.shown = n;
+          player.label.textContent = `frame ${n} of ${clip.images.length} · ${Math.round(1000 / clip.fps)} ms each`;
+          player.strip.forEach((button, i) => button.setAttribute('aria-current', String(i === n)));
+        }
+        $('clock').textContent = `${Math.round(state.ms)} ms`;
+      }
+
+      function setPlaying(playing) {
+        state.playing = playing;
+        $('play').textContent = playing ? 'Pause' : 'Play';
+      }
+
+      /** Moves to the next (or previous) moment at which any view changes frame. */
+      function step(direction) {
+        setPlaying(false);
+        const rates = [...new Set(players.map((p) => p.clip.fps))];
+        const times = rates.map((fps) => {
+          const at = (state.ms * fps) / 1000;
+          const n = direction > 0 ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1;
+          return (n * 1000) / fps;
+        });
+        state.ms = Math.max(0, direction > 0 ? Math.min(...times) : Math.max(...times));
+        draw();
+      }
+
+      function resize() {
+        for (const { canvases } of players) canvases[0].style.width = `${STAGE.w * state.zoom}px`;
+      }
+
+      function playerView(which, sprite, animation, clip) {
+        const stageCanvas = () => el('canvas', { width: STAGE.w, height: STAGE.h });
+        const canvases = [stageCanvas(), stageCanvas()];
+        canvases[1].title = 'Native size';
+        const label = el('span', { className: 'frame-no' });
+        const used = sprite.from?.[animation];
+        const strip = clip.images.map((image, n) => {
+          const canvas = el('canvas', { width: clip.width, height: clip.height });
+          canvas.getContext('2d').drawImage(image, 0, 0);
+          canvas.style.width = `${clip.width * 2}px`;
+          const kept = !used || which === 'after' || used.some((f) => parseInt(f) === n);
+          const from = which === 'after' && used ? `${n} ← ${used[n]}` : `${n}`;
+          const button = el(
+            'button',
+            { type: 'button', className: kept ? '' : 'dropped' },
+            canvas,
+            kept ? from : `${n} dropped`,
+          );
+          button.addEventListener('click', () => {
+            setPlaying(false);
+            state.ms = (n * 1000) / clip.fps;
+            draw();
+          });
+          return button;
+        });
+        players.push({
+          clip,
+          animation,
+          tilesPerSecond: sprite.tilesPerSecond,
+          canvases,
+          label,
+          strip,
+        });
+        const name = which === 'before' ? 'Before' : 'After';
+        return {
+          figure: el(
+            'figure',
+            { className: which },
+            el('figcaption', {}, el('b', { textContent: name }), label),
+            el('div', { className: 'stage' }, ...canvases),
+          ),
+          strip: el('div', { className: 'strip' }, el('span', { textContent: name }), ...strip),
+        };
+      }
+
+      const load = (src) =>
+        new Promise((done, fail) => {
+          const image = new Image();
+          image.onload = () => done(image);
+          image.onerror = fail;
+          image.src = src;
+        });
+
+      const FACING = { se: 'Walking toward the viewer (SE)', ne: 'Walking away (NE)' };
+
+      async function build() {
+        document.title = review.title;
+        const main = document.querySelector('main');
+        main.append(
+          el('h1', { textContent: review.title }),
+          ...review.intro.map((textContent) => el('p', { textContent })),
+        );
+        for (const sprite of review.sprites) {
+          const section = el('section', {}, el('h2', { textContent: sprite.name }));
+          for (const { animation, before, after } of sprite.clips) {
+            for (const clip of [before, after])
+              clip.images = await Promise.all(clip.frames.map(load));
+            const views = [
+              playerView('before', sprite, animation, before),
+              playerView('after', sprite, animation, after),
+            ];
+            const facing = FACING[animation.split('-').at(-1)] ?? '';
+            section.append(
+              el('h3', { textContent: facing || animation }),
+              el('div', { className: 'pair' }, ...views.map((v) => v.figure)),
+              el('div', { className: 'strips' }, ...views.map((v) => v.strip)),
+            );
+          }
+          section.append(
+            el('h3', { textContent: 'What was wrong, and what changed' }),
+            table(
+              ['Problem', 'Change'],
+              sprite.findings.map((f) => [f.problem, f.fix]),
+            ),
+            el('h3', { textContent: 'Measured' }),
+            table(
+              ['', 'Before', 'After'],
+              sprite.numbers.map((n) => [n.what, n.before, n.after]),
+            ),
+            el('h3', { textContent: 'Still not right' }),
+            list(sprite.limits),
+            ...(sprite.answers
+              ? [
+                  el('h3', { textContent: 'The blind reviewer’s remarks, left as they are' }),
+                  table(['Remark', 'Why'], Object.entries(sprite.answers)),
+                ]
+              : []),
+            el('h3', { textContent: 'Files' }),
+          );
+          const files = el('ul');
+          const file = (label, path) =>
+            files.append(el('li', {}, `${label}: `, el('code', { textContent: path })));
+          file('Editable proposal', sprite.source);
+          for (const { before, after } of sprite.clips) {
+            file('Before (in the game, unchanged)', before.path);
+            file('After', after.path);
+          }
+          section.append(files);
+          main.append(section);
+        }
+        main.append(el('section', {}, el('h2', { textContent: 'Notes' }), list(review.notes)));
+      }
+
+      $('play').addEventListener('click', () => setPlaying(!state.playing));
+      $('back').addEventListener('click', () => step(-1));
+      $('next').addEventListener('click', () => step(1));
+      $('speed').addEventListener('change', (e) => (state.speed = Number(e.target.value)));
+      $('view').addEventListener('change', (e) => {
+        state.view = e.target.value;
+        draw();
+      });
+      $('zoom').addEventListener('change', (e) => {
+        state.zoom = Number(e.target.value);
+        resize();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.target.closest('select, button')) {
+          if (e.key === ' ' || e.target.matches('select')) return;
+        }
+        if (e.key === ' ') setPlaying(!state.playing);
+        else if (e.key === 'ArrowRight') step(1);
+        else if (e.key === 'ArrowLeft') step(-1);
+        else return;
+        e.preventDefault();
+      });
+
+      build().then(() => {
+        setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+        resize();
+        draw();
+        document.body.dataset.ready = 'true';
+        let last = performance.now();
+        const tick = (now) => {
+          if (state.playing) {
+            // The first tick can carry a time from just before `last`.
+            state.ms += Math.max(0, now - last) * state.speed;
+            draw();
+          }
+          last = now;
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    </script>
+  </body>
+</html>

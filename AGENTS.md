@@ -8,6 +8,12 @@ serve (the user approves generated art and its cost; review each step's changes
 before committing). [docs/INDEX.md](docs/INDEX.md) says which document to read
 for which task.
 
+## Animations
+
+Finish character animations in Aseprite with `npm run sprites:ase`; see "Aseprite" in
+[docs/architecture/art-pipeline.md](docs/architecture/art-pipeline.md). The Blender workflow below is
+an experiment for objects, not for character animation.
+
 ## Blender-to-pixel-art workflow (Codex)
 
 Start with `$pixel-art-3d-pipeline`. Use `$pixel-art-modeling` for silhouette,

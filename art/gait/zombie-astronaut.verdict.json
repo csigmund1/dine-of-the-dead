@@ -1,0 +1,51 @@
+{
+  "fingerprint": "b4e45867a83f65da",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "10 frames, legs the same as in the other version. Near (bright) leg: trailing with foot down in 0-1, drags through low in 2-3, planted in front from 4, stands 4-7 and slides back, trails in 8-9 up to the seam. Far (patched-knee) leg: lands in front at 0, stands 0-3, trails and pushes off 4, lifts behind 5-6, passes hidden behind the standing leg 7, comes forward lifted 8, reaches 9, lands at 0. Both legs finish their turn; the seam 9 to 0 is a clean landing.",
+        "problems": [
+          "Mouth changes for no reason: plain dark line in most frames, small pink/red mark at the face edge in 4, open red mouth in 8, closed again in 9; reads as a blink of red, not a groan",
+          "Hair outline and fringe change shape nearly every frame: black block on the right side in 0, flattened, notched top in 2, black corner in 3, different fringe in 4-9",
+          "White collar is redrawn every frame: broken in 0 and 3, thick on the left in 1-2, grey smear in 4 and 9, nearly straight bar in 7-8",
+          "Chin and neck shading jump (black wedge under the chin in 1-2, pale chin running into the collar in 3 and 7)",
+          "Stray dark pixel detached left of the neck in 0, so it pops at the seam"
+        ]
+      },
+      "Y": {
+        "steps": "10 frames, legs the same as in the other version. Near (bright) leg: trailing with foot down in 0-1, drags through low in 2-3, planted in front from 4, stands 4-7 and slides back, trails in 8-9 up to the seam. Far (patched-knee) leg: lands in front at 0, stands 0-3, trails and pushes off 4, lifts behind 5-6, passes hidden behind the standing leg 7, comes forward lifted 8, reaches 9, lands at 0. Both legs finish their turn; the seam 9 to 0 is a clean landing.",
+        "problems": []
+      },
+      "shared": [
+        "Near leg is hardly lifted in its swing (2-3), it drags",
+        "Far foot is almost hidden in 7",
+        "Arms hold almost one pose, only the near hand changes a little",
+        "Yellow/pale flash at the torn knee in 3"
+      ],
+      "worse": "X",
+      "why": "The step is identical, so steadiness decides. X's face, mouth, hair outline and collar flicker through the whole loop; Y holds one steady head that just bobs."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "10 frames, legs the same as in the other version. Bright leg: stands 0-3, heel rises 4-5, swings forward 6-7 (foot lifted in front at 7), lands 8, stands 9 and across the seam. Dark leg: pushes off 8, lifts behind 9-0, passes hidden 1, foot shows in front 2-3, sinks behind the bright leg 4, is down by 5, stands 5-7. Both legs finish their turn; the seam 9 to 0 continues the lift cleanly.",
+        "problems": ["Far hand keeps exactly one shape in all frames, slightly stiff"]
+      },
+      "Y": {
+        "steps": "10 frames, legs the same as in the other version. Bright leg: stands 0-3, heel rises 4-5, swings forward 6-7 (foot lifted in front at 7), lands 8, stands 9 and across the seam. Dark leg: pushes off 8, lifts behind 9-0, passes hidden 1, foot shows in front 2-3, sinks behind the bright leg 4, is down by 5, stands 5-7. Both legs finish their turn; the seam 9 to 0 continues the lift cleanly.",
+        "problems": [
+          "Far hand beside the face is redrawn in every frame: dark-spotted fist 0, open claw 1, upright blob 2, small claw 3, fork 4, faded smudge 5, thin pointing hand 6, wide hand 7, ring shape 8, broken smudge 9; it flickers rather than moves",
+          "The far hand loses its black outline in 5 and partly in 9, so it blurs into the background",
+          "Dark green specks inside the far hand in 0",
+          "Stray brown pixels outside the left hip outline in 9"
+        ]
+      },
+      "shared": [
+        "Dark leg is hidden in 1 and its landing is not seen: foot in front in 3, nearly hidden in 4, down under the body in 5",
+        "Near arm and torso are stiff apart from the bob",
+        "Uneven step: the bright leg swings in two frames, the dark leg takes about five"
+      ],
+      "worse": "Y",
+      "why": "Legs, head and near arm match. The only real difference is the far hand: steady in X, a different shape every frame in Y, with outline gaps in 5 and 9 and a stray speck at the hip in 9."
+    }
+  }
+}

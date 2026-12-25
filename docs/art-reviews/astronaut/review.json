@@ -1,0 +1,60 @@
+{
+  "title": "The astronaut’s walk",
+  "intro": [
+    "The astronaut’s walk, cleaned up from her own ten frames at the original speed (6 fps). No PixelLab generations were used. The game still has the original.",
+    "Both sides run on one clock. Choose “Walking over the floor” to see her cross the tiles at her speed in the game. Click any frame in a strip to stop there. Space plays and pauses, the arrow keys step.",
+    "Both views passed an automatic check (every step complete, no pose lost, the body still moving, no new gaps) and a reviewer who compared the two versions without knowing which was new."
+  ],
+  "notes": [
+    "Only the walk changed. Standing, sitting and eating are the approved frames.",
+    "In the game, SW and NW are these views mirrored, so they change with them."
+  ],
+  "sprites": [
+    {
+      "name": "The Astronaut",
+      "before": "zombie-astronaut",
+      "after": "zombie-astronaut-refined-drafts",
+      "source": "art/sprites/zombie-astronaut-refined-drafts/zombie-astronaut.aseprite",
+      "animations": ["walk-se", "walk-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Toward the viewer, her face, mouth and hair are drawn anew in every frame.",
+          "fix": "One head, which follows the head’s own movement in the original frames."
+        },
+        {
+          "problem": "The white collar changes shape and jumps about.",
+          "fix": "One collar, moving with her."
+        },
+        {
+          "problem": "Walking away, the far hand changes shape: open, thin, broken outline in frame 5.",
+          "fix": "One hand with a closed outline, which moves a frame behind her head."
+        },
+        {
+          "problem": "Single pixels on the suit flash for one frame, and stray specks sit behind her in frames 5 and 9 (NE).",
+          "fix": "Those are taken out. Anything that lasts two frames is movement and stays."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "90, 70",
+          "after": "3, 4"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "82%, 97%"
+        }
+      ],
+      "limits": [
+        "Toward the viewer, the feet pass each other in a single frame (3 to 4), as in the original. A smoother pass needs a newly drawn pose.",
+        "The planted foot still slides over the floor, as in the original.",
+        "Her hands toward the viewer still change shape a little from frame to frame."
+      ],
+      "answers": {
+        "Far hand keeps exactly one shape in all frames, slightly stiff": "The changing shape was the flicker. The hand moves a frame behind her head, but it doesn’t open or close: that would need newly drawn hands."
+      }
+    }
+  ]
+}

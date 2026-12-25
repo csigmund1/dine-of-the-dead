@@ -1,0 +1,85 @@
+{
+  "sprite": "worker",
+  "source": "art/final/worker",
+  "animations": {
+    "walk-se": {
+      "frames": [
+        "walk-se-0",
+        "walk-se-1",
+        "walk-se-2",
+        "walk-se-3",
+        "walk-se-4",
+        "walk-se-5",
+        "walk-se-6",
+        "walk-se-7"
+      ],
+      "fps": 8,
+      "layers": [
+        {
+          "name": "legs",
+          "cels": [
+            { "from": "walk-se-0", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-1", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-2", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-3", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-4", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-5", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-6", "mask": [[0, 34, 47, 47]] },
+            { "from": "walk-se-7", "mask": [[0, 34, 47, 47]] }
+          ]
+        },
+        {
+          "name": "figure",
+          "cels": [
+            { "from": "walk-se-0" },
+            { "from": "walk-se-1" },
+            { "from": "walk-se-2" },
+            { "from": "walk-se-3", "paint": [[31, 25, "0e0b14"]] },
+            { "from": "walk-se-4" },
+            [
+              {
+                "from": "walk-se-5",
+                "mask": [
+                  [0, 12, 47, 35],
+                  [23, 36, 47, 36]
+                ],
+                "dy": 1
+              },
+              { "from": "walk-se-4", "mask": [[0, 0, 47, 11]], "dy": 1 }
+            ],
+            { "from": "walk-se-6" },
+            { "from": "walk-se-7" }
+          ]
+        }
+      ]
+    },
+    "walk-ne": {
+      "frames": [
+        "walk-ne-0",
+        "walk-ne-1",
+        "walk-ne-2",
+        "walk-ne-3",
+        "walk-ne-4",
+        "walk-ne-5",
+        "walk-ne-6",
+        "walk-ne-7"
+      ],
+      "fps": 8,
+      "layers": [
+        {
+          "name": "figure",
+          "cels": [
+            { "from": "walk-ne-0" },
+            { "from": "walk-ne-1" },
+            { "from": "walk-ne-2" },
+            { "from": "walk-ne-3" },
+            { "from": "walk-ne-4" },
+            { "from": "walk-ne-5" },
+            { "from": "walk-ne-6" },
+            { "from": "walk-ne-7" }
+          ]
+        }
+      ]
+    }
+  }
+}

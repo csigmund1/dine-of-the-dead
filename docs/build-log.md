@@ -574,3 +574,17 @@ exports or styles. The browser tests cover four phone sizes, the keyboard and le
 made and the plum one with an arched window of amber diamonds went in, with a narrow one for phones
 held upright and a blank sign for the window (41 generations). They are never stretched: a wide
 window gets a plain post beside them, a tall one more of their carved panels above.
+
+## Aseprite-first animation (2026-12-25, branch `art/aseprite-first-pipeline`)
+
+The user asked for animations to be finished in Aseprite instead of taken from PixelLab as they come
+([decision 0006](decisions/0006-aseprite-first-animation.md)). New: `npm run sprites:ase` (import, build,
+spread, export, motion, gate, blind, review). Shown on three
+walks, as drafts: the worker, the Glutton and the Sous-Chef
+([review page](art-reviews/aseprite-first/index.html)). No PixelLab generations. The approved art is
+unchanged until the user decides.
+
+The user rejected the first round: steadier, but half of each zombie step was missing. The walks were redone
+from all their frames at the old speed. New: a quality gate and a blind review that must pass before the user
+sees a walk; the four rejected walks are its test cases. The astronaut's walk
+followed the same way ([review page](art-reviews/astronaut/index.html)).

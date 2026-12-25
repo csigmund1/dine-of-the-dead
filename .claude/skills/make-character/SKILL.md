@@ -196,10 +196,14 @@ straight out and the body facing its way. The difference:
    before the last frame, cut the walk there (`walkFrames`; both views must
    keep the same count). Then screenshot
    `/sprites.html` at the new section and look at it.
-8. When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare looks at the same scale, facing and pose against the approved cast. For motion, synchronize loops and include pause and frame stepping.
-9. Show the user: what was made, generations spent and left, anything off,
-   and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop
-   and wait.**
+8. Finish the walk and the eat in Aseprite: "A refinement, step by step" in
+   `docs/architecture/art-pipeline.md`, starting with
+   `npm run sprites:ase -- motion <name>-drafts`. Chart the steps before changing
+   anything, keep every frame, and pass the gate and the blind review.
+9. When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare looks at the same scale, facing and pose against the approved cast. For motion, synchronize loops and include pause and frame stepping.
+10. Show the user: what was made, generations spent and left, anything off,
+    and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop
+    and wait.**
 
 **Tweaks:** redo one animation or state with a changed prompt (show the call
 and cost, approve, run through the subagent into the same export, re-import);
@@ -213,7 +217,7 @@ check, show again. Record what changed and why in `docs/pixellab-notes.md`.
 Follow `CLAUDE.md`'s step process (tests, screenshots you look at,
 `/simplify`, `npm run check`, ask before committing):
 
-1. Move the frames to `art/final/<name>/`; in `art/sprites.json` rename the
+1. Move the frames and the `.aseprite` file to `art/final/<name>/`; in `art/sprites.json` rename the
    entry to `<name>`, add `"sourceFolders": ["<name>"]`, drop `draft`;
    delete the packed `<name>-drafts` files and index entry; `npm run sprites:pack`.
 2. Add `'<name>'` to `CUSTOMER_SPRITES` in `src/game/pose.ts`. The unit tests

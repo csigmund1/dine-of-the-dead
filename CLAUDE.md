@@ -26,6 +26,8 @@ other document to read for which task; don't read them all.
   dev server). First time: `npx playwright install chromium`.
 - `npm run format`: Prettier, which also formats Markdown
 - `npm run sprites:check | sprites:pack -- <sprite> | sprites:snap -- <sprite>`
+- `npm run sprites:ase -- import | build | spread | export | motion | gate | blind | review`: animations in
+  Aseprite (`docs/architecture/art-pipeline.md`, "Aseprite")
 - Dev URLs: `?dev` (cheats, debug readout, dishes cook in 3 s), `?speed=N`,
   `?dev&preset=new|early|mid|late|endgame` (ready-made diner, never saved),
   `?dev&vip=high-roller` (every zombie is that VIP).
@@ -43,8 +45,15 @@ other document to read for which task; don't read them all.
   `.claude/rules/` carry the conventions and the user's standing UI decisions
   for each area; follow them.
 
-## Art and PixelLab
+## Art: Aseprite and PixelLab
 
+- Animations are finished in Aseprite; the `.aseprite` file is the source and the PNG frames are its
+  export. PixelLab only makes raw material (looks, directions, hard poses, first animations). Before
+  generating, try to refine what exists.
+- A refinement keeps every frame, the speed and the body's movement; it only removes flicker and faults.
+  Never show the user one before `gate` and the blind review pass. Fix the art, not the gate.
+- Proposals go in a `<sprite>-refined-drafts` sprite with a before-and-after page (`review`). Never
+  replace approved frames before the user's OK.
 - PixelLab: never call its tools from the main session. Show the user the exact
   call and its cost, get an OK, then hand the approved calls to the `pixellab`
   subagent (`.claude/agents/pixellab.md`, recipes in `docs/pixellab-notes.md`)

@@ -54,7 +54,8 @@ Its visible 21×20 px start at (1, 2).
     jacket sink 1 px for 3 frames at 3 fps), not a generated animation.
   - **Walk** keeps its full length (the worker's: 8, the zombie's: 9, the blonde
     zombie's: 13; no frame limit, user 2026-12-13), the head facing the direction
-    of travel.
+    of travel. A generated walk is raw material: take out its flicker, but keep every
+    frame, its speed and the body's own movement (user, 2026-12-25).
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
@@ -268,7 +269,9 @@ gate on its back edge, the graveyard from col -5. The back-right wall is solid w
 
 ## Tools
 
-- **PixelLab** (MCP server) generates characters and animations, through the
+- **Aseprite** is where animations are finished: layers, timing, palette, export
+  ([art-pipeline.md](architecture/art-pipeline.md), "Aseprite").
+- **PixelLab** (MCP server) generates looks, directions, poses and first animations, through the
   `pixellab` subagent (`.claude/agents/pixellab.md`); see
   `docs/pixellab-notes.md`.
 - **The user designs the look.** Show each generated sprite (or a contact
@@ -294,8 +297,8 @@ The anchor is a point on pixel edges: `{ "x": 24, "y": 46 }` is the bottom
 edge of pixel row 45, between columns 23 and 24. A character's feet are the
 pixels just above it.
 
-1. Review draft frames in `art/review/`. Move approved frames to the matching
-   asset folder in `art/final/`.
+1. Finish animations in Aseprite and export them to a drafts sprite. Move approved
+   frames, with their `.aseprite` file, to the matching asset folder in `art/final/`.
 2. `npm run sprites:snap -- <sprite>`: snaps every frame onto the palette in
    place (faint pixels become transparent, the rest opaque) and reports how far
    colours moved.
