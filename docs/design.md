@@ -394,6 +394,11 @@ Shop table (tunable):
 | Sink    |   100 |     3 |
 | Oven    |   600 |     6 |
 
+- A board on the shop's wall shows one item (`src/sim/shopBoard.ts`). It is what unlocked last, on
+  the level it came and after that until the player owns one. When nothing is new it is the first
+  thing the diner is short of, with the reason: a chair (a table has none), a counter (fewer than
+  stoves and ovens), a stove (fewer stoves and ovens than workers), a sink (more than 8 tables to
+  each), or else another table.
 - In edit mode the player moves furniture by dragging it, and turns it with
   the curved arrows round its foot (left and right; an arrow shows only if that
   turn reaches a drawn view).

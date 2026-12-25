@@ -104,3 +104,9 @@ Mostly preparation for the next VIP steps; do each with the step named.
   of its own.
 - The browser tests time out in many places at once when the computer goes to sleep during a run
   (2026-12-23, on battery). Run them with `caffeinate -i npm run check`.
+
+## The shop (S1 to S5)
+
+- `tests/e2e/customers.spec.ts` ("with no one to serve it, a zombie sits…") failed once in the full
+  parallel run (2026-12-25): at 20× speed the zombie was still "arriving" when the 5 s poll ended.
+  Passed alone.

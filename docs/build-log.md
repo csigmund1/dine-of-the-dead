@@ -550,3 +550,6 @@ blinking, talking), the catalogue, register, blueprint, poster and staff board, 
 and copied by `node scripts/objects/cli.ts shop`. Six rounds of free mockups first: the user began
 from Ocarina of Time's shops and Red Dead Redemption 2's catalogues and chose one catalogue with
 tabs over a rack of several; two PixelLab batches (106 generations). Nothing shows in the game yet.
+
+S2 (the same day): `shopBoard` in `src/sim/shopBoard.ts` picks what the board on the wall shows,
+from the furniture and the level alone, so the save did not change. Nothing shows in the game yet.

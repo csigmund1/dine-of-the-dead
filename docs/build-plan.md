@@ -46,9 +46,9 @@ catalogue, a blueprint for a bigger floor, a staff board and a board for what is
 by the user 2026-12-25 after six rounds ([art](../art/final/shop/README.md)). Decided with it: only
 Kitchen and Seats have tabs in v1; buying goes straight to the floor, as before; the shop doors are
 skipped for 20 seconds after buying; the New label on the blueprint is not saved, so it comes back
-when the game loads. S1 is done; S2 is next.
+when the game loads. S1 and S2 are done; S3 is next.
 
-**Next:** S2 (ask first). The user's review of the skill tree is still open. Open review items are in
+**Next:** S3. The user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). The next whole-codebase review is due.
 
 ## Steps
