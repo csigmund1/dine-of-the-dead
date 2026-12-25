@@ -44,12 +44,9 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## Tests
 
-- `tests/e2e/zombie-sprite.spec.ts` ("a zombie walks in, sits on its chair
-  behind the backrest…") failed once in the full parallel `npm run check`
-  (2026-12-20) and passed 3 times alone: timing-sensitive under load.
 - `tests/e2e/zombie-sprite.spec.ts` ("zombie-high-roller (a VIP) walks in…") timed
   out once in the full parallel run (2026-12-21, a NE sit and eat missing); it passed
-  6 of 6 alone. The same kind of timing as the item above.
+  6 of 6 alone: timing-sensitive under load.
 - `tests/e2e/powers.spec.ts` ("with Stacked Plates a worker carries a pile from
   several tables") fails under parallel load, before V1 too (7 of 8 with 4
   workers on the pre-V1 commit; 4 of 4 pass serially): the poll for a pile of
@@ -98,8 +95,6 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 - Which parcels the player has looked at is not saved: after a reload a book still on sale hops
   with its New sticker once more, until the bookcase is opened.
-- `tests/e2e/vip.spec.ts` ("a Sous-Chef takes 2 h off…") failed once in the full parallel run
-  (2026-12-23): a second Sous-Chef came in. 3 of 3 alone.
 
 ## The brain screen (BR1 to BR4)
 
@@ -117,6 +112,5 @@ Mostly preparation for the next VIP steps; do each with the step named.
   parallel run (2026-12-25): at 20× speed the zombie was still "arriving" when the 5 s poll ended.
   Passed alone.
 - With the computer busy (Spotlight indexing, load near 30), a different browser test failed in each
-  full run that day: `worker-place.spec.ts` (a missed animation frame), `brain.spec.ts` "with less
-  motion" (its 500 ms limit), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
+  full run that day: `worker-place.spec.ts` (a missed animation frame), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
   alone; `npx playwright test --workers=3` gets through.

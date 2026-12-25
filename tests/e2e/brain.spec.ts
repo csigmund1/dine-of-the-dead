@@ -193,6 +193,29 @@ test('closing gives the diner back at once', async ({ page }) => {
   await expect(page.locator('.brain-canvas')).toHaveCount(0);
 });
 
+/** Frames within which something is there "at once"; with motion it takes about 20. */
+const AT_ONCE = 5;
+
+/**
+ * Presses `hit` and counts the frames drawn until the brain has `sign` (a selector, or words on it).
+ * Frames, not time: a busy computer draws each one later, but not more of them.
+ */
+const framesUntil = (page: Page, hit: string, sign: string): Promise<number> =>
+  brain(page).evaluate(
+    async (dialog, [hit, sign]) => {
+      const there = () =>
+        sign.startsWith('[') ? dialog.querySelector(sign) : dialog.textContent.includes(sign);
+      dialog.querySelector<HTMLElement>(`[data-hit="${hit}"]`)!.click();
+      let frames = 0;
+      while (!there() && frames < 600) {
+        await new Promise(requestAnimationFrame);
+        frames++;
+      }
+      return frames;
+    },
+    [hit, sign] as const,
+  );
+
 test.describe('with less motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -200,10 +223,10 @@ test.describe('with less motion', () => {
     await startGame(page);
     await ownSome(page);
     await openBrain(page);
-    await spot(page, 'kitchen').click();
-    await spot(page, 'kitchen-big').click({ timeout: 500 });
-    await press(page, 'Buy for 5 brains').click();
-    await expect(brain(page)).toContainText('Awake', { timeout: 500 });
+    expect(await framesUntil(page, 'kitchen', '[data-hit="kitchen-big"]')).toBeLessThan(AT_ONCE);
+    await spot(page, 'kitchen-big').click();
+    await expect(press(page, 'Buy for 5 brains')).toBeVisible();
+    expect(await framesUntil(page, 'buy', 'Awake')).toBeLessThan(AT_ONCE);
   });
 });
 

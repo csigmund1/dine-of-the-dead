@@ -25,6 +25,8 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
   page,
 }) => {
   const errors = await startGame(page, '?dev&speed=4');
+  // The worker waits until the zombie has been seen in its chair: it can serve faster than we look.
+  const staff = await page.evaluateHandle(() => window.__session!.state.workers.splice(0));
   await stockCounter(page, 1);
 
   // Walking in with its real sprite (its look's), once it is beside the diner and on screen.
@@ -63,6 +65,7 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
   await shotAround(page, chair.tile, 'test-results/zombie-sprite-sit-ne.png');
 
   // Served: it eats, looping, until it pays and gets up.
+  await staff.evaluate((workers) => window.__session!.state.workers.push(...workers));
   await expect
     .poll(async () => (await customerLook(page))?.anim, { timeout: 20_000 })
     .toBe(`${look}:eat-ne`);
