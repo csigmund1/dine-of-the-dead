@@ -5,6 +5,8 @@ import {
   BOOKCASE_IMAGES,
   BOOKCASE_IMAGES_URL,
   BRAIN_FOLDS_URL,
+  ENCYCLOPEDIA_IMAGES,
+  ENCYCLOPEDIA_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
   SHOP_IMAGES,
@@ -106,6 +108,7 @@ describe('HUD art', () => {
 describe.each([
   { screen: 'bookcase', names: BOOKCASE_IMAGES, url: BOOKCASE_IMAGES_URL },
   { screen: 'shop', names: SHOP_IMAGES, url: SHOP_IMAGES_URL },
+  { screen: 'encyclopedia', names: ENCYCLOPEDIA_IMAGES, url: ENCYCLOPEDIA_IMAGES_URL },
 ])('$screen art', ({ screen, names, url }) => {
   it.each(names)('%s in public/assets is the approved file, in palette colours', (name) => {
     const file = join(ROOT, 'art', 'final', screen, `${name}.png`);

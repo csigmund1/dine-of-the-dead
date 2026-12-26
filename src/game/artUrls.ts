@@ -1,6 +1,6 @@
 /**
  * Pictures shown as HTML (the cookbook, /objects) rather than drawn on the game's canvas, each a
- * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase, brain).
+ * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase, brain, shop, encyclopedia).
  */
 
 /** Each dish's in-game picture (the canvas draws the packed `dishes` sprite instead). */
@@ -71,6 +71,22 @@ export const SHOP_IMAGES = [
 export type ShopImage = (typeof SHOP_IMAGES)[number];
 
 export const shopImageUrl = (name: ShopImage): string => `${SHOP_IMAGES_URL}/${name}.png`;
+
+/** The zombie scrapbook's pictures: its cover, the photo mounts and the pages. */
+export const ENCYCLOPEDIA_IMAGES_URL = '/assets/encyclopedia';
+export const ENCYCLOPEDIA_IMAGES = [
+  'cover',
+  'mount-large',
+  'mount-small',
+  'page-1',
+  'page-2',
+  'page-3',
+  'page-4',
+] as const;
+export type EncyclopediaImage = (typeof ENCYCLOPEDIA_IMAGES)[number];
+
+export const encyclopediaImageUrl = (name: EncyclopediaImage): string =>
+  `${ENCYCLOPEDIA_IMAGES_URL}/${name}.png`;
 
 /** The brain screen's folds: not a picture but the smooth fields it is coloured from (ui/brain/flesh.ts). */
 export const BRAIN_FOLDS_URL = '/assets/brain/folds.png';

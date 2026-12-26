@@ -13,6 +13,8 @@
  *                                                 public/assets/bookcase
  *   node scripts/objects/cli.ts brain             copy the brain screen's folds to public/assets/brain
  *   node scripts/objects/cli.ts shop              copy the shop's approved art to public/assets/shop
+ *   node scripts/objects/cli.ts encyclopedia      copy the zombie scrapbook's approved art to
+ *                                                 public/assets/encyclopedia
  *
  * After build, `npm run sprites:pack dishes` packs the in-game frames. The plates themselves are
  * art/final/plates (the `plates` sprite, drawn by art/tools/draw-plates.py).
@@ -36,6 +38,8 @@ import {
   BRAIN_FOLDS_URL,
   COVER_IMAGES_URL,
   DISH_IMAGES_URL,
+  ENCYCLOPEDIA_IMAGES,
+  ENCYCLOPEDIA_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
   SHOP_IMAGES,
@@ -153,6 +157,13 @@ switch (command) {
   case 'shop':
     copyApproved(SHOP_IMAGES_URL, SHOP_IMAGES, (name) => `shop/${name}.png`);
     break;
+  case 'encyclopedia':
+    copyApproved(
+      ENCYCLOPEDIA_IMAGES_URL,
+      ENCYCLOPEDIA_IMAGES,
+      (name) => `encyclopedia/${name}.png`,
+    );
+    break;
   default:
-    console.log('Commands: import <folder…>, build, hud, bookcase, brain, shop');
+    console.log('Commands: import <folder…>, build, hud, bookcase, brain, shop, encyclopedia');
 }

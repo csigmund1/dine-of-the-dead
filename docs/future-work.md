@@ -10,6 +10,10 @@ Started 2026-12-20.
 
 ### 1. Collecting: the zombie encyclopedia
 
+**The first version is being designed** (user, 2026-12-25): see "The zombie encyclopedia" in
+[design.md](design.md). There a type is a look or a VIP, and favorites are only shown. What is below
+and not covered there is still for later: favorites that change play, rewards, other collections.
+
 The game should lean into collecting everything. The first piece is a **zombie
 encyclopedia** that fills in as new types of zombie visit the restaurant.
 
@@ -198,6 +202,10 @@ unlock rare dishes, and rare dishes pay better and bring in better monsters.
     is.
 
 ### 8. Player records from the pickle jar
+
+**The window is being designed** with idea 1 (user, 2026-12-25), with Stats and Settings as
+placeholders. What goes in those two is still to decide, and so is whether Settings would be easier to
+find on its own.
 
 The [HUD baseline](plans/hud-baseline.md) keeps the level jar passive in v1.
 Later, tapping it could open restaurant progress, achievements, lifetime stats,
