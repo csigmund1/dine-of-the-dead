@@ -1008,30 +1008,6 @@
         "y": 0.9666666666666667
       }
     },
-    "walk-ne-12": {
-      "frame": {
-        "x": 768,
-        "y": 360,
-        "w": 64,
-        "h": 60
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 64,
-        "h": 60
-      },
-      "sourceSize": {
-        "w": 64,
-        "h": 60
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 0.9666666666666667
-      }
-    },
     "walk-se-0": {
       "frame": {
         "x": 0,
@@ -1299,30 +1275,6 @@
     "walk-se-11": {
       "frame": {
         "x": 704,
-        "y": 420,
-        "w": 64,
-        "h": 60
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 64,
-        "h": 60
-      },
-      "sourceSize": {
-        "w": 64,
-        "h": 60
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 0.9666666666666667
-      }
-    },
-    "walk-se-12": {
-      "frame": {
-        "x": 768,
         "y": 420,
         "w": 64,
         "h": 60

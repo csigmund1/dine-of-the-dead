@@ -417,8 +417,7 @@
             "walk-ne-8",
             "walk-ne-9",
             "walk-ne-10",
-            "walk-ne-11",
-            "walk-ne-12"
+            "walk-ne-11"
           ],
           "fps": 6,
           "loop": true
@@ -439,8 +438,7 @@
             "walk-se-8",
             "walk-se-9",
             "walk-se-10",
-            "walk-se-11",
-            "walk-se-12"
+            "walk-se-11"
           ],
           "fps": 6,
           "loop": true
@@ -560,8 +558,7 @@
             "walk-ne-8",
             "walk-ne-9",
             "walk-ne-10",
-            "walk-ne-11",
-            "walk-ne-12"
+            "walk-ne-11"
           ],
           "fps": 6,
           "loop": true
@@ -582,8 +579,7 @@
             "walk-se-8",
             "walk-se-9",
             "walk-se-10",
-            "walk-se-11",
-            "walk-se-12"
+            "walk-se-11"
           ],
           "fps": 6,
           "loop": true
@@ -901,8 +897,7 @@
             "eat-ne-8",
             "eat-ne-9",
             "eat-ne-10",
-            "eat-ne-11",
-            "eat-ne-12"
+            "eat-ne-11"
           ],
           "fps": 6,
           "loop": true
@@ -923,8 +918,7 @@
             "eat-se-8",
             "eat-se-9",
             "eat-se-10",
-            "eat-se-11",
-            "eat-se-12"
+            "eat-se-11"
           ],
           "fps": 6,
           "loop": true
@@ -2568,8 +2562,7 @@
             "walk-ne-8",
             "walk-ne-9",
             "walk-ne-10",
-            "walk-ne-11",
-            "walk-ne-12"
+            "walk-ne-11"
           ],
           "fps": 6,
           "loop": true
@@ -2590,8 +2583,7 @@
             "walk-se-8",
             "walk-se-9",
             "walk-se-10",
-            "walk-se-11",
-            "walk-se-12"
+            "walk-se-11"
           ],
           "fps": 6,
           "loop": true

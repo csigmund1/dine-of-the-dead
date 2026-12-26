@@ -122,7 +122,7 @@ export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = 
   'zombie-clown': { se: { x: -0.5, y: -45 }, ne: { x: -1, y: -45 } },
   'zombie-glutton': { se: { x: 0, y: -47 }, ne: { x: -2, y: -46 } },
   'zombie-high-roller': { se: { x: 0.5, y: -45 }, ne: { x: 0, y: -45 } },
-  'zombie-sous-chef': { se: { x: -0.5, y: -44 }, ne: { x: 1.5, y: -42 } },
+  'zombie-sous-chef': { se: { x: -0.5, y: -44 }, ne: { x: 1, y: -42 } },
   'zombie-wandering-chef': { se: { x: -1, y: -51 }, ne: { x: -0.5, y: -51 } },
 };
 

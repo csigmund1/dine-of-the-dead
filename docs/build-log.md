@@ -601,8 +601,12 @@ which the user approved; it is in the game, with her sitting pose.
 ## Full sprite review (2026-12-25, branch `art/full-sprite-review`)
 
 The user asked for every sprite to be looked at again, refined where it needs it, and shown before and after
-before anything goes into the game. Thirteen characters have proposals in `<sprite>-refined-drafts`, all made
+before anything goes into the game. Thirteen characters got proposals (47 animations), all made
 from their own frames at the original speed, without PixelLab
 ([review page](art-reviews/full-sprite-review/index.html)). The page now takes a decision per animation. Left
 alone: the walks and eating approved before, the worker's other animations, and all furniture and scenery.
-**Waiting for the user's decisions; nothing is in the game yet.**
+
+The user approved all 47 the same day; they are in the game, with their `.aseprite` files in `art/final` and
+new sitting poses from frame 0 of eating. The walks of the cop, the blonde and the Wandering Chef and the High
+Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour. The Wandering Chef's
+`idle-ne` faced the wrong way and is mirrored.
