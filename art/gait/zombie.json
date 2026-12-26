@@ -1,0 +1,94 @@
+{
+  "walk-se": {
+    "near": [
+      "push 17",
+      "swing 19",
+      "swing 22",
+      "land 25",
+      "planted 29",
+      "planted 28",
+      "planted 26",
+      "planted 24",
+      "planted 22"
+    ],
+    "far": [
+      "land 33",
+      "planted 30",
+      "push 28",
+      "swing ~",
+      "swing 22",
+      "swing 20",
+      "swing 19",
+      "swing 26",
+      "swing 28"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "planted 34",
+      "planted 32",
+      "planted 30",
+      "planted 27",
+      "planted 25",
+      "push 23",
+      "swing 24",
+      "swing 26",
+      "land 30"
+    ],
+    "far": [
+      "push 18",
+      "swing 19",
+      "swing 21",
+      "swing ~",
+      "swing 28",
+      "swing 30",
+      "land 27",
+      "planted 20",
+      "planted 22"
+    ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 44",
+      "rest 44",
+      "rest 43",
+      "rest 42",
+      "raise 39",
+      "hold 33",
+      "hold 34",
+      "lower 39"
+    ],
+    "mouth": [
+      "closed 27,20",
+      "open 26,19",
+      "hidden ~",
+      "hidden ~",
+      "closed 24,17",
+      "closed 26,17",
+      "hidden ~",
+      "closed 28,18"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 43",
+      "raise 39",
+      "hold 38",
+      "hold 40",
+      "lower 39",
+      "lower 41",
+      "rest 43",
+      "rest 43"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  }
+}

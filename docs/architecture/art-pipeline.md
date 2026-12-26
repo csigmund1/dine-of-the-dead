@@ -74,7 +74,7 @@ A refinement, step by step:
    or a bite can never go. Another speed is the user's decision, before the work.
 3. `build`, `export`, look at every frame again. Later changes can be made in the `.aseprite` itself, by
    hand or with Lua. **From then on don't run `build` again: it overwrites the file.**
-4. Run `gate`. When it fails, fix the art. Changing a limit in `gate.ts` to get a walk through is only
+4. Run `gate`. A single standing picture has no movement, so there the movement check is skipped. When it fails, fix the art. Changing a limit in `gate.ts` to get a walk through is only
    right if the check misreads the picture; `gate.test.ts` and `actionChart.test.ts` must still reject their bad examples (`fixtures/rejected-walks`,
    eating without the hands at the mouth, with a bite fewer or with a frozen mouth).
 5. **Blind review.** Run `blind` into a temporary folder. It writes the reviewer's `brief.md` too. Give a fresh subagent
@@ -83,7 +83,8 @@ A refinement, step by step:
    in `art/gait/<sprite>.verdict.json` (`Verdict` in `gate.ts`) as given. Fix the faults it names, or answer them in the review file (`answers`): the user's
    page shows those. A walk it finds worse never passes. Any change to a frame makes the verdict void.
 6. `review` makes the page. Look at it playing, also with "Walking over the floor", and only then show the
-   user. The gate finds missing steps and bites, stiffness and gaps; it can't tell flicker from a real bite in
+   user. One review file can hold many characters. Under each pair the user picks the new one, the old one or
+   "needs work"; "Copy decisions" gives you their answers as text. The gate finds missing steps and bites, stiffness and gaps; it can't tell flicker from a real bite in
    the chart, and whether a movement has charm is the user's call.
 7. After the user's OK: replace that animation's PNGs in `art/final/<asset>/` (`sit` is frame 0 of `eat`:
    replace both), move the `.aseprite` there

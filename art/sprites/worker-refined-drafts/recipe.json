@@ -1,0 +1,92 @@
+{
+  "sprite": "worker",
+  "source": "art/final/worker",
+  "animations": {
+    "walk-carry-se": {
+      "fps": 8,
+      "frames": [
+        "walk-carry-se-0",
+        "walk-carry-se-1",
+        "walk-carry-se-2",
+        "walk-carry-se-3",
+        "walk-carry-se-4",
+        "walk-carry-se-5",
+        "walk-carry-se-6",
+        "walk-carry-se-7"
+      ],
+      "layers": [
+        {
+          "name": "legs",
+          "cels": [
+            {
+              "from": "walk-carry-se-0",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-1",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-2",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-3",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-4",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-5",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-6",
+              "mask": [[0, 34, 47, 47]]
+            },
+            {
+              "from": "walk-carry-se-7",
+              "mask": [[0, 34, 47, 47]]
+            }
+          ]
+        },
+        {
+          "name": "figure",
+          "cels": [
+            {
+              "from": "walk-carry-se-0"
+            },
+            {
+              "from": "walk-carry-se-1"
+            },
+            {
+              "from": "walk-carry-se-2"
+            },
+            {
+              "from": "walk-carry-se-3"
+            },
+            {
+              "from": "walk-carry-se-4"
+            },
+            {
+              "from": "walk-carry-se-5",
+              "mask": [
+                [0, 0, 47, 35],
+                [23, 36, 47, 36]
+              ],
+              "dy": 1
+            },
+            {
+              "from": "walk-carry-se-6"
+            },
+            {
+              "from": "walk-carry-se-7"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

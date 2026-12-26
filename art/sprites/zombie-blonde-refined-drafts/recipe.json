@@ -1,0 +1,371 @@
+{
+  "sprite": "zombie-blonde",
+  "source": "art/final/zombie-blonde",
+  "animations": {
+    "walk-se": {
+      "fps": 6,
+      "frames": [
+        "walk-se-0",
+        "walk-se-1",
+        "walk-se-2",
+        "walk-se-3",
+        "walk-se-4",
+        "walk-se-5",
+        "walk-se-6",
+        "walk-se-7",
+        "walk-se-8",
+        "walk-se-9",
+        "walk-se-10",
+        "walk-se-11"
+      ],
+      "dropped": {
+        "12": "Almost the same picture as frame 0 (41 px differ, usual 525): the loop stood still for a moment."
+      },
+      "layers": [
+        {
+          "name": "figure",
+          "match": {
+            "from": "walk-se-3",
+            "mask": [[27, 9, 40, 19]]
+          },
+          "settle": [9, 34],
+          "cels": [
+            {
+              "from": "walk-se-0"
+            },
+            {
+              "from": "walk-se-1"
+            },
+            {
+              "from": "walk-se-2"
+            },
+            {
+              "from": "walk-se-3",
+              "paint": [[34, 45, "0e0b14"]]
+            },
+            {
+              "from": "walk-se-4"
+            },
+            {
+              "from": "walk-se-5"
+            },
+            {
+              "from": "walk-se-6"
+            },
+            {
+              "from": "walk-se-7"
+            },
+            {
+              "from": "walk-se-8"
+            },
+            {
+              "from": "walk-se-9"
+            },
+            {
+              "from": "walk-se-10"
+            },
+            {
+              "from": "walk-se-11"
+            }
+          ]
+        },
+        {
+          "name": "hair tips",
+          "match": {
+            "from": "walk-se-3",
+            "mask": [[27, 9, 40, 19]]
+          },
+          "still": {
+            "from": "walk-se-3",
+            "mask": [
+              [31, 23, 34, 25],
+              [39, 23, 42, 25]
+            ],
+            "paint": [[41, 25, "0e0b14"]]
+          }
+        }
+      ]
+    },
+    "walk-ne": {
+      "fps": 6,
+      "frames": [
+        "walk-ne-0",
+        "walk-ne-1",
+        "walk-ne-2",
+        "walk-ne-3",
+        "walk-ne-4",
+        "walk-ne-5",
+        "walk-ne-6",
+        "walk-ne-7",
+        "walk-ne-8",
+        "walk-ne-9",
+        "walk-ne-10",
+        "walk-ne-11"
+      ],
+      "dropped": {
+        "12": "Almost the same picture as frame 0 (43 px differ, usual 368): the loop stood still for a moment."
+      },
+      "layers": [
+        {
+          "name": "figure",
+          "match": {
+            "from": "walk-ne-1",
+            "mask": [[25, 8, 37, 13]]
+          },
+          "settle": [7, 28],
+          "cels": [
+            {
+              "from": "walk-ne-0"
+            },
+            {
+              "from": "walk-ne-1"
+            },
+            {
+              "from": "walk-ne-2"
+            },
+            {
+              "from": "walk-ne-3",
+              "paint": [
+                [30, 7, "0e0b14"],
+                [29, 8, "0e0b14"],
+                [28, 9, "0e0b14"]
+              ]
+            },
+            {
+              "from": "walk-ne-4"
+            },
+            {
+              "from": "walk-ne-5"
+            },
+            {
+              "from": "walk-ne-6"
+            },
+            {
+              "from": "walk-ne-7"
+            },
+            {
+              "from": "walk-ne-8"
+            },
+            {
+              "from": "walk-ne-9"
+            },
+            {
+              "from": "walk-ne-10"
+            },
+            {
+              "from": "walk-ne-11"
+            }
+          ]
+        }
+      ]
+    },
+    "eat-se": {
+      "fps": 6,
+      "frames": [
+        "eat-se-0",
+        "eat-se-1",
+        "eat-se-2",
+        "eat-se-3",
+        "eat-se-4",
+        "eat-se-5",
+        "eat-se-6",
+        "eat-se-7",
+        "eat-se-8",
+        "eat-se-9",
+        "eat-se-10",
+        "eat-se-11",
+        "eat-se-12"
+      ],
+      "layers": [
+        {
+          "name": "figure",
+          "cels": [
+            [
+              {
+                "from": "eat-se-0"
+              },
+              {
+                "from": "eat-se-6",
+                "mask": [[20, 18, 37, 24]]
+              }
+            ],
+            {
+              "from": "eat-se-1",
+              "paint": [
+                [20, 23, "0e0b14"],
+                [37, 24, "9aa67b"],
+                [36, 25, ""],
+                [37, 25, "0e0b14"],
+                [38, 25, "0e0b14"],
+                [40, 26, "0e0b14"]
+              ]
+            },
+            {
+              "from": "eat-se-2"
+            },
+            {
+              "from": "eat-se-3"
+            },
+            {
+              "from": "eat-se-4",
+              "paint": [[34, 17, "b4bc8c"]]
+            },
+            {
+              "from": "eat-se-5",
+              "paint": [
+                [32, 21, "b4bc8c"],
+                [34, 28, "b4bc8c"]
+              ]
+            },
+            {
+              "from": "eat-se-6"
+            },
+            {
+              "from": "eat-se-7",
+              "paint": [
+                [20, 23, "0e0b14"],
+                [37, 25, "0e0b14"]
+              ]
+            },
+            {
+              "from": "eat-se-8",
+              "paint": [
+                [32, 19, "b4bc8c"],
+                [38, 25, "f5a947"]
+              ]
+            },
+            {
+              "from": "eat-se-9"
+            },
+            {
+              "from": "eat-se-10"
+            },
+            {
+              "from": "eat-se-11"
+            },
+            [
+              {
+                "from": "eat-se-12"
+              },
+              {
+                "from": "eat-se-6",
+                "mask": [[20, 18, 37, 24]]
+              }
+            ]
+          ]
+        },
+        {
+          "name": "head",
+          "match": {
+            "from": "eat-se-6",
+            "mask": [[24, 8, 36, 16]]
+          },
+          "still": {
+            "from": "eat-se-6",
+            "mask": [
+              [14, 0, 37, 16],
+              [22, 17, 36, 17]
+            ]
+          }
+        }
+      ]
+    },
+    "eat-ne": {
+      "fps": 6,
+      "frames": [
+        "eat-ne-0",
+        "eat-ne-1",
+        "eat-ne-2",
+        "eat-ne-3",
+        "eat-ne-4",
+        "eat-ne-5",
+        "eat-ne-6",
+        "eat-ne-7",
+        "eat-ne-8",
+        "eat-ne-9",
+        "eat-ne-10",
+        "eat-ne-11",
+        "eat-ne-12"
+      ],
+      "layers": [
+        {
+          "name": "figure",
+          "cels": [
+            {
+              "from": "eat-ne-0",
+              "paint": [[24, 12, "b55c32"]]
+            },
+            {
+              "from": "eat-ne-1"
+            },
+            {
+              "from": "eat-ne-2",
+              "paint": [
+                [24, 15, "b55c32"],
+                [21, 20, "b55c32"]
+              ]
+            },
+            {
+              "from": "eat-ne-3",
+              "paint": [[25, 15, "b55c32"]]
+            },
+            {
+              "from": "eat-ne-4",
+              "paint": [
+                [23, 15, "b55c32"],
+                [20, 20, "b55c32"]
+              ]
+            },
+            {
+              "from": "eat-ne-5",
+              "paint": [
+                [22, 15, "b55c32"],
+                [19, 20, "b55c32"]
+              ]
+            },
+            {
+              "from": "eat-ne-6",
+              "paint": [
+                [20, 14, "0e0b14"],
+                [20, 15, "b4bc8c"],
+                [21, 15, "b4bc8c"],
+                [22, 15, "9aa67b"]
+              ]
+            },
+            {
+              "from": "eat-ne-7"
+            },
+            {
+              "from": "eat-ne-8"
+            },
+            {
+              "from": "eat-ne-9"
+            },
+            {
+              "from": "eat-ne-10"
+            },
+            [
+              {
+                "from": "eat-ne-11",
+                "mask": [
+                  [0, 0, 55, 28],
+                  [0, 29, 28, 32]
+                ]
+              },
+              {
+                "from": "eat-ne-10",
+                "mask": [
+                  [29, 29, 55, 32],
+                  [0, 33, 55, 51]
+                ]
+              }
+            ],
+            {
+              "from": "eat-ne-12"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

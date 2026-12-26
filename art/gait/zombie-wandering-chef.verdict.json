@@ -1,0 +1,105 @@
+{
+  "fingerprint": "36fb58d1ca542646",
+  "animations": {
+    "walk-ne": {
+      "X": {
+        "steps": "Walk seen from behind, 13 frames. 0-3: near foot planted, the other lifted behind and drawn in. 4-5: weight on the planted leg, other foot shows ahead under the apron tie, highest in 5. 6-8: planted foot rolls onto its toe. 9-11: both feet down, stride opens. 12: weight on the front leg, rear foot lifted. The seam goes 12 to 0 with almost the same picture again.",
+        "problems": [
+          "Frames 12 and 0 are the same pose with the same foot positions (only about 66 art pixels differ): the walk holds for a beat at the seam, and the planted foot stops sliding back",
+          "Between 12 and 0 details change with no movement: face pixels, a dark fold and a red pixel appear between the trouser legs"
+        ]
+      },
+      "Y": {
+        "steps": "The same walk in 12 frames: 11 (stride open) goes straight to 0 (rear foot lifted), then 1. No held pose at the seam.",
+        "problems": []
+      },
+      "shared": [
+        "Swinging foot is highest and furthest forward in 5, then shrinks back in 6-8 instead of reaching to land",
+        "Legs jump from 8 (one toe) to 9 (two feet side by side)",
+        "Upper body and raised arm are one rigid block that only bobs"
+      ],
+      "worse": "X",
+      "why": "The frames are otherwise nearly identical, but X repeats the lifted-foot pose in 12 and 0, a small hitch once per loop; Y flows through the seam."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "Eating, 13 frames. 0: hands rest. 1: mouth wide open, near hand starts up. 2: hands rise. 3: hands reach the mouth. 4-9: hands at the mouth, small chewing changes at the teeth. 10: hands leave the mouth. 11-12: hands go down, mouth shut and then slightly open; 0: rest.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same action and timing as X, 13 frames, with a different drawing of hat and eyes in 1-12.",
+        "problems": [
+          "Hat shading changes from 0 to 1 and back from 12 to 0: the clean grey fold becomes scattered grey, beige and blue specks, a flicker at the seam",
+          "Frame 3: the brow becomes a dark band across the face, like glasses, for one frame",
+          "Eye and cheek pixels change in 3-9: the eye loses its clear dark lid and pale specks appear at the face's edge",
+          "Specks on the shoulder outline in 5 and 6"
+        ]
+      },
+      "shared": [
+        "Chewing in 4-9 is small: a few mouth pixels change while head and hands stay still",
+        "The white at the mouth reads as a beard or napkin in 7-10",
+        "Mouth opens in 1, well before the hands arrive"
+      ],
+      "worse": "Y",
+      "why": "The motion is equal, but Y's hat and eyes flicker (0 to 1, 3, 12 to 0) while X keeps one steady hat and face."
+    },
+    "idle-ne": {
+      "X": {
+        "steps": "Single standing picture from behind, facing up-left, one foot lifted.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same standing picture facing up-right; an exact mirror image of X.",
+        "problems": []
+      },
+      "shared": [
+        "Standing pose has one foot lifted behind, like a frozen walk step",
+        "Hat band is a noisy patch of grey and white pixels"
+      ],
+      "worse": "same",
+      "why": "Every pixel matches once one is mirrored; only the facing differs."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Eating from behind, 13 frames. 0: hand rests out in front. 1-2: hand rises. 3: at the chin. 4-9: hand at the mouth, with small nods and hand changes. 10: hand leaves. 11: lower. 12: back out, then 0.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same action and timing as X, 13 frames, with a different hat and face in most frames.",
+        "problems": [
+          "Hat crown breaks up into dark, blue and grey specks in 4-10 and is clean again in 11: strong flicker",
+          "The speckle itself changes from 5 to 6, when the crown turns grey on the right",
+          "Hat outline is damaged: top right corner missing in 3, crown narrower in 4-11",
+          "Stray dark blob above the forearm by the shoulder in 0, 1 and 12",
+          "Stray pixel in front of the face in 3, and specks left of the apron in 1-3"
+        ]
+      },
+      "shared": [
+        "4-9 is nearly still; only small changes at the hand and cheek",
+        "Hat band shading differs between the upright frames (0) and the bent frames (2-10)"
+      ],
+      "worse": "Y",
+      "why": "The motion is equal, but Y's hat visibly breaks up in 4-10 and it has stray blobs; X stays clean."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "Walk from the front, 13 frames. 0-2: both feet down, front foot slides back. 3-5: legs close and cross under the apron. 6-8: one leg stands, the other foot is lifted behind. 9: standing on one leg. 10-11: other foot swings forward. 12: it lands in a wide stride, and 0 shows that same stride again.",
+        "problems": [
+          "Frames 12 and 0 are the same stride with the same foot positions (only about 48 art pixels differ): the walk holds for a beat at the seam",
+          "Between 12 and 0 small specks change on the eye, scarf and boots with no movement"
+        ]
+      },
+      "Y": {
+        "steps": "The same walk in 12 frames: 11 (foot reaching) goes straight to 0 (landed), then 1. No held pose at the seam.",
+        "problems": []
+      },
+      "shared": [
+        "In 3-5 the front foot floats above the ground while it goes back",
+        "The lifted foot is a dark lump behind the standing leg in 6-8 and hard to read",
+        "Upper body and arms hardly move"
+      ],
+      "worse": "X",
+      "why": "The frames are otherwise nearly identical, but X shows the landing stride twice (12 and 0), a small stall once per loop."
+    }
+  }
+}

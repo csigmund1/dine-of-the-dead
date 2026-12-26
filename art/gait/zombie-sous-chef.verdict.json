@@ -1,48 +1,51 @@
 {
-  "fingerprint": "8f6e4612062c5510",
+  "fingerprint": "4a2e8b26f97874fb",
   "animations": {
-    "walk-se": {
+    "eat-se": {
       "X": {
-        "steps": "13 frames. Far leg: reaches out 10, lands 11, stands 12, is off the ground again in 0, lands a second time 1, slides back 2-3, hidden 4, lifted behind 5-6, passes 7, swings through 8-9. Near leg: behind and pushing off 11-2, swings through 3-4, lands 5, stands and slides back 6-10. Both legs finish their turn, with a hitch at the seam.",
+        "steps": "Seated eating, front view, 9 frames. f0 hands low/reaching, mouth open; f1 arms start in; f2 hands near the chin, mouth shut; f3-f5 both hands over the mouth, head down; f6 hands leave; f7-f8 arms go back out, mouth open; seam f8 to f0 is smooth. All parts present.",
         "problems": []
       },
       "Y": {
-        "steps": "13 frames. Far leg: reaches out 10, lands 11, stands 12, is off the ground again in 0, lands a second time 1, slides back 2-3, hidden 4, lifted behind 5-6, passes 7, swings through 8-9. Near leg: behind and pushing off 11-2, swings through 3-4, lands 5, stands and slides back 6-10. Both legs finish their turn, with a hitch at the seam.",
+        "steps": "Same action and timing as X: rise f1-f2, at the mouth f3-f5, down f6-f8, smooth seam. All parts present.",
         "problems": [
-          "Mouth flickers: red open mouth only in 0, 3 and 9, shut in the other frames, so it blinks at random",
-          "Bandana changes: dark patches in 0 disappear into nearly plain purple from 1 on and pop back at the seam (12 to 0)",
-          "Far trouser leg is a solid black blob in 8-9, and the lifted leg in 5-6 and shin in 10 also lose their shading; the leg changes colour in mid-swing"
+          "Pale blue specks on the white shirt that change place every frame (shoulder f0, chest and far sleeve f1, collar and sleeve f3, belly and cuff f4-f5, collar f6, chest f7, shoulder and sleeve f8); none in f2: visible flicker",
+          "The white of the far eye vanishes in f3 and f6 but is there in f2, f4, f5 and f7: it blinks out for single frames",
+          "The raised hand in f6 is mottled with dark green and grey spots; it is clean in the neighbouring frames",
+          "Stray purple and blue pixels on the bandana band and a pinkish pixel on the forehead in f0, gone in f1"
         ]
       },
       "shared": [
-        "Seam hitch: front foot lands 11, stands 12, is raised again in 0 and lands again in 1",
-        "Far leg almost hidden in 4",
-        "Arms and torso rigid, only bobbing"
+        "f3-f5 are almost a still picture: no visible chewing, hands hide the mouth",
+        "The forearm across the belly changes shape quickly between f8, f0 and f1",
+        "Collar and shirt-front shading changes between f7, f8 and f0"
       ],
       "worse": "Y",
-      "why": "Leg shapes and timing are the same; Y adds a blinking mouth, a changing bandana and a black far leg."
+      "why": "Identical movement; Y adds colour flicker on the shirt, a far eye that drops out in f3 and f6, and a dirty hand in f6."
     },
-    "walk-ne": {
+    "eat-ne": {
       "X": {
-        "steps": "13 frames. Near leg: planted ahead 0, slides back 1-4, toe-off 5-6, passes 7, forward 8, raised 9, heel strike 10, stands 11-12. Far leg: lifted behind 0-1, passes 2-3, reaches ahead 4-6, lands 7-8, stands 9, pushes off 10-11, lifted 12. Both turns complete; seam clean.",
-        "problems": []
+        "steps": "Seated eating from behind, 9 frames. f0 arms out; f1-f2 hands rise; f3-f5 hands at the face, head down; f6 hands leave; f7-f8 arms go out; seam f8 to f0 is smooth. Mouth not visible.",
+        "problems": [
+          "Bright white pixel between the hands in f1 and on the far fingertip in f7, only in those frames: it flashes",
+          "Pale pink fingertip on the near hand in f0 and f8 that is gone in between",
+          "Cuff eaten into in f2 and f6: its underside is grey/background-coloured, so the sleeve looks hollow and its outline breaks",
+          "Loose dark pixels and notches under the fingers in f4, and a grey pixel by the brow in f3: ragged hand outline"
+        ]
       },
       "Y": {
-        "steps": "13 frames. Near leg: planted ahead 0, slides back 1-4, toe-off 5-6, passes 7, forward 8, raised 9, heel strike 10, stands 11-12. Far leg: lifted behind 0-1, passes 2-3, reaches ahead 4-6, lands 7-8, stands 9, pushes off 10-11, lifted 12. Both turns complete; seam clean.",
+        "steps": "Same action and timing as X: rise f1-f2, at the face f3-f5, down f6-f8, smooth seam.",
         "problems": [
-          "Whole figure jumps about 2 pixels forward in 5 and back in 6; the planted foot slips forward instead of sliding back",
-          "Far hand flickers: full in 0-2, cut to a sliver in 3-6, another shape in 7-12",
-          "Hat is mottled purple only in 0, so it flashes once a loop at the seam",
-          "Extra stain specks on the shirt in 7"
+          "A thin one-pixel finger spike points away from the face in f3-f4, slightly longer than in X"
         ]
       },
       "shared": [
-        "Lifted far foot is a dark purple lump in 4-6",
-        "Near toe-off foot is a thin dark spike in 6",
-        "Torso and arms mostly rigid"
+        "f3-f5 hold with only small finger changes; no head movement for chewing",
+        "Cuff shading changes from frame to frame",
+        "The far hand in f0 and f8 looks detached from its arm, floating in front of the face"
       ],
-      "worse": "Y",
-      "why": "Same steps, but Y has a sideways jolt in 5, a changing far hand and a hat flash in 0."
+      "worse": "X",
+      "why": "Same movement; X has flashing white pixels (f1, f7), a hollow cuff (f2, f6) and more ragged hands. The difference is small."
     }
   }
 }

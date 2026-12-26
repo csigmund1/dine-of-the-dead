@@ -597,3 +597,12 @@ animation could have lost its bites. New: an action chart (what the hand and the
 check that every pose is the one it claims to be and that the mouth still moves, and support for animations
 that play once. Tried on the astronaut's eating ([review page](art-reviews/astronaut-eat/index.html)),
 which the user approved; it is in the game, with her sitting pose.
+
+## Full sprite review (2026-12-25, branch `art/full-sprite-review`)
+
+The user asked for every sprite to be looked at again, refined where it needs it, and shown before and after
+before anything goes into the game. Thirteen characters have proposals in `<sprite>-refined-drafts`, all made
+from their own frames at the original speed, without PixelLab
+([review page](art-reviews/full-sprite-review/index.html)). The page now takes a decision per animation. Left
+alone: the walks and eating approved before, the worker's other animations, and all furniture and scenery.
+**Waiting for the user's decisions; nothing is in the game yet.**

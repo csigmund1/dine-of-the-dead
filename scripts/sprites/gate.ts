@@ -139,9 +139,10 @@ export function gateProblems(input: GateInput): string[] {
     else if (!from.includes(n)) problems.push(`original frame ${n} is left out without a reason`);
   });
 
-  const share =
-    upperMovement(after, floor, loops) / Math.max(1, upperMovement(before, floor, loops));
-  if (share < MOVEMENT_KEPT)
+  // A standing pose is one picture: there is no movement to keep.
+  const moved = upperMovement(before, floor, loops);
+  const share = upperMovement(after, floor, loops) / Math.max(1, moved);
+  if (moved > 0 && share < MOVEMENT_KEPT)
     problems.push(`the upper body keeps only ${Math.round(share * 100)}% of its movement`);
 
   after.forEach((frame, n) => {
