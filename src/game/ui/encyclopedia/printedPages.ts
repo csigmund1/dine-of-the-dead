@@ -4,7 +4,7 @@ import { fillOn } from '../canvasArt';
 import { dishPicture, drawCloche, drawDishShadow, drawPlateShadow } from '../dishPicture';
 import { drawText, textWidth, wrapText } from '../shelf/font';
 import type { Fill, Rect } from '../shelf/pixels';
-import { drawFocus, drawSticker } from '../shelf/wood';
+import { drawSticker } from '../shelf/wood';
 import { Tags, type Touched } from '../tags';
 import { centred, paperOf, TEXT, type Kit } from './bookArt';
 import { detailLines, LINE } from './details';
@@ -33,7 +33,7 @@ const NOT_READY = {
   settings: { title: 'Settings', words: 'Sound and other choices will go here.' },
 };
 
-export const photoId = (i: number): string => `photo-${i + 1}`;
+const photoId = (i: number): string => `photo-${i + 1}`;
 export const cameInWords = (times: number): string => (times === 1 ? 'once' : `${times} times`);
 export const isMet = ({ times }: Guest): boolean => times > 0;
 
@@ -107,7 +107,7 @@ function drawPhotos(
     drawText(fill, name, start, cell.y + cell.h - 11, color);
     if (guest.isNew) drawSticker(fill, card.x + card.w - 8, top - 3);
     if (!touch) continue;
-    if (touch.touched.focused === id) drawFocus(fill, { ...card, y: top });
+    if (touch.touched.focused === id) drawInkRing(fill, { ...card, y: top });
     const spoken = `${isMet(guest) ? guest.name : 'not met yet'}${guest.isNew ? ', new' : ''}`;
     touch.tags.press(
       { id, name: `Number ${i + 1}, ${spoken}`, onPress: () => touch.onPhoto(i) },
@@ -116,6 +116,13 @@ function drawPhotos(
   }
   if (side === 'right')
     centred(fill, photosWords(n, spreads), page.x + page.w / 2, page.y + page.h - 11, TEXT.soft);
+}
+
+/** Round what the keyboard is on: the shelves' gold ring can't be seen on paper. */
+function drawInkRing(fill: Fill, { x, y, w, h }: Rect): void {
+  const [left, top, wide, high] = [x - 3, y - 3, w + 6, h + 6];
+  for (const at of [top, top + high - 2]) fill(left, at, wide, 2, TEXT.name);
+  for (const at of [left, left + wide - 2]) fill(at, top, 2, high, TEXT.name);
 }
 
 function drawGuest(

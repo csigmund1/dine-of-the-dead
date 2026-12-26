@@ -240,7 +240,7 @@ All numbers are starting points for tuning.
   waits with the same patience, eats, pays (price plus tip) and leaves. Every
   serving gives XP as usual.
 - The VIP kind is part of the zombie in the rules (the first zombie types the
-  sim knows), ready for the zombie encyclopedia in `docs/future-work.md`.
+  sim knows); in the zombie encyclopedia the VIPs come after the ordinary looks.
 
 **The Glutton**
 
@@ -680,8 +680,9 @@ Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
 - **Encounter:** a zombie counts once, when it steps through the door, served or not.
 - **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
   silhouette until the player knows the recipe, so that no cookbook is given away.
-- **First meeting:** a short notice names the new zombie, and its place in the grid has a
-  New label until it is looked at.
+- **First meeting:** a short notice names the new zombie; the jar and its photo have a New
+  label until its own page is looked at. Zombies already inside when the game loads are counted
+  without a notice.
 - **Not saved yet** (user): counts and discoveries start again when the game loads.
 
 ## Dev mode

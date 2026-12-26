@@ -35,7 +35,7 @@ import {
  * shelf"). The left picture is kept in the bottom left corner of the screen, the right one in the
  * bottom right.
  */
-export type ShelfButton = 'cook' | 'shop' | 'edit' | 'brains' | 'bell';
+export type ShelfButton = 'cook' | 'shop' | 'edit' | 'brains' | 'bell' | 'guests';
 
 /** The art that comes as files, without outlines (the coin stack keeps its own). */
 export interface ShelfArt {
@@ -94,6 +94,7 @@ export const BUTTON_RECTS: Readonly<Record<ShelfButton, Rect>> = {
   edit: { x: 9, y: 87, w: 31, h: 42 },
   brains: { x: 85, y: 41, w: 50, h: 43 },
   bell: { x: 90, y: 60, w: 39, h: 48 },
+  guests: { x: 6, y: 12, w: 75, h: 96 },
 };
 
 /** The coins and their number: shown, never pressed. */
@@ -254,6 +255,9 @@ export function paintLeft(
 ): void {
   drawShelf(fill, -4, LOW_LEFT, bell ? 140 : 84, 'right');
   drawShadow(fill, jarFeet, JAR.x, LOW_LEFT);
+  const { x, w } = BUTTON_RECTS.guests;
+  drawTag(fill, 'Guests', x + w / 2, LOW_LEFT, tagLook('guests', touch));
+  drawFocused(fill, touch, ['guests']);
   if (!bell) return;
   const look: ObjectLook =
     bell.state === 'cooldown'
@@ -264,6 +268,14 @@ export function paintLeft(
   const label = bell.state === 'ready' ? 'Ring' : formatClock(bell.leftMs);
   drawButton(fill, 'bell', art.bell, LOW_LEFT, touch, label, look);
   drawFocused(fill, touch, ['bell']);
+}
+
+/** How far a touched jar is up from its place on the shelf; down when negative. */
+export const jarLift = (touch: Touch): number => touchLook('guests', touch).lift ?? 0;
+
+/** Goes over the jar: a New sticker while someone in the scrapbook has not been looked at. */
+export function paintOverJar(fill: Fill, hasNewGuest: boolean): void {
+  if (hasNewGuest) drawSticker(fill, 64, 6);
 }
 
 function drawFocused(fill: Fill, { focused }: Touch, here: readonly ShelfButton[]): void {

@@ -628,3 +628,11 @@ Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour
   to an upright page and long names move over instead of being cut. Page turning
   (`bookcase/turningPage.ts`) and dish pictures (`dishPicture.ts`) are now shared with the cookbook,
   which also cures a one-pixel jump the cookbook's pages made when they landed.
+- **Z4, the window (2026-12-26).** The jar is a button with a Guests tag and a New sticker, and opens
+  the scrapbook; a zombie met for the first time is announced. All 51 pages (photos, 13 zombies,
+  Stats and Settings, on three screens) are the approved mockup's, pixel for pixel. The slowest frame
+  took 10 ms, while the book opens. Dev mode has Meet everyone.
+- **Z5, review (2026-12-26).** Checked on two sizes of phone each way up, with the keyboard and with
+  less motion. Whole-codebase sweep: loading a set of pictures by name is one function now
+  (`loadPictures` in `canvasArt.ts`; the shop and the shelves had their own), and a brain test that
+  measured the canvas before it was redrawn waits for it. `bookcaseView.ts` is still the one long file.

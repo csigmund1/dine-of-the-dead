@@ -50,11 +50,11 @@ when the game loads. Done (S1 to S5).
 
 **The zombie scrapbook** (Z1–Z5): pressing the level jar opens a scrapbook of every zombie that has
 been in. Look approved by the user 2026-12-26 after four rounds
-([art](../art/final/encyclopedia/README.md)); the user said to build it all. Z1 (the art),
-Z2 (the entries and the guest book) and Z3 (the drawing code) are done.
+([art](../art/final/encyclopedia/README.md)); built in full on
+branch `zombie-encyclopedia`. Its look in the game is waiting for the user's review.
 
-**Next:** the steps of the zombie scrapbook, in order. The user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was S5's (2026-12-25).
+**Next:** nothing is planned; ask the user. The user's review of the skill tree is still open. Open review items are in
+[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was Z5's (2026-12-26).
 
 ## Steps
 

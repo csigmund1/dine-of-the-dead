@@ -203,7 +203,9 @@ test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which
   for (const { kind, sprite } of await customerSprites(page)) {
     expect({ kind, sprite }).toEqual({ kind: 'sous-chef', sprite: 'zombie-sous-chef' });
   }
-  await expect(page.locator('.notice-banner')).toHaveText(/^The Sous-Chef cut 2 h off .+\.$/);
+  await expect(page.locator('.notice-banner').last()).toHaveText(
+    /^The Sous-Chef cut 2 h off .+\.$/,
+  );
   const [chef] = await customers(page);
   const chair = (await items(page)).find((i) => i.id === chef!.chairId)!;
   await shotAround(page, chair.tile, 'test-results/vip-sous-chef-seated.png', 380);

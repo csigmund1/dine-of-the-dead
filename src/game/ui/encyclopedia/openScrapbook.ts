@@ -41,6 +41,7 @@ export function drawOpenBook(
   const fill = fillOn(context);
   const { single } = kit.layout;
   const chosen = tabOf(here);
+  if (touch) pressTabs(kit, chosen, touch);
   // The tabs not chosen stick out from behind the cover; the chosen one is part of the page.
   for (const { id } of TABS) if (id !== chosen) drawTab(fill, kit, id, false, touch);
   drawBoards(context, fill, kit);
@@ -48,6 +49,24 @@ export function drawOpenBook(
   if (flight) return drawFlight(context, kit, printed, flight, keepPage);
   for (const side of single ? (['right'] as const) : (['left', 'right'] as const))
     drawPage(context, kit, printed, here, side, pageRect(kit.layout, side), touch);
+}
+
+const tabId = (id: Tab): string => `tab-${id}`;
+
+/** The tabs from left to right, which is how the keyboard goes through them. */
+function pressTabs({ layout }: Kit, chosen: Tab, { tags, onTab }: BookTouch): void {
+  TABS.forEach(({ id, name }, at) => {
+    const tab = layout.tabs[at];
+    if (!tab) return;
+    tags.press(
+      {
+        id: tabId(id),
+        name: `${name}${id === chosen ? ', open' : ''}`,
+        onPress: () => onTab(id),
+      },
+      { x: tab.x - 1, y: tab.y - 4, w: tab.w + 2, h: 22 },
+    );
+  });
 }
 
 function drawTab(
@@ -71,17 +90,7 @@ function drawTab(
   if (isChosen) fill(x, y + 2, w, 2, light);
   else fill(x, y + h - 2, w, 2, dark);
   centred(fill, tab.name, x + w / 2, rect.y + 5, isChosen ? TEXT.ink : text, true);
-  if (!touch) return;
-  const hit = `tab-${id}`;
-  if (touch.touched.focused === hit) drawFocus(fill, rect);
-  touch.tags.press(
-    {
-      id: hit,
-      name: `${tab.name}${isChosen ? ', open' : ''}`,
-      onPress: () => touch.onTab(id),
-    },
-    { x: x - 1, y: rect.y - 4, w: w + 2, h: 22 },
-  );
+  if (touch?.touched.focused === tabId(id)) drawFocus(fill, rect);
 }
 
 /** Pages turning one after another, over those that lie still. */

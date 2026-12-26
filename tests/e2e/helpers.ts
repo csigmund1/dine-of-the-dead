@@ -435,3 +435,18 @@ export async function openShop(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Shop', exact: true }).click();
   await expect(inShop(page, 'Catalogue')).toBeVisible();
 }
+
+/** The zombie scrapbook that the jar opens. */
+export const guests = (page: Page) => page.getByRole('dialog', { name: 'Guests' });
+export const inGuests = (page: Page, name: string | RegExp) =>
+  guests(page).getByRole('button', { name, exact: typeof name === 'string' });
+
+/** Opens the scrapbook and waits until it lies open. */
+export async function openGuests(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Guests/ }).click();
+  await expect(inGuests(page, 'Close')).toBeVisible();
+}
+
+/** Presses a dev cheat, even under a window that covers it. */
+export const cheat = (page: Page, name: 'Level up' | '+100 coins' | 'Meet everyone') =>
+  page.getByRole('button', { name }).dispatchEvent('click');
