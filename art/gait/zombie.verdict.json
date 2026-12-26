@@ -1,0 +1,91 @@
+{
+  "fingerprint": "60e265dd7615b25b",
+  "animations": {
+    "eat-ne": {
+      "X": {
+        "steps": "Seen from behind. Frame 0 arms out, 1 near hand rises, 2-3 near hand at the mouth, 4 it comes down while the far hand is out, 5 lowering, 6-7 both arms out again, 0 closes the loop smoothly.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X.",
+        "problems": [
+          "Frame 0 only: dark green specks at the hip, on the rear shoe and on the front shoe, and the light hip patch turns darker; it blinks once per loop",
+          "Frame 6 only: a light green stray pixel breaks the upper outline of the near arm",
+          "The lower edge of the brain flips between brown and red (brown in 0, 1, 3, 5, 7; red in 2, 4, 6)"
+        ]
+      },
+      "shared": [
+        "Legs and seat are still throughout",
+        "The far hand jumps from in front of the face (2) to stretched out (3)",
+        "Chewing can't be seen from behind"
+      ],
+      "worse": "Y",
+      "why": "Same motion; Y adds small one-frame colour specks in 0 and 6 and a flickering brain edge. The difference is slight."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "Frame 0 wide stance, 1-2 the feet close, 3 weight on one leg, 4 the rear foot lifts behind, 5 it comes forward, 6 it passes, 7-8 knee up in front, 0 lands. Complete.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same leg action and body movement as X.",
+        "problems": [
+          "The mouth disappears in frames 3 and 8, nearly in 2, and is small and differently placed in 5 and 7: it blinks on and off",
+          "The brain changes shape: it reaches further left and is flatter in 4-6 than in 0-3, and changes again in 7-8",
+          "Black dots appear in the white shirt at the waist in 1, 2 and 6 and the patch is broken up in 5; it is clean in 0, 3, 4, 7 and 8",
+          "The collar patch changes shape from frame to frame (3-5)",
+          "A light speck by the raised rear shoe in frame 4"
+        ]
+      },
+      "shared": [
+        "The rear foot appears quite suddenly raised behind between 3 and 4",
+        "The swinging shoe is only a thin sliver in frame 7"
+      ],
+      "worse": "Y",
+      "why": "The legs are the same, but Y flickers in the face, brain and shirt in most frames, while X keeps them steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "From behind. Frame 0 wide stance, 1 the rear foot lifts, 2 it is raised behind, 3 it passes the standing leg, 4 it shows in front, 5-6 weight changes with the other foot turning, 7-8 the front foot reaches and lands, 0 closes the loop.",
+        "problems": [
+          "Light green stray pixels on the rear trouser leg in 1 (several) and 2 (one)",
+          "Light specks on the shoes in 2 (standing shoe) and 5 (both shoes), gone in the next frame",
+          "The far hand is mostly light in frame 0 and darker in the other frames: a flash at the seam",
+          "The brain's lower edge is brown only in frame 0; a light speck under the chin in 1"
+        ]
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 5-6: the feet cross and the near shoe is a confusing patch of light and dark pixels",
+        "The upper body is almost rigid, only bobbing"
+      ],
+      "worse": "X",
+      "why": "Same motion; X has blinking specks on trousers and shoes in 1, 2 and 5 and a hand that changes shade in 0. Y is cleaner."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "Frame 0 hands out, mouth open; 1 near hand rises to the mouth, 2-3 it stays there, 4 it drops below the open mouth while the far hand comes in, 5-6 far hand at the mouth, 7 it goes out again with the mouth open, 0 closes the loop.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X.",
+        "problems": [
+          "The shaded edge of the white shirt turns skin green in 1-5 and 7, but not in 0: it reads as a stray green strip",
+          "Dark green specks on the shoes: on both shoes in 0, on the near shoe only in the other frames",
+          "The hair is brown at the top in 0 and grey in 1-7, so it changes colour at the seam",
+          "The mouth is brighter orange in 4 than in the other frames, and moved to the face's edge in 7"
+        ]
+      },
+      "shared": [
+        "Legs are still throughout",
+        "The hands hide the mouth in 1-3 and 6, so there is little visible chewing",
+        "The near hand drops from the chest (5) to the lap (6) in one frame"
+      ],
+      "worse": "Y",
+      "why": "Same motion; Y has wrong colours in the shirt and shoes and a hair colour that changes between 0 and 1. X is steadier."
+    }
+  }
+}

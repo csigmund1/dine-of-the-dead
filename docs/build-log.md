@@ -597,3 +597,16 @@ animation could have lost its bites. New: an action chart (what the hand and the
 check that every pose is the one it claims to be and that the mouth still moves, and support for animations
 that play once. Tried on the astronaut's eating ([review page](art-reviews/astronaut-eat/index.html)),
 which the user approved; it is in the game, with her sitting pose.
+
+## Full sprite review (2026-12-25, branch `art/full-sprite-review`)
+
+The user asked for every sprite to be looked at again, refined where it needs it, and shown before and after
+before anything goes into the game. Thirteen characters got proposals (47 animations), all made
+from their own frames at the original speed, without PixelLab
+([review page](art-reviews/full-sprite-review/index.html)). The page now takes a decision per animation. Left
+alone: the walks and eating approved before, the worker's other animations, and all furniture and scenery.
+
+The user approved all 47 the same day; they are in the game, with their `.aseprite` files in `art/final` and
+new sitting poses from frame 0 of eating. The walks of the cop, the blonde and the Wandering Chef and the High
+Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour. The Wandering Chef's
+`idle-ne` faced the wrong way and is mirrored.

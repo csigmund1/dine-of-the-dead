@@ -106,8 +106,8 @@ game seats them on the chair. Frames come from the PixelLab export
 The blonde zombie (`zombie-blonde`, 2026-12-13) is a second look with the same
 animations. Her frames are 56×52 with the anchor at (28, 50): her walk reaches
 far forward, and once centred on her feet her hands needed 4 more px on the
-right. Her walk (the lurch) and her `eat` (both hands pulled to the mouth) keep
-their full 13 frames, at 6 fps. Palette snapping turns her golden hair a little
+right. Her walk (the lurch, 12 frames since 2026-12-25) and her `eat` (both hands pulled to the mouth,
+13 frames) run at 6 fps. Palette snapping turns her golden hair a little
 orange (the palette's nearest yellows); no colours were added.
 
 The police officer zombie (`zombie-cop`, 2026-12-13, in the game from
@@ -161,7 +161,7 @@ slicked-back dark hair and a moustache. He is 22×46 px, on the blonde's frame
 brief. Three browns were added for the suit (`#473831`, `#66543c`, `#957e54`, user's
 OK); without them it snapped green and orange. His skin is the cast's sage. The
 importer repaints his skin, hair and suit by brightness (`greens`, `browns`) before
-the snap. Walk and eat are 13 frames at 6 fps.
+the snap. Walk is 13 frames and eat 12 (since 2026-12-25), at 6 fps.
 
 **Every new look must match the cast (user, 2026-12-15):** adult proportions
 (head and hair about a third of the height, hair or hat no wider than the
@@ -182,7 +182,7 @@ proportions.
 |                           | walking (`walk`, 9 frames: SE the sluggish walk, NE the lurch dragging a leg)                                    |
 |                           | seated, waiting for food (`sit`, 1 frame: the first frame of `eat`)                                              |
 |                           | seated, eating (`eat`, 8 frames, loops: reaches forward and brings the hand to the mouth)                        |
-| Blonde zombie (customer)  | the same keys: `idle`, `walk` (13 frames), `sit`, `eat` (13 frames, loops: both hands to the mouth)              |
+| Blonde zombie (customer)  | the same keys: `idle`, `walk` (12 frames), `sit`, `eat` (13 frames, loops: both hands to the mouth)              |
 
 Dishes: one 20×20 picture of a serving per recipe in the `dishes` sprite,
 named `<recipeId>-0` (anchor (10, 20): it stands on its bottom edge). Each is

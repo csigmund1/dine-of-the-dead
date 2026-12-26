@@ -1,22 +1,24 @@
 {
-  "fingerprint": "227ecbbc0c82f929",
+  "fingerprint": "76b8654d557de713",
   "animations": {
-    "walk-se": {
+    "walk-carry-se": {
       "X": {
-        "steps": "8 frames, both legs complete. Wide stance f0; front foot stands f1-f3 while the other lifts behind (f1-f2) and passes (f3); it is in front at f4; roles swap for f5-f7 (trailing leg lifted f5, hidden f6, passing f7), back to the wide stance at f0. Seam 7->0 is smooth.",
+        "steps": "Chef walk, 8 frames, arms folded. 0: wide stride, front heel landing. 1: weight on the front foot, body dips, rear leg lifted behind. 2: rear leg comes in. 3: passing, body highest. 4: other foot lands in front. 5: weight on it, rear foot lifted behind, but the body does not dip. 6: rear leg comes in. 7: passing, body highest, leg going forward. 0: lands. Seam 7 to 0 is clean.",
         "problems": [
-          "f5: the top of the hat is split by a notch, a shape seen in no other frame, so the hat pops for one frame",
-          "f5: head and body do not dip as they do in the matching frame f1, so the bob is uneven between the two steps",
-          "f3: one stray grey pixel at the far cuff"
+          "Frame 5 lacks the one-pixel body dip that frame 1 has: hat, head and torso stay at the same height in 4, 5 and 6, so the upper body holds still for three frames in the second step only and the bob limps"
         ]
       },
       "Y": {
-        "steps": "8 frames, both legs complete. Wide stance f0; front foot stands f1-f3 while the other lifts behind (f1-f2) and passes (f3); it is in front at f4; roles swap for f5-f7 (trailing leg lifted f5, hidden f6, passing f7), back to the wide stance at f0. Seam 7->0 is smooth.",
+        "steps": "Same legs and phases as X. The body dips by one pixel at frame 5 as it does at frame 1, so both steps have the same down-up bob: mid (0), low (1), mid (2), high (3), mid (4), low (5), mid (6), high (7). Seam 7 to 0 is clean.",
         "problems": []
       },
-      "shared": ["Trailing leg is nearly black and hard to read f4-f5", "Far leg hidden at f6"],
+      "shared": [
+        "Folded arms, face and torso are rigid and only move up and down",
+        "The rear leg is lifted higher and further back in frame 1 than in frame 5, so the two steps are not equal",
+        "Dark trousers and shoes merge into dark shapes in frames 3, 4 and 6"
+      ],
       "worse": "X",
-      "why": "Identical except f5 and one pixel in f3. X's notched hat and missing dip at f5 make a visible one-frame pop; Y has a whole hat and an even bob."
+      "why": "The only difference is frame 5: X misses the dip on the second step, which makes the bob uneven and the upper body stiff over 4-6. Y bobs evenly. A small difference."
     }
   }
 }

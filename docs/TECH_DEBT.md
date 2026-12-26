@@ -55,13 +55,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
   once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
   "zombie-sous-chef walks in…" did the same on 2026-12-25; 2 of 2 alone.
+- `tests/e2e/shop.spec.ts` ("there are no doors and nothing slides") timed out once in the full parallel run
+  (2026-12-25): each click gets 500 ms. 6 of 6 alone.
 
 ## Art pipeline
 
-- The worker's `walk-se-5` sinks 1 px since 2026-12-25; `walk-carry-se-5` doesn't yet. Changing it is the
-  user's decision.
-- The cop's, blonde's and Wandering Chef's walks end on almost the same picture as frame 0, so their
-  loops stall for a frame (`npm run sprites:ase -- motion <sprite>` lists more).
+- In several zombie walks the feet still slide or the legs pass in one frame, and hands change shape a little.
+  Cleaning up can't fix that: it needs newly drawn poses. The "Still not right" lists on the
+  [full review page](art-reviews/full-sprite-review/index.html) name them per character.
 - `node scripts/objects/cli.ts build` no longer reproduces the committed dishes: on
   2026-12-21 all 189 files (`art/final/dishes`, `public/assets/dishes`, `objects/served`)
   came out with different pixels. Find out which is right before running it again

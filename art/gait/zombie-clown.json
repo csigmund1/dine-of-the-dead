@@ -1,0 +1,74 @@
+{
+  "walk-se": {
+    "red leg": ["planted ~", "planted ~", "planted ~", "swing ~", "swing ~", "land ~"],
+    "white leg": ["swing ~", "swing ~", "swing ~", "land ~", "planted ~", "push ~"]
+  },
+  "walk-ne": {
+    "red leg": ["swing ~", "land ~", "planted ~", "planted ~", "planted ~", "push ~"],
+    "white leg": ["planted ~", "push ~", "swing ~", "swing ~", "swing ~", "land ~"]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 52",
+      "rest 52",
+      "raise 52",
+      "raise 50",
+      "raise 48",
+      "hold 46",
+      "hold 46",
+      "hold 46",
+      "hold 46",
+      "hold 46",
+      "lower 48",
+      "lower 50",
+      "lower 49"
+    ],
+    "mouth": [
+      "closed 37,26",
+      "closed 37,25",
+      "closed 37,25",
+      "closed 38,26",
+      "closed 38,27",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "closed 38,26",
+      "closed 37,26",
+      "closed 37,25"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 52",
+      "rest 52",
+      "raise 51",
+      "hold 49",
+      "hold 49",
+      "hold 50",
+      "hold 49",
+      "hold 49",
+      "hold 50",
+      "hold 50",
+      "lower 51",
+      "lower 51",
+      "lower 50"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  }
+}

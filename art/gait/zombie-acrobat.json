@@ -1,0 +1,118 @@
+{
+  "walk-se": {
+    "near": [
+      "push 24",
+      "push 23",
+      "swing 24",
+      "swing 27",
+      "land 32",
+      "planted 35",
+      "planted 32",
+      "planted 30",
+      "planted 28",
+      "planted 26"
+    ],
+    "far": [
+      "planted 42",
+      "planted 39",
+      "planted 36",
+      "planted 34",
+      "push 26",
+      "swing 26",
+      "swing 26",
+      "swing ~",
+      "swing 33",
+      "swing 37"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "planted 38",
+      "planted 37",
+      "planted 34",
+      "planted 32",
+      "push 27",
+      "push 27",
+      "swing 31",
+      "land 35",
+      "planted 40",
+      "planted 38"
+    ],
+    "far": [
+      "push 25",
+      "swing 25",
+      "swing 28",
+      "swing 34",
+      "swing 37",
+      "land 34",
+      "planted ~",
+      "planted 29",
+      "planted 27",
+      "push 24"
+    ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 43",
+      "rest 43",
+      "raise 43",
+      "raise 40",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "lower 43",
+      "lower 43"
+    ],
+    "mouth": [
+      "closed 31,21",
+      "open 31,21",
+      "open 32,22",
+      "closed 33,23",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "closed 32,22",
+      "closed 31,21"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 44",
+      "rest 43",
+      "raise 42",
+      "raise 40",
+      "hold 38",
+      "hold 38",
+      "hold 37",
+      "hold 37",
+      "hold 38",
+      "hold 38",
+      "hold 38",
+      "lower 41",
+      "lower 44"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  }
+}

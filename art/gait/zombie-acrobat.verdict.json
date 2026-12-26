@@ -1,0 +1,97 @@
+{
+  "fingerprint": "2be7f511a43ebd08",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "10-frame walk, seen from the front right. 0 wide stride, front foot planted; 1-3 it slides back under the body while the rear foot comes in; 4 feet cross; 5 rear foot lifted high behind; 6-7 it passes behind the standing leg; 8 it swings through in front; 9 it reaches forward; 10=0 lands. Seam is clean. Mouth present and the same dark red in all frames.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same body, arm and leg poses as X in every frame, same clean seam. The mouth comes and goes.",
+        "problems": [
+          "Mouth flickers: gone in 0, brown in 1-2, gone again by 4-7, a dark speck in 8, back in 9, gone at the seam (10=0)",
+          "Hair outline sprouts a one-frame tuft on top in frame 3",
+          "Stray grey pixels by the ponytail in 0 and beside the face in 4 and 5",
+          "Belt patch on the shirt is a different shade and size in 0 than in 1"
+        ]
+      },
+      "shared": [
+        "Stride is uneven: rear foot jumps from low in 4 to high behind in 5",
+        "In 7 the swinging foot is hidden completely",
+        "Yellow shirt patch changes size between frames",
+        "Near arm barely moves"
+      ],
+      "worse": "Y",
+      "why": "The walk is identical; Y's mouth blinks on and off and its hair outline pops in frame 3, while X's face and hair hold steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "10-frame walk from behind. 0 wide stride, front foot planted; 1-2 rear foot lifts and comes up; 3 it passes, almost hidden; 4-5 it swings in front while the standing foot goes onto its toe; 6 low passing pose; 7 legs crossing near the ground, 8 stride opens with both feet down; 9 rear heel lifts; 10=0. Seam is fine. The bit of face beside the ponytail is a closed, steady shape in all frames.",
+        "problems": [
+          "The bit of face is a plain wedge set off from the hair by a thick black line, a little detached"
+        ]
+      },
+      "Y": {
+        "steps": "Same body, arm and leg poses as X. The bit of face beside the ponytail changes in almost every frame.",
+        "problems": [
+          "The face bit flickers: block in 0, sliver in 1-2, hooked shape in 3, crumbs in 4, practically gone in 5, sliver in 6, block with a hole in 7-9",
+          "Dark notch or hole in the face bit in 3 and 7-9; broken outline there in 3, 4 and 7",
+          "Purple pixels on the neck in 7"
+        ]
+      },
+      "shared": [
+        "In 3 the far foot is only a few white pixels",
+        "Far leg turns from teal to near-black in 7-9 and back to teal at the seam",
+        "Head and body drop abruptly between 5 and 7",
+        "Hand changes shape between 0, 1 and 2"
+      ],
+      "worse": "Y",
+      "why": "Same walk, but the visible face changes shape, breaks up and disappears through the loop in Y; in X it stays one solid shape."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "13-frame eating from behind. 0-2 arm stretched forward and low; 3 hand rises; 4-10 hand at the mouth with small head and hand shifts; 11 hand goes down; 12 nearly at rest; 13=0. Seam is smooth. Mouth cannot be seen.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same action and timing as X, same seam.",
+        "problems": [
+          "Frame 3: headband grows a white drip for one frame and the hair pattern on the left changes",
+          "Frame 1: orange pixels flash at the left end of the belt",
+          "Slightly more shade changes in ponytail and belt around 0"
+        ]
+      },
+      "shared": [
+        "Hand jumps from low in 2 to raised in 3 and to the mouth in 4, with few in-between poses",
+        "Hand at the mouth changes shape between 5, 6 and 7 and between 9 and 10",
+        "Legs are frozen, as is natural when seated",
+        "Dark blue specks on the trousers come and go"
+      ],
+      "worse": "Y",
+      "why": "Nearly identical; only small one-frame flickers in the headband (3) and belt (1) put Y behind."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "13-frame eating from the front. 0 hands rest, mouth shut; 1 mouth open with teeth; 2 teeth still visible, hands starting to rise; 3 hands near the face, mouth red; 4-10 both hands at the mouth, head lowered, small nods; 11 hands down, mouth shut; 12 almost at rest; 13=0. Seam is clean.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same action and timing as X, but the drawing of the head changes from frame to frame.",
+        "problems": [
+          "Mouth missing in 11 and 12, then pops back at the seam (13=0)",
+          "Hair outline over the forehead switches between rounded (4, 5, 7, 9, 10) and pointed (6, 8)",
+          "Headband jumps up and changes shape in 8 only",
+          "Eyes and brow redrawn in 11-12: a dark brow appears and the face looks different from 0",
+          "Orange pixels flash by the ear in 1 and 3; stray dark pixels at the ponytail in 1, 3 and 9"
+        ]
+      },
+      "shared": [
+        "Hands jump from 3 to 4 and from 10 to 11 with no in-between pose",
+        "Chewing in 4-10 is hidden behind the hands and hardly reads",
+        "The near forearm merges with the bare belly in 2, 11 and 12"
+      ],
+      "worse": "Y",
+      "why": "Same action, but Y's mouth vanishes in 11-12 and its hair, headband and brow flicker; X keeps one steady face."
+    }
+  }
+}

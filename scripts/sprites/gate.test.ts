@@ -100,6 +100,12 @@ describe('the gate', () => {
     expect(gateProblems({ ...input, after }).join('\n')).toContain('of its movement');
   });
 
+  it('asks no movement of a standing pose, which is one picture', () => {
+    const input = unchanged('worker', 'idle-se');
+    expect(input.before).toHaveLength(1);
+    expect(gateProblems(input)).toEqual([]);
+  });
+
   it('rejects a new hole, a black patch, a loose pixel and another speed', () => {
     const input = unchanged('worker', 'walk-se');
     const [first] = input.after;
