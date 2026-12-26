@@ -610,3 +610,16 @@ The user approved all 47 the same day; they are in the game, with their `.asepri
 new sitting poses from frame 0 of eating. The walks of the cop, the blonde and the Wandering Chef and the High
 Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour. The Wandering Chef's
 `idle-ne` faced the wrong way and is mirrored.
+
+## The zombie scrapbook (Z1–Z5)
+
+- **Z1, the art (2026-12-26).** Four rounds of mockups with the user: a scrapbook was picked over a
+  specimen cabinet, a photo wall and a file drawer; then photos over both pages, several pages that
+  flip to a zombie's own; then PixelLab art (52 generations), of which the leather cover and the
+  photo mounts were picked, and more texture in the paper. Copied into the game by
+  `node scripts/objects/cli.ts encyclopedia`.
+- **Z2, entries and guest book (2026-12-26).** `src/game/zombieEntries.ts` has each zombie's name,
+  favorite and sentence; `src/game/guestBook.ts` counts who comes through the door, once each. It is
+  in the game layer because the sim doesn't know the ordinary zombies' looks and nothing in it
+  changes play. Not saved (user, 2026-12-25). `knowsDish` in `src/sim/dishes.ts` says whether a
+  favorite may be shown.
