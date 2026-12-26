@@ -623,3 +623,8 @@ Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour
   in the game layer because the sim doesn't know the ordinary zombies' looks and nothing in it
   changes play. Not saved (user, 2026-12-25). `knowsDish` in `src/sim/dishes.ts` says whether a
   favorite may be shown.
+- **Z3, the drawing code (2026-12-26).** `src/game/ui/encyclopedia/`, taken over from the approved
+  mockup into layout, page order, motion and drawing. On the smallest phones there are fewer photos
+  to an upright page and long names move over instead of being cut. Page turning
+  (`bookcase/turningPage.ts`) and dish pictures (`dishPicture.ts`) are now shared with the cookbook,
+  which also cures a one-pixel jump the cookbook's pages made when they landed.

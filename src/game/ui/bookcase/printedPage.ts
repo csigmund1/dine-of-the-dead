@@ -1,6 +1,7 @@
 import type { CookbookEntry, ShelfBook } from '../../../sim/cookbook';
 import { formatCoins } from '../../format';
-import { fillOn, pixelsOf, type Art } from '../canvasArt';
+import { fillOn, type Art } from '../canvasArt';
+import { drawCloche, drawDishShadow } from '../dishPicture';
 import { COIN, drawText, textWidth, wrapText } from '../shelf/font';
 import { PAPER, type Fill, type Rect } from '../shelf/pixels';
 import { PER_PAGE, PER_SPREAD, spreadCount, type DishRow } from './dishRows';
@@ -138,43 +139,4 @@ function drawDish(
 export function dishHop(ms: number): number {
   const t = ms % HOP.everyMs;
   return t < HOP.ms ? Math.round(HOP.height * Math.sin((t / HOP.ms) * Math.PI)) : 0;
-}
-
-const widths = new WeakMap<Art, { left: number; right: number }>();
-
-/** The shadow is centred under the whole dish, and shrinks as it hops. */
-function drawDishShadow(fill: Fill, dish: Art, x: number, y: number, lift: number): void {
-  let span = widths.get(dish);
-  if (!span) {
-    const columns = pixelsOf(dish).flatMap((row) => row.flatMap((c, i) => (c ? [i] : [])));
-    span = { left: Math.min(...columns), right: Math.max(...columns) + 1 };
-    widths.set(dish, span);
-  }
-  const middle = x + (span.left + span.right) / 2;
-  const reach = (span.right - span.left) / 2 + 2 - Math.round(lift / 2);
-  drawOval(fill, middle, y, reach, 3, '#d3c1ad');
-  drawOval(fill, middle, y, reach - 3, 2, '#957e54');
-}
-
-function drawOval(fill: Fill, x: number, y: number, rx: number, ry: number, color: string): void {
-  for (let j = -ry; j <= ry; j++) {
-    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + 0.5)) ** 2)));
-    fill(x - half, y + j, 2 * half, 1, color);
-  }
-}
-
-/** A secret dish has no picture yet: it is under a silver cover. */
-function drawCloche(fill: Fill, x: number, y: number, found: boolean): void {
-  const metal = found ? '#8b9ab1' : '#a7a5a3';
-  fill(x + 10, y + 36, 26, 3, found ? '#6c7992' : metal);
-  for (const [half, down] of [
-    [4, 0],
-    [7, 2],
-    [9, 5],
-    [11, 9],
-    [12, 14],
-  ] as const)
-    fill(x + 23 - half, y + 18 + down, 2 * half, 18 - down, metal);
-  fill(x + 21, y + 15, 4, 3, metal);
-  if (!found) drawText(fill, '?', x + 21, y + 25, PAPER);
 }
