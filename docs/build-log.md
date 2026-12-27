@@ -597,3 +597,17 @@ animation could have lost its bites. New: an action chart (what the hand and the
 check that every pose is the one it claims to be and that the mouth still moves, and support for animations
 that play once. Tried on the astronaut's eating ([review page](art-reviews/astronaut-eat/index.html)),
 which the user approved; it is in the game, with her sitting pose.
+
+## Another five customers (2026-12-26, branch `art/five-new-customers`)
+
+The hazmat zombie, farmer, cowboy, basketball player and buccaneer are ordinary zombies' looks
+(`CUSTOMER_SPRITES`, now fourteen). PixelLab made the raw frames, and every animation was finished in Aseprite
+and passed the gate and a blind review ([record](plans/additional-characters-2/README.md),
+[review page](art-reviews/five-new-customers/index.html)). The user's new rule: no animation is shown to them
+before that, also not a first draft. No palette, sim or save change.
+
+- The gate accepts a large opening in a figure when the recipe gives a reason (`window`), for the background
+  between the farmer's raised arm and his pitchfork. Small gaps still fail.
+- `sprites:check` leaves a moving prop (`propColors`, the ball) out when it looks for the feet.
+- The basketball player's dribbling hand was drawn in Aseprite, as was the farmer's raised arm in the back view:
+  PixelLab kept the one still and let the other drop.

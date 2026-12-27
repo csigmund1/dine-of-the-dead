@@ -94,7 +94,8 @@ its own drafts sprite in `art/sprites.json` (`"draft": true`, like
 
 Follow "A refinement, step by step" in `docs/architecture/art-pipeline.md`, on
 the drafts from step 3 or on the approved frames. Generated frames are never the
-final animation. Ask PixelLab for more (step 3, with approval) only when a pose
+final animation, and **the user never sees them before this step is done**, also not as a first
+draft (their rule, 2026-12-26). Ask PixelLab for more (step 3, with approval) only when a pose
 is missing that the existing frames can't give.
 
 ## 5. Review before showing

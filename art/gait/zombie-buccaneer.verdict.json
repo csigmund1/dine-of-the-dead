@@ -1,0 +1,90 @@
+{
+  "fingerprint": "6852073ec503a3c6",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "Walk from the front, 24 frames, one cycle. 0-3 both feet down and apart, 4-6 the front foot slides back under the body, 7-9 the feet pass, 10-14 one leg stands while the other is lifted behind it, 15-19 the lifted leg swings forward, 20-23 it comes down in front, seam closes.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same as X in every frame, as far as can be seen.",
+        "problems": []
+      },
+      "shared": [
+        "A purple scrap appears below the sword in about 6-13 and then vanishes",
+        "The lifted leg is almost completely hidden in 12-15, so the figure briefly looks one-legged",
+        "Upper body, stretched arm and sword are stiff and only bob",
+        "Small brown and light specks come and go on the boots and guard"
+      ],
+      "worse": "same",
+      "why": "I see no difference between the two versions in any frame."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "Walk from behind, 24 frames, two cycles of 12. 0-3 one foot stands and slides back while the other leg lifts behind and passes, 4-6 the standing foot goes on back while the other leg reaches forward, 7-8 push-off and pass, 9-10 the feet part again, 11 both feet down, 12-23 repeat. The seam 23 to 0 continues the step.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same walk, same legs and timing as X, two cycles of 12, seam continues the step.",
+        "problems": [
+          "Gold/yellow patches flash on the striped trousers, strongest in 1-6 and 13-19, and are gone in 0, 10-12 and 22-23",
+          "Frames 3, 9, 15 and 21: the sword's blade changes, with a broken, speckled edge, worst in 15 and 21",
+          "Frames 3 and 15: the sword's guard loses part of its shape and a black patch appears at the wrist",
+          "Frames 3, 9, 15 and 21: the raised hand changes shape and gets a light spot",
+          "Frame 3: a black piece sticks out on top of the scarf",
+          "The blade's highlights shift between frames",
+          "The two cycles do not match each other in these faults, so the flicker looks random"
+        ]
+      },
+      "shared": [
+        "Upper body, raised arm and sword are stiff and only bob",
+        "The legs merge into a dark mass at the passing frames 7-9 and 19-21",
+        "A small gold speck at the sash in frame 2"
+      ],
+      "worse": "Y",
+      "why": "The walk is the same, but Y flickers: gold on the trousers in 1-6 and 13-19 and a damaged sword and hand in 3, 9, 15 and 21. X is steady."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "Eating, 18 frames. 0-1 hands rest low, 2 hands rise, 3 at the face, 4-13 hands stay at the mouth with small head nods, 14-15 hands come away, 16-17 down, seam 17 to 0 closes. Mouth red in 0-2, hidden by the hands during the hold, shut on the way down.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same 18-frame action and the same arm movement. The head tips down over the hands in 3-14 with the eyes closed or covered, and the scarf changes shape as it does.",
+        "problems": [
+          "Frames 3-14: the eyes turn into a dark smeared band; the face is hard to read and looks like a mask or dark glasses",
+          "Frames 7 and 12: a black lump sits on top of the scarf and is gone in the next frame",
+          "Frames 4-14: the scarf's outline keeps changing (flat, peaked, wide), so the head's shape flickers through the hold",
+          "Frames 4-13: dark patches at the side of the head by the ear change from frame to frame",
+          "Frames 14 to 15: the eyes snap from the dark band to wide open",
+          "Frame 1: a stray brownish pixel at the hair right of the face"
+        ]
+      },
+      "shared": [
+        "The arms and hands are nearly frozen in 4-13",
+        "No clear chewing: the mouth is behind the hands during the hold",
+        "The red mouth is there in 0-2 but missing in 15-17, so it pops back at the seam"
+      ],
+      "worse": "Y",
+      "why": "The action is equal, but Y's face is smeared dark and its scarf changes shape, with black lumps on top in 7 and 12. X nods less but its face and scarf stay steady and readable."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Eating from behind, 18 frames. 0-1 arm out and low, 2 hand rises, 3-4 reaches the face, 4-14 stays at the mouth with small head and arm shifts, 15 starts down, 16 out, 17 low, seam closes.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same as X in every frame, as far as can be seen.",
+        "problems": []
+      },
+      "shared": [
+        "The hold in 4-14 is nearly still, with only small nods",
+        "The scarf's knot and tail change shape a little between frames",
+        "Vest and hair are noisy dark speckles that shift slightly",
+        "Hand drops quickly from the face to stretched out in 15-17"
+      ],
+      "worse": "same",
+      "why": "I see no difference between the two versions in any frame."
+    }
+  }
+}

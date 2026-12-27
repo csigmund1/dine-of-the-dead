@@ -200,6 +200,9 @@ straight out and the body facing its way. The difference:
    `docs/architecture/art-pipeline.md`, starting with
    `npm run sprites:ase -- motion <name>-drafts`. Chart the steps and the bites
    before changing anything, keep every frame, and pass the gate and the blind review.
+   **The user never sees an animation before this step is done**, also not as a first draft (their
+   rule, 2026-12-26). Raw PixelLab frames are only for your own check: arms out in front and not
+   hanging, eyes visible through the whole meal, props that keep their shape, a short rest between bites.
 9. When presenting alternatives, follow the [visual comparisons](../make-hud-object/SKILL.md#visual-comparisons) workflow for a numbered sheet and interactive HTML preview. Compare looks at the same scale, facing and pose against the approved cast. For motion, synchronize loops and include pause and frame stepping.
 10. Show the user: what was made, generations spent and left, anything off,
     and the link (`npm run dev` → http://localhost:5173/sprites.html). **Stop

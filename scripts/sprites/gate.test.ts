@@ -4,13 +4,14 @@ import { describe, expect, it } from 'vitest';
 import {
   fingerprint,
   gateProblems,
+  holes,
   newIs,
   verdictProblems,
   type GateInput,
   type Verdict,
 } from './gate.ts';
 import type { Chart } from './chart.ts';
-import { crop, readPng, setPixel, type Image } from './image.ts';
+import { createImage, crop, readPng, setPixel, type Image } from './image.ts';
 
 const ART = join(import.meta.dirname, '..', '..', 'art');
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'rejected-walks');
@@ -114,6 +115,20 @@ describe('the gate', () => {
     expect(problems).toContain('black patch');
     expect(problems).toContain('frame 2: loose pixels');
     expect(problems).toContain('50% of its old time');
+  });
+
+  it('accepts a window between limbs with a reason, but still no small gaps', () => {
+    const ring = (size: number) => {
+      const img = createImage(20, 20);
+      for (let y = 2; y < 4 + size; y++)
+        for (let x = 2; x < 4 + size; x++)
+          if (x === 2 || y === 2 || x === 3 + size || y === 3 + size)
+            setPixel(img, x, y, { r: 200, g: 0, b: 0, a: 255 });
+      return img;
+    };
+    expect(holes(ring(4))).toBe(16);
+    expect(holes(ring(4), 12)).toBe(0);
+    expect(holes(ring(2), 12)).toBe(4);
   });
 
   it('rejects a step chart that does not match the picture', () => {

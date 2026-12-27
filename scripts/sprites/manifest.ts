@@ -28,6 +28,11 @@ export interface SpriteSpec {
   /** How far the feet's middle may sit from the anchor, sideways, in px (default 3). A walk whose
    * torso stays centred may let its feet swing a little further, as a stride does. */
   anchorSlackX?: number;
+  /**
+   * Colours (palette hex, no #) found only in a prop that moves on its own, such as a ball being
+   * bounced. The prop is left out when the figure's feet and size are measured.
+   */
+  propColors?: string[];
   /** Directions that are drawn (others are mirrors). Omit for a sprite without facings. */
   directions?: string[];
   /**

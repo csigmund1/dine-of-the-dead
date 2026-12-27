@@ -76,7 +76,9 @@ A refinement, step by step:
    hand or with Lua. **From then on don't run `build` again: it overwrites the file.**
 4. Run `gate`. When it fails, fix the art. Changing a limit in `gate.ts` to get a walk through is only
    right if the check misreads the picture; `gate.test.ts` and `actionChart.test.ts` must still reject their bad examples (`fixtures/rejected-walks`,
-   eating without the hands at the mouth, with a bite fewer or with a frozen mouth).
+   eating without the hands at the mouth, with a bite fewer or with a frozen mouth). An opening that
+   belongs there, such as the background between a raised arm and the body, gets its reason in the
+   recipe (`window`); smaller gaps still fail.
 5. **Blind review.** Run `blind` into a temporary folder. It writes the reviewer's `brief.md` too. Give a fresh subagent
    only that folder, with the pairs renamed to `pair1`, `pair2`…, not what was changed or which letter is new,
    and slip in one bad version as a control: a reviewer who misses it doesn't count. Record its answer
@@ -118,6 +120,8 @@ checks it).
 
 ## Pitfalls
 
+- Aseprite has one layer order for the whole file: put the animation that needs a layer under the figure
+  first in the recipe.
 - In Lua, add all frames before any tag: Aseprite stretches a tag when a frame is added after it.
 - Aseprite exits with 0 when a script fails, and loads the user's extensions even without a window. Go
   through `scripts/sprites/aseprite.ts`, which handles both.

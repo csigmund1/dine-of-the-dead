@@ -240,7 +240,14 @@ Directions: PixelLab `south-east` = our `se`, `north-east` = `ne`. SW and NW are
 mirrors in the game; never generate them.
 
 The pirate, astronaut, acrobat, DJ and clown (2026-12-23) have their own record, with every id,
-prompt and failed run: [plans/additional-characters](plans/additional-characters/README.md).
+prompt and failed run: [plans/additional-characters](plans/additional-characters/README.md). So have the
+hazmat zombie, farmer, cowboy, basketball player and buccaneer (2026-12-26):
+[plans/additional-characters-2](plans/additional-characters-2/README.md). Lessons from those:
+
+- **A start frame doesn't hold a pose that the character's state lacks.** The farmer's raised arm dropped
+  within a few frames. Make a state with the pose first (10 generations), or draw the arm in Aseprite (free).
+- **A held or bounced prop flickers, and the hand on it stays still.** Expect to replace the prop with one
+  clean drawing and to move the hand yourself.
 
 ## Recipes
 

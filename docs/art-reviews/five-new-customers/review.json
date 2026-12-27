@@ -1,0 +1,145 @@
+{
+  "title": "Five new customers",
+  "intro": [
+    "Hazmat, farmer, cowboy, basketball player and buccaneer: walking and eating, from both sides, finished in Aseprite.",
+    "“Before” is the raw PixelLab animation, “after” is the finished one. For the basketball player, “before” is already this round’s new walk and the shorter meal. Click any frame in a strip to stop there. Space plays and pauses, the arrow keys step.",
+    "Nothing here is in the game yet."
+  ],
+  "notes": [
+    "Speed and number of frames are the same before and after.",
+    "The game mirrors these two views for the other two directions.",
+    "The pitchfork, the ball and the cutlass are gone while they sit and eat."
+  ],
+  "sprites": [
+    {
+      "name": "The Hazmat zombie",
+      "before": "zombie-hazmat-drafts",
+      "after": "zombie-hazmat-refined-drafts",
+      "source": "art/final/zombie-hazmat/zombie-hazmat.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "The face behind the visor changed from frame to frame, walking and eating.",
+          "fix": "One face that moves with his head."
+        }
+      ],
+      "numbers": [],
+      "limits": ["Walking away, his far glove and the visor run together in a few frames."],
+      "answers": {
+        "The face holds one expression through the whole walk (minor)": "That is the fix: the changing face was the flicker.",
+        "The far hand touches the visor's outline and merges with it into one dark blob, mostly f0 and f7-9": "His far glove passes right in front of the visor there, as in the original. Moving it would mean a new arm.",
+        "The eye never blinks, a little staring (minor)": "That is the fix: the eye used to vanish and come back."
+      }
+    },
+    {
+      "name": "The Farmer",
+      "before": "zombie-farmer-drafts",
+      "after": "zombie-farmer-refined-drafts",
+      "source": "art/final/zombie-farmer/zombie-farmer.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Toward the viewer, the pitchfork changed shape in almost every frame.",
+          "fix": "One rigid pitchfork that moves with him."
+        },
+        {
+          "problem": "While he ate, his hat covered his eyes for much of the meal.",
+          "fix": "The hat stays up and both eyes are visible in every frame."
+        },
+        {
+          "problem": "Walking away, his free arm hung down and swung.",
+          "fix": "It is held out in front. PixelLab could not keep it raised, so it was made in Aseprite."
+        },
+        {
+          "problem": "Walking away, the straw in his mouth jumped about.",
+          "fix": "It is gone in that view, where it would cross the raised arm."
+        }
+      ],
+      "numbers": [],
+      "limits": [
+        "Seen from behind, his hat still tips and changes shape a little with each bite.",
+        "Walking away, his raised hand sits right behind the neck of the pitchfork, so the two are a little crowded."
+      ],
+      "answers": {
+        "The raised hand and sleeve cover the neck of the fork, so the base of the tines is a bit cluttered in all frames": "His arm is straight out in front, at the height of the fork's neck. Lower, it would run into his other hand on the pole."
+      }
+    },
+    {
+      "name": "The Cowboy",
+      "before": "zombie-cowboy-drafts",
+      "after": "zombie-cowboy-refined-drafts",
+      "source": "art/final/zombie-cowboy/zombie-cowboy.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "His face and hat changed as he walked and ate, and an eye disappeared at times.",
+          "fix": "One face and hat, with both eyes."
+        },
+        {
+          "problem": "White specks flickered by his boots.",
+          "fix": "Taken out."
+        }
+      ],
+      "numbers": [],
+      "limits": [
+        "Walking away, only small flickers on his hat and back were cleaned; the raised arm is untouched."
+      ]
+    },
+    {
+      "name": "The Basketball player",
+      "before": "zombie-basketball-drafts",
+      "after": "zombie-basketball-refined-drafts",
+      "source": "art/final/zombie-basketball/zombie-basketball.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Toward the viewer, the dribbling hand never moved; only the ball did.",
+          "fix": "The arm folds as the hand meets the ball, then pushes it down and follows it. Drawn in Aseprite, with one clean ball."
+        },
+        {
+          "problem": "Seen from behind, his head and the edge of his face changed while he ate.",
+          "fix": "One head and face for the whole meal."
+        },
+        {
+          "problem": "The number on his back smeared while he ate.",
+          "fix": "One steady 8, which also reads as an 8 when mirrored."
+        },
+        {
+          "problem": "Orange from the ball flickered on the hem of his shorts.",
+          "fix": "The hem stays red."
+        }
+      ],
+      "numbers": [],
+      "limits": ["In a few frames the ball hides his rear foot."],
+      "answers": {
+        "The shaded gap between dribbling arm and vest changes size with the arm (small at 0, 6, 12; large at 1-3, 7-9), slightly busy": "The gap opens and closes because the arm now bends and stretches."
+      }
+    },
+    {
+      "name": "The Buccaneer",
+      "before": "zombie-buccaneer-drafts",
+      "after": "zombie-buccaneer-refined-drafts",
+      "source": "art/final/zombie-buccaneer/zombie-buccaneer.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Her eyes disappeared while she ate.",
+          "fix": "Eyes and scarf stay the same through the whole meal."
+        },
+        {
+          "problem": "Walking away, the cutlass broke up in some frames and gold patches flashed on her trousers.",
+          "fix": "One clean cutlass and steady stripes."
+        }
+      ],
+      "numbers": [],
+      "limits": [
+        "Her walk toward the viewer and her meal from behind looked good already and barely changed."
+      ]
+    }
+  ]
+}

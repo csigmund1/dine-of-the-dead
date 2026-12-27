@@ -135,6 +135,19 @@ describe('checkSprite', () => {
     expect(errors(checkSprite({ ...CHARACTER, anchorSlackX: 9 }, frames, PALETTE))).toEqual([]);
   });
 
+  it('leaves a moving prop out of the feet: a ball may bounce beside and below them', () => {
+    const frames = frameSet(GOOD);
+    const img = figure();
+    fillRect(img, 26, 28, 4, 4, { ...PALETTE[2]!, a: 255 });
+    frames.set('walk-se-1', img);
+    expect(errors(checkSprite(CHARACTER, frames, PALETTE))).not.toEqual([]);
+    const ball = { ...CHARACTER, propColors: ['e07228'] };
+    expect(checkSprite(ball, frames, PALETTE)).toEqual([]);
+    // a fleck of the ball's colour on the figure is not the ball
+    setPixel(img, 16, 12, { ...PALETTE[2]!, a: 255 });
+    expect(checkSprite(ball, frames, PALETTE)).toEqual([]);
+  });
+
   it('leaves the feet of a seated animation alone: the game seats it on a chair', () => {
     const frames = frameSet({ ...GOOD, sit: 1 }, ['se', 'ne'], () => figure(15, 20, 32));
     for (const [stem, img] of frameSet(GOOD)) frames.set(stem, img);

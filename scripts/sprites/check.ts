@@ -1,5 +1,5 @@
 /** Checks a sprite's frames against the rules in docs/art-style.md. */
-import { getPixel, opaqueBounds, type Image, type Rgb } from './image.ts';
+import { fillRect, getPixel, opaqueBounds, patches, type Image, type Rgb } from './image.ts';
 import { groupFrames, namedDirections, type FrameGroup, type SpriteSpec } from './manifest.ts';
 import { colorKey, toHex } from './palette.ts';
 
@@ -123,8 +123,26 @@ function checkPixels(stem: string, img: Image, allowed: Set<number>): Problem[] 
   return problems;
 }
 
+/** `img` without its prop (the largest patch of the prop's colours, and 1 px round it for its outline). */
+function withoutProp(img: Image, propColors: string[] = []): Image {
+  if (!propColors.length) return img;
+  const colors = new Set(propColors.map((hex) => `#${hex}`));
+  const [prop] = patches(img, (x, y) => colors.has(toHex(getPixel(img, x, y)))).sort(
+    (a, b) => b.length - a.length,
+  );
+  if (!prop) return img;
+  const [xs, ys] = [prop.map(([x]) => x), prop.map(([, y]) => y)];
+  const [x0, y0] = [Math.max(0, Math.min(...xs) - 1), Math.max(0, Math.min(...ys) - 1)];
+  const x1 = Math.min(img.width - 1, Math.max(...xs) + 1);
+  const y1 = Math.min(img.height - 1, Math.max(...ys) + 1);
+  const rest: Image = { ...img, data: new Uint8Array(img.data) };
+  fillRect(rest, x0, y0, x1 - x0 + 1, y1 - y0 + 1, { r: 0, g: 0, b: 0, a: 0 });
+  return rest;
+}
+
 /** Feet on the anchor (centred on the feet, so an arm or a carried plate doesn't count), and size. */
-function checkFigure(stem: string, img: Image, spec: SpriteSpec): Problem[] {
+function checkFigure(stem: string, frame: Image, spec: SpriteSpec): Problem[] {
+  const img = withoutProp(frame, spec.propColors);
   const box = opaqueBounds(img);
   if (!box) return [error(stem, 'is empty')];
   const problems: Problem[] = [];
