@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, BOOKS } from './books';
 import { cookbookShelf, secretPages } from './cookbook';
-import { cookCheck, stations } from './kitchen';
+import { cookCheck, stoves } from './kitchen';
 import { deserialize, serialize } from './save';
 import { RECIPE_IDS, type RecipeId } from './recipes';
 import {
@@ -51,11 +51,11 @@ describe('discovering a secret dish', () => {
     expect(state.discoveredDishes).toEqual(['foieGrave', 'brainWellington']);
   });
 
-  it('does not make it cookable: no station cooks it, and the known recipes stay the same', () => {
+  it('does not make it cookable: no stove cooks it, and the known recipes stay the same', () => {
     const state = createInitialState();
     const before = [...state.knownRecipes];
     discoverDish(state, 'brainWellington');
-    const stove = stations(state).find((s) => s.kind === 'stove')!;
+    const stove = stoves(state).find((s) => s.kind === 'stove')!;
     // Not a RecipeId: the cookbook never offers it, and cookCheck must refuse it too.
     const secret = 'brainWellington' as RecipeId;
     expect(cookCheck(state, stove.id, secret).result).toBe('unknownRecipe');

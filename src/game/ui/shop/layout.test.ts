@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FURNITURE_SETS } from '../../../sim/items';
 import type { BoardReason } from '../../../sim/shopBoard';
 import { textWidth, wrapText } from '../shelf/font';
 import type { Rect } from '../shelf/pixels';
@@ -6,8 +7,9 @@ import {
   ANYTHING_ELSE,
   boardAdvice,
   goodOf,
-  goodsIn,
+  goodsOf,
   HELLO,
+  PART_KINDS,
   PARTS,
   pitch,
   soldWords,
@@ -15,6 +17,7 @@ import {
 } from './goods';
 import {
   cardsOf,
+  pageNames,
   pagesOf,
   sheetRect,
   shopLayout,
@@ -121,14 +124,31 @@ describe.each(WINDOWS)('the shop in a window of %i by %i', (width, height) => {
   };
 
   it.each(PARTS)('the %s pages fit, words and all', (part) => {
-    const goods = goodsIn(statusAt(1, 0), part);
+    const status = statusAt(1, 0);
+    const kinds = PART_KINDS[part];
+    const goods = kinds.flatMap((kind) => goodsOf(status, kind));
+    const count = FURNITURE_SETS.length;
     const sheet = sheetRect(layout, part);
-    const { cells, room } = pagesOf(sheet, goods.length, upright);
+    const { cells, room, half } = pagesOf(sheet, count, upright);
     const tabs = tabHeight(layout);
     expect(within({ ...sheet, y: sheet.y - tabs, h: sheet.h + tabs }, screen)).toBe(true);
     expect(tabs * scale).toBeGreaterThanOrEqual(38);
     for (const cell of [...cells, room]) expect(inside(cell, sheet)).toBe(true);
     for (const cell of cells) expect(Math.min(cell.w, cell.h) * scale).toBeGreaterThanOrEqual(38);
+    // The names of the pages stand in a row above the pictures, on the left page.
+    const names = pageNames(sheet, kinds).map(({ rect }) => rect);
+    names.forEach((rect, i) => {
+      expect(inside(rect, { ...sheet, w: half - 2 })).toBe(true);
+      expect((rect.w + 4) * scale).toBeGreaterThanOrEqual(38);
+      for (const other of [...cells, ...names.slice(i + 1)])
+        expect(overlap(rect, other)).toBe(false);
+    });
+    // A style's name fits under its picture, and beside how many you have.
+    for (const { title, have } of goods) {
+      for (const cell of cells) expect(textWidth(title), title).toBeLessThanOrEqual(cell.w);
+      if (!upright)
+        expect(textWidth(title, true) + 6 + textWidth(have)).toBeLessThanOrEqual(room.w);
+    }
     // The words start under the name (and what you have, upright) and end above the Buy tag.
     const left = upright ? room.x + room.w + 6 : room.x;
     const w = upright ? sheet.x + sheet.w - 6 - left : room.w;

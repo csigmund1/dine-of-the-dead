@@ -1,8 +1,9 @@
 import './shop.css';
-import type { ItemKind } from '../../../sim/items';
-import { SHOP_KINDS } from '../../../sim/catalog';
+import { FURNITURE_SETS, STARTING_SET, type FurnitureSet, type ItemKind } from '../../../sim/items';
+import { SHOP, SHOP_KINDS } from '../../../sim/catalog';
 import { hudImageUrl, SHOP_IMAGES, shopImageUrl } from '../../artUrls';
 import { formatCoins } from '../../format';
+import { FURNITURE_SPRITE, shopFrame } from '../../furnitureArt';
 import { fillOn, loadPicture, loadPictures, type Art, wiped } from '../canvasArt';
 import { el } from '../dom';
 import { clamp, easeOut } from '../easing';
@@ -14,14 +15,16 @@ import {
   boardAdvice,
   floorOnSale,
   goodOf,
-  goodsIn,
+  goodsOf,
   MERCHANT,
+  PART_KINDS,
   partOf,
+  pieceId,
   pitch,
   priceText,
   soldWords,
 } from './goods';
-import type { GoodId, Part, ShopStatus } from './goods';
+import type { GoodId, Part, Piece, ShopStatus } from './goods';
 import { drawCounter } from './counterScene';
 import { doorLeaf, doorsFading, drawDoors } from './doors';
 import { isPart, pagesOf, sheetRect, shopLayout, type ShopLayout } from './layout';
@@ -31,7 +34,7 @@ import { ShopMotion, type Sheet } from './shopMotion';
 
 export interface ShopActions {
   /** Each pays at once, and says whether it could. */
-  onBuyItem: (kind: ItemKind) => boolean;
+  onBuyItem: (piece: Piece) => boolean;
   onExpand: () => boolean;
   onHire: () => boolean;
   /** The shop has given the diner back after one of those. */
@@ -81,6 +84,11 @@ export class ShopView {
   /** What the merchant says about it instead of what it is for: why it is on his board. */
   private advice: string | undefined;
   private lastPart: Part = 'kitchen';
+  /** The page each part was last open at, and the one that is open or was last. */
+  private readonly lastKinds: Partial<Record<Part, ItemKind>> = {};
+  private kind: ItemKind = 'stove';
+  /** The style picked last: the next page opens at it too. Not saved. */
+  private set: FurnitureSet = STARTING_SET;
   /** The floor size whose bigger one the player has looked at. Not saved: New again next time. */
   private lookedAt = 0;
   private sales = 0;
@@ -107,13 +115,22 @@ export class ShopView {
   }
 
   private async load(): Promise<void> {
+    const looks = FURNITURE_SETS.map(async (set) => {
+      const items = await loadFrames(FURNITURE_SPRITE, SHOP_KINDS, (kind) => shopFrame(kind, set));
+      return [set, items] as const;
+    });
     const [art, coins, items, { worker }] = await Promise.all([
       loadPictures(SHOP_IMAGES, shopImageUrl),
       loadPicture(hudImageUrl('coins')),
-      loadFrames('furniture', SHOP_KINDS, (kind) => `${kind}-se-0`),
+      Promise.all(looks),
       loadFrames('worker', ['worker'], () => 'idle-se-0'),
     ]);
-    this.pictures = { art, coins, worker, items };
+    this.pictures = {
+      art,
+      coins,
+      worker,
+      items: Object.fromEntries(items) as ShopPictures['items'],
+    };
   }
 
   show(): void {
@@ -183,11 +200,14 @@ export class ShopView {
     onBoard: () => {
       if (!this.status) return;
       const { board } = this.status;
-      this.open(partOf(board.kind));
-      this.pick(board.kind, boardAdvice(board));
+      const part = partOf(board.kind);
+      this.lastKinds[part] = board.kind;
+      this.open(part);
+      this.pick(pieceId({ kind: board.kind, set: this.set }), boardAdvice(board));
     },
     onBack: () => this.back(),
     onPick: (id) => this.pick(id),
+    onKind: (kind) => this.turnTo(kind),
     onBuy: (id) => this.buy(id),
   };
 
@@ -198,16 +218,27 @@ export class ShopView {
     if (sheet === 'floor' && floorOnSale(status)) this.lookedAt = status.floorSize;
     if (!isPart(sheet)) return this.pick(sheet);
     this.lastPart = sheet;
-    const goods = goodsIn(status, sheet);
-    const first = goods.find(({ result }) => result !== 'needsLevel') ?? goods[0];
-    if (first) this.pick(first.id);
+    const kinds = PART_KINDS[sheet];
+    const onSale = kinds.find((kind) => SHOP[kind].level <= status.level);
+    const kind = this.lastKinds[sheet] ?? onSale ?? kinds[0];
+    if (kind) this.turnTo(kind);
+  }
+
+  /** Opens the catalogue at a kind of item, with the style picked last. */
+  private turnTo(kind: ItemKind): void {
+    if (!this.motion.ready) return;
+    this.kind = kind;
+    this.lastKinds[partOf(kind)] = kind;
+    this.pick(pieceId({ kind, set: this.set }));
   }
 
   private pick(id: GoodId, advice?: string): void {
     if (!this.status || !this.motion.ready) return;
+    const good = goodOf(this.status, id);
     this.picked = id;
     this.advice = advice;
-    this.motion.say(pitch(goodOf(this.status, id), this.status.coins, advice));
+    if (good.piece) this.set = good.piece.set;
+    this.motion.say(pitch(good, this.status.coins, advice));
   }
   /** What he says about the picked thing goes on being true as coins come in. */
   private keepWordsTrue(status: ShopStatus): void {
@@ -221,15 +252,13 @@ export class ShopView {
   }
 
   private buy(id: GoodId): void {
-    const { motion, actions } = this;
-    if (!motion.sheetReady) return;
+    const { motion, actions, status } = this;
+    if (!motion.sheetReady || !status) return;
+    const { piece } = goodOf(status, id);
     this.askedMs = 0; // whatever comes of it, look again
-    const paid =
-      id === 'floor'
-        ? actions.onExpand()
-        : id === 'worker'
-          ? actions.onHire()
-          : actions.onBuyItem(id);
+    let paid: boolean;
+    if (piece) paid = actions.onBuyItem(piece);
+    else paid = id === 'floor' ? actions.onExpand() : actions.onHire();
     if (!paid) return;
     motion.sell(id);
     motion.say(soldWords(this.sales++));
@@ -259,7 +288,7 @@ export class ShopView {
     const { status, motion, layout } = this;
     const { sheet } = motion;
     if (!status || !layout || !motion.sheetReady || !sheet || !isPart(sheet)) return;
-    const goods = goodsIn(status, sheet);
+    const goods = goodsOf(status, this.kind);
     const { columns } = pagesOf(sheetRect(layout, sheet), goods.length, layout.upright);
     const now = goods.findIndex(({ id }) => id === this.picked);
     const next = goods[now + step(columns)];
@@ -275,7 +304,7 @@ export class ShopView {
     const { touched } = this.hits;
     const { shown, way, sheetAt, drawnSheet, words, spoken, coins, face, sold } = motion;
     const drawn = JSON.stringify([
-      [this.window, status, picked, touched, this.lookedAt, motion.ready],
+      [this.window, status, picked, this.kind, this.set, touched, this.lookedAt, motion.ready],
       [shown, way, sheetAt, drawnSheet, words, Math.floor(spoken), Math.round(coins), face, sold],
     ]);
     if (drawn === this.drawn) return;
@@ -297,6 +326,8 @@ export class ShopView {
       touched: canPress ? touched : null,
       press: this.press,
       picked: picked && goodOf(status, picked),
+      kind: this.kind,
+      set: this.set,
       floorIsNew: floorOnSale(status) && this.lookedAt !== status.floorSize,
       keep: (key, make) => this.keep(key, make),
     };

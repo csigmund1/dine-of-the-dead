@@ -6,6 +6,7 @@ import {
   editSign,
   enterEditMode,
   inShop,
+  itemLook,
   items,
   openShop,
   selectedItemId,
@@ -26,19 +27,21 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
 
   await inShop(page, 'Catalogue').click();
   // What is locked is shown, with its level, and has nothing to buy it with.
-  await inShop(page, 'Stove, 150 coins, for sale from level 2').click();
-  await expect(shop(page)).toContainText('Cooks most dishes. For sale from level 2.');
+  await inShop(page, 'Stoves').click();
+  await inShop(page, 'Grimy stove, 150 coins, for sale from level 2').click();
+  await expect(shop(page)).toContainText('Cooks every dish. For sale from level 2.');
   await expect(inShop(page, /^Buy/)).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/shop-kitchen.png' });
   await inShop(page, 'Seats').click();
-  await inShop(page, 'Table, 60 coins').click();
-  await expect(shop(page)).toContainText('Table: 60. You have 2.');
+  await inShop(page, 'Grimy table, 60 coins').click();
+  await expect(shop(page)).toContainText('Grimy table: 60. You have 2.');
   await page.screenshot({ path: 'test-results/shop-catalogue.png' });
-  await inShop(page, 'Buy Table for 60 coins').click();
+  await inShop(page, 'Buy Grimy table for 60 coins').click();
   await expect(shop(page)).toContainText('Sold.');
   expect(await coins(page)).toBe(40);
 
   await expect(shop(page)).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText('Table bought. Drag it into place.');
+  await expect(page.getByRole('status')).toHaveText('Grimy table bought. Drag it into place.');
   const all = await items(page);
   expect(all).toHaveLength(before + 1);
   const table = all.at(-1)!;
@@ -47,6 +50,42 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   expect(await selectedItemId(page)).toBe(table.id);
   expect(await turnArrowScreenPos(page, 'right')).not.toBeNull();
   await page.screenshot({ path: 'test-results/shop-bought.png' });
+  expect(errors).toEqual([]);
+});
+
+test('every kind has a page of its own, with each style sold by itself', async ({ page }) => {
+  const errors = await startGame(page, '?dev&preset=late');
+  await openShop(page);
+  await inShop(page, 'Catalogue').click();
+  const styles = ['Grimy', 'High-class', 'Midnight', 'Retro diner'];
+  const pages = {
+    Kitchen: { Stoves: 'stove', Sinks: 'sink', Counters: 'counter' },
+    Seats: { Tables: 'table', Chairs: 'chair' },
+  };
+  for (const [part, kinds] of Object.entries(pages)) {
+    await inShop(page, part).click();
+    for (const [name, kind] of Object.entries(kinds)) {
+      await inShop(page, name).click();
+      for (const style of styles)
+        await expect(inShop(page, new RegExp(`^${style} ${kind}, `))).toBeVisible();
+      await expect(inShop(page, /^(?!Buy).* coins$/)).toHaveCount(styles.length);
+      await page.mouse.move(5, 5);
+      await page.screenshot({ path: `test-results/shop-page-${kind}.png` });
+    }
+  }
+  // The style picked last is the one the next page opens at.
+  await inShop(page, 'High-class chair, 20 coins').click();
+  await inShop(page, 'Tables').click();
+  await expect(shop(page)).toContainText('High-class table: 60. You have 0.');
+  await inShop(page, 'Midnight table, 60 coins').click();
+  await inShop(page, 'Buy Midnight table for 60 coins').click();
+  await expect(shop(page)).toBeHidden();
+  const table = (await items(page)).at(-1)!;
+  expect(table).toMatchObject({ kind: 'table', set: 'midnight' });
+  expect(await itemLook(page, table.id)).toEqual({
+    texture: 'furniture',
+    frame: 'table-midnight-sw-0',
+  });
   expect(errors).toEqual([]);
 });
 
@@ -63,13 +102,13 @@ test('the board shows what a new level brought, and opens the catalogue at it', 
   await cheat(page, 'Level up');
   await expect(page.locator('.level-banner')).toContainText('New in the shop: Stove');
   await inShop(page, 'New in: Stove').click();
-  await expect(shop(page)).toContainText('Cooks most dishes. You are 50 short.');
-  await expect(inShop(page, /^Buy Stove/)).toHaveAccessibleName(
-    'Buy Stove for 150 coins, you need 50 more coins',
+  await expect(shop(page)).toContainText('Cooks every dish. You are 50 short.');
+  await expect(inShop(page, /^Buy Grimy stove/)).toHaveAccessibleName(
+    'Buy Grimy stove for 150 coins, you need 50 more coins',
   );
-  await expect(inShop(page, /^Buy Stove/)).toBeDisabled();
+  await expect(inShop(page, /^Buy Grimy stove/)).toBeDisabled();
   await cheat(page, '+100 coins');
-  await expect(inShop(page, 'Buy Stove for 150 coins')).toBeEnabled();
+  await expect(inShop(page, 'Buy Grimy stove for 150 coins')).toBeEnabled();
   await expect(shop(page)).not.toContainText('short');
 });
 
@@ -119,7 +158,7 @@ test('you come in through the doors, but not right after buying', async ({ page 
   await expect(inShop(page, 'Catalogue')).toBeVisible({ timeout: 200 });
 
   await inShop(page, 'Catalogue').click();
-  await inShop(page, 'Buy Stove for 150 coins').click();
+  await inShop(page, 'Buy Grimy stove for 150 coins').click();
   await expect(shop(page)).toBeHidden();
   await drawnAt(420, 'shop-again');
   await expect(inShop(page, 'Catalogue')).toBeVisible({ timeout: 200 });
@@ -133,17 +172,19 @@ test('the keyboard alone buys, goes back and leaves', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(inShop(page, 'Catalogue')).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(inShop(page, /^New in/)).toBeFocused();
+  await expect(inShop(page, 'Mort says: Stove')).toBeFocused();
   await page.screenshot({ path: 'test-results/shop-focus.png' });
   await inShop(page, 'Catalogue').focus();
   await page.keyboard.press('Enter');
-  await expect(inShop(page, /^Buy Stove/)).toBeVisible(); // the catalogue has slid in
+  await expect(inShop(page, /^Buy Grimy stove/)).toBeVisible(); // the catalogue has slid in
   await page.keyboard.press('ArrowDown');
-  await expect(shop(page)).toContainText('Sink: 100.');
-  await page.keyboard.press('ArrowRight');
-  await expect(shop(page)).toContainText('Counter: 80.');
+  await expect(shop(page)).toContainText('Midnight stove: 150.');
+  await page.keyboard.press('ArrowLeft');
+  await expect(shop(page)).toContainText('High-class stove: 150.');
+  await page.keyboard.press('ArrowDown');
+  await expect(shop(page)).toContainText('Retro diner stove: 150.');
   await page.keyboard.press('ArrowRight'); // the last one
-  await expect(shop(page)).toContainText('Counter: 80.');
+  await expect(shop(page)).toContainText('Retro diner stove: 150.');
   await page.keyboard.press('Escape');
   await expect(inShop(page, 'Close')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -154,7 +195,8 @@ test('the keyboard alone buys, goes back and leaves', async ({ page }) => {
   await page.keyboard.press('Enter');
   await inShop(page, 'Catalogue').focus();
   await page.keyboard.press('Enter');
-  await expect(inShop(page, /^Buy Stove/)).toBeVisible();
+  // It opens at the style picked last.
+  await expect(inShop(page, /^Buy Retro diner stove/)).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(shop(page)).toContainText('Sold.');
   expect(await page.evaluate(() => window.__session!.state.items.length)).toBe(before + 1);
@@ -165,8 +207,9 @@ test('leaving while the stamp comes down still gives you what you bought', async
   await openShop(page);
   await inShop(page, 'Catalogue').click();
   await inShop(page, 'Seats').click();
-  await inShop(page, 'Chair, 20 coins').click();
-  await inShop(page, 'Buy Chair for 20 coins').click();
+  await inShop(page, 'Chairs').click();
+  await inShop(page, 'Grimy chair, 20 coins').click();
+  await inShop(page, 'Buy Grimy chair for 20 coins').click();
   await page.keyboard.press('Escape');
   await expect(shop(page)).toHaveCount(0);
   expect(await selectedItemId(page)).toBe((await items(page)).at(-1)!.id);
@@ -184,35 +227,56 @@ test.describe('with less motion', () => {
   });
 });
 
+/** Every button is on the screen, big enough for a finger, with nothing over it. */
+async function checkButtons(page: Page, file: string): Promise<void> {
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `test-results/shop-phone-${file}.png` });
+  for (const button of await shop(page).getByRole('button').all()) {
+    await expect(button).toBeInViewport({ ratio: 0.95 });
+    const box = (await button.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
+    if (await button.isEnabled()) await button.click({ trial: true });
+  }
+}
+
 for (const [name, width, height] of [
   ['sideways', 844, 390],
   ['upright', 390, 844],
   ['small and sideways', 667, 375],
   ['small and upright', 375, 667],
 ] as const)
-  test(`the shop fits a phone held ${name}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await startGame(page, '?dev&preset=late');
-    await openShop(page);
-    const file = `test-results/shop-phone-${name.replaceAll(' ', '-')}`;
-    /** Every button is on the screen, big enough for a finger, with nothing over it. */
-    const check = async (sheet: string) => {
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: `${file}-${sheet}.png` });
-      for (const button of await shop(page).getByRole('button').all()) {
-        await expect(button).toBeInViewport({ ratio: 0.95 });
-        const box = (await button.boundingBox())!;
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-        if (await button.isEnabled()) await button.click({ trial: true });
+  test.describe(`on a phone held ${name}`, () => {
+    test.use({ viewport: { width, height } });
+    const file = name.replaceAll(' ', '-');
+
+    test('the counter, the staff board and the plan fit', async ({ page }) => {
+      await startGame(page, '?dev&preset=late');
+      await openShop(page);
+      await checkButtons(page, `${file}-counter`);
+      for (const [sheet, picture] of [
+        ['Staff', 'staff'],
+        [/^Bigger floor/, 'plan'],
+      ] as const) {
+        await inShop(page, sheet).click();
+        await checkButtons(page, `${file}-${picture}`);
+        await inShop(page, 'Back to the counter').click();
+        await expect(inShop(page, 'Close')).toBeVisible();
       }
-    };
-    await check('counter');
-    for (const sheet of ['Catalogue', 'Staff', /^Bigger floor/] as const) {
-      await inShop(page, sheet).click();
-      await check(typeof sheet === 'string' ? sheet.toLowerCase() : 'plan');
-      await inShop(page, 'Back to the counter').click();
-      await expect(inShop(page, 'Close')).toBeVisible();
-    }
-    await inShop(page, 'Close').click();
-    await expect(shop(page)).toHaveCount(0);
+      await inShop(page, 'Close').click();
+      await expect(shop(page)).toHaveCount(0);
+    });
+
+    test('the pages of the catalogue fit', async ({ page }) => {
+      await startGame(page, '?dev&preset=late');
+      await openShop(page);
+      await inShop(page, 'Catalogue').click();
+      await checkButtons(page, `${file}-stoves`);
+      for (const kind of ['Sinks', 'Counters']) {
+        await inShop(page, kind).click();
+        await checkButtons(page, `${file}-${kind.toLowerCase()}`);
+      }
+      await inShop(page, 'Seats').click();
+      await inShop(page, 'Chairs').click();
+      await checkButtons(page, `${file}-chairs`);
+    });
   });

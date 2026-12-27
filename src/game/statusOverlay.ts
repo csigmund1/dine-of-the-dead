@@ -3,7 +3,7 @@ import type { Customer } from '../sim/customers';
 import type { DishId } from '../sim/dishes';
 import type { PlacedItem } from '../sim/items';
 import type { SimEvent } from '../sim/ledger';
-import { cookProgress, isDone, stations } from '../sim/kitchen';
+import { cookProgress, isDone, stoves } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import { isServingTwo } from '../sim/workers';
 import { depthAt, ON_TILE, type Point } from './iso';
@@ -141,11 +141,11 @@ export class StatusOverlay {
       },
     );
 
-    // Progress bars over stations with an unfinished dish.
+    // Progress bars over stoves with an unfinished dish.
     this.bars.clear();
-    for (const station of stations(state)) {
-      if (!station.job || isDone(station.job)) continue;
-      this.drawBar(above(station, BAR.gap), cookProgress(station.job));
+    for (const stove of stoves(state)) {
+      if (!stove.job || isDone(stove.job)) continue;
+      this.drawBar(above(stove, BAR.gap), cookProgress(stove.job));
     }
     // A zombie waiting for food: a thought bubble with its dish over its head.
     const bubbles: BubbleAt[] = [];

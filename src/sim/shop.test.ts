@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, STARTING_FLOOR_SIZE } from './grid';
 import { atWorkTile, route } from './occupancy';
 import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
-import { placeItem, type ItemKind } from './items';
+import { FURNITURE_SETS, placeItem, type ItemKind } from './items';
 import { buyCheck, buyItem, expandCheck, expandFloor, nextExpansion, shopOptions } from './shop';
 import { createInitialState } from './state';
 import { atLevel, rich, placeAnyway } from './testUtils';
@@ -10,7 +10,7 @@ import { atLevel, rich, placeAnyway } from './testUtils';
 describe('the shop', () => {
   it('sells every kind of item', () => {
     expect([...SHOP_KINDS].sort()).toEqual(
-      (['chair', 'counter', 'oven', 'sink', 'stove', 'table'] satisfies ItemKind[]).sort(),
+      (['chair', 'counter', 'sink', 'stove', 'table'] satisfies ItemKind[]).sort(),
     );
   });
 
@@ -25,6 +25,16 @@ describe('the shop', () => {
     expect(state.coins).toBe(10_000 - SHOP.table.price);
   });
 
+  it('sells every set for the same price, and the grimy one unless asked', () => {
+    const state = rich();
+    for (const set of FURNITURE_SETS) {
+      const { coins } = state;
+      expect(buyItem(state, 'chair', set)).toMatchObject({ kind: 'chair', set });
+      expect(coins - state.coins).toBe(SHOP.chair.price);
+    }
+    expect(buyItem(state, 'chair')).toMatchObject({ set: 'grimy' });
+  });
+
   it('puts new items near the middle of the floor', () => {
     const state = rich();
     const item = buyItem(state, 'chair');
@@ -35,11 +45,11 @@ describe('the shop', () => {
   it('items unlock with the level', () => {
     const state = rich(1);
     expect(buyCheck(state, 'stove').result).toBe('needsLevel');
-    expect(buyItem(state, 'oven')).toBe('needsLevel');
+    expect(buyItem(state, 'sink')).toBe('needsLevel');
     atLevel(state, SHOP.stove.level);
     expect(buyCheck(state, 'stove').result).toBe('ok');
-    atLevel(state, SHOP.oven.level);
-    expect(buyCheck(state, 'oven').result).toBe('ok');
+    atLevel(state, SHOP.sink.level);
+    expect(buyCheck(state, 'sink').result).toBe('ok');
   });
 
   it('refuses without enough coins and changes nothing', () => {
@@ -91,7 +101,7 @@ describe('the shop', () => {
       ...SHOP.stove,
       result: 'ok',
     });
-    expect(options.find((o) => o.kind === 'oven')?.result).toBe('needsLevel');
+    expect(options.find((o) => o.kind === 'sink')?.result).toBe('needsLevel');
   });
 });
 

@@ -1,5 +1,5 @@
 import type { Check } from './check';
-import { isStation, ofKind, type Counter, type PlacedItem, type Station } from './items';
+import { isStove, ofKind, type Counter, type PlacedItem, type Stove } from './items';
 import { TICK_MS } from './clock';
 import { gainXp, spend } from './ledger';
 import { itemById } from './occupancy';
@@ -9,14 +9,14 @@ import { boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
 
 /**
- * A dish being made on a station (stove or oven), with the servings its pot will hold. It is paid
+ * A dish being made on a stove, with the servings its pot will hold. It is paid
  * for when queued; a free worker comes to cook it.
  */
 export interface CookJob extends Omit<Dish, 'recipeId'> {
   /** Cooking is for cookbook recipes only; a secret dish is never cooked. */
   recipeId: RecipeId;
   /**
-   * Cook time left. Counts down only while a worker is at the station, or by itself while it
+   * Cook time left. Counts down only while a worker is at the stove, or by itself while it
    * simmers (see simmers). 0 = pot ready to carry.
    */
   remainingMs: number;
@@ -29,7 +29,7 @@ export const isDone = (job: CookJob): boolean => job.remainingMs <= 0;
 /** With Simmer, a dish needs no cook once this share of its cook time is done. */
 const SIMMER_FROM = 0.5;
 
-/** Whether a dish is cooking by itself, with no worker at the station (the Simmer node). */
+/** Whether a dish is cooking by itself, with no worker at the stove (the Simmer node). */
 export const simmers = (state: GameState, job: CookJob): boolean =>
   !isDone(job) && cookProgress(job) >= SIMMER_FROM && hasPower(state, 'simmer');
 
@@ -42,7 +42,7 @@ export function cookOneTick(state: GameState, job: CookJob): void {
 /** Dishes that simmer cook on with no worker. Call before updateJobs, so no tick counts twice. */
 export function updateKitchen(state: GameState): void {
   for (const item of state.items) {
-    if (isStation(item) && item.job && simmers(state, item.job)) cookOneTick(state, item.job);
+    if (isStove(item) && item.job && simmers(state, item.job)) cookOneTick(state, item.job);
   }
 }
 
@@ -51,19 +51,19 @@ export function cookProgress(job: CookJob): number {
   return Math.min(1, 1 - job.remainingMs / job.totalMs);
 }
 
-/** Whether an item can be given a dish to cook right now: a station that is not in use. */
+/** Whether an item can be given a dish to cook right now: a stove that is not in use. */
 export function canTakeOrder(item: PlacedItem): boolean {
-  return isStation(item) && !item.job;
+  return isStove(item) && !item.job;
 }
 
-/** The station with this id, if it still exists. */
-export function stationById(state: GameState, id: number): Station | undefined {
+/** The stove with this id, if it still exists. */
+export function stoveById(state: GameState, id: number): Stove | undefined {
   const item = itemById(state, id);
-  return isStation(item) ? item : undefined;
+  return isStove(item) ? item : undefined;
 }
 
-export function stations(state: GameState): Station[] {
-  return state.items.filter(isStation);
+export function stoves(state: GameState): Stove[] {
+  return state.items.filter(isStove);
 }
 
 /** What making a dish takes and gives in this restaurant: the recipe's numbers with its bonuses. */
@@ -87,37 +87,35 @@ export function dishTerms(
   };
 }
 
-export type CookResult =
-  'ok' | 'notEquipment' | 'busy' | 'unknownRecipe' | 'wrongEquipment' | 'notEnoughCoins';
+export type CookResult = 'ok' | 'notStove' | 'busy' | 'unknownRecipe' | 'notEnoughCoins';
 
-/** Whether `recipeId` could be started on `stationId` now: the station, or why not. */
+/** Whether `recipeId` could be started on `stoveId` now: the stove, or why not. */
 export function cookCheck(
   state: GameState,
-  stationId: number,
+  stoveId: number,
   recipeId: RecipeId,
-): Check<CookResult, { station: Station }> {
-  const station = stationById(state, stationId);
-  if (!station) return { result: 'notEquipment' };
-  if (station.job) return { result: 'busy' };
+): Check<CookResult, { stove: Stove }> {
+  const stove = stoveById(state, stoveId);
+  if (!stove) return { result: 'notStove' };
+  if (stove.job) return { result: 'busy' };
   if (!state.knownRecipes.includes(recipeId)) return { result: 'unknownRecipe' };
-  if (RECIPES[recipeId].equipment !== station.kind) return { result: 'wrongEquipment' };
   if (state.coins < dishTerms(state, recipeId).cost) return { result: 'notEnoughCoins' };
-  return { result: 'ok', station };
+  return { result: 'ok', stove };
 }
 
-/** Pays for a dish and queues it on the station. See cookCheck for why it may refuse. */
+/** Pays for a dish and queues it on the stove. See cookCheck for why it may refuse. */
 export function startCooking(
   state: GameState,
-  stationId: number,
+  stoveId: number,
   recipeId: RecipeId,
   cookMs: number | null = null,
 ): CookResult {
-  const check = cookCheck(state, stationId, recipeId);
+  const check = cookCheck(state, stoveId, recipeId);
   if (check.result !== 'ok') return check.result;
-  const { station } = check;
+  const { stove } = check;
   const terms = dishTerms(state, recipeId, cookMs);
   spend(state, terms.cost);
-  station.job = {
+  stove.job = {
     recipeId,
     remainingMs: terms.cookMs,
     totalMs: terms.cookMs,

@@ -15,8 +15,10 @@ import {
 } from './boards';
 import {
   buyName,
-  goodsIn,
+  goodsOf,
   hasPrice,
+  KIND_PAGES,
+  PART_KINDS,
   PART_NAMES,
   PARTS,
   pickName,
@@ -26,7 +28,7 @@ import {
   type Good,
   type Part,
 } from './goods';
-import { cardsOf, isPart, pagesOf, sheetRect, slipHeight, tabHeight } from './layout';
+import { cardsOf, isPart, pageNames, pagesOf, sheetRect, slipHeight, tabHeight } from './layout';
 import { drawPaper } from './materials';
 import type { ShopScene } from './scene';
 import { drawSpeech } from './speech';
@@ -124,18 +126,16 @@ function drawTabs(scene: ShopScene, sheet: Rect, open: Part): void {
 
 /** Two pages: what there is, and the picked thing standing in a diner with its words and price. */
 function drawCatalogue(scene: ShopScene, sheet: Rect, part: Part): void {
-  const { fill, layout, status } = scene;
-  const goods = goodsIn(status, part);
+  const { fill, layout, status, kind } = scene;
+  const goods = goodsOf(status, kind);
   const { half, listH, cells, room } = pagesOf(sheet, goods.length, layout.upright);
+  const tallest = Math.max(...goods.map((good) => pictureOf(scene, good).height));
+  const lines = cells.every(({ h }) => h - LABEL[2] >= tallest) ? 2 : 1;
   drawPaper(fill, sheet);
-  const heading = PART_NAMES[part];
-  const [x, y] = [sheet.x + 8, sheet.y + 5];
-  const headingW = textWidth(heading, true) + 4;
-  drawText(fill, heading, x, y, RED, { bold: true });
-  fill(x + headingW, y + 4, half - 20 - headingW, 1, '#d8504a');
+  drawPageNames(scene, sheet, part);
   goods.forEach((good, i) => {
     const cell = cells[i];
-    if (cell) drawGood(scene, good, cell);
+    if (cell) drawGood(scene, good, cell, lines);
   });
   if (layout.upright) {
     for (let i = 6; i < sheet.w - 6; i += 5) fill(sheet.x + i, sheet.y + listH, 3, 1, '#888373');
@@ -150,21 +150,49 @@ function drawCatalogue(scene: ShopScene, sheet: Rect, part: Part): void {
 }
 
 const isLocked = ({ result }: Good): boolean => result === 'needsLevel';
-const pictureOf = ({ pictures }: ShopScene, { id }: Good) =>
-  id === 'floor' || id === 'worker' ? pictures.worker : pictures.items[id];
+const pictureOf = ({ pictures }: ShopScene, { piece }: Good) =>
+  piece ? pictures.items[piece.set][piece.kind] : pictures.worker;
 
-/** One thing: its picture, its name and price, and a ring in red pencil when it is picked. */
-function drawGood(scene: ShopScene, good: Good, cell: Rect & { middle: number }): void {
+/** The part's pages by name: a tag to turn to each, and the open one written on the page itself. */
+function drawPageNames(scene: ShopScene, sheet: Rect, part: Part): void {
+  const { fill, tags, touched, press, kind: open } = scene;
+  for (const { kind, middle, rect } of pageNames(sheet, PART_KINDS[part])) {
+    const [id, name] = [`kind-${kind}`, KIND_PAGES[kind]];
+    const onPress = () => press.onKind(kind);
+    if (kind !== open) {
+      tags.text({ id, name, text: name, bold: true, onTop: true, onPress }, middle, rect.y, 2);
+      continue;
+    }
+    drawText(fill, name, middle - halfOf(name, true), rect.y + 2, RED, { bold: true });
+    fill(rect.x + 3, rect.y + 11, rect.w - 6, 1, '#d8504a');
+    tags.press({ id, name: `${name}, open`, onTop: true, onPress }, { ...rect, h: 19 });
+    if (touched?.focused === id) drawFocus(fill, rect);
+  }
+}
+
+/** The room for one or two lines under a picture. */
+const LABEL = { 1: 13, 2: 22 } as const;
+
+/**
+ * One thing: its picture, its name and price, and a ring in red pencil when it is picked. With one
+ * line there is no room for the price, which is on the other page too.
+ */
+function drawGood(
+  scene: ShopScene,
+  good: Good,
+  cell: Rect & { middle: number },
+  lines: keyof typeof LABEL,
+): void {
   const { context, fill, tags, touched, motion, status, picked, press } = scene;
-  const [x, foot] = [cell.middle, cell.y + cell.h - 22];
+  const [x, foot] = [cell.middle, cell.y + cell.h - LABEL[lines]];
   const art = pictureOf(scene, good);
   if (isLocked(good)) context.globalAlpha = 0.4;
   context.drawImage(art, x - Math.round(art.width / 2), foot - art.height);
   context.globalAlpha = 1;
   const ink = good.result === 'ok' ? '#2a1f33' : '#888373';
-  [good.name, priceText(good)].forEach((text, i) =>
-    drawText(fill, text, x - halfOf(text), foot + 2 + i * 9, ink),
-  );
+  [good.title, priceText(good)]
+    .slice(0, lines)
+    .forEach((text, i) => drawText(fill, text, x - halfOf(text), foot + 2 + i * 9, ink));
   if (picked?.id === good.id) drawRing(fill, x, foot - 23, Math.min(34, cell.w / 2 - 1), 26);
   if (motion.sold?.id === good.id) drawStamp(fill, motion, x, foot - 30, { w: 40, h: 19 });
   const id = `good-${good.id}`;
@@ -206,7 +234,7 @@ function drawPicked(scene: ShopScene, good: Good, sheet: Rect, room: Rect): void
   const left = upright ? room.x + room.w + 6 : room.x;
   const top = upright ? room.y : room.y + room.h + 6;
   const w = upright ? sheet.x + sheet.w - 6 - left : room.w;
-  drawText(fill, good.name, left, top, '#5c1420', { bold: true });
+  drawText(fill, good.title, left, top, '#5c1420', { bold: true });
   const have = upright ? { x: left, y: top + 11 } : { x: left + w - textWidth(good.have), y: top };
   drawText(fill, good.have, have.x, have.y, '#66543c');
   drawSpeech(fill, motion, left, top + (upright ? 24 : 12), w, '#2a1f33');

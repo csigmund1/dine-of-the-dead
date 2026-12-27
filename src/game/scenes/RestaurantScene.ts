@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { isStation, type ItemKind, type PlacedItem, type Station } from '../../sim/items';
+import { isStove, type PlacedItem, type Stove } from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import {
@@ -15,6 +15,7 @@ import { bellStatus, ringBell } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
+import { sellCheck, sellItem, sellPrice } from '../../sim/sell';
 import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
 import { shopBoard } from '../../sim/shopBoard';
 import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
@@ -48,7 +49,15 @@ import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
-import { boughtNotice, type GoodId, type ShopStatus } from '../ui/shop/goods';
+import { CANT_SELL, type ForSale } from '../ui/sell/sellWords';
+import {
+  boughtNotice,
+  ownedOf,
+  pieceName,
+  type GoodId,
+  type Piece,
+  type ShopStatus,
+} from '../ui/shop/goods';
 import { GuestBook } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
@@ -81,10 +90,10 @@ export class RestaurantScene extends Phaser.Scene {
   private guestBook!: GuestBook;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
-  /** The stove or oven the cookbook was opened for, if one was tapped. */
-  private cookOn: Station | null = null;
+  /** The stove the cookbook was opened for, if one was tapped. */
+  private cookOn: Stove | null = null;
   /**
-   * Play mode: tapping a free stove or oven opens the cookbook for it, a counter with food its
+   * Play mode: tapping a free stove opens the cookbook for it, a counter with food its
    * panel. Edit mode: tapping/dragging moves furniture.
    */
   private editMode = false;
@@ -149,10 +158,14 @@ export class RestaurantScene extends Phaser.Scene {
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
       onResetBrain: () => resetTree(this.session.state),
-      onBuyItem: (kind) => this.buyFromShop(kind),
+      onBuyItem: (piece) => this.buyFromShop(piece),
       onExpand: () => expandFloor(this.session.state) === 'ok',
       onHire: () => hireWorker(this.session.state) === 'ok',
       onBought: (id) => this.leaveShop(id),
+      onSell: (id) => {
+        if (sellItem(this.session.state, id) === 'ok') this.editor.clear();
+      },
+      onCantSell: (why) => this.hud.showNotice(why),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.hud.destroy());
@@ -199,6 +212,7 @@ export class RestaurantScene extends Phaser.Scene {
         editing: this.editMode,
         bell: bellStatus(state),
         shop: () => this.shopStatus(),
+        forSale: this.itemForSale(),
         skills: {
           level: state.level,
           brains: state.brains,
@@ -219,13 +233,13 @@ export class RestaurantScene extends Phaser.Scene {
     }
   }
 
-  /** Opens the cookbook, for a tapped stove or oven (`station`) or for any that is free. */
-  private openCookbook(station: Station | null = null): void {
-    this.cookOn = station;
-    this.hud.openCookbook(station?.kind ?? null);
+  /** Opens the cookbook, for a tapped stove or for any that is free. */
+  private openCookbook(stove: Stove | null = null): void {
+    this.cookOn = stove;
+    this.hud.openCookbook(stove !== null);
   }
 
-  /** A book's dishes as the cookbook shows them, cooked on the tapped station if there is one. */
+  /** A book's dishes as the cookbook shows them, cooked on the tapped stove if there is one. */
   private dishesOf(book: ShelfBook['id']): DishRow[] {
     const { state } = this.session;
     if (book === SECRET_BOOK_ID) return secretPages(state).map(secretRow);
@@ -233,8 +247,8 @@ export class RestaurantScene extends Phaser.Scene {
     return cookbookPages(state, book, cookMs, this.cookOn?.id ?? null).map(recipeRow);
   }
 
-  private cookFromBook({ id, stationId }: CookbookEntry): void {
-    if (stationId !== null) startCooking(this.session.state, stationId, id, this.settings.cookMs);
+  private cookFromBook({ id, stoveId }: CookbookEntry): void {
+    if (stoveId !== null) startCooking(this.session.state, stoveId, id, this.settings.cookMs);
     this.hud.closeMenu();
   }
 
@@ -261,12 +275,9 @@ export class RestaurantScene extends Phaser.Scene {
     syncSprites(
       this.itemSprites,
       this.session.state.items,
-      (item) =>
-        this.view.world(
-          this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item.kind, item.facing)),
-        ),
+      (item) => this.view.world(this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item))),
       (sprite, item) => {
-        setFrameIfChanged(sprite, furnitureFrame(item.kind, item.facing));
+        setFrameIfChanged(sprite, furnitureFrame(item));
         const foot = this.itemFoot(item);
         const dragging = this.editor.isDragging(item);
         // A dragged item floats above everything so it is never hidden by what it passes over.
@@ -343,7 +354,7 @@ export class RestaurantScene extends Phaser.Scene {
     }
     const tile = worldToTile(world);
     const item = itemAt(state, tile);
-    if (isStation(item) && canTakeOrder(item)) {
+    if (isStove(item) && canTakeOrder(item)) {
       this.openCookbook(item);
       return;
     }
@@ -379,14 +390,30 @@ export class RestaurantScene extends Phaser.Scene {
     );
   }
 
+  /** What is selected in edit mode, as the Sell tag shows it. */
+  private itemForSale(): ForSale | null {
+    const item = this.editMode ? this.editor.selectedItem() : undefined;
+    if (!item) return null;
+    const { result } = sellCheck(this.session.state, item.id);
+    return {
+      id: item.id,
+      name: pieceName(item),
+      price: sellPrice(item.kind),
+      obstacle: result === 'ok' || result === 'noItem' ? null : CANT_SELL[result](item.kind),
+    };
+  }
+
   // --- The shop ---
 
   private shopStatus(): ShopStatus {
     const { state } = this.session;
-    const owned = (kind: ItemKind) => state.items.filter((item) => item.kind === kind).length;
     return {
       coins: state.coins,
-      items: shopOptions(state).map((option) => ({ ...option, owned: owned(option.kind) })),
+      level: state.level,
+      items: shopOptions(state).map((option) => ({
+        ...option,
+        owned: ownedOf(state.items, option.kind),
+      })),
       hire: {
         result: hireCheck(state).result,
         cost: hireCost(state),
@@ -401,8 +428,8 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
-  private buyFromShop(kind: ItemKind): boolean {
-    const item = buyItem(this.session.state, kind);
+  private buyFromShop({ kind, set }: Piece): boolean {
+    const item = buyItem(this.session.state, kind, set);
     if (typeof item === 'string') return false;
     this.bought = item;
     return true;

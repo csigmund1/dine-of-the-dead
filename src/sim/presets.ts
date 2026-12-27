@@ -1,5 +1,5 @@
 import { STARTING_BOOKS, type BookId } from './books';
-import { ofKind, placeItem, type ItemFacing, type ItemKind } from './items';
+import { ofKind, placeItem, type FurnitureSet, type ItemFacing, type ItemKind } from './items';
 import { stockCounter } from './kitchen';
 import { gainXp, reachLevels, spendBrains } from './ledger';
 import { xpForLevel } from './levels';
@@ -25,6 +25,8 @@ interface Stage {
   dishes: readonly Dish[];
   /** Skill nodes owned; the level's other brains are there to spend. */
   nodes: readonly NodeId[];
+  /** What its furniture looks like. */
+  set: FurnitureSet;
   /** The floor from above, one character a tile (see LEGEND). The door is at column 0, row 5. */
   floor: readonly string[];
 }
@@ -32,7 +34,6 @@ interface Stage {
 /** What each character of a floor map stands for; a chair's arrow points at its table. */
 const LEGEND: Readonly<Record<string, { kind: ItemKind; facing?: ItemFacing }>> = {
   S: { kind: 'stove' },
-  O: { kind: 'oven' },
   C: { kind: 'counter' },
   K: { kind: 'sink' },
   T: { kind: 'table' },
@@ -51,6 +52,7 @@ export const STAGES = {
     books: ['deadOfMorning'],
     dishes: [{ recipeId: 'fingerFries', servings: 20 }],
     nodes: [],
+    set: 'grimy',
     floor: [
       '.S.C.K.', //
       '.......',
@@ -72,8 +74,9 @@ export const STAGES = {
       { recipeId: 'cursedCaramelApple', servings: 30 },
     ],
     nodes: [],
+    set: 'retro',
     floor: [
-      '.SOCC.K.',
+      '.SSCC.K.',
       '........',
       '........',
       '.T.T.T.T',
@@ -95,6 +98,7 @@ export const STAGES = {
       { recipeId: 'moldyGrilledCheese', servings: 51 },
     ],
     nodes: [],
+    set: 'midnight',
     floor: [
       '.SCC.K...',
       '.........',
@@ -120,8 +124,9 @@ export const STAGES = {
       { recipeId: 'eyeballSoup', servings: 30 },
     ],
     nodes: NODE_IDS,
+    set: 'highclass',
     floor: [
-      '.SSOOCCCCK',
+      '.SSSSCCCCK',
       '..........',
       '.T.T.T.T.T',
       '.^.^.^.^.^',
@@ -178,7 +183,7 @@ function stageState(stage: Stage): GameState {
   state.workers = Array.from({ length: stage.workers }, (_, i) =>
     createWorker(i + 1, { col: i + 1, row: 1 }),
   );
-  furnish(state, stage.floor);
+  furnish(state, stage);
   state.items
     .filter(ofKind('counter'))
     .forEach((counter, i) => stage.dishes[i] && stockCounter(counter, { ...stage.dishes[i] }));
@@ -186,13 +191,13 @@ function stageState(stage: Stage): GameState {
 }
 
 /** Replaces the furniture and floor with what the map shows. */
-function furnish(state: GameState, floor: readonly string[]): void {
+function furnish(state: GameState, { floor, set }: Stage): void {
   state.floorSize = floor.length;
   state.items = [];
   floor.forEach((line, row) =>
     [...line].forEach((char, col) => {
       const item = LEGEND[char];
-      if (item && !placeItem(state, item.kind, { col, row }, item.facing))
+      if (item && !placeItem(state, item.kind, { col, row }, item.facing, set))
         throw new Error(`Preset floor blocked at column ${col}, row ${row}`);
     }),
   );

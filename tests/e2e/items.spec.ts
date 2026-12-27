@@ -121,9 +121,10 @@ test('an item cannot be moved where it would cut another off from the door', asy
   // The sink in the corner at (5,0) keeps one open side, (5,1), once (4,0) is taken.
   await page.evaluate(() => {
     const state = window.__session!.state;
+    const look = { facing: 'rowPlus', set: 'grimy' } as const;
     state.items.push(
-      { id: 90, kind: 'counter', tile: { col: 4, row: 0 }, facing: 'rowPlus' },
-      { id: 91, kind: 'table', tile: { col: 5, row: 2 }, facing: 'rowPlus', dirtyPlates: 0 },
+      { ...look, id: 90, kind: 'counter', tile: { col: 4, row: 0 } },
+      { ...look, id: 91, kind: 'table', tile: { col: 5, row: 2 }, dirtyPlates: 0 },
     );
   });
   await enterEditMode(page);

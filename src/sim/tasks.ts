@@ -8,7 +8,7 @@ import {
   isDone,
   isStocked,
   simmers,
-  stationById,
+  stoveById,
   stockCounter,
   stockedCounters,
   takeServings,
@@ -45,26 +45,26 @@ interface Stop {
 export function advanceTask(state: GameState, worker: Worker, task: Task): void {
   switch (task.kind) {
     case 'cook': {
-      const station = stationById(state, task.stationId);
-      const job = station?.job;
+      const stove = stoveById(state, task.stoveId);
+      const job = stove?.job;
       // The dish is gone, already cooked, or no longer needs a cook.
-      if (!station || !job || isDone(job) || simmers(state, job)) return finish(worker);
-      if (!goToWork(state, worker, station)) return; // walking; the timer waits for the cook
+      if (!stove || !job || isDone(job) || simmers(state, job)) return finish(worker);
+      if (!goToWork(state, worker, stove)) return; // walking; the timer waits for the cook
       cookOneTick(state, job);
       if (isDone(job) || simmers(state, job)) finish(worker);
       return;
     }
 
     case 'deliver': {
-      const station = stationById(state, task.stationId);
-      const job = station?.job;
+      const stove = stoveById(state, task.stoveId);
+      const job = stove?.job;
       const pickup: Stop | null =
-        station && job && isDone(job)
+        stove && job && isDone(job)
           ? {
-              item: station,
+              item: stove,
               act: () => {
                 const { recipeId, servings } = job;
-                delete station.job;
+                delete stove.job;
                 return { kind: 'pot', dish: { recipeId, servings } };
               },
             }

@@ -410,7 +410,7 @@ export async function openBook(page: Page, name = 'The Graveyard Grill'): Promis
   await expect(cookbook(page).locator('.cookbook-recipe').first()).toBeAttached();
 }
 
-/** Taps the station on `tile`, opens the Grill and cooks `recipe` there. */
+/** Taps the stove on `tile`, opens the Grill and cooks `recipe` there. */
 export async function cookAt(page: Page, tile: Tile, recipe = 'Brain Burger'): Promise<void> {
   await clickTile(page, tile);
   await openBook(page);

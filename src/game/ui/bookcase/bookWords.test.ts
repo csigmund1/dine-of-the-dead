@@ -7,9 +7,9 @@ const parcel: ShelfBook = { id: 'deadOfMorning', result: 'ok', learned: 0 };
 const secret: ShelfBook = { id: 'necronomicuisine', result: 'secret', learned: 2 };
 
 describe('what the bookcase says', () => {
-  it('names the station the player tapped', () => {
-    expect(titleText(null)).toBe('Choose a cookbook');
-    expect(titleText('oven')).toBe('Cook on this oven');
+  it('says when it cooks on the stove the player tapped', () => {
+    expect(titleText(false)).toBe('Choose a cookbook');
+    expect(titleText(true)).toBe('Cook on this stove');
   });
 
   it('says what a book is about and how much of it is learned', () => {

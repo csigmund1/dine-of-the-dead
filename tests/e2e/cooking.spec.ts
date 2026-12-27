@@ -53,6 +53,22 @@ test('tapping the stove opens the cookbook for it; a dish cooked there reaches t
   expect(errors).toEqual([]);
 });
 
+test('a pie or a pizza cooks on the stove like any other dish', async ({ page }) => {
+  await startGame(page, '?dev&preset=mid');
+  await page.evaluate(() => {
+    for (const item of window.__session!.state.items) if (item.kind === 'stove') delete item.job;
+  });
+  await clickTile(page, STOVE);
+  await openBook(page);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const pizza = cookbookRecipe(page, 'Spider Pizza Slice');
+  await expect(pizza).toContainText('Stove');
+  await page.screenshot({ path: 'test-results/cooking-pizza.png' });
+  await pizza.getByRole('button', { name: /^Cook/ }).click();
+  expect((await item(page, 'stove')).job?.recipeId).toBe('spiderPizzaSlice');
+});
+
 test('a busy stove does not open the cookbook', async ({ page }) => {
   await startGame(page, '?dev');
   await cookAt(page, STOVE);

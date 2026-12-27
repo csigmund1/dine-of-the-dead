@@ -27,8 +27,8 @@ Its visible 21×20 px start at (1, 2).
 - **Furniture and props** are drawn to the same 48 px scale: an object one
   tile wide has a 48 px wide base.
 - **Furniture frames:** 48×64 px, one sprite (`furniture`) with one frame per
-  kind and view: `<kind>-se-0` (front toward screen down-right) and
-  `<kind>-sw-0` (front toward down-left). Both views are packed (PixelLab
+  kind, set and view: `<kind>-<set>-se-0` (front toward screen down-right) and
+  `<kind>-<set>-sw-0` (front toward down-left). Both views are packed (PixelLab
   rotations at first; since the redo, SW is the SE art mirrored). The anchor `{ "x": 24, "y": 52 }` is the centre of
   the object's base, which the game puts on the tile's centre (foot point).
   Each kind's top-surface height (a chair's seat) is `ITEM_TOP` in
@@ -38,6 +38,10 @@ Its visible 21×20 px start at (1, 2).
 - **Furniture boxes:** each piece fills an exact 2:1 box, base 44 px (2 px
   clear of the tile edge); the sizes and top heights are in the `make-object`
   skill's table (`.claude/skills/make-object/SKILL.md`).
+- **Furniture sets:** grimy, high-class, midnight and retro diner ([plan](plans/furniture-sets.md)).
+  For now they share their shapes and differ in material and colour; the user wants different designs
+  of sink, table and chair per set, to be made once there are generations for it. The editable
+  sources are `art/final/<kind>/<kind>-<set>.aseprite` (a chair's back view: `chair-back-<set>`).
 - **Directions:** 4 diagonals (SE, SW, NE, NW). SE and NE are drawn; SW and NW
   are mirrors.
 - **Animation:** 8 fps unless an animation sets its own (`fps` in
@@ -59,7 +63,7 @@ Its visible 21×20 px start at (1, 2).
 - **Light:** from the top left, always.
 - **Rendering:** drawn at 1×, scaled by whole numbers, no smoothing.
 - **Shadows:** separate sprites, not baked into characters.
-- **Palette:** a fixed palette of 67 colours in
+- **Palette:** a fixed palette of 71 colours in
   `art/palette.hex`, shown in `art/palette.png` (`npm run sprites:swatch`).
   Ramps, dark to light: outline black and bruised purples (5), sickly greens
   (5), rust to candlelight oranges (6), skin (4), wood and hair browns (4),
@@ -71,7 +75,9 @@ Its visible 21×20 px start at (1, 2).
   (user's OK); amber (`945124`) and bubblegum pink (`eb9cb4`, which replaced
   dusky pink `844469` the same day), added 2026-12-14 as cookbook cover
   colours (user's OK); three suit browns (`473831`, `66543c`, `957e54`), added
-  2026-12-20 for the High Roller (user's OK). Revised for
+  2026-12-20 for the High Roller (user's OK); a plain mid grey (`7c7c7e`), a pale
+  neutral grey (`c3c5cf`), cherry red (`c02226`) and flame blue (`2998e2`), added 2026-12-26 for
+  the furniture sets (user's OK). Revised for
   48 px on 2026-12-06 from the approved worker's own colours (skin, apron,
   jacket shading). Every sprite uses only these colours, fully opaque or fully
   transparent.
@@ -187,7 +193,7 @@ proportions.
 |                           | occasional subtle fidget (`fidget`)                                                                              |
 |                           | walking without a dish (`walk`)                                                                                  |
 |                           | walking with a dish, pot or plates (`walk-carry`)                                                                |
-|                           | cooking at a stove or oven (`cook`; for now `idle`, see below)                                                   |
+|                           | cooking at a stove (`cook`; for now `idle`, see below)                                                           |
 |                           | placing a dish or plates on a counter, table or sink (`place`, 7 frames, plays once; pick-up plays it backwards) |
 |                           | standing still while carrying (`stand-carry`, 1 frame)                                                           |
 | Zombie (customer)         | standing still (`idle`, 1 frame)                                                                                 |

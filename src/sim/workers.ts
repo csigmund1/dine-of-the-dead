@@ -22,10 +22,10 @@ export type Cargo =
 
 /** What a worker is doing. Workers pick these up themselves (see jobs.ts). */
 export type Task =
-  /** Stay at a station until its dish is cooked. */
-  | { kind: 'cook'; stationId: number }
-  /** Carry a finished pot from a station to a counter (chosen on the way). */
-  | { kind: 'deliver'; stationId: number; counterId: number | null }
+  /** Stay at a stove until its dish is cooked. */
+  | { kind: 'cook'; stoveId: number }
+  /** Carry a finished pot from a stove to a counter (chosen on the way). */
+  | { kind: 'deliver'; stoveId: number; counterId: number | null }
   /**
    * Carry a zombie's order from a counter to where it sits. With Two Hands the waiter may take one for a
    * second zombie too (`nextCustomerId`, chosen at the counter), served right after the first.
@@ -38,7 +38,7 @@ export type Task =
    */
   | { kind: 'clear'; tableId: number; sinkId: number | null; tablesLeft: number };
 
-/** Identifies a job: its kind and the station, zombie or table it is for. */
+/** Identifies a job: its kind and the stove, zombie or table it is for. */
 export type JobKey = `${Task['kind']}:${number}`;
 
 /** The jobs a task covers (a chosen counter or sink doesn't count). */
@@ -46,7 +46,7 @@ export function jobKeys(task: Task): JobKey[] {
   switch (task.kind) {
     case 'cook':
     case 'deliver':
-      return [`${task.kind}:${task.stationId}`];
+      return [`${task.kind}:${task.stoveId}`];
     case 'serve': {
       const first: JobKey = `serve:${task.customerId}`;
       return task.nextCustomerId === null ? [first] : [first, `serve:${task.nextCustomerId}`];

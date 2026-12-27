@@ -55,7 +55,7 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
   expect(seated.flipX).toBe(false);
   expect(seated.depth).toBeGreaterThan((await itemDepth(page, chair.id))!);
   const back = (await chairBackLook(page, chair.id))!;
-  expect(back).toMatchObject({ texture: 'chair-back', frame: 'chair-back-ne-0' });
+  expect(back).toMatchObject({ texture: 'chair-back', frame: 'chair-back-grimy-ne-0' });
   expect(back.depth).toBeGreaterThan(seated.depth);
   const tile = await tileScreenPos(page, chair.tile);
   const zoom = await cameraZoom(page);

@@ -1,0 +1,9 @@
+/* The Sell tag over the Edit sign (sellTag.ts), in HUD pixels. */
+.sell-tag {
+  position: absolute;
+  outline: 0;
+}
+.sell-tag canvas {
+  display: block;
+  image-rendering: pixelated;
+}

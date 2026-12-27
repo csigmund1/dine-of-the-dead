@@ -1,5 +1,5 @@
 import { customerTable, servingsLeft } from '../sim/customers';
-import { isStation } from '../sim/items';
+import { isStove } from '../sim/items';
 import { isDone } from '../sim/kitchen';
 import type { GameState } from '../sim/state';
 import type { Cargo } from '../sim/workers';
@@ -37,7 +37,7 @@ function pile(count: number, max: number, top: Look, under: Look): Part[] {
 
 /**
  * What is drawn on top of each item that has something on it, by item id: a serving of the dish on
- * a stocked counter, a finished pot on a station, the servings in front of an eating zombie, or
+ * a stocked counter, a finished pot on a stove, the servings in front of an eating zombie, or
  * dirty plates. `dishes` lists the recipes with a serving picture.
  */
 export function itemParts(state: GameState, dishes: ReadonlySet<string>): Map<number, Part[]> {
@@ -45,7 +45,7 @@ export function itemParts(state: GameState, dishes: ReadonlySet<string>): Map<nu
   for (const item of state.items) {
     if (item.kind === 'counter' && item.dish)
       parts.set(item.id, single(servingLook(item.dish.recipeId, dishes)));
-    if (isStation(item) && item.job && isDone(item.job)) parts.set(item.id, single(POT));
+    if (isStove(item) && item.job && isDone(item.job)) parts.set(item.id, single(POT));
     if (item.kind === 'table' && item.dirtyPlates > 0)
       parts.set(item.id, pile(item.dirtyPlates, MAX_PILE.table, DIRTY_PLATE, DIRTY_PLATE));
   }

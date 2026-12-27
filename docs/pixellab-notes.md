@@ -449,6 +449,36 @@ the paid plan (5 at once tested). The steel objects' footprints come out
    (`art/tools/fix-chair-back.cjs`: recolour, rail on two posts, down 3 px;
    `raw/chair-back-fixed.png`) and approved.
 
+**Furniture sets (2026-12-26, 160 generations).** `edit_image_pro_flash`, `method="reference"`,
+`no_background=true`, 5 each; raw results in `art/sprites/object-drafts/raw/<piece>-<set>-1.png`, the
+stoves in `stove-<set>-3.png`.
+
+- **Give it a grey guide with the layout, not a blank box** (`art/tools/set-guides.cjs`). From a blank box
+  the stoves came out squat, with the cooktop and the door off centre. From a guide every shape matched
+  within a few pixels. Keep the guide a neutral grey: a blue tint ended up in the counter.
+- **Ask for every part in the first prompt.** Grates added to a finished stove by a second call became
+  a speckled mesh; in the first prompt, on a guide that shows them, they are clean.
+- The set's stove as the style reference holds the set together. A chair's back view takes the set's chair
+  as its reference, and its colours must be spelled out.
+- One guide for all sets gives all sets one shape: draw a guide for each set when they should differ.
+- `no_background` can cut bright slim parts out (the midnight counter's handles).
+- Jobs, stoves: grimy `ccac5cd7-2ae1-446c-973e-a9be11991b4d`, high-class
+  `b06a5e59-4509-41db-b1c2-5ea6eceb152f`, midnight `3a4007bf-603b-4f38-a821-7363cd7c34af`, retro
+  `04a8629b-ed70-408e-ace5-73357e90ea0a`.
+- Jobs, the rest (counter, sink, table, chair, chair back):
+  - grimy `643130ca-89b2-45d2-8c0a-130d401f1b76`, `332471d5-3209-4a44-ab2b-ddbdaa7ed283`,
+    `ddd3c1db-edd6-4118-8e55-6ce293fc0509`, `848c7816-00fd-4eeb-b8c6-0a3e0ec9ed75`,
+    `c429d49a-354d-4190-9462-0d4d1a5dcedb`
+  - high-class `d7eb7539-3aae-4c02-a091-63617cadc6cf`, `1aba6b74-94b5-4c7f-accb-4c3fa2e4d3df`,
+    `3000f8a0-c565-43cb-b0cb-ae3040b1de64`, `95fc8754-d9b2-4f19-9684-0acb96cb3123`,
+    `7a7faa64-7ea0-4969-af1c-f9924eb5b61a`
+  - midnight `e4a3eb9d-b9eb-4298-ae4e-226a56fefde5`, `4c90a118-cf66-47d2-b388-6a80b73e70a3`,
+    `805d0dee-820c-4142-8355-269e1cf32203`, `2df836a2-d27e-4236-9ed9-f85caeb97fc4`,
+    `bdbb651c-50b3-4456-a220-4d868107b7fb`
+  - retro `87ca6e26-c6d1-4076-80db-f5be8f1ed4b4`, `c8044e00-951c-4e28-bca2-2c51ff4e82f2`,
+    `d81d3800-ceb3-4fb6-8495-929d6bebcb7d`, `0016f6f3-48e6-4cef-abed-d717c450c8cd`,
+    `7715c9e8-0841-47c0-997d-6f8e744c5a44`
+
 ## What works and what doesn't
 
 - **Walks:** v3 `template_action: "walking"` gives an 8-frame loop that keeps

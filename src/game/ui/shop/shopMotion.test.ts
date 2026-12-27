@@ -36,7 +36,7 @@ describe('the way into the shop', () => {
     motion.show(100);
     expect(motion.way).toBe('doors');
     motion.hurry();
-    motion.sell('chair');
+    motion.sell('chair-grimy');
     run(motion, STAMP_MS);
     motion.close();
     run(motion, 15_000);
@@ -84,7 +84,7 @@ describe('at the counter', () => {
 
   it('the stamp stays up before the shop closes, and nothing more can be bought meanwhile', () => {
     const motion = opened();
-    motion.sell('stove');
+    motion.sell('stove-grimy');
     expect(motion.ready).toBe(false);
     run(motion, STAMP_MS - 100);
     expect(motion.isDoneSelling).toBe(false);

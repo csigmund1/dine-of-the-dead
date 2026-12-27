@@ -2,7 +2,6 @@ import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
-import type { StationKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
@@ -15,23 +14,33 @@ import { EncyclopediaView, type EncyclopediaActions } from './encyclopedia/encyc
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
+import type { ForSale } from './sell/sellWords';
+import { SellTag, type SellActions } from './sell/sellTag';
 import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
 
 /** The restaurant as the HUD shows it. */
 export interface HudStatus
   extends
     Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'>,
-    Omit<BookcaseStatus, 'hud' | 'station'> {
+    Omit<BookcaseStatus, 'hud' | 'onStove'> {
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
+  /** What is selected in Edit mode, for the Sell tag. */
+  forSale: ForSale | null;
   /** Who has been in; only asked for while the scrapbook is open. */
   guests: () => readonly Guest[];
 }
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions
-  extends ShelfActions, BookcaseActions, BrainActions, ShopActions, EncyclopediaActions {
+  extends
+    ShelfActions,
+    SellActions,
+    BookcaseActions,
+    BrainActions,
+    ShopActions,
+    EncyclopediaActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -64,6 +73,7 @@ const BANNER_MS = 4000;
 export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
+  private readonly sellTag: SellTag;
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
@@ -71,8 +81,8 @@ export class Hud {
   private readonly shop: ShopView;
   /** The zombies who have been in. */
   private readonly encyclopedia: EncyclopediaView;
-  /** The stove or oven the cookbook was opened for, if one was tapped. */
-  private station: StationKind | null = null;
+  /** Whether the cookbook was opened by tapping a stove. */
+  private onStove = false;
   private menu: HTMLElement | null = null;
   /** The books on sale the player has seen in the bookcase; the others wear a New sticker. */
   private readonly lookedAt = new Set<BookId>();
@@ -82,8 +92,9 @@ export class Hud {
   constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
     this.shelves = new ShelfView(actions);
+    this.sellTag = new SellTag(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(this.shelves.root, this.banners);
+    this.root.append(this.shelves.root, this.sellTag.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
@@ -110,10 +121,11 @@ export class Hud {
     const { bookcase } = this;
     if (bookcase.isWhole) for (const id of forSale(shelf)) this.lookedAt.add(id);
     const hud = booksOnHud(shelf, this.lookedAt);
-    bookcase.update({ ...status, hud, station: this.station }, nowMs);
+    bookcase.update({ ...status, hud, onStove: this.onStove }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
     this.encyclopedia.update(status.guests, nowMs);
+    this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 
@@ -179,14 +191,14 @@ export class Hud {
     ]);
   }
 
-  /** The cookbook, or the same one now cooking on another stove or oven. */
-  openCookbook(station: StationKind | null): void {
+  /** The cookbook, or the same one now cooking on another stove. */
+  openCookbook(onStove: boolean): void {
     this.menu?.remove();
     this.menu = null;
     this.brain.close();
     this.shop.close();
     this.encyclopedia.close();
-    this.station = station;
+    this.onStove = onStove;
     this.bookcase.show();
   }
 

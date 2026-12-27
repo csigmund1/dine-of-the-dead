@@ -3,12 +3,11 @@ import {
   canTakeOrder,
   cookCheck,
   dishTerms,
-  stations,
+  stoves,
   type CookResult,
   type DishTerms,
 } from './kitchen';
-import type { Station } from './items';
-import { RECIPES, type RecipeId } from './recipes';
+import type { RecipeId } from './recipes';
 import { buyBookCheck, type BuyBookResult } from './shop';
 import { SECRET_BOOK_ID, SECRET_DISH_IDS, SECRET_DISHES, type SecretDishId } from './secretDishes';
 import type { GameState } from './state';
@@ -60,8 +59,8 @@ export function secretPages(state: GameState): SecretEntry[] {
   }));
 }
 
-/** Why a recipe can't be cooked from the cookbook: cookCheck's reasons, or no free station. */
-export type CookNowResult = CookResult | 'noFreeStation';
+/** Why a recipe can't be cooked from the cookbook: cookCheck's reasons, or no free stove. */
+export type CookNowResult = CookResult | 'noFreeStove';
 
 /**
  * One recipe in an open cookbook, with what it takes and gives now. Locked recipes are listed too,
@@ -71,37 +70,29 @@ export interface CookbookEntry extends DishTerms {
   id: RecipeId;
   /** Whether the restaurant knows it (and so can cook it). */
   known: boolean;
-  /** Whether it can be started now on the station, and why not. */
+  /** Whether it can be started now on the stove, and why not. */
   cook: CookNowResult;
-  /** The station it would be cooked on, when there is one. */
-  stationId: number | null;
+  /** The stove it would be cooked on, when there is one. */
+  stoveId: number | null;
 }
 
 /**
- * A book's recipes, in page order. With `stationId` (the player tapped a stove or oven) each is
- * cooked there; without it, on the first free station of its kind. `cookMs` overrides every cook
+ * A book's recipes, in page order. With `stoveId` (the player tapped a stove) each is
+ * cooked there; without it, on the first free stove. `cookMs` overrides every cook
  * time (dev mode); pass the same value to startCooking.
  */
 export function cookbookPages(
   state: GameState,
   book: BookId,
   cookMs: number | null = null,
-  stationId: number | null = null,
+  stoveId: number | null = null,
 ): CookbookEntry[] {
-  return BOOKS[book].recipes.map((id) => {
-    const station = stationId ?? freeStationFor(state, id)?.id ?? null;
-    return {
-      id,
-      known: state.knownRecipes.includes(id),
-      ...dishTerms(state, id, cookMs),
-      cook: station === null ? 'noFreeStation' : cookCheck(state, station, id).result,
-      stationId: station,
-    };
-  });
-}
-
-/** The first idle station of the kind a recipe is cooked on. */
-function freeStationFor(state: GameState, id: RecipeId): Station | undefined {
-  const { equipment } = RECIPES[id];
-  return stations(state).find((s) => s.kind === equipment && canTakeOrder(s));
+  const cookOn = stoveId ?? stoves(state).find(canTakeOrder)?.id ?? null;
+  return BOOKS[book].recipes.map((id) => ({
+    id,
+    known: state.knownRecipes.includes(id),
+    ...dishTerms(state, id, cookMs),
+    cook: cookOn === null ? 'noFreeStove' : cookCheck(state, cookOn, id).result,
+    stoveId: cookOn,
+  }));
 }

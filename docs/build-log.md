@@ -660,3 +660,27 @@ The user asked for the zombie scrapbook's window to be the cookbook's size. `scr
 `caseLayout` (scale, screen and the open book's cover, `coverRect`), so the two can't drift apart. The tabs are
 within that size, and on an upright screen the arrows and Close too. On a computer the small photos are 12 art
 pixels lower than in the approved mockup, so they show a zombie from the waist up.
+
+## Furniture sets (F1–F5, branch `furniture-sets`)
+
+- **F1, no more oven (2026-12-26).** The user removed it: every dish cooks on a stove, with its level, cost,
+  time and price unchanged. Recipes no longer name their equipment, and the sim says "stove" where it said
+  "station". Save version 25, so older saves are discarded. The mid and endgame presets have
+  stoves where the ovens were. The `make-object` skill now covers sets, recolours and finishing in Aseprite,
+  as `make-sprite` does.
+- **F2, F3 and F5, four sets in the game (2026-12-26).** Grimy, high-class, midnight and retro diner: stove,
+  counter, sink, table and chair (with its back view), drawn by PixelLab from grey guides and finished in
+  Aseprite. The grimy set replaced the first furniture. Each item has a `set`, saved with it (save version
+  26); `buyItem` takes one, and the catalogue has a tag that turns to the next. Four palette colours were
+  added (user's OK). The first two rounds of stoves were rejected: proportions, then grates added
+  afterwards. The user wants the sets to have different shapes too; that waits for new generations
+  ([open points](plans/furniture-sets.md)). `PORT=5183 npm run e2e` now tests a second working folder.
+- **F6, a page for each kind (2026-12-27).** The user turned down the tag that changed the whole catalogue's
+  style: pieces are bought one by one, chairs with chairs. Kitchen and Seats now have a page for each kind, with
+  the four styles on it. On a small phone held sideways the sinks have no price under them (their taps are
+  too tall); it is on the Buy tag.
+- **F7, selling in Edit mode (2026-12-27).** Asked for by the user: a button that sells the selected piece for
+  half its price. The rules are `sellCheck`/`sellItem`; nothing on or at a piece is ever lost with it, and the
+  last of a kind stays. The tag first hung at the item, where it covered the furniture next to it on a phone, so
+  now it hangs over the Edit sign. The browser suite needs `--workers=3` on the 8-core laptop: with 5 or more,
+  tests time out.

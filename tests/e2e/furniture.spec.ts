@@ -25,7 +25,7 @@ test('the starting furniture is drawn with its real art, the chairs facing their
   for (const item of placed) {
     expect(await itemLook(page, item.id)).toEqual({
       texture: 'furniture',
-      frame: furnitureFrame(item.kind, item.facing),
+      frame: furnitureFrame(item),
     });
   }
   await page.screenshot({ path: 'test-results/furniture-start.png' });
@@ -48,14 +48,14 @@ test('in edit mode, curved arrows turn a table between its two front views', asy
   expect(await selectedItemId(page)).toBe(table.id); // still selected, ready to turn again
   await expect
     .poll(() => itemLook(page, table.id))
-    .toEqual({ texture: 'furniture', frame: 'table-se-0' });
+    .toEqual({ texture: 'furniture', frame: 'table-grimy-se-0' });
 
   expect(await turnArrowScreenPos(page, 'right')).toBeNull();
   await page.screenshot({ path: 'test-results/furniture-turn-arrow-left.png' });
   await canvas.click({ position: (await turnArrowScreenPos(page, 'left'))! });
   await expect
     .poll(() => itemLook(page, table.id))
-    .toEqual({ texture: 'furniture', frame: 'table-sw-0' });
+    .toEqual({ texture: 'furniture', frame: 'table-grimy-sw-0' });
 
   await leaveEditMode(page);
   expect(await turnArrowScreenPos(page, 'right')).toBeNull();
@@ -76,7 +76,7 @@ test('a chair turns all four ways, showing its back when it faces away', async (
     await canvas.click({ position: (await turnArrowScreenPos(page, 'left'))! });
     await expect
       .poll(() => itemLook(page, chair.id))
-      .toEqual({ texture: 'furniture', frame: `chair-${view}-0` });
+      .toEqual({ texture: 'furniture', frame: `chair-grimy-${view}-0` });
     if (i === 2) await page.screenshot({ path: 'test-results/furniture-chair-nw.png' });
   }
   expect(errors).toEqual([]);

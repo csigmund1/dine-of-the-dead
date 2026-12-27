@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { placeItem } from './items';
 import {
   canTakeOrder,
   cookCheck,
@@ -37,8 +36,8 @@ describe('startCooking', () => {
     const state = createInitialState();
     const stove = stoveOf(state);
     const before = structuredClone(state);
-    expect(startCooking(state, counterOf(state).id, 'brainBurger')).toBe('notEquipment');
-    expect(startCooking(state, 999, 'brainBurger')).toBe('notEquipment');
+    expect(startCooking(state, counterOf(state).id, 'brainBurger')).toBe('notStove');
+    expect(startCooking(state, 999, 'brainBurger')).toBe('notStove');
     expect(startCooking(state, stove.id, 'fingerFries')).toBe('unknownRecipe');
     state.coins = 5;
     expect(startCooking(state, stove.id, 'brainBurger')).toBe('notEnoughCoins');
@@ -90,44 +89,25 @@ describe('cookProgress', () => {
   });
 });
 
-describe('cooking on equipment', () => {
-  it('refuses recipes cooked on other equipment', () => {
-    const state = createInitialState();
-    state.knownRecipes.push('spiderPizzaSlice');
-    state.coins = 10_000;
-    expect(startCooking(state, stoveOf(state).id, 'spiderPizzaSlice')).toBe('wrongEquipment');
+describe('stoves', () => {
+  it('cook every recipe', () => {
+    const state = rich();
+    state.knownRecipes = [...RECIPE_IDS];
+    for (const id of RECIPE_IDS) expect(cookCheck(state, stoveOf(state).id, id).result).toBe('ok');
   });
-});
 
-describe('ovens', () => {
-  /** A rich restaurant that knows every recipe, with an oven at (3,2). */
-  function withOven() {
+  it('are worked by a worker, who cooks the dish and takes the pot to a counter', () => {
     const state = noArrivals(rich());
     state.knownRecipes = [...RECIPE_IDS];
-    const oven = placeItem(state, 'oven', { col: 3, row: 2 });
-    if (!oven) throw new Error('oven blocked');
-    return { state, oven };
-  }
-
-  it('take only the recipes cooked in an oven', () => {
-    const { state, oven } = withOven();
-    expect(canTakeOrder(oven)).toBe(true);
-    for (const id of RECIPE_IDS) {
-      const result = cookCheck(state, oven.id, id).result;
-      expect(result).toBe(RECIPES[id].equipment === 'oven' ? 'ok' : 'wrongEquipment');
-    }
-    expect(startCooking(state, oven.id, 'brainBurger')).toBe('wrongEquipment');
-  });
-
-  it('are worked like stoves: a worker cooks the dish and takes the pot to a counter', () => {
-    const { state, oven } = withOven();
-    expect(startCooking(state, oven.id, 'spiderPizzaSlice', 3000)).toBe('ok');
-    expect(canTakeOrder(oven)).toBe(false);
+    const stove = stoveOf(state);
+    expect(canTakeOrder(stove)).toBe(true);
+    expect(startCooking(state, stove.id, 'spiderPizzaSlice', 3000)).toBe('ok');
+    expect(canTakeOrder(stove)).toBe(false);
     runUntil(state, () => counterOf(state).dish !== undefined);
     expect(counterOf(state).dish).toEqual({
       recipeId: 'spiderPizzaSlice',
       servings: RECIPES.spiderPizzaSlice.servings,
     });
-    expect(oven.job).toBeUndefined();
+    expect(stove.job).toBeUndefined();
   });
 });

@@ -19,7 +19,7 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 
 ## Core loop
 
-1. **Cook.** The player taps a free stove or oven, which opens the cookbook,
+1. **Cook.** The player taps a free stove, which opens the cookbook,
    and picks a known recipe. The cost is
    paid immediately. A free worker walks to the stove and stays there for the
    whole cook time. That worker can do nothing else until the dish is done.
@@ -59,8 +59,8 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 
 ## Cooking and recipes
 
-- A recipe has: cost, cook time, servings, sale price per serving, XP, and the
-  equipment it needs.
+- A recipe has: cost, cook time, servings, sale price per serving and XP.
+  Every dish is cooked on a stove (user, 2026-12-26; there was an oven before).
 - Recipes come in six themed **cookbooks** (user, 2026-12-13; an addition to
   the original v1 scope). The player starts owning The Graveyard Grill and
   knowing one recipe, the Brain Burger.
@@ -69,7 +69,6 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
   book teaches at once every recipe up to the current level. Levels teach
   nothing from books not owned. Later versions may add recipes taught by rare
   customers.
-- Oven recipes are learned no earlier than level 6, when the oven goes on sale.
 - No ingredients, no dish variations, no burning in v1. Finished pots wait on
   the stove until a worker moves them.
 - Food on a counter never spoils.
@@ -92,96 +91,96 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 
 **The Graveyard Grill**
 
-| Recipe                | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| --------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Brain Burger          |     1 | Stove     |   10 |     1 min |        8 |             2 |   1 |
-| Finger Fries          |     2 | Stove     |   40 |    10 min |       20 |             3 |   4 |
-| Worm Hotdog           |     2 | Stove     |   55 |    20 min |       30 |             3 |   7 |
-| Toenail Chips         |     3 | Stove     |   75 |    30 min |       40 |             3 |   9 |
-| Bat Wing Nuggets      |     3 | Stove     |  150 |       1 h |       60 |             4 |  15 |
-| Fanged Burger         |     4 | Stove     |  250 |       2 h |      100 |             4 |  28 |
-| Ghost Pepper Poppers  |     4 | Stove     |  310 |       3 h |      125 |             4 |  40 |
-| Zombie Meatball Sub   |     5 | Stove     |  470 |       4 h |      150 |             5 |  50 |
-| Jawbreaker Burger     |     5 | Stove     |  625 |       6 h |      200 |             5 |  70 |
-| Spider Pizza Slice    |     6 | Oven      |  780 |       8 h |      250 |             5 |  90 |
-| Skinned Tomato Burger |     6 | Stove     | 1200 |      12 h |      320 |             6 | 120 |
+| Recipe                | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| --------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Brain Burger          |     1 |   10 |     1 min |        8 |             2 |   1 |
+| Finger Fries          |     2 |   40 |    10 min |       20 |             3 |   4 |
+| Worm Hotdog           |     2 |   55 |    20 min |       30 |             3 |   7 |
+| Toenail Chips         |     3 |   75 |    30 min |       40 |             3 |   9 |
+| Bat Wing Nuggets      |     3 |  150 |       1 h |       60 |             4 |  15 |
+| Fanged Burger         |     4 |  250 |       2 h |      100 |             4 |  28 |
+| Ghost Pepper Poppers  |     4 |  310 |       3 h |      125 |             4 |  40 |
+| Zombie Meatball Sub   |     5 |  470 |       4 h |      150 |             5 |  50 |
+| Jawbreaker Burger     |     5 |  625 |       6 h |      200 |             5 |  70 |
+| Spider Pizza Slice    |     6 |  780 |       8 h |      250 |             5 |  90 |
+| Skinned Tomato Burger |     6 | 1200 |      12 h |      320 |             6 | 120 |
 
 **Dead of Morning**
 
-| Recipe               | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| -------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Brain Jelly Toast    |     2 | Stove     |   15 |     1 min |        8 |             3 |   1 |
-| Ear on Toast         |     3 | Stove     |   50 |    10 min |       20 |             4 |   5 |
-| Bloody Pancake Stack |     3 | Stove     |   75 |    20 min |       30 |             4 |   9 |
-| Bleeding Waffle      |     4 | Stove     |  100 |    30 min |       40 |             4 |  11 |
-| Monster Egg Omelet   |     4 | Stove     |  190 |       1 h |       60 |             5 |  19 |
-| Moldy Grilled Cheese |     5 | Stove     |  310 |       2 h |      100 |             5 |  35 |
-| Crypt Cracker Stack  |     6 | Oven      |  390 |       3 h |      125 |             5 |  50 |
-| Bone Pretzel         |     6 | Oven      |  560 |       4 h |      150 |             6 |  62 |
-| Nose Bun             |     6 | Oven      |  750 |       6 h |      200 |             6 |  88 |
-| Claw Croissant       |     7 | Oven      |  940 |       8 h |      250 |             6 | 112 |
+| Recipe               | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| -------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Brain Jelly Toast    |     2 |   15 |     1 min |        8 |             3 |   1 |
+| Ear on Toast         |     3 |   50 |    10 min |       20 |             4 |   5 |
+| Bloody Pancake Stack |     3 |   75 |    20 min |       30 |             4 |   9 |
+| Bleeding Waffle      |     4 |  100 |    30 min |       40 |             4 |  11 |
+| Monster Egg Omelet   |     4 |  190 |       1 h |       60 |             5 |  19 |
+| Moldy Grilled Cheese |     5 |  310 |       2 h |      100 |             5 |  35 |
+| Crypt Cracker Stack  |     6 |  390 |       3 h |      125 |             5 |  50 |
+| Bone Pretzel         |     6 |  560 |       4 h |      150 |             6 |  62 |
+| Nose Bun             |     6 |  750 |       6 h |      200 |             6 |  88 |
+| Claw Croissant       |     7 |  940 |       8 h |      250 |             6 | 112 |
 
 **Sweet Rot Sweets**
 
-| Recipe               | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| -------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Skull Lollipop       |     4 | Stove     |   20 |     1 min |        8 |             4 |   2 |
-| Fang Apple           |     5 | Stove     |   60 |    10 min |       20 |             5 |   6 |
-| Cursed Caramel Apple |     5 | Stove     |   95 |    20 min |       30 |             5 |  10 |
-| Pus Pudding Cup      |     6 | Stove     |  125 |    30 min |       40 |             5 |  14 |
-| Bone Ice Cream Cone  |     6 | Stove     |  225 |       1 h |       60 |             6 |  22 |
-| Brain Shake          |     7 | Stove     |  375 |       2 h |      100 |             6 |  42 |
-| Slime Sundae         |     7 | Stove     |  470 |       3 h |      125 |             6 |  60 |
-| Eyeball Donut        |     8 | Stove     |  655 |       4 h |      150 |             7 |  75 |
-| Witch Finger Cookie  |     8 | Oven      |  875 |       6 h |      200 |             7 | 105 |
-| Skull Cupcake        |     9 | Oven      | 1095 |       8 h |      250 |             7 | 135 |
-| Coffin Cake Slice    |     9 | Oven      | 1600 |      12 h |      320 |             8 | 180 |
+| Recipe               | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| -------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Skull Lollipop       |     4 |   20 |     1 min |        8 |             4 |   2 |
+| Fang Apple           |     5 |   60 |    10 min |       20 |             5 |   6 |
+| Cursed Caramel Apple |     5 |   95 |    20 min |       30 |             5 |  10 |
+| Pus Pudding Cup      |     6 |  125 |    30 min |       40 |             5 |  14 |
+| Bone Ice Cream Cone  |     6 |  225 |       1 h |       60 |             6 |  22 |
+| Brain Shake          |     7 |  375 |       2 h |      100 |             6 |  42 |
+| Slime Sundae         |     7 |  470 |       3 h |      125 |             6 |  60 |
+| Eyeball Donut        |     8 |  655 |       4 h |      150 |             7 |  75 |
+| Witch Finger Cookie  |     8 |  875 |       6 h |      200 |             7 | 105 |
+| Skull Cupcake        |     9 | 1095 |       8 h |      250 |             7 | 135 |
+| Coffin Cake Slice    |     9 | 1600 |      12 h |      320 |             8 | 180 |
 
 **The Butcher's Crypt**
 
-| Recipe                 | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| ---------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Tongue Taco            |     6 | Stove     |   25 |     1 min |        8 |             5 |   2 |
-| Mummy Wrap             |     7 | Stove     |   75 |    10 min |       20 |             6 |   7 |
-| Bat Wing Sandwich      |     7 | Stove     |  110 |    20 min |       30 |             6 |  12 |
-| Mouth Sandwich         |     8 | Stove     |  150 |    30 min |       40 |             6 |  16 |
-| Rotten Fish Sandwich   |     8 | Stove     |  260 |       1 h |       60 |             7 |  26 |
-| Eyeball Skewer         |     9 | Stove     |  440 |       2 h |      100 |             7 |  49 |
-| Tooth Kebab            |     9 | Stove     |  545 |       3 h |      125 |             7 |  70 |
-| Spine Skewer           |    10 | Stove     |  750 |       4 h |      150 |             8 |  88 |
-| Intestine Sausage Link |    10 | Stove     | 1000 |       6 h |      200 |             8 | 122 |
-| Liver Loaf             |    11 | Oven      | 1250 |       8 h |      250 |             8 | 158 |
-| Ribcage Ribs           |    11 | Oven      | 1800 |      12 h |      320 |             9 | 210 |
+| Recipe                 | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| ---------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Tongue Taco            |     6 |   25 |     1 min |        8 |             5 |   2 |
+| Mummy Wrap             |     7 |   75 |    10 min |       20 |             6 |   7 |
+| Bat Wing Sandwich      |     7 |  110 |    20 min |       30 |             6 |  12 |
+| Mouth Sandwich         |     8 |  150 |    30 min |       40 |             6 |  16 |
+| Rotten Fish Sandwich   |     8 |  260 |       1 h |       60 |             7 |  26 |
+| Eyeball Skewer         |     9 |  440 |       2 h |      100 |             7 |  49 |
+| Tooth Kebab            |     9 |  545 |       3 h |      125 |             7 |  70 |
+| Spine Skewer           |    10 |  750 |       4 h |      150 |             8 |  88 |
+| Intestine Sausage Link |    10 | 1000 |       6 h |      200 |             8 | 122 |
+| Liver Loaf             |    11 | 1250 |       8 h |      250 |             8 | 158 |
+| Ribcage Ribs           |    11 | 1800 |      12 h |      320 |             9 | 210 |
 
 **The Witch's Cauldron**
 
-| Recipe                 | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| ---------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Slime Pickle Jar       |     8 | Stove     |   30 |     1 min |        8 |             6 |   2 |
-| Rotten Cheese Wheel    |     9 | Stove     |   90 |    10 min |       20 |             7 |   8 |
-| Eyeball Soup           |     9 | Stove     |  130 |    20 min |       30 |             7 |  14 |
-| Creepy Chili Bowl      |    10 | Stove     |  175 |    30 min |       40 |             7 |  18 |
-| Hand Pie               |    10 | Oven      |  300 |       1 h |       60 |             8 |  30 |
-| Heart Pie              |    11 | Oven      |  500 |       2 h |      100 |             8 |  56 |
-| Toothy Pie             |    11 | Oven      |  625 |       3 h |      125 |             8 |  80 |
-| Bubbling Cauldron Stew |    12 | Stove     |  845 |       4 h |      150 |             9 | 100 |
-| Monster Meat Pie       |    12 | Oven      | 1125 |       6 h |      200 |             9 | 140 |
+| Recipe                 | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| ---------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Slime Pickle Jar       |     8 |   30 |     1 min |        8 |             6 |   2 |
+| Rotten Cheese Wheel    |     9 |   90 |    10 min |       20 |             7 |   8 |
+| Eyeball Soup           |     9 |  130 |    20 min |       30 |             7 |  14 |
+| Creepy Chili Bowl      |    10 |  175 |    30 min |       40 |             7 |  18 |
+| Hand Pie               |    10 |  300 |       1 h |       60 |             8 |  30 |
+| Heart Pie              |    11 |  500 |       2 h |      100 |             8 |  56 |
+| Toothy Pie             |    11 |  625 |       3 h |      125 |             8 |  80 |
+| Bubbling Cauldron Stew |    12 |  845 |       4 h |      150 |             9 | 100 |
+| Monster Meat Pie       |    12 | 1125 |       6 h |      200 |             9 | 140 |
 
 **The Gut Noodle House**
 
-| Recipe                | Level | Equipment | Cost | Cook time | Servings | Price/serving |  XP |
-| --------------------- | ----: | --------- | ---: | --------: | -------: | ------------: | --: |
-| Brain Sushi           |    10 | Stove     |   35 |     1 min |        8 |             7 |   2 |
-| Bone Marrow Roll      |    11 | Stove     |  100 |    10 min |       20 |             8 |   9 |
-| Brain Dumpling        |    11 | Stove     |  150 |    20 min |       30 |             8 |  16 |
-| Ear Dumplings         |    12 | Stove     |  200 |    30 min |       40 |             8 |  20 |
-| Eyelid Dumpling       |    12 | Stove     |  340 |       1 h |       60 |             9 |  34 |
-| Tentacle Tempura      |    13 | Stove     |  560 |       2 h |      100 |             9 |  63 |
-| Leech Noodles         |    13 | Stove     |  705 |       3 h |      125 |             9 |  90 |
-| Maggot Mac and Cheese |    14 | Stove     |  940 |       4 h |      150 |            10 | 112 |
-| Flesh Ravioli         |    14 | Stove     | 1250 |       6 h |      200 |            10 | 158 |
-| Eyeball Pasta         |    15 | Stove     | 1560 |       8 h |      250 |            10 | 202 |
-| Guts Spaghetti Bowl   |    15 | Stove     | 2200 |      12 h |      320 |            11 | 270 |
+| Recipe                | Level | Cost | Cook time | Servings | Price/serving |  XP |
+| --------------------- | ----: | ---: | --------: | -------: | ------------: | --: |
+| Brain Sushi           |    10 |   35 |     1 min |        8 |             7 |   2 |
+| Bone Marrow Roll      |    11 |  100 |    10 min |       20 |             8 |   9 |
+| Brain Dumpling        |    11 |  150 |    20 min |       30 |             8 |  16 |
+| Ear Dumplings         |    12 |  200 |    30 min |       40 |             8 |  20 |
+| Eyelid Dumpling       |    12 |  340 |       1 h |       60 |             9 |  34 |
+| Tentacle Tempura      |    13 |  560 |       2 h |      100 |             9 |  63 |
+| Leech Noodles         |    13 |  705 |       3 h |      125 |             9 |  90 |
+| Maggot Mac and Cheese |    14 |  940 |       4 h |      150 |            10 | 112 |
+| Flesh Ravioli         |    14 | 1250 |       6 h |      200 |            10 | 158 |
+| Eyeball Pasta         |    15 | 1560 |       8 h |      250 |            10 | 202 |
+| Guts Spaghetti Bowl   |    15 | 2200 |      12 h |      320 |            11 | 270 |
 
 ## Customers
 
@@ -370,16 +369,16 @@ with idle, walk (SE/NE), sit and eat (SE/NE), as made by `/make-character`.
   v1 sells four (tunable): 7×7 for 300 coins at level 3, 8×8 for 800 at
   level 5, 9×9 for 2000 at level 7 and 10×10 for 5000 at level 9. It is
   bought in the shop.
-- The shop sells stoves, ovens and other equipment, counters, tables and
+- The shop sells stoves, counters, tables and
   chairs, and sinks. A bought item appears on a free tile near the middle of
   the floor, selected in edit mode, for the player to move into place.
-- Workers use stoves, ovens, counters and sinks only from the tile in front of
+- Workers use stoves, counters and sinks only from the tile in front of
   them (the way they face), and face them there. A table is used from any
   side: a waiter brings food to the nearest free tile that shares an edge with
   the table (never the chair's side or a corner) and faces the table.
 - Furniture can't be placed, moved or turned where it would cut anything off
   from the door: every item must keep a tile it is used from that workers can
-  walk to (the tile in front of a stove, oven, counter or sink, which must be
+  walk to (the tile in front of a stove, counter or sink, which must be
   on the floor and empty; any tile beside a table or chair), and everyone on
   the floor a way out.
 
@@ -392,12 +391,14 @@ Shop table (tunable):
 | Chair   |    20 |     1 |
 | Stove   |   150 |     2 |
 | Sink    |   100 |     3 |
-| Oven    |   600 |     6 |
 
+- Furniture comes in four styles: Grimy, High-class, Midnight and Retro diner. A style is only a look: each
+  piece works the same, costs the same and is for sale from the same level in each. Every piece is sold by
+  itself, never as a set (user, 2026-12-27). A new diner starts with grimy furniture.
 - A board on the shop's wall shows one item (`src/sim/shopBoard.ts`). It is what unlocked last, on
   the level it came and after that until the player owns one. When nothing is new it is the first
   thing the diner is short of, with the reason: a chair (a table has none), a counter (fewer than
-  stoves and ovens), a stove (fewer stoves and ovens than workers), a sink (more than 8 tables to
+  stoves), a stove (fewer stoves than workers), a sink (more than 8 tables to
   each), or else another table.
 - In edit mode the player moves furniture by dragging it, and turns it with
   the curved arrows round its foot (left and right; an arrow shows only if that
@@ -407,8 +408,13 @@ Shop table (tunable):
   back views), so it can face a table on any side. A zombie sits only on a chair
   that faces a table (the table on the tile in front of it), and eats at that
   table. A chair someone is sitting on can't be turned (or moved). A stove,
-  oven, counter or sink can't be turned to face a wall or furniture (see
+  counter or sink can't be turned to face a wall or furniture (see
   above). A table's facing is only how it looks.
+- In edit mode a Sell tag hangs over the Edit sign (user, 2026-12-27). It sells the selected piece for half
+  its price (tunable, `SELL_SHARE` in `src/sim/sell.ts`), after asking. It is grey, and says why when pressed,
+  while nothing is selected or the piece can't be sold: someone is using it (or has picked that chair, or a
+  chair at that table), a dish, food or dirty plates are on it, or it is the diner's only one of its
+  kind. Without that last rule a player could sell the only stove and not be able to buy another.
 - With several sinks, a worker takes plates to the sink nearest the table.
 - v1 has no decor. In later versions, decor raises ambience and attracts
   particular monsters.
@@ -612,7 +618,8 @@ Mort, a zombie merchant, leans on his counter. A press skips the doors, and they
 seconds after buying, so that several things can be bought in a row.
 
 - **Catalogue**, on the counter: a tab for each part, Kitchen and Seats in v1 (Decor, Walls, Outfits
-  and Tiles are meant to come with their features). On the left page is everything in it, on the
+  and Tiles are meant to come with their features). Each kind of thing has a page of its own, turned to by
+  its name: Stoves, Sinks and Counters, or Tables and Chairs. On the left page is that kind in every style, on the
   right the picked one in a corner of a diner, with its use, how many you have and Buy. What is
   locked is shown faded, with the level it is for sale from.
 - **Blueprint**, on the counter: the plan of your diner with the new row and column marked. It
@@ -628,8 +635,7 @@ seconds after buying, so that several things can be bought in a row.
 
 A bookcase you take books out of (user, 2026-12-23; [art](../art/final/bookcase/README.md)).
 It grows out of the HUD's row of books, from the Cookbook button or by tapping a free
-stove or oven. The title then says "Cook on this stove" and dishes are cooked there; a
-dish for the other kind of station is greyed out as "Cooked in the oven". There is no
+stove. The title then says "Cook on this stove" and dishes are cooked there. There is no
 separate cook menu.
 
 - **Bookcase:** one row of spines, each as thick as its book is wide, beside a stand. The
@@ -646,8 +652,8 @@ separate cook menu.
 - **Open book:** a two-page spread of four dishes (one page of four on an upright phone),
   with Back, Close, page arrows and "Page N of M". A known dish shows its picture, cook
   time, servings, what a pot earns (servings × price) and its XP, and a Cook tag with its
-  cost. Cook starts the dish on the first free stove or oven it needs and closes the
-  cookbook; it is greyed out, with the reason, when there is no free station or not enough
+  cost. Cook starts the dish on the first free stove and closes the
+  cookbook; it is greyed out, with the reason, when there is no free stove or not enough
   coins. A locked dish shows "???", its silhouette and the level that teaches it.
 - **Pages** are worn to suit the book, and a torn one shows the next page under it. A page
   turns with one big flop and lies still when it lands.

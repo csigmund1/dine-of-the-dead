@@ -1,10 +1,11 @@
+import { SHOP } from '../../../sim/catalog';
 import { drawText, textWidth } from '../shelf/font';
 import { GOLD, INK, type Fill } from '../shelf/pixels';
 import { drawSticker, WOOD } from '../shelf/wood';
 import { formatCoins } from '../../format';
 import type { Art } from '../canvasArt';
 import { halfOf, poster, staffBoard, tabbedCatalogue } from './boards';
-import { boardHeading, itemGood, MERCHANT, PARTS, priceText, SHOP_SIGN, staffNote } from './goods';
+import { boardHeading, pieceGood, MERCHANT, PARTS, priceText, SHOP_SIGN, staffNote } from './goods';
 import type { Spot } from './layout';
 import {
   drawBoard,
@@ -65,13 +66,14 @@ function drawSign(fill: Fill, screenW: number): void {
 }
 
 function drawBoards(scene: ShopScene): void {
-  const { context, fill, layout, status, pictures, press, keep } = scene;
+  const { context, fill, layout, status, pictures, set, press, keep } = scene;
   const { board: wall, staff } = layout;
-  const good = itemGood(status, status.board.kind);
+  const { kind } = status.board;
+  const good = pieceGood(status, { kind, set });
   const heading = boardHeading(status.board);
-  const [name, price] = [good.name, priceText(good)];
-  const art = pictures.items[status.board.kind];
-  const news = keep(`poster ${heading} ${name} ${price}`, () =>
+  const [name, price] = [SHOP[kind].name, priceText(good)];
+  const art = pictures.items[set][kind];
+  const news = keep(`poster ${heading} ${name} ${price} ${set}`, () =>
     poster(pictures.art.poster, wall.rect, { art, heading, name, price }),
   );
   drawHung(context, fill, news, wall.rect.x, wall.rect.y);

@@ -24,6 +24,7 @@ other document to read for which task; don't read them all.
 - `npm test` / `npx vitest run <file>`: unit tests
 - `npm run e2e` / `npx playwright test <file>`: browser tests (start their own
   dev server). First time: `npx playwright install chromium`.
+  In a second working folder set `PORT=5183`, or they test whatever 5173 serves.
 - `npm run format`: Prettier, which also formats Markdown
 - `npm run sprites:check | sprites:pack -- <sprite> | sprites:snap -- <sprite>`
 - `npm run sprites:ase -- import | build | spread | export | motion | gate | blind | review`: animations in

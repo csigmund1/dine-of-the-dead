@@ -12,13 +12,8 @@ const without = (state: GameState, kind: ItemKind): GameState => {
   state.items = state.items.filter((item) => item.kind !== kind);
   return state;
 };
-/** Past the oven, with one, so nothing is new. */
-function settled(): GameState {
-  const state = dinerAt(SHOP.oven.level + 1);
-  placeAnyway(state, 'oven', { col: 5, row: 0 });
-  placeAnyway(state, 'counter', { col: 5, row: 1 });
-  return state;
-}
+/** Past the sink, the last to unlock, with one, so nothing is new. */
+const settled = (): GameState => dinerAt(SHOP.sink.level + 1);
 
 describe("the shop's board", () => {
   it('shows what unlocked last, on the level it came, even if there is one already', () => {
@@ -27,9 +22,9 @@ describe("the shop's board", () => {
   });
 
   it('keeps showing it on later levels until there is one', () => {
-    const state = dinerAt(SHOP.oven.level + 3);
-    expect(shopBoard(state)).toMatchObject({ kind: 'oven', reason: 'new' });
-    placeAnyway(state, 'oven', { col: 5, row: 0 });
+    const state = without(dinerAt(SHOP.sink.level + 3), 'sink');
+    expect(shopBoard(state)).toMatchObject({ kind: 'sink', reason: 'new' });
+    placeAnyway(state, 'sink', { col: 5, row: 0 });
     expect(shopBoard(state).reason).not.toBe('new');
   });
 
@@ -43,17 +38,16 @@ describe("the shop's board", () => {
     });
   });
 
-  it('suggests a counter when there are more stoves and ovens than counters', () => {
+  it('suggests a counter when there are more stoves than counters', () => {
     const state = settled();
     placeAnyway(state, 'stove', { col: 4, row: 0 });
     expect(shopBoard(state)).toEqual({ kind: 'counter', reason: 'fewCounters', bareTables: 0 });
   });
 
-  it('suggests a stove when there are more workers than stoves and ovens', () => {
+  it('suggests a stove when there are more workers than stoves', () => {
     const state = settled();
-    state.workers.push(createWorker(2, { col: 0, row: 0 }));
     expect(shopBoard(state).reason).not.toBe('fewStoves');
-    state.workers.push(createWorker(3, { col: 0, row: 1 }));
+    state.workers.push(createWorker(2, { col: 0, row: 0 }));
     expect(shopBoard(state)).toMatchObject({ kind: 'stove', reason: 'fewStoves' });
   });
 

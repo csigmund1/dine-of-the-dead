@@ -6,39 +6,33 @@ import { isClaimed, itemById } from './occupancy';
 import type { Dish } from './recipes';
 import type { GameState } from './state';
 
-export const ITEM_KINDS = ['stove', 'oven', 'counter', 'table', 'chair', 'sink'] as const;
+export const ITEM_KINDS = ['stove', 'counter', 'table', 'chair', 'sink'] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
-
-/** The kinds of equipment dishes are cooked on. Each recipe names the one it needs. */
-export const STATION_KINDS = ['stove', 'oven'] as const;
-export type StationKind = (typeof STATION_KINDS)[number];
 
 /** The way an item's front points: a direction on the grid. */
 export type ItemFacing = Direction;
 /** New items face down-left: away from the back-right wall, where the kitchen starts. */
 export const DEFAULT_FACING: ItemFacing = 'rowPlus';
 
+/** The furniture's looks. A piece works the same whatever its set. */
+export const FURNITURE_SETS = ['grimy', 'highclass', 'midnight', 'retro'] as const;
+export type FurnitureSet = (typeof FURNITURE_SETS)[number];
+/** What a new diner starts with. */
+export const STARTING_SET: FurnitureSet = 'grimy';
+
 interface ItemBase {
   id: number;
   tile: Tile;
   facing: ItemFacing;
+  set: FurnitureSet;
 }
 
-/** Equipment a dish is cooked on. All stations work alike; recipes say which kind they need. */
-interface StationBase extends ItemBase {
+/** Where every dish is cooked. */
+export interface Stove extends ItemBase {
+  kind: 'stove';
   /** The dish being made, if any. */
   job?: CookJob;
 }
-
-export interface Stove extends StationBase {
-  kind: 'stove';
-}
-
-export interface Oven extends StationBase {
-  kind: 'oven';
-}
-
-export type Station = Stove | Oven;
 
 export interface Counter extends ItemBase {
   kind: 'counter';
@@ -62,7 +56,7 @@ export interface Sink extends ItemBase {
 }
 
 /** Something placed on the floor. Every item takes exactly one tile and keeps its own state. */
-export type PlacedItem = Stove | Oven | Counter | Table | Chair | Sink;
+export type PlacedItem = Stove | Counter | Table | Chair | Sink;
 export type ItemOf<K extends ItemKind> = Extract<PlacedItem, { kind: K }>;
 
 /** Narrows an item to one kind: `state.items.filter(ofKind('stove'))`. */
@@ -71,13 +65,13 @@ export const ofKind =
   (item: PlacedItem | undefined): item is ItemOf<K> =>
     item?.kind === kind;
 
-export const isStation = (item: PlacedItem | undefined): item is Station =>
-  (STATION_KINDS as readonly string[]).includes(item?.kind ?? '');
+export const isStove = ofKind('stove');
 
-/** The state each kind of item starts with (beyond id, kind and tile). */
-const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' | 'facing'> } = {
+/** The state each kind of item starts with (beyond what every item has). */
+const ITEM_DEFAULTS: {
+  [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' | 'facing' | 'set'>;
+} = {
   stove: {},
-  oven: {},
   counter: {},
   table: { dirtyPlates: 0 },
   chair: {},
@@ -104,9 +98,10 @@ export function placeItem<K extends ItemKind>(
   kind: K,
   tile: Tile,
   facing: ItemFacing = DEFAULT_FACING,
+  set: FurnitureSet = STARTING_SET,
 ): ItemOf<K> | null {
   if (!canPlaceAt(state, { kind, tile, facing })) return null;
-  const item = newItem(state, kind, tile, facing);
+  const item = newItem(state, kind, tile, facing, set);
   state.items.push(item);
   return item;
 }
@@ -117,12 +112,14 @@ export function newItem<K extends ItemKind>(
   kind: K,
   tile: Tile,
   facing: ItemFacing = DEFAULT_FACING,
+  set: FurnitureSet = STARTING_SET,
 ): ItemOf<K> {
   return {
     id: state.nextItemId++,
     kind,
     tile: { ...tile },
     facing,
+    set,
     ...ITEM_DEFAULTS[kind],
   } as ItemOf<K>;
 }
@@ -153,7 +150,6 @@ const FRONT_VIEWS: readonly ItemFacing[] = ['colPlus', 'rowPlus'];
  */
 const KIND_FACINGS: Record<ItemKind, readonly ItemFacing[]> = {
   stove: FRONT_VIEWS,
-  oven: FRONT_VIEWS,
   counter: FRONT_VIEWS,
   table: FRONT_VIEWS,
   chair: DIRECTION_NAMES,
@@ -168,7 +164,6 @@ export const facingsOf = (kind: ItemKind): readonly ItemFacing[] => KIND_FACINGS
  */
 const KIND_USED_FROM: Record<ItemKind, 'front' | 'anySide'> = {
   stove: 'front',
-  oven: 'front',
   counter: 'front',
   table: 'anySide',
   chair: 'anySide',
