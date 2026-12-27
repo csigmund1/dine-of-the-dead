@@ -679,3 +679,8 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   style: pieces are bought one by one, chairs with chairs. Kitchen and Seats now have a page for each kind, with
   the four styles on it. On a small phone held sideways the sinks have no price under them (their taps are
   too tall); it is on the Buy tag.
+- **F7, selling in Edit mode (2026-12-27).** Asked for by the user: a button that sells the selected piece for
+  half its price. The rules are `sellCheck`/`sellItem`; nothing on or at a piece is ever lost with it, and the
+  last of a kind stays. The tag first hung at the item, where it covered the furniture next to it on a phone, so
+  now it hangs over the Edit sign. The browser suite needs `--workers=3` on the 8-core laptop: with 5 or more,
+  tests time out.

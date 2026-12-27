@@ -14,6 +14,8 @@ import { EncyclopediaView, type EncyclopediaActions } from './encyclopedia/encyc
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
+import type { ForSale } from './sell/sellWords';
+import { SellTag, type SellActions } from './sell/sellTag';
 import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfView';
 
 /** The restaurant as the HUD shows it. */
@@ -24,13 +26,21 @@ export interface HudStatus
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
+  /** What is selected in Edit mode, for the Sell tag. */
+  forSale: ForSale | null;
   /** Who has been in; only asked for while the scrapbook is open. */
   guests: () => readonly Guest[];
 }
 
 /** Callbacks for the HUD's buttons. */
 export interface HudActions
-  extends ShelfActions, BookcaseActions, BrainActions, ShopActions, EncyclopediaActions {
+  extends
+    ShelfActions,
+    SellActions,
+    BookcaseActions,
+    BrainActions,
+    ShopActions,
+    EncyclopediaActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -63,6 +73,7 @@ const BANNER_MS = 4000;
 export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
+  private readonly sellTag: SellTag;
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
@@ -81,8 +92,9 @@ export class Hud {
   constructor(parent: HTMLElement, actions: HudActions) {
     this.root = el('div', { id: 'ui' });
     this.shelves = new ShelfView(actions);
+    this.sellTag = new SellTag(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(this.shelves.root, this.banners);
+    this.root.append(this.shelves.root, this.sellTag.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
@@ -113,6 +125,7 @@ export class Hud {
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
     this.encyclopedia.update(status.guests, nowMs);
+    this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 

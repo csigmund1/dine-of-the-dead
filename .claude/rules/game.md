@@ -25,6 +25,8 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - Furniture moves only by dragging, and turns only with the curved arrows round
   its foot (left and right; only the turns it has art for show), all only in
   Edit mode.
+- Selling is a tag over the Edit sign, only in Edit mode: half the price, and it asks first (user,
+  2026-12-27). It keeps one place, because a tag at the item covers its neighbours on a phone.
 - Tapping empty floor sends a worker there only with `?dev`.
 - Plates from departing zombies go to the sink.
 - No patience bar over waiting zombies (user, 2026-12-20): a seated zombie shows

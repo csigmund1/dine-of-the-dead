@@ -28,7 +28,7 @@ about how the code is arranged.
 | Kitchen             | `kitchen.ts`, `recipes.ts`, `books.ts`, `cookbook.ts`, `throwOut.ts`                            | Cooking, pots, counters; `cookbook.ts` builds what the cookbook screen shows                   |
 | Secret dishes       | `secretDishes.ts`                                                                               | The Necronomicuisine: never cookable; `discoverDish` records one the Wandering Chef brings     |
 | Customers           | `customers.ts`, `vips.ts`, `seating.ts`, `orders.ts`, `street.ts`                               | Arrival, seating, patience, eating, paying, leaving                                            |
-| Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `catalog.ts`                                               | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions                            |
+| Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `sell.ts`, `catalog.ts`                                    | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions; selling items             |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                           |
 | Shared              | `check.ts`, `testUtils.ts`                                                                      | The `Check` result type; helpers for unit tests only                                           |
 

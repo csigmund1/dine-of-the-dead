@@ -179,7 +179,7 @@ export class ItemEditor {
     this.select(item.tile, item.id);
   }
 
-  private selectedItem(): PlacedItem | undefined {
+  selectedItem(): PlacedItem | undefined {
     return this.selectedItemId === null ? undefined : itemById(this.state, this.selectedItemId);
   }
 

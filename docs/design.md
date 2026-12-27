@@ -410,6 +410,11 @@ Shop table (tunable):
   table. A chair someone is sitting on can't be turned (or moved). A stove,
   counter or sink can't be turned to face a wall or furniture (see
   above). A table's facing is only how it looks.
+- In edit mode a Sell tag hangs over the Edit sign (user, 2026-12-27). It sells the selected piece for half
+  its price (tunable, `SELL_SHARE` in `src/sim/sell.ts`), after asking. It is grey, and says why when pressed,
+  while nothing is selected or the piece can't be sold: someone is using it (or has picked that chair, or a
+  chair at that table), a dish, food or dirty plates are on it, or it is the diner's only one of its
+  kind. Without that last rule a player could sell the only stove and not be able to buy another.
 - With several sinks, a worker takes plates to the sink nearest the table.
 - v1 has no decor. In later versions, decor raises ambience and attracts
   particular monsters.

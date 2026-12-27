@@ -227,45 +227,56 @@ test.describe('with less motion', () => {
   });
 });
 
+/** Every button is on the screen, big enough for a finger, with nothing over it. */
+async function checkButtons(page: Page, file: string): Promise<void> {
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `test-results/shop-phone-${file}.png` });
+  for (const button of await shop(page).getByRole('button').all()) {
+    await expect(button).toBeInViewport({ ratio: 0.95 });
+    const box = (await button.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
+    if (await button.isEnabled()) await button.click({ trial: true });
+  }
+}
+
 for (const [name, width, height] of [
   ['sideways', 844, 390],
   ['upright', 390, 844],
   ['small and sideways', 667, 375],
   ['small and upright', 375, 667],
 ] as const)
-  test(`the shop fits a phone held ${name}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await startGame(page, '?dev&preset=late');
-    await openShop(page);
-    const file = `test-results/shop-phone-${name.replaceAll(' ', '-')}`;
-    /** Every button is on the screen, big enough for a finger, with nothing over it. */
-    const check = async (sheet: string) => {
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: `${file}-${sheet}.png` });
-      for (const button of await shop(page).getByRole('button').all()) {
-        await expect(button).toBeInViewport({ ratio: 0.95 });
-        const box = (await button.boundingBox())!;
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-        if (await button.isEnabled()) await button.click({ trial: true });
+  test.describe(`on a phone held ${name}`, () => {
+    test.use({ viewport: { width, height } });
+    const file = name.replaceAll(' ', '-');
+
+    test('the counter, the staff board and the plan fit', async ({ page }) => {
+      await startGame(page, '?dev&preset=late');
+      await openShop(page);
+      await checkButtons(page, `${file}-counter`);
+      for (const [sheet, picture] of [
+        ['Staff', 'staff'],
+        [/^Bigger floor/, 'plan'],
+      ] as const) {
+        await inShop(page, sheet).click();
+        await checkButtons(page, `${file}-${picture}`);
+        await inShop(page, 'Back to the counter').click();
+        await expect(inShop(page, 'Close')).toBeVisible();
       }
-    };
-    await check('counter');
-    await inShop(page, 'Catalogue').click();
-    for (const kind of ['Sinks', 'Counters'] as const) {
-      await inShop(page, kind).click();
-      await check(kind.toLowerCase());
-    }
-    await inShop(page, 'Seats').click();
-    await inShop(page, 'Chairs').click();
-    await check('chairs');
-    await inShop(page, 'Back to the counter').click();
-    await expect(inShop(page, 'Close')).toBeVisible();
-    for (const sheet of ['Catalogue', 'Staff', /^Bigger floor/] as const) {
-      await inShop(page, sheet).click();
-      await check(typeof sheet === 'string' ? sheet.toLowerCase() : 'plan');
-      await inShop(page, 'Back to the counter').click();
-      await expect(inShop(page, 'Close')).toBeVisible();
-    }
-    await inShop(page, 'Close').click();
-    await expect(shop(page)).toHaveCount(0);
+      await inShop(page, 'Close').click();
+      await expect(shop(page)).toHaveCount(0);
+    });
+
+    test('the pages of the catalogue fit', async ({ page }) => {
+      await startGame(page, '?dev&preset=late');
+      await openShop(page);
+      await inShop(page, 'Catalogue').click();
+      await checkButtons(page, `${file}-stoves`);
+      for (const kind of ['Sinks', 'Counters']) {
+        await inShop(page, kind).click();
+        await checkButtons(page, `${file}-${kind.toLowerCase()}`);
+      }
+      await inShop(page, 'Seats').click();
+      await inShop(page, 'Chairs').click();
+      await checkButtons(page, `${file}-chairs`);
+    });
   });
