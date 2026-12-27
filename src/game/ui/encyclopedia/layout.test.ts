@@ -3,6 +3,7 @@ import { dishInfo } from '../../../sim/dishes';
 import { ZOMBIE_ENTRIES } from '../../zombieEntries';
 import { textWidth, wrapText } from '../shelf/font';
 import type { Rect } from '../shelf/pixels';
+import { caseLayout, coverRect } from '../bookcase/layout';
 import { detailLines } from './details';
 import {
   captionOf,
@@ -60,6 +61,17 @@ describe.each(WINDOWS)('in a window of %d by %d', (width, height) => {
     expect(Math.min(...tabs.map(({ y }) => y - 2))).toBeGreaterThanOrEqual(0);
     const last = tabs.at(-1)!;
     expect(last.x + last.w).toBeLessThanOrEqual(single ? screen.w : close.x - 22);
+  });
+
+  it('is as large as the open cookbook, and in the same place', () => {
+    const book = caseLayout(width, height);
+    const cover = coverRect(book.open);
+    expect({ scale, screen }).toEqual({ scale: book.scale, screen: book.screen });
+    expect(Math.min(...tabs.map(({ y }) => y - 2))).toBe(cover.y);
+    expect(spine + page.w + rim).toBe(cover.x + cover.w);
+    if (!single) expect(spine - page.w - rim).toBe(cover.x);
+    // Upright, the arrows and Close are under the pages.
+    expect(single ? arrows.y + 26 : top + page.h + rim).toBe(cover.y + cover.h);
   });
 
   it('has tabs at least 38 px each way, with their names on them', () => {

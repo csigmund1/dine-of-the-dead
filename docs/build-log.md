@@ -653,3 +653,10 @@ before that, also not a first draft. No palette, sim or save change.
 - Each has a page in the zombie scrapbook, which came in from `main`: Nos. 10 to 14, before the VIPs. The photos
   now take three openings on a computer. The Sous-Chef and the Wandering Chef became neighbours, too wide
   together for the smallest phones, so there the caption is "Wandering Chef".
+
+## The scrapbook is as large as the cookbook (2026-12-26, branch `encyclopedia-window-size`)
+
+The user asked for the zombie scrapbook's window to be the cookbook's size. `scrapbookLayout` now starts from
+`caseLayout` (scale, screen and the open book's cover, `coverRect`), so the two can't drift apart. The tabs are
+within that size, and on an upright screen the arrows and Close too. On a computer the small photos are 12 art
+pixels lower than in the approved mockup, so they show a zombie from the waist up.
