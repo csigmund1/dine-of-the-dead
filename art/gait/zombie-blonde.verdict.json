@@ -1,0 +1,90 @@
+{
+  "fingerprint": "5398c64888ac96d6",
+  "animations": {
+    "walk-ne": {
+      "X": {
+        "steps": "13 frames. Seen from behind. 0-2 long stride, near foot planted in front, rear foot pushes off; 3-4 rear foot lifts; 5 legs pass; 6-8 weight on one leg, other foot swings behind it; 9-10 swinging foot comes through low; 11 lands in a new stride. Arms held out, hair and body bob. 12 is a near copy of 0.",
+        "problems": [
+          "Frame 12 repeats the pose of frame 0 (only about 43 pixels differ), so the stride hangs for two frames at the seam while all other steps change 250-480 pixels: a hitch every loop",
+          "The light knee patch is missing in frame 12 and pops back at 0; hand shading changes too",
+          "Frame 3: the black outline is broken at the top left of the hair"
+        ]
+      },
+      "Y": {
+        "steps": "12 frames. Seen from behind. 0-2 long stride, near foot planted in front, rear foot pushes off; 3-4 rear foot lifts; 5 legs pass; 6-8 weight on one leg, other foot swings behind it; 9-10 swinging foot comes through low; 11 lands in a new stride. Arms held out, hair and body bob. 11 flows straight into 0.",
+        "problems": []
+      },
+      "shared": [
+        "Arms are almost rigid",
+        "Frames 7-8: the swinging foot is mostly hidden, dark shoes merge",
+        "Knee patch changes size between frames"
+      ],
+      "worse": "X",
+      "why": "Same walk, but X stalls at the seam on a doubled stride frame (12 and 0) with a blinking knee patch; Y loops without a stop."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Seen from behind, seated. 0 arms stretched out; 1-2 hands rise; 3-5 hands at the mouth, elbows wide; 6-7 elbows drop; 8-10 held still; 11 small dip of head and arm; 12 back to the pose of 8-10; then 0 arms out again. Mouth not visible.",
+        "problems": [
+          "Frame 11: the seated legs and feet shift and change shape (about 58 pixels: shin, shoes and the gap between the legs) for one frame, then snap back at 12",
+          "Frame 6: the raised left elbow is a black blob, its green forearm has vanished between 5 and 7"
+        ]
+      },
+      "Y": {
+        "steps": "Seen from behind, seated. 0 arms stretched out; 1-2 hands rise; 3-5 hands at the mouth, elbows wide; 6-7 elbows drop; 8-10 held still; 11 small dip of head and arm; 12 back to the pose of 8-10; then 0 arms out again. Mouth not visible. Legs stay planted throughout.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 8-10 are identical, a dead hold",
+        "12 to 0: arms go from bent to fully stretched in one frame",
+        "0 to 1 and 2 to 3: large arm jumps"
+      ],
+      "worse": "X",
+      "why": "The action is the same; X has a leg twitch in frame 11 and a black elbow in frame 6 that Y doesn't have."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "12 frames. Three-quarter front. 0-1 long stride; 2-4 rear leg stays back on its toes while the front foot slides back; 5 legs pass; 6 weight on the other leg; 7-8 swinging foot raised behind; 9-10 knee comes through; 11 foot reaches forward; then stride again at 0. Arms held out, body bobs.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "13 frames. Three-quarter front. 0-1 long stride; 2-4 rear leg stays back on its toes while the front foot slides back; 5 legs pass; 6 weight on the other leg; 7-8 swinging foot raised behind; 9-10 knee comes through; 11 foot reaches forward; then stride again at 0. Arms held out, body bobs. 12 is a near copy of 0.",
+        "problems": [
+          "Frame 12 repeats frame 0 (about 41 pixels differ): the stride hangs at the seam, a hitch every loop",
+          "The tips of the hair strands flicker: they change length and colour, bend outwards in 4, 5 and 8, and turn green in 0, 2, 3 and 12",
+          "Frame 3: stray yellow pixel above the front shoe"
+        ]
+      },
+      "shared": [
+        "7 to 8 changes much less than the other steps (a short hold)",
+        "Arms nearly rigid, face frozen",
+        "Knee patches change shape"
+      ],
+      "worse": "Y",
+      "why": "Y stalls at the seam (12 and 0) and its hair tips flicker, plus a stray pixel in 3; X is the same walk, cleaner and without the stop."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "Two bites. 0 arms out, mouth shut; 1 hands rise, mouth shut; 2-3 hands at the mouth, mouth open; 4-5 hands go down, mouth still open; 6 arms out, mouth shut; 7-11 repeat 1-5; 12 rest, near copy of 0.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Two bites. 0 arms out, mouth shut; 1 hands rise, mouth shut; 2-3 hands at the mouth, mouth open; 4-5 hands go down, mouth still open; 6 arms out, mouth shut; 7-11 repeat 1-5; 12 rest, near copy of 0.",
+        "problems": [
+          "White pixels blink at the mouth in 4, 5 and 8 (in 5 on the chin)",
+          "Dark red pixel at the sleeve's outer edge in 1 and 7",
+          "Stray pixels at the hands: orange in 5, pink in 7",
+          "The tip of the front hair strand turns green in 0, 8 and 12"
+        ]
+      },
+      "shared": [
+        "Frame 12 nearly equals 0, a short rest at the seam",
+        "Mouth is open as the hands go down and shuts in one step; no real chewing",
+        "Loose orange strand below the hand in 2-3 and 8-9, cut off from the hair",
+        "1 to 2 is a big arm jump"
+      ],
+      "worse": "Y",
+      "why": "The motion is the same; Y has blinking stray pixels at mouth, sleeve, hands and hair that X doesn't have."
+    }
+  }
+}

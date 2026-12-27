@@ -62,5 +62,69 @@
       "planted 31",
       "push 29"
     ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 56",
+      "raise 54",
+      "raise 52",
+      "hold 52",
+      "hold 52",
+      "hold 52",
+      "hold 52",
+      "hold 52",
+      "hold 52",
+      "hold 52",
+      "lower 54",
+      "lower 55",
+      "lower 56"
+    ],
+    "mouth": [
+      "closed 39,16",
+      "closed 41,18",
+      "closed 41,20",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "closed 43,19",
+      "closed 41,16",
+      "closed 40,15"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 56",
+      "raise 55",
+      "hold 51",
+      "lower 51",
+      "lower 50",
+      "raise 51",
+      "hold 51",
+      "lower 51",
+      "lower 50",
+      "raise 51",
+      "raise 50",
+      "hold 51",
+      "lower 55"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
   }
 }

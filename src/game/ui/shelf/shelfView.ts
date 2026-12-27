@@ -4,15 +4,17 @@ import type { BellStatus } from '../../../sim/dinnerBell';
 import type { LevelProgress } from '../../../sim/levels';
 import { HUD_IMAGES, hudImageUrl, type HudImage } from '../../artUrls';
 import { countOf, formatCoins, formatDuration } from '../../format';
-import { fillOn, loadPicture, pixelsOf, type Art } from '../canvasArt';
+import { fillOn, loadPictures, pixelsOf } from '../canvasArt';
 import { button, contextOf, el } from '../dom';
 import { createJarRenderer, JAR_SIZE, type DrawJar } from './jar';
 import {
   BUTTON_RECTS,
   COINS_RECT,
   JAR,
+  jarLift,
   LEFT,
   paintLeft,
+  paintOverJar,
   paintRight,
   RIGHT,
   type Parcel,
@@ -36,12 +38,15 @@ export interface ShelfActions {
   onEdit: () => void;
   onBrains: () => void;
   onBell: () => void;
+  onGuests: () => void;
 }
 
 /** Everything the shelves show. */
 export interface ShelvesStatus extends ShelfStatus {
   level: number;
   progress: LevelProgress;
+  /** Someone in the scrapbook has not been looked at yet. */
+  hasNewGuest: boolean;
 }
 
 interface Loaded {
@@ -53,13 +58,14 @@ interface Loaded {
 /**
  * The HUD's shelves in the bottom corners: the jar and bell on the left; books, bag, Edit sign,
  * brain and coins on the right. Each side is one canvas with a real, see-through button over
- * everything that can be pressed. The jar and the coins let taps through to the game.
+ * everything that can be pressed. The coins let taps through to the game.
  */
 export class ShelfView {
   readonly root = el('div', { className: 'shelves' });
   private readonly right = canvas(RIGHT.w, RIGHT.h);
   private readonly left = canvas(LEFT.w, LEFT.h);
   private readonly jar = canvas(JAR_SIZE, JAR_SIZE);
+  private readonly overJar = canvas(LEFT.w, LEFT.h);
   private readonly coins = el('div', { role: 'img', className: 'shelf-coins' });
   private readonly buttons: Record<ShelfButton, HTMLButtonElement>;
   private readonly touch: Touch = { hovered: null, pressed: null, focused: null };
@@ -82,8 +88,9 @@ export class ShelfView {
       edit: this.shelfButton('edit', 'Edit', actions.onEdit),
       brains: this.shelfButton('brains', 'Brains', actions.onBrains),
       bell: this.shelfButton('bell', 'Ring the dinner bell', actions.onBell),
+      guests: this.shelfButton('guests', 'Guests', actions.onGuests),
     };
-    const { cook, shop, edit, brains, bell } = this.buttons;
+    const { cook, shop, edit, brains, bell, guests } = this.buttons;
     edit.title = 'Edit'; // the only one without a word on it
     edit.setAttribute('aria-pressed', 'false');
     bell.hidden = true;
@@ -92,7 +99,7 @@ export class ShelfView {
     this.jar.style.left = px(JAR.x);
     Object.assign(this.coins.style, placed(COINS_RECT));
     const left = side('left', LEFT.w, LEFT.h);
-    left.append(this.left, this.jar, bell);
+    left.append(this.left, this.jar, this.overJar, guests, bell);
     const right = side('right', RIGHT.w, RIGHT.h);
     right.append(this.right, this.coins, edit, shop, cook, brains);
     this.root.append(left, right);
@@ -107,7 +114,15 @@ export class ShelfView {
   }
 
   /** Names for screen readers; the pictures say the rest. */
-  private describe({ coins, brains, editing, bell, level, progress }: ShelvesStatus): void {
+  private describe({
+    coins,
+    brains,
+    editing,
+    bell,
+    level,
+    progress,
+    hasNewGuest,
+  }: ShelvesStatus): void {
     setAttribute(this.coins, 'aria-label', `${formatCoins(coins)} coins`);
     setAttribute(
       this.jar,
@@ -115,6 +130,7 @@ export class ShelfView {
       `Level ${level}, ${progress.earned} of ${progress.needed} XP`,
     );
     setAttribute(this.buttons.brains, 'aria-label', `Brains, ${countOf(brains, 'point')} to spend`);
+    setAttribute(this.buttons.guests, 'aria-label', `Guests${hasNewGuest ? ', someone new' : ''}`);
     setAttribute(this.buttons.edit, 'aria-pressed', String(editing));
     const node = this.buttons.bell;
     node.hidden = !bell;
@@ -130,7 +146,8 @@ export class ShelfView {
   }
 
   private draw({ art, jarFeet, drawJar }: Loaded, status: ShelvesStatus, nowMs: number): void {
-    const { coins, brains, books, parcel, booksOut, editing, bell, level, progress } = status;
+    const { coins, brains, books, parcel, booksOut, editing, bell, level, progress, hasNewGuest } =
+      status;
     const touch = this.touch;
     const lift = this.parcelLift(parcel, nowMs);
     const right = JSON.stringify([coins, brains, books, parcel, booksOut, lift, editing, touch]);
@@ -139,16 +156,19 @@ export class ShelfView {
       this.drawnRight = right;
     }
     // The bell's label counts whole seconds.
-    const left = JSON.stringify([bell?.state, Math.ceil((bell?.leftMs ?? 0) / 1000), touch]);
+    const seconds = Math.ceil((bell?.leftMs ?? 0) / 1000);
+    const left = JSON.stringify([bell?.state, seconds, hasNewGuest, touch]);
     if (left !== this.drawnLeft) {
       paintLeft(cleared(this.left), art, jarFeet, bell, touch);
+      paintOverJar(cleared(this.overJar), hasNewGuest);
+      this.jar.style.top = px(JAR.shelf - STAND_BACK - jarFeet.floor - jarLift(touch));
       this.drawnLeft = left;
     }
     const fill = progress.earned / progress.needed;
-    const seconds = Math.max(0, nowMs - this.lastMs) / 1000;
+    const passed = Math.max(0, nowMs - this.lastMs) / 1000;
     const still = this.stillness.matches;
     this.shownFill ??= fill;
-    this.shownFill += (fill - this.shownFill) * (still ? 1 : 1 - Math.exp(-JAR_EASE * seconds));
+    this.shownFill += (fill - this.shownFill) * (still ? 1 : 1 - Math.exp(-JAR_EASE * passed));
     drawJar(this.shownFill, still ? 0 : nowMs / 1000, level);
   }
 
@@ -164,11 +184,7 @@ export class ShelfView {
   }
 
   private async load(): Promise<void> {
-    const images = Object.fromEntries(
-      await Promise.all(
-        HUD_IMAGES.map(async (name) => [name, await loadPicture(hudImageUrl(name))] as const),
-      ),
-    ) as Record<HudImage, Art>;
+    const images = await loadPictures(HUD_IMAGES, hudImageUrl);
     const object = (name: HudImage) => withoutOutline(pixelsOf(images[name]));
     const drawJar = createJarRenderer(
       this.jar,
@@ -178,7 +194,6 @@ export class ShelfView {
     );
     drawJar(0, 0, 1); // to see what it stands on
     const jarFeet = feetOf(pixelsOf(this.jar));
-    this.jar.style.top = px(JAR.shelf - STAND_BACK - jarFeet.floor);
     this.loaded = {
       jarFeet,
       drawJar,

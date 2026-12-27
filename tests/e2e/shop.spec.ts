@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  cheat,
   clickTile,
   coins,
   editSign,
@@ -14,9 +15,6 @@ import {
   turnArrowScreenPos,
 } from './helpers';
 
-/** The dev cheats, which the shop covers. */
-const cheat = (page: Page, name: 'Level up' | '+100 coins') =>
-  page.getByRole('button', { name }).dispatchEvent('click');
 const floorSize = (page: Page) => page.evaluate(() => window.__session!.state.floorSize);
 
 test('buying a table places it, selected in edit mode, ready to move', async ({ page }) => {

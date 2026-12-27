@@ -43,3 +43,6 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - The shop is a place with a zombie merchant (user, 2026-12-25; `docs/design.md`, The shop): one
   catalogue with a tab for each part, not a book for each; what is locked is faded, with its level;
   buying goes straight to the floor; things on the counter lie flat at the counter's own angle.
+- The zombie encyclopedia is a leather scrapbook opened with the jar, whose tag says Guests (user,
+  2026-12-26; `docs/design.md`, The zombie encyclopedia): four mounted photos to a page, each with its
+  number and name; a photo flips several pages, an arrow turns one; one not met shows only its shape.

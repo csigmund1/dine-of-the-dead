@@ -42,5 +42,27 @@
       "land 29",
       "planted 26"
     ]
+  },
+  "walk-carry-se": {
+    "near": [
+      "planted 18",
+      "push 16",
+      "swing 20",
+      "swing 26",
+      "land 32",
+      "planted 29",
+      "planted 26",
+      "planted 22"
+    ],
+    "far": [
+      "land 34",
+      "planted 31",
+      "planted 27",
+      "planted ~",
+      "planted 20",
+      "push 18",
+      "swing ~",
+      "swing 26"
+    ]
   }
 }

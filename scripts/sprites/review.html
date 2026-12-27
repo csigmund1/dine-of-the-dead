@@ -224,6 +224,69 @@
         font-weight: 500;
         font-size: 14px;
       }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 20px 0 0;
+      }
+      section,
+      h3 {
+        scroll-margin-top: 72px;
+      }
+      .decision {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        border: 0;
+        margin: 8px 0 0;
+        padding: 0;
+        font-size: 14px;
+      }
+      .decision legend {
+        float: left;
+        padding: 0;
+        color: var(--muted);
+      }
+      .decision label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        min-height: 34px;
+      }
+      .decision input[type='radio'] {
+        accent-color: var(--accent);
+      }
+      .decision input[type='text'] {
+        font: inherit;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 6px 10px;
+        flex: 1 1 220px;
+      }
+      #decisions {
+        width: 100%;
+        min-height: 160px;
+        font:
+          13px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 10px;
+      }
+      details {
+        margin-top: 20px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
       @media (max-width: 760px) {
         .pair {
           grid-template-columns: 1fr;
@@ -268,6 +331,7 @@
           </select></label
         >
         <span id="clock"></span>
+        <button id="copy" type="button">Copy decisions</button>
       </div>
     </div>
     <main></main>
@@ -326,6 +390,8 @@
 
       function draw() {
         for (const player of players) {
+          // A long page has dozens of players: only draw what is on the screen.
+          if (!player.visible) continue;
           const { clip } = player;
           const n = frameAt(clip, state.ms);
           for (const canvas of player.canvases) {
@@ -389,16 +455,19 @@
           });
           return button;
         });
-        players.push({
+        const player = {
+          visible: true,
           clip,
           animation,
           tilesPerSecond: sprite.tilesPerSecond,
           canvases,
           label,
           strip,
-        });
+        };
+        players.push(player);
         const name = which === 'before' ? 'Before' : 'After';
         return {
+          player,
           figure: el(
             'figure',
             { className: which },
@@ -407,6 +476,74 @@
           ),
           strip: el('div', { className: 'strip' }, el('span', { textContent: name }), ...strip),
         };
+      }
+
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          for (const { target, isIntersecting } of entries)
+            for (const player of target.players) player.visible = isIntersecting;
+          draw();
+        },
+        { rootMargin: '200px' },
+      );
+
+      // The user's decisions, kept in this browser until they are copied out.
+      const STORE = `review:${review.title}`;
+      const CHOICES = { use: 'Use the new one', old: 'Keep the old one', work: 'Needs work' };
+      const decisions = (() => {
+        try {
+          return JSON.parse(localStorage.getItem(STORE)) ?? {};
+        } catch {
+          return {};
+        }
+      })();
+
+      const decisionText = () =>
+        [
+          review.title,
+          ...review.sprites.flatMap((sprite) =>
+            sprite.animations.map((animation) => {
+              const { choice, note } = decisions[`${sprite.before} ${animation}`] ?? {};
+              return `${sprite.before} ${animation}: ${CHOICES[choice] ?? 'not decided'}${note ? ` (${note})` : ''}`;
+            }),
+          ),
+        ].join('\n');
+
+      function decide(key, change) {
+        decisions[key] = { ...decisions[key], ...change };
+        try {
+          localStorage.setItem(STORE, JSON.stringify(decisions));
+        } catch {
+          // Without storage the decisions last as long as the page is open.
+        }
+        $('decisions').value = decisionText();
+      }
+
+      function decisionRow(sprite, animation) {
+        const key = `${sprite.before} ${animation}`;
+        const choices = Object.entries(CHOICES).map(([value, text]) => {
+          const input = el('input', {
+            type: 'radio',
+            name: key,
+            checked: decisions[key]?.choice === value,
+          });
+          input.addEventListener('change', () => decide(key, { choice: value }));
+          return el('label', {}, input, text);
+        });
+        const note = el('input', {
+          type: 'text',
+          placeholder: 'Note (optional)',
+          value: decisions[key]?.note ?? '',
+        });
+        note.setAttribute('aria-label', `Note on ${sprite.name}, ${animation}`);
+        note.addEventListener('input', () => decide(key, { note: note.value.trim() }));
+        return el(
+          'fieldset',
+          { className: 'decision' },
+          el('legend', { textContent: 'Your decision' }),
+          ...choices,
+          note,
+        );
       }
 
       const load = (src) =>
@@ -418,7 +555,13 @@
         });
 
       const FACING = { se: 'toward the viewer (SE)', ne: 'seen from behind (NE)' };
-      const ACTION = { walk: 'Walking', eat: 'Eating', sit: 'Sitting' };
+      const ACTION = {
+        walk: 'Walking',
+        'walk-carry': 'Walking with a load',
+        eat: 'Eating',
+        sit: 'Sitting',
+        idle: 'Standing',
+      };
 
       async function build() {
         document.title = review.title;
@@ -426,9 +569,20 @@
         main.append(
           el('h1', { textContent: review.title }),
           ...review.intro.map((textContent) => el('p', { textContent })),
+          el(
+            'nav',
+            { ariaLabel: 'Characters' },
+            ...review.sprites.map(({ name, before }) =>
+              el('a', { href: `#${before}`, textContent: name }),
+            ),
+          ),
         );
         for (const sprite of review.sprites) {
-          const section = el('section', {}, el('h2', { textContent: sprite.name }));
+          const section = el(
+            'section',
+            { id: sprite.before },
+            el('h2', { textContent: sprite.name }),
+          );
           for (const { animation, before, after } of sprite.clips) {
             for (const clip of [before, after])
               clip.images = await Promise.all(clip.frames.map(load));
@@ -437,11 +591,19 @@
               playerView('after', sprite, animation, after),
             ];
             const facing = FACING[animation.split('-').at(-1)];
-            const action = ACTION[animation.split('-')[0]];
-            section.append(
-              el('h3', { textContent: facing && action ? `${action} ${facing}` : animation }),
+            const action = ACTION[animation.split('-').slice(0, -1).join('-')];
+            const both = el(
+              'div',
+              {},
               el('div', { className: 'pair' }, ...views.map((v) => v.figure)),
               el('div', { className: 'strips' }, ...views.map((v) => v.strip)),
+            );
+            both.players = views.map((v) => v.player);
+            watcher.observe(both);
+            section.append(
+              el('h3', { textContent: facing && action ? `${action} ${facing}` : animation }),
+              both,
+              decisionRow(sprite, animation),
             );
           }
           section.append(
@@ -463,7 +625,6 @@
                   table(['Remark', 'Why'], Object.entries(sprite.answers)),
                 ]
               : []),
-            el('h3', { textContent: 'Files' }),
           );
           const files = el('ul');
           const file = (label, path) =>
@@ -473,12 +634,34 @@
             file('Before (in the game, unchanged)', before.path);
             file('After', after.path);
           }
-          section.append(files);
+          section.append(el('details', {}, el('summary', { textContent: 'Files' }), files));
           main.append(section);
         }
-        main.append(el('section', {}, el('h2', { textContent: 'Notes' }), list(review.notes)));
+        main.append(
+          el('section', {}, el('h2', { textContent: 'Notes' }), list(review.notes)),
+          el(
+            'section',
+            {},
+            el('h2', { textContent: 'Your decisions' }),
+            el('p', {
+              textContent:
+                'They are saved in this browser only. Copy them and paste them into the chat.',
+            }),
+            el('textarea', { id: 'decisions', readOnly: true, value: decisionText() }),
+          ),
+        );
       }
 
+      $('copy').addEventListener('click', async () => {
+        const area = $('decisions');
+        area.select();
+        const done = await navigator.clipboard.writeText(area.value).then(
+          () => true,
+          () => document.execCommand('copy'),
+        );
+        $('copy').textContent = done ? 'Copied' : 'Select and copy below';
+        setTimeout(() => ($('copy').textContent = 'Copy decisions'), 2000);
+      });
       $('play').addEventListener('click', () => setPlaying(!state.playing));
       $('back').addEventListener('click', () => step(-1));
       $('next').addEventListener('click', () => step(1));
@@ -492,6 +675,7 @@
         resize();
       });
       document.addEventListener('keydown', (e) => {
+        if (e.target.closest('input, textarea')) return;
         if (e.target.closest('select, button')) {
           if (e.key === ' ' || e.target.matches('select')) return;
         }

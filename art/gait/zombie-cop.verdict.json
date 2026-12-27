@@ -1,0 +1,89 @@
+{
+  "fingerprint": "1515087d79555f69",
+  "animations": {
+    "eat-ne": {
+      "X": {
+        "steps": "13 frames, from behind. Arm rests forward in 0, starts to rise in 1, hand near the mouth in 2, at the mouth in 3-9 with a small head/hand bob in 6, comes away in 10-11, back down in 12. Seam to 0 is clean. Nothing missing; the mouth can't be seen.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "13 frames, from behind. Arm rests forward in 0, starts to rise in 1, hand near the mouth in 2, at the mouth in 3-9 with a small head/hand bob in 6, comes away in 10-11, back down in 12. Seam to 0 is clean. Nothing missing; the mouth can't be seen.",
+        "problems": [
+          "Lettering on the back changes shape: three glyph strokes in 0-2 and 12, a different, smaller mark in 3-9, another shape in 10 and 11; it visibly rewrites itself",
+          "Shoulder badge changes colour and pattern (redder in 2, 7 and 11, brown and dull in 12)",
+          "Eye highlight comes and goes (dim in 3, gone in 11-12)"
+        ]
+      },
+      "shared": [
+        "Hold at the mouth (3-5, 7-9) is almost still; chewing shows only as the bob in 6"
+      ],
+      "worse": "Y",
+      "why": "Same movement in both, but Y's lettering, badge and eye flicker through the loop while X keeps them steady."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "Front walk. Contact stride in 0-1, weight moves onto the leg on the left in 2-3, legs cross in 4-5 with the far leg hidden in 5-6, that leg reappears swinging forward in 7-8, reaches out in 9-10, lands in 11 and the stride closes into 0. A 13th frame (12) then repeats the pose of 0.",
+        "problems": [
+          "Frame 12 is almost the same picture as frame 0 (19 pixels differ), so the stride halts for an extra frame at the seam",
+          "Lowest white shirt button is missing in 4, 8 and 9 but there in 5-7, so it blinks"
+        ]
+      },
+      "Y": {
+        "steps": "Front walk. Contact stride in 0-1, weight moves onto the leg on the left in 2-3, legs cross in 4-5 with the far leg hidden in 5-6, that leg reappears swinging forward in 7-8, reaches out in 9-10, lands in 11 and the stride closes into 0. 12 frames, no repeated pose at the seam.",
+        "problems": []
+      },
+      "shared": [
+        "Far leg is hidden in 5-6 and mostly hidden in 4 and 7",
+        "Chest badge changes between narrow and wide (3 to 4, 8 to 9)",
+        "Knee patch changes shape and colour",
+        "Little change between 6 and 7"
+      ],
+      "worse": "X",
+      "why": "Drawings are otherwise nearly identical; X adds a near-duplicate frame that hitches the loop, plus a blinking button."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "Walk from behind. Rear foot lifted in 0-2 while the other stands, legs pass in 3, knees change over in 4-8, new foot comes through in 8-9, wide contact in 10, rear foot lifts again in 11 into 0. All parts present. 12 frames.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Walk from behind. Rear foot lifted in 0-2 while the other stands, legs pass in 3, knees change over in 4-8, new foot comes through in 8-9, wide contact in 10, rear foot lifts again in 11 into 0. All parts present. A 13th frame (12) then repeats the pose of 0.",
+        "problems": [
+          "Frame 12 is almost the same picture as frame 0 (36 pixels differ), so the walk halts at the seam",
+          "Dark outline of the back shoulder is broken in 5 and 6",
+          "Stray light pixels between the legs in 9",
+          "Shoulder badge jumps up and breaks the sleeve outline in 3",
+          "Dark specks in the forearm in 3 and 9"
+        ]
+      },
+      "shared": [
+        "Dark legs merge into one mass in 6-9 and are hard to read",
+        "A bit of the far hand/face shows by the chin only in 0-1 and 10-11, popping in and out"
+      ],
+      "worse": "Y",
+      "why": "Same walk, but Y adds a near-duplicate seam frame and several one-frame drawing faults."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "13 frames, front. Hands low in 0, rise in 1-2, near the chin in 3, cover the mouth in 4-8 (eyes blink in 6), leave it in 9, sink in 10-12, seam to 0 is clean. Mouth visible in 0-3 and 9-12, hidden by the hands in 4-8.",
+        "problems": [
+          "Sleeve badge changes shape and colours nearly every frame (0-12)",
+          "Elbow patch flashes yellow in 6-10 and is salmon elsewhere",
+          "Chest badge changes between yellow and red (yellow in 0-1, red in 2, yellow in 11, red in 12)",
+          "Green stray pixels on the hands in 1 and 11",
+          "Mouth in 3 is a yellowish smudge instead of teeth, and is also off in 11"
+        ]
+      },
+      "Y": {
+        "steps": "13 frames, front. Hands low in 0, rise in 1-2, near the chin in 3, cover the mouth in 4-8 (eyes blink in 6), leave it in 9, sink in 10-12, seam to 0 is clean. Mouth visible in 0-3 and 9-12, hidden by the hands in 4-8.",
+        "problems": []
+      },
+      "shared": [
+        "Mouth hold 4-8 is nearly still, so chewing barely shows",
+        "Large arm change between 2 and 3"
+      ],
+      "worse": "X",
+      "why": "Same movement, but X's badges, elbow patch, hands and mouth flicker; Y keeps them steady."
+    }
+  }
+}

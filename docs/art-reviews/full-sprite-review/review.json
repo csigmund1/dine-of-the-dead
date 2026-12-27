@@ -1,0 +1,871 @@
+{
+  "title": "Every sprite, reviewed",
+  "intro": [
+    "47 animations of 13 characters, before and after. Each is made from its own frames at its original speed. No PixelLab generations were used. The game still has the originals.",
+    "Both sides run on one clock. Click any frame in a strip to stop there. Space plays and pauses, the arrow keys step. For the walks, choose “Walking over the floor” to see them cross the tiles at their speed in the game.",
+    "Under each pair, choose “Use the new one”, “Keep the old one” or “Needs work”. Then press “Copy decisions” at the top and paste the text into the chat. Only what you accept goes into the game.",
+    "Every new version passed the automatic check (every step and bite still there, the body still moving, no new gaps) and a reviewer who compared the two versions without knowing which was new. The reviewer preferred the new one or, in two cases, saw no difference in quality: the Pirate’s walk toward the viewer, and the Wandering Chef’s mirrored standing pose. Each reviewer also got one deliberately broken animation as a test, and spotted it every time."
+  ],
+  "notes": [
+    "Sitting is the first frame of eating. If you accept an eating animation, the sitting pose gets its new first frame too.",
+    "SW and NW are these views mirrored in the game, so they change with them.",
+    "Looked at and left alone: the worker’s walk, placing, fidget and carrying seen from behind; the walks of the Glutton and the Sous-Chef; the astronaut (all of these are fine or were refined and approved earlier); all furniture, plates, headstones, trees, street props, walls and ground. They are single pictures without flicker.",
+    "Not reviewed: the dish pictures, cookbook covers and the art of the screens (HUD, bookcase, brain, shop). They don’t move."
+  ],
+  "sprites": [
+    {
+      "name": "The Worker",
+      "before": "worker",
+      "after": "worker-refined-drafts",
+      "source": "art/sprites/worker-refined-drafts/worker.aseprite",
+      "animations": ["walk-carry-se"],
+      "tilesPerSecond": 2,
+      "findings": [
+        {
+          "problem": "Carrying toward the viewer, his body doesn't dip in frame 5 the way it does in the matching frame of the other step, so one step looks flatter. His normal walk had the same fault and you approved the fix.",
+          "fix": "Hat, head, arms and apron go down 1 pixel in frame 5. The other seven frames are untouched."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Height of the hat's top row, frames 0 to 7",
+          "before": "3 4 3 2 3 3 3 2",
+          "after": "3 4 3 2 3 4 3 2"
+        },
+        {
+          "what": "Frames changed",
+          "before": "",
+          "after": "1 of 8"
+        }
+      ],
+      "limits": ["The trailing leg is almost black in frames 4 and 5, as in the original."]
+    },
+    {
+      "name": "The Zombie",
+      "before": "zombie",
+      "after": "zombie-refined-drafts",
+      "source": "art/sprites/zombie-refined-drafts/zombie.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Walking toward the viewer, his mouth and jaw keep changing. In frames 3 and 8 the mouth is gone and the jaw is a green lump.",
+          "fix": "One head with one mouth, which follows the head’s own movement in the original frames. His brain and hair no longer flicker either."
+        },
+        {
+          "problem": "The white shirt at his waist has a black hole in frames 1, 2, 5 and 6, and an extra row in frame 8.",
+          "fix": "The holes are filled and the extra row is gone. The bit of shirt under his chin has a steady shape. In frames 0, 7 and 8, where it was missing, a small glimpse of it shows."
+        },
+        {
+          "problem": "Walking away, his far hand changes shape from frame to frame, most of all in frame 5. His near hand turns brighter in frame 0, and pale green dots flash on his leg and shoes in frames 1, 2 and 5.",
+          "fix": "One far hand, at the height it had in each frame. The bright hand and the dots are gone."
+        },
+        {
+          "problem": "Eating toward the viewer, his hair and brain change colour between frame 0 and the rest, so they jump when a bite starts and again when the loop restarts.",
+          "fix": "One head down to the nose, taken from his sitting pose. The mouth keeps its own frames during the bites."
+        },
+        {
+          "problem": "In frame 7 his mouth slides to the side of his jaw. In frame 4 it is orange for one frame.",
+          "fix": "In frame 7 he has the same closed mouth as in frame 0. In frame 4 it has its usual colour."
+        },
+        {
+          "problem": "A green stripe runs down the edge of his shirt in frames 1 to 4, and green dots come and go in frames 5 to 7. The patch on his sleeve changes colour in frames 3 to 5 and is missing in frame 7.",
+          "fix": "The edge of the shirt has the blue-grey shadow it already had in frame 6. The patch stays green."
+        },
+        {
+          "problem": "Dark green spots flicker on his shoes while he eats, and on his back pocket in frame 0 seen from behind. That frame is also his sitting pose.",
+          "fix": "Removed. A loose green dot above his arm in frame 6, seen from behind, is gone too."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (walk SE, walk NE)",
+          "before": "24, 7",
+          "after": "6, 1"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop (eating SE, eating NE)",
+          "before": "52, 117",
+          "after": "14, 106"
+        },
+        {
+          "what": "Upper-body movement against the original (walk SE, walk NE, eating SE, eating NE)",
+          "before": "100%",
+          "after": "97%, 100%, 100%, 100%"
+        }
+      ],
+      "limits": [
+        "Eating seen from behind was already nearly clean, so little changes there. Most of the redrawn pixels that are left are his hands passing his face.",
+        "Seen from behind, the last frame of eating is almost the same as the first, so he pauses briefly between bites. It has to stay, because both views need the same number of frames and the other view has none to spare.",
+        "His hands still change shape a little as they move, as in the original.",
+        "The shirt at his waist still grows and shrinks a little as he walks.",
+        "The planted foot still slides over the floor, as in the original.",
+        "Walking away, his legs cross in a muddled way in frames 5 to 7. That needs newly drawn legs."
+      ]
+    },
+    {
+      "name": "The Cop",
+      "before": "zombie-cop",
+      "after": "zombie-cop-refined-drafts",
+      "source": "art/sprites/zombie-cop-refined-drafts/zombie-cop.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "In both walks the last frame (12) is almost the same picture as frame 0, so he stands still for a moment in every loop.",
+          "fix": "Frame 12 is left out. No part of a step is lost. One loop is now 12 frames, at the same speed per frame."
+        },
+        {
+          "problem": "Walking toward the viewer, a shirt button appears only in frames 5 to 7, folds in the shirt change for one frame (4, 8, 9, 10), and frame 9 has a see-through pixel between the legs.",
+          "fix": "The button shows as long as that part of the shirt does (4 to 8). The folds are steady and the gap is closed. The rest of this walk was already clean and is unchanged."
+        },
+        {
+          "problem": "Walking away, his far shoulder is torn: loose grey pixels in frame 5, no outline in frame 6.",
+          "fix": "Both frames get the closed shoulder of frame 4. The shoulder still rises and falls."
+        },
+        {
+          "problem": "Walking away, the shoulder patch changes colour and shape in frames 0, 1, 3 and 11, his ear changes in frame 0, and dark or pale dots flash on his arm (3, 9, 10), by his face (9) and between his legs (9, with a see-through pixel).",
+          "fix": "One patch, one head that follows his own movement, and the dots are gone."
+        },
+        {
+          "problem": "Eating toward the viewer, the patch on his sleeve is drawn anew in every frame, the badge on his chest and the wound on his arm change colour, and green dots flash on his skin (1, 3, 11).",
+          "fix": "One patch that moves with the sleeve, one badge, one set of colours for the wound, no green dots."
+        },
+        {
+          "problem": "Eating toward the viewer, his teeth are miscoloured in frames 3, 9 and 11.",
+          "fix": "The same mouth whenever it is visible. In frames 4 to 8 his hands cover it, as before. His blink in frame 6 stays."
+        },
+        {
+          "problem": "Eating seen from behind, his cap and ear are drawn anew as he leans in and sits up again, most of all in frames 1, 2, 6 and 12.",
+          "fix": "One clean head for each position: upright (0, 1, 12), sitting up again (11), leaning in (2, 10) and hands at the mouth (3 to 9). He still nods down to his hands."
+        },
+        {
+          "problem": "Eating seen from behind, the letters on his back change shape from frame 3 on, the patch flashes other colours, and the edge of his back jumps by a pixel (5, 7, 9).",
+          "fix": "The same letters and patch in every frame, and a steady back."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Frames in one walk loop",
+          "before": "13",
+          "after": "12"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop (walk SE, walk NE, eat SE, eat NE)",
+          "before": "0, 12, 10, 58",
+          "after": "0, 5, 4, 28"
+        },
+        {
+          "what": "Upper-body movement against the original (walk SE, walk NE, eat SE, eat NE)",
+          "before": "100%",
+          "after": "108%, 103%, 96%, 95%"
+        }
+      ],
+      "limits": [
+        "Toward the viewer, his near foot never leaves the floor. It drags forward while the other leg swings, as in the original.",
+        "Walking away, a bit of his far hand shows in front of his face in frames 10, 11, 0 and 1. That is his arm swinging up together with the near arm, so it stays, but at this size it is hard to read as a hand.",
+        "Seen from behind, the letters on his back are not the same when he walks as when he sits, as in the original.",
+        "Eating seen from behind, most of the head pixels that still change come from the cap tilting as he leans in and sits up.",
+        "His hands still change shape a little while they move."
+      ],
+      "from": {
+        "walk-se": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+        "walk-ne": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+      }
+    },
+    {
+      "name": "The Blonde",
+      "before": "zombie-blonde",
+      "after": "zombie-blonde-refined-drafts",
+      "source": "art/sprites/zombie-blonde-refined-drafts/zombie-blonde.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Both walks stand still for a moment at the end of each loop: frame 12 is almost the same picture as frame 0.",
+          "fix": "Frame 12 is left out. The other twelve frames are all there, at the same speed."
+        },
+        {
+          "problem": "Walking toward the viewer, the ends of the two front strands of hair jump sideways and change length. Frame 0 also has its own shading in the face, hair, shirt and arm.",
+          "fix": "The front strands keep one shape and move with her head. Frame 0 has the shading of its neighbours. The hair behind her shoulder still sways."
+        },
+        {
+          "problem": "Walking toward the viewer, a pale dot flashes at the ankle in frame 3.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Walking away, the outline of her hair is open at the top left in frame 3, and single pixels in the hair, hands and shirt flash, mostly in frames 0, 3, 4 and 7.",
+          "fix": "The outline is closed and those flashes are gone. The sway of the hair is the original one."
+        },
+        {
+          "problem": "Eating toward the viewer, white dots appear by the mouth in frames 4 and 5 and under the eye in frame 8. A dark red dot sits behind her shoulder in frames 1 and 7, and loose dots hang under her fingers.",
+          "fix": "Removed. Both bites are there, with the original mouth shapes."
+        },
+        {
+          "problem": "Eating toward the viewer, small dots in the hair and around the eyes change, and in frame 0 a strand turns from orange to tan.",
+          "fix": "One top of the head, down to just above the lips, which follows her own movement. The strand stays orange."
+        },
+        {
+          "problem": "Eating seen from behind, her legs jump one pixel to the right in frame 11 and back again.",
+          "fix": "The legs stay still. Her head and arms still dip in that frame."
+        },
+        {
+          "problem": "Eating seen from behind, the raised far arm turns into a black lump in frame 6.",
+          "fix": "It shows some skin, as in the frames before it."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop, walking (SE, NE)",
+          "before": "4, 15",
+          "after": "1, 10"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop, eating (SE, NE)",
+          "before": "121, 80",
+          "after": "98, 74"
+        },
+        {
+          "what": "Upper-body movement per frame against the original, walking (SE, NE)",
+          "before": "100%",
+          "after": "107%, 108%"
+        },
+        {
+          "what": "Upper-body movement per frame against the original, eating (SE, NE)",
+          "before": "100%",
+          "after": "100%, 99%"
+        },
+        {
+          "what": "Leg pixels that jump in frame 11, eating seen from behind",
+          "before": "50",
+          "after": "0"
+        }
+      ],
+      "limits": [
+        "Eating toward the viewer still rests for two frames between the end of the loop and its start, and her hands change shade a little there. Leaving one out would give this view fewer frames than the view from behind, which the game’s sprite check does not allow.",
+        "Eating seen from behind holds one picture in frames 8 to 10, and her arms go from her mouth straight back to the resting pose at the end of the loop. Both are as in the original. A smoother return needs a newly drawn pose.",
+        "Most of the redrawn pixels that are left when she eats are her hands, arms and mouth passing by the head.",
+        "Her hands still change shape a little as they move.",
+        "The hair behind her shoulder gets shorter and longer in one step when it sways, as in the original.",
+        "The feet still slide a little over the floor, as in the original."
+      ],
+      "from": {
+        "walk-se": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+        "walk-ne": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+      }
+    },
+    {
+      "name": "The Dentist",
+      "before": "zombie-dentist",
+      "after": "zombie-dentist-refined-drafts",
+      "source": "art/sprites/zombie-dentist-refined-drafts/zombie-dentist.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Walking toward the viewer, an eye is missing in frame 0 and both are gone in 9 and 10. The teeth change too: all white in 0 and 2, white with an orange lip in 1 and 3 to 8, small and grey in 9 and 10.",
+          "fix": "One face with both eyes and the white teeth of the standing pose. It follows the head’s own movement."
+        },
+        {
+          "problem": "Walking toward the viewer, fingers break up or have odd grey pixels in frames 0, 3, 5, 7, 8, 9 and 10.",
+          "fix": "Repaired pixel by pixel. The hands still open and close as before."
+        },
+        {
+          "problem": "Walking away, the hand beside the face has another shape in almost every frame, with loose grey pixels in frame 7. The hair is shaded differently in frame 0.",
+          "fix": "One hand with a closed outline, which moves a frame behind the head, and one head of hair."
+        },
+        {
+          "problem": "Eating toward the viewer, the right eye vanishes in frames 3 to 6 and 11, the left one in 4. The left eye is twice as tall in 7 to 10.",
+          "fix": "One upper face with both eyes, following the head. The bites and the hands are the original ones. The bare teeth look the same whenever the mouth is at rest."
+        },
+        {
+          "problem": "Eating seen from behind, the hair pattern and the strap are redrawn at frames 3, 5, 8 and 11. In 11 the head changes shape and the white glint turns beige.",
+          "fix": "One head. It still sinks into the shoulders in frames 3 to 6 and leans as before. A few loose grey pixels by the hands are gone."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop, walking (SE, NE)",
+          "before": "38, 44",
+          "after": "0, 14"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop, eating (SE, NE)",
+          "before": "98, 93",
+          "after": "41, 58"
+        },
+        {
+          "what": "Upper-body movement against the original (walk SE, NE, eating SE, NE)",
+          "before": "100%",
+          "after": "100%, 93%, 100%, 101%"
+        }
+      ],
+      "limits": [
+        "Most of the redrawn pixels left while eating are the hands and shoulders passing by the head.",
+        "Eating toward the viewer, the teeth sit a pixel higher in frame 8, as in the original. That is the chewing. In frames 3 to 5, 9 and 10 the hands cover most of the mouth.",
+        "Eating toward the viewer, the eyes no longer widen in frames 7 to 10. It was not clear if that was meant.",
+        "Eating seen from behind, the small far hand still changes shape in frames 9 to 12, and the head still moves 3 pixels to the left from frame 7 to 8.",
+        "Walking away, the hand beside the face now keeps one shape.",
+        "Walking toward the viewer, the legs pass each other in a single frame (4), as in the original."
+      ],
+      "answers": {
+        "Frame 5: small square black corner at the back of the hair": "Three dark pixels where her head sinks into her shoulder, for one frame. The original had hair of another shape there.",
+        "Mouth and eyes identical in every frame, so the face is a little stiff (acceptable in a walk)": "The changing mouth and eyes were the flicker. The head still moves with every step."
+      }
+    },
+    {
+      "name": "The Pirate",
+      "before": "zombie-pirate",
+      "after": "zombie-pirate-refined-drafts",
+      "source": "art/sprites/zombie-pirate-refined-drafts/zombie-pirate.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Eating, toward the viewer: his hat, brow and eye patch are drawn anew in most frames. The hat’s trim changes from brown to green, and the patch gets thinner in frames 3 to 5, 8 and 9.",
+          "fix": "One hat and upper face, from the sitting pose. They follow the head’s own movement in the original frames. From the lips down every frame is the original, so he still chews. When he sits back up (frames 11 and 12), the left side of the hat follows a step later, as in the original."
+        },
+        {
+          "problem": "Eating, toward the viewer: his white eye is missing. In frame 0, which is also the sitting pose, there is a see-through hole where the eye is when he stands and walks.",
+          "fix": "The eye is back, in all frames."
+        },
+        {
+          "problem": "Eating, toward the viewer: the parrot changes shape (tall in frames 3 to 7, short in 8 to 12), and its tail comes and goes.",
+          "fix": "One parrot, the one from the sitting pose. It leans out by one pixel while he eats and comes back, as in the original."
+        },
+        {
+          "problem": "Eating, toward the viewer: stray dots. Yellow on his forehead in frames 0 and 12, one beside his cheek in 1, one by his knee in 8, yellow on his hand in 11.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Eating, seen from behind: the parrot’s head is yellow in frame 0 only, so it flashes once in each loop.",
+          "fix": "Yellow in every frame, as when he stands and walks. Two loose dots (frames 1 and 10) are gone. Nothing else changed in this view."
+        },
+        {
+          "problem": "Walking away: the top of the hat jumps a pixel to the side in frames 0, 3 and 11. The hook loses its corner in frame 6 and comes off its cuff in frame 11.",
+          "fix": "One hat top, and the hook is whole in both frames."
+        },
+        {
+          "problem": "Walking away: loose dots beside the coat and legs in frames 1, 3, 6, 8 and 11, and bright red dots on the coat for one frame in 6 and 9.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Walking toward the viewer: this one was nearly clean. A few pixels on his sleeve, face and chest change colour from frame to frame, most of them in frame 0.",
+          "fix": "Those pixels now keep one colour. Shape and movement are the original’s."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop, walking (SE, NE)",
+          "before": "13, 19",
+          "after": "0, 8"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop, eating (SE, NE)",
+          "before": "172, 98",
+          "after": "19, 94"
+        },
+        {
+          "what": "Upper-body movement against the original (walk SE, NE; eat SE, NE)",
+          "before": "100%",
+          "after": "100%, 93%, 95%, 100%"
+        }
+      ],
+      "limits": [
+        "Walking toward the viewer was nearly clean already: the reviewer saw no difference between the two versions. Either one is fine.",
+        "Both walks still move in jerks, as in the original. The body rests for a few frames and then shifts by a whole pixel, also from the last frame to the first. That is how the limp was drawn, and evening it out would need new poses.",
+        "Walking toward the viewer, the peg leg slides forward along the floor in frames 4 to 6 instead of lifting, as in the original.",
+        "Eating, seen from behind, the hat tips and the parrot leans toward the food. That is a real movement, so it stays, and most of the redrawn pixels in that view are part of it.",
+        "His hook still changes shape a little while he eats, in both views. Toward the viewer it is a flat bar in frame 4.",
+        "The arms and the open coat change a lot between frames 0 and 3 and between 10 and 12 when he eats toward the viewer. There are few frames for a big movement.",
+        "The parrot no longer stretches up by a pixel in frames 3 to 7 of eating toward the viewer. It only leans."
+      ]
+    },
+    {
+      "name": "The Acrobat",
+      "before": "zombie-acrobat",
+      "after": "zombie-acrobat-refined-drafts",
+      "source": "art/sprites/zombie-acrobat-refined-drafts/zombie-acrobat.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Walking toward the viewer, her lips come and go: they show in frames 1, 2, 8 and 9 and are missing in the others. In frame 3 her hair grows a spike.",
+          "fix": "One face and hair, following the head’s own movement, with the red lips of her standing pose. The ponytail keeps its own swing in every frame."
+        },
+        {
+          "problem": "Walking away, her far hand changes from a fist to a thin sliver, an open hook and back, and is gone in frame 5.",
+          "fix": "One fist, which moves up and down with her. It stays a little more in view than before in frames 1 to 6."
+        },
+        {
+          "problem": "Walking away, loose grey and blue pixels sit beside her shoes in frames 0, 4, 8 and 9, and by her fingers in frame 5. Her collar flashes purple in frame 7.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Eating toward the viewer, her hair, headband and eyes are drawn anew in almost every frame. The headband gets a white lump in frame 8, and her lips are gone in frames 11 and 12.",
+          "fix": "Two heads: one looking up (frames 0 to 2, 11 and 12) and one bent over her hands (3 to 10). The bow, the nods in frames 6 and 8 and the open mouth in frames 1 and 2 are the original movement. Her lips are back in 11 and 12."
+        },
+        {
+          "problem": "While she holds the food at her mouth (frames 4 to 10), pixels on her sleeve, wrist and shirt hem blink.",
+          "fix": "One drawing of the body for those frames, where it stood still anyway."
+        },
+        {
+          "problem": "Eating seen from behind, the headband has a stray white pixel in frame 3, the bun of hair changes width after frame 0, and a piece of the ponytail’s outline is missing.",
+          "fix": "One head that follows her movement, with a closed outline. This one needed the least work."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one walk loop (SE, NE)",
+          "before": "23, 55",
+          "after": "9, 25"
+        },
+        {
+          "what": "Pixels redrawn around the head in one eating loop (SE, NE)",
+          "before": "183, 37",
+          "after": "74, 11"
+        },
+        {
+          "what": "Upper-body movement against the original, walking (SE, NE)",
+          "before": "100%",
+          "after": "98%, 99%"
+        },
+        {
+          "what": "Upper-body movement against the original, eating (SE, NE)",
+          "before": "100%",
+          "after": "98%, 102%"
+        }
+      ],
+      "limits": [
+        "Eating toward the viewer, the head still changes in one step when she bends down (2 to 3) and comes back up (10 to 11). A smoother bow needs newly drawn poses.",
+        "Walking toward the viewer, the raised foot in frame 5 looks loose from the leg, and the yellow stripe on her shirt drops below her arm for that frame. Both are as in the original.",
+        "Walking away, only a small white bit of the passing shoe shows in frame 3, as in the original.",
+        "Walking away, the far hand no longer opens or closes, and its arm stays hidden behind her head.",
+        "Her hands still change shape a little as they move."
+      ],
+      "answers": {
+        "The bit of face is a plain wedge set off from the hair by a thick black line, a little detached": "It is meant to be her far hand, held up beside her head. The original has the same black line and the same place for it. At this size it is easy to mistake for a piece of her face, so look at this one yourself: if you don’t like it, choose “Needs work”."
+      }
+    },
+    {
+      "name": "The DJ",
+      "before": "zombie-dj",
+      "after": "zombie-dj-refined-drafts",
+      "source": "art/sprites/zombie-dj-refined-drafts/zombie-dj.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne", "idle-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Eating, seen from behind, his hair and headphones are drawn anew in nearly every frame. The ear cup turns narrow, wide, white and beige.",
+          "fix": "One head with one pair of headphones, which follows the head’s own movement in the original frames."
+        },
+        {
+          "problem": "Eating, seen from behind, a loose hand floats by his neck in frame 0 (also his sitting pose), dark specks in frame 1, and a brown lump comes and goes on his back in frames 4, 6 and 8.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Eating, toward the viewer, the hair changes in frame 7 and the ear cup changes colour from frame 8. A pale dot sits beside his eye in frame 1, and the speaker is broken by a black crescent.",
+          "fix": "One head above the mouth, and a whole speaker behind his hand. The mouth frames are the original ones, so he still chews. Only an orange fleck and one beige pixel are taken out in frame 5."
+        },
+        {
+          "problem": "Walking away, his collar and hair are drawn differently in frames 4 and 8.",
+          "fix": "One head and one collar."
+        },
+        {
+          "problem": "Walking away, the speaker at his side has fuzzy edges and changes shape and width.",
+          "fix": "One speaker with a clean outline behind his body. It still shows more or less of itself as he turns."
+        },
+        {
+          "problem": "Walking away, his far hand has dark holes in frames 1 to 4.",
+          "fix": "A solid hand, in the same places."
+        },
+        {
+          "problem": "Walking toward the viewer, his far hand is a thin hook or full of holes in frames 2 to 4, with a loose orange dot for a sleeve in frames 2 and 8.",
+          "fix": "A solid hand and a small cuff. Single pixels that flash on the jacket are taken out too."
+        },
+        {
+          "problem": "Standing, seen from behind, his far hand has the same dark pixels and the speaker the same fuzzy edge as the old walk.",
+          "fix": "The same hand, speaker and head as the first frame of the new walk, so nothing changes when he starts walking."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (walk SE, walk NE, eat SE, eat NE)",
+          "before": "4, 34, 39, 154",
+          "after": "0, 0, 0, 3"
+        },
+        {
+          "what": "Upper-body movement against the original (walk SE, walk NE, eat SE, eat NE)",
+          "before": "100%",
+          "after": "100%, 92%, 98%, 102%"
+        }
+      ],
+      "limits": [
+        "Walking away, his arm hides the speaker in frames 2 and 3, as in the original.",
+        "Toward the viewer, the feet pass each other in a single frame (3 to 4), and the planted foot slides a little, as in the original.",
+        "Eating toward the viewer, his near arm swings out to his side in the last frame and is back on the speaker in frame 0. That is the original movement and it looks a bit sudden.",
+        "He has red lips when he stands and sits, but none when he walks. That is the original drawing, and it is unchanged."
+      ],
+      "answers": {
+        "The far hand is never seen (X shows it in frame 0 only)": "In the original it floats loose beside his neck for one frame, and then it is gone. It looked like a stray piece, so it is removed.",
+        "The box at the right shows as a sliver in 4, is hidden in 2-3 (slight)": "His arm covers the speaker there, as in the original. The sliver in frame 4 makes it come back in two steps instead of one."
+      }
+    },
+    {
+      "name": "The Clown",
+      "before": "zombie-clown",
+      "after": "zombie-clown-refined-drafts",
+      "source": "art/sprites/zombie-clown-refined-drafts/zombie-clown.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Walking: the ball jumps a pixel left and right. Walking away, its outline, shape and shading also change.",
+          "fix": "One round ball per view, which stays in one place. His feet step on it as before."
+        },
+        {
+          "problem": "Walking toward the viewer, his eye and face paint are drawn differently in frame 4.",
+          "fix": "One face, which follows the head’s own movement."
+        },
+        {
+          "problem": "Walking toward the viewer, the lower blue button is gone in frame 3 and half gone in frame 4.",
+          "fix": "Both buttons are there in every frame."
+        },
+        {
+          "problem": "Walking away, his hair, bald head, nose and ruffles are redrawn, most in frames 0, 4 and 5. The top of his head is open in frame 1.",
+          "fix": "One head and collar, with a closed outline."
+        },
+        {
+          "problem": "Walking away, the red leg falls apart into thin dark stripes in frame 1.",
+          "fix": "The same leg from his standing pose, stepping in the same place, behind his hand."
+        },
+        {
+          "problem": "Walking away, the red leg’s shoe points toward the viewer in frames 2 and 3, and the right way in frame 4.",
+          "fix": "The shoe from frame 4 in all three frames, on the ball."
+        },
+        {
+          "problem": "Eating toward the viewer, his eyes, nose, grin and hair are drawn anew in nearly every frame. Teeth come and go, with a yellow one in frames 1 and 12.",
+          "fix": "One grinning face with his head up (0 to 4, 11, 12) and one with his head bowed to his hands (5 to 10). His mouth in frame 10 is the original."
+        },
+        {
+          "problem": "Eating seen from behind, his hair and nose change shape, and the nose changes colour behind his hand.",
+          "fix": "One head sitting up and one head bent forward. The two frames in between (2 and 10) keep their own drawing."
+        },
+        {
+          "problem": "Loose dots and flashing pixels: by his hands and shoes in the walk, behind his back in frames 2 and 10 of eating, on his cuffs and elbow.",
+          "fix": "Removed."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop, walking (SE, NE)",
+          "before": "20, 56",
+          "after": "7, 0"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop, eating (SE, NE)",
+          "before": "240, 122",
+          "after": "99, 80"
+        },
+        {
+          "what": "Upper-body movement against the original, walking (SE, NE)",
+          "before": "100%",
+          "after": "100%, 94%"
+        },
+        {
+          "what": "Upper-body movement against the original, eating (SE, NE)",
+          "before": "100%",
+          "after": "93%, 92%"
+        }
+      ],
+      "limits": [
+        "The ball doesn’t look as if it rolls. It didn’t before either: that would need new drawings.",
+        "Walking away, the red leg in frame 1 and the shoe in frames 2 and 3 are replaced, not only cleaned up. They come from his own other frames.",
+        "His hands still change shape a little from frame to frame, as in the original.",
+        "Eating, his mouth is behind his hands, so you don’t see him chew. In frame 8 his face dips by one pixel, as in the original.",
+        "Eating seen from behind, his head turns in one step between frames 1 and 3 and between 9 and 11, as in the original."
+      ],
+      "answers": {
+        "Toothy grin is practically identical in 0-4 and 11-12: the visible mouth never shuts or chews": "He grins with teeth in every original frame too. What changed there was the drawing of the teeth, not a bite. A real chew needs newly drawn mouths.",
+        "Far red shoulder is absent in 10 and appears at once in 11": "In the original a few loose red and black pixels were left of it in frame 10. They looked like a fault, so they are gone, just as in frame 2 when he leans in."
+      }
+    },
+    {
+      "name": "The Glutton",
+      "before": "zombie-glutton",
+      "after": "zombie-glutton-refined-drafts",
+      "source": "art/sprites/zombie-glutton-refined-drafts/zombie-glutton.aseprite",
+      "animations": ["eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Toward the viewer, his face is drawn anew when he sits up. It is worst in frames 10, 11 and 12: the eyes, nose, mouth and hair all change.",
+          "fix": "Frames 0, 1, 10, 11 and 12 now share the face of frame 0, which is also his sitting pose. It moves with his body, and he still lifts his head before the loop starts again."
+        },
+        {
+          "problem": "While he bends over his food (frames 2 to 9), small spots on his face and hair flash.",
+          "fix": "One bent head for these frames. It still dips with each bite. His fists are the original ones."
+        },
+        {
+          "problem": "The stains on his bib move, and turn bright orange in frames 3, 5, 6 and 11. In frames 5 and 6 a spot of skin colour shows on the bib.",
+          "fix": "One set of stains that stays in its place, in the colours of the sitting pose."
+        },
+        {
+          "problem": "Seen from behind, his head is redrawn in nearly every frame, and the loose hairs on it jump about and change colour.",
+          "fix": "One head, which follows the sway and nod of the original. The hairs stay in one place on it."
+        },
+        {
+          "problem": "Seen from behind, the white collar loses pieces (frames 3, 5, 7, 8, 9), his arm has a gap in its outline in frame 9, and stray spots show by the arm in frames 7, 8 and 10.",
+          "fix": "Repaired."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "296, 185",
+          "after": "192, 95"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "108%, 94%"
+        }
+      ],
+      "limits": [
+        "Toward the viewer, he has two heads, one upright and one bent. You can see the change between frames 1 and 2, and between 9 and 10.",
+        "In frames 11 and 12 his head is 1 pixel higher than before. In the original his face went up but the top of his head did not follow.",
+        "His fists and arms still change shape a little from frame to frame, as in the original.",
+        "His fists cover his mouth while he eats, so you see no chewing. That is also so in the original.",
+        "Most of the redrawn pixels that are left are his arms and fists passing by the head, and the change between the upright and the bent head."
+      ],
+      "answers": {
+        "In frame 12 the head sits one pixel higher than in the rest pose, a slight overshoot before the seam, with a somewhat thick dark area behind the neck in 11-12": "In the original his face rises there while the top of his head stays put, which squashed the head. Now the whole head rises 1 pixel as he sits up."
+      }
+    },
+    {
+      "name": "The High Roller",
+      "before": "zombie-high-roller",
+      "after": "zombie-high-roller-refined-drafts",
+      "source": "art/sprites/zombie-high-roller-refined-drafts/zombie-high-roller.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Walking toward the viewer, frame 0 has another face: dark eyes, different hair and another shirt and tie. It flashes once per loop.",
+          "fix": "One head, collar and tie in all 13 frames. They follow the head's own movement in the original frames."
+        },
+        {
+          "problem": "In the same walk, the reaching hand has a black patch in frame 11 and loose brown pixels in frames 0 and 5. The toe of the shoe turns green in frames 3 to 12.",
+          "fix": "The fingers in frames 0 and 11 are redrawn, the loose pixels are gone, and the shoe stays brown."
+        },
+        {
+          "problem": "Walking away, the far hand beside his face is a different scatter of pixels in almost every frame.",
+          "fix": "One solid hand, taken from frame 1. It moves with his body."
+        },
+        {
+          "problem": "Walking away, the far shoe is a solid black blob in frames 4 to 12, then turns brown at frame 0. The lower leg changes from dark to light at the same moment.",
+          "fix": "The shoe is brown with a black outline in every frame. The leg's colours in frames 12, 0 and 1 now follow on from each other."
+        },
+        {
+          "problem": "Walking away, the outline under the sleeve is broken in frames 0 and 12, and a blue pixel sits on the hand. Loose pixels sit beside the hair in frame 7 and the cuff in frame 3.",
+          "fix": "The outline is closed and the pixels are gone."
+        },
+        {
+          "problem": "Eating toward the viewer, the hair and forehead are redrawn in frame 6. In frame 7 the eyes go wide and a white pixel flashes beside the face.",
+          "fix": "The hair, forehead and eyes are the same in every frame, and still dip with each bite. The nose and mouth are cleaned up in frame 7, and the mouth line in frame 4."
+        },
+        {
+          "problem": "Eating toward the viewer, the white shirt disappears in frames 3 and 10 and is garbled in frame 11.",
+          "fix": "The shirt stays white where the hands don't cover it."
+        },
+        {
+          "problem": "Eating toward the viewer, the last frame (12) is almost the same picture as frame 0, so the loop stops for a moment.",
+          "fix": "That frame is left out. The speed is the same, and the loop has 12 frames instead of 13."
+        },
+        {
+          "problem": "Both directions of eating need the same number of frames.",
+          "fix": "Seen from behind, frame 9 is left out. It is almost the same picture as frame 8, in the middle of a hold with the hand at the mouth."
+        },
+        {
+          "problem": "Eating seen from behind, the shape and pattern of the hair change from frame to frame. His back bulges by a pixel in frames 4 and 8, and the hand's outline is open in frame 5.",
+          "fix": "One picture of the hair for sitting up and one for leaning in, so he still tilts his head. The bulge is gone and the outline is closed."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop, walking (SE, NE)",
+          "before": "48, 41",
+          "after": "0, 1"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop, eating (SE, NE)",
+          "before": "90, 64",
+          "after": "69, 55"
+        },
+        {
+          "what": "Upper-body movement against the original, walking (SE, NE)",
+          "before": "100%",
+          "after": "102%, 90%"
+        },
+        {
+          "what": "Upper-body movement against the original, eating (SE, NE)",
+          "before": "100%",
+          "after": "110%, 105%"
+        },
+        {
+          "what": "Pixels deep inside solid black patches, walking away, all frames",
+          "before": "43",
+          "after": "0"
+        },
+        {
+          "what": "Frames in the eating loop (SE, NE)",
+          "before": "13, 13",
+          "after": "12, 12"
+        }
+      ],
+      "limits": [
+        "Toward the viewer, the feet pass each other in a single frame (3 to 4), as in the original. A smoother pass needs a newly drawn pose.",
+        "Toward the viewer, his hands, white cuffs and the dark creases of the jacket still change shape a little from frame to frame.",
+        "Walking away, the far hand keeps one shape, so its fingers no longer move.",
+        "When eating, most of the redrawn pixels that are left are his hands passing the face and his head tilting.",
+        "The tweed pattern still changes when he leans in to eat and when he sits back up.",
+        "Eating lasts 2 seconds per loop instead of 2.2, because one frame is left out."
+      ],
+      "answers": {
+        "Far hand at the chin keeps one shape throughout, slightly stiff": "The changing shape was the flicker. The hand still moves with his body.",
+        "One rest frame fewer, so a slightly shorter pause": "On purpose: that frame was almost the same as frame 0 and made the loop stop for a moment.",
+        "One frame fewer at the mouth": "On purpose: both views need the same number of frames, and this one was almost the same as the frame before it."
+      },
+      "from": {
+        "eat-se": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+        "eat-ne": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "10", "11", "12"]
+      }
+    },
+    {
+      "name": "The Sous-Chef",
+      "before": "zombie-sous-chef",
+      "after": "zombie-sous-chef-refined-drafts",
+      "source": "art/sprites/zombie-sous-chef-refined-drafts/zombie-sous-chef.aseprite",
+      "animations": ["eat-se", "eat-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "Toward the viewer, his bandana, ear and eyes are drawn anew in most frames. In frames 3 and 6 one eye is missing, and frame 6 has a pink dot where it should be.",
+          "fix": "One upright head for frames 0, 1, 2, 7 and 8, and one bowed head for frames 3 to 6, because he really bows over his food. Both follow the head’s own movement. Both eyes are always there."
+        },
+        {
+          "problem": "The knot of the bandana changes shape from frame to frame.",
+          "fix": "One knot. Toward the viewer it still swings a little behind the head, as in the original."
+        },
+        {
+          "problem": "Toward the viewer, light blue dots jump around on his shirt, and grey and green dots show at the edge of his belly and on his fingers (clearest in frames 1, 4, 5 and 6).",
+          "fix": "Removed. The belly has a closed outline in frames 4 and 5."
+        },
+        {
+          "problem": "Seen from behind, the back of the bandana and the neck change in frames 0, 1, 3, 7 and 8.",
+          "fix": "One head for all nine frames, which follows the original movement."
+        },
+        {
+          "problem": "Seen from behind, his fingers have white, pink, grey and blue dots (frames 0, 1, 2, 3, 7 and 8), and the thumb has no outline in frames 3 to 5.",
+          "fix": "The dots have the colour of his skin or the outline now, and the thumb has an outline."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop (SE, NE)",
+          "before": "109, 123",
+          "after": "48, 77"
+        },
+        {
+          "what": "Upper-body movement against the original (SE, NE)",
+          "before": "100%",
+          "after": "99%, 100%"
+        }
+      ],
+      "limits": [
+        "His hands and the folds of his shirt still change shape a little from frame to frame, as in the original.",
+        "Seen from behind, most of the redrawn pixels that are left are the hand moving right next to his face.",
+        "He holds nearly still with his hands at his mouth in frames 3 to 5, as in the original. There is no separate chewing.",
+        "When he sits, his bandana is grey. When he stands and walks it is purple and dark blue. That was already so and is not changed here."
+      ],
+      "answers": {
+        "A thin one-pixel finger spike points away from the face in f3-f4, slightly longer than in X": "That is his thumb. It is in the original as well; it only got the outline it was missing."
+      }
+    },
+    {
+      "name": "The Wandering Chef",
+      "before": "zombie-wandering-chef",
+      "after": "zombie-wandering-chef-refined-drafts",
+      "source": "art/sprites/zombie-wandering-chef-refined-drafts/zombie-wandering-chef.aseprite",
+      "animations": ["walk-se", "walk-ne", "eat-se", "eat-ne", "idle-ne"],
+      "tilesPerSecond": 1,
+      "findings": [
+        {
+          "problem": "In both walks the last frame (12) is almost the same picture as the first, so he stops for a moment every time the walk starts again.",
+          "fix": "Frame 12 is left out. The other 12 frames are all there, in order, at the same speed. No part of a step is lost."
+        },
+        {
+          "problem": "Walking toward the viewer, the ends of his red neckerchief turn into a dark blob in frames 4 and 10.",
+          "fix": "The neckerchief keeps its two original positions and still swings a little. The blobs are gone."
+        },
+        {
+          "problem": "In both walks, single pixels on his hat, face and jacket change colour, most of all in frame 0. A loose grey pixel sits behind him in frame 7 (toward the viewer), and the apron string flashes bright orange in frame 5 (walking away).",
+          "fix": "One hat and head, which follow the head’s own movement. The flashes on the jacket and the loose pixels are taken out."
+        },
+        {
+          "problem": "Eating toward the viewer, his hat, eyes and forehead are drawn anew at the start and the end. In frame 3 his forehead and eyes are garbled.",
+          "fix": "One hat and upper face for the whole animation, taken from his sitting pose. His mouth keeps its own frames, so he still chews."
+        },
+        {
+          "problem": "Eating toward the viewer, a dark spike sticks out of his shoulder in frames 5 and 6.",
+          "fix": "Removed."
+        },
+        {
+          "problem": "Eating seen from behind, his hat turns into a grey checked pattern in frames 4 to 10 and changes shape.",
+          "fix": "The hat stays white and smooth. There are two drawings of the head, both his own: upright (0, 1, 12) and leaning forward (2 to 11), because he really leans in to eat."
+        },
+        {
+          "problem": "Seen from behind, there are loose dark and green dots by his neck and shoulder (0, 1, 2, 12), and the apron strings change colour and stick out (1, 2, 3, 5, 8).",
+          "fix": "The dots are removed and the strings are tidied up."
+        },
+        {
+          "problem": "Standing, seen from behind, he faces left. Every other picture from behind faces right, so he flips over when he stops or starts walking.",
+          "fix": "The same picture, mirrored."
+        }
+      ],
+      "numbers": [
+        {
+          "what": "Pixels redrawn around the head in one loop: walking (toward the viewer, away)",
+          "before": "4, 13",
+          "after": "0, 0"
+        },
+        {
+          "what": "Pixels redrawn around the head in one loop: eating (toward the viewer, from behind)",
+          "before": "69, 161",
+          "after": "0, 43"
+        },
+        {
+          "what": "Pixels that change when the walk starts again (toward the viewer, away)",
+          "before": "48, 66 (it stops)",
+          "after": "558, 663 (a normal step)"
+        },
+        {
+          "what": "Upper-body movement against the original: walking, then eating",
+          "before": "100%",
+          "after": "114%, 108%, 98%, 103%"
+        }
+      ],
+      "limits": [
+        "The walks change very little apart from the hitch: his upper body was already steady.",
+        "His steps are uneven, as in the original. Toward the viewer, one foot is on the floor much longer than the other, and the feet still slide. Walking away, he drops by two pixels before the loop starts again. A better walk needs newly drawn poses.",
+        "Eating from behind, the head changes from upright to leaning in one step (1 to 2, and back from 11 to 12). Those are the 43 pixels that are left.",
+        "Eating toward the viewer, his open mouth is a dark gap at the edge of his face in frames 1 and 12, as in the original. His mouth opens once more in frame 12, after the bite.",
+        "His hands and sleeves still change shape a little from frame to frame while he eats."
+      ],
+      "from": {
+        "walk-se": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+        "walk-ne": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+      }
+    }
+  ]
+}

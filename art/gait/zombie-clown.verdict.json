@@ -1,0 +1,87 @@
+{
+  "fingerprint": "29527b1902c753a6",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "6 frames. 0-2: near red foot stands on the ball while the far white leg swings in; 3: legs cross, weight changes to the dark foot; 4: near leg lifted behind; 5: both feet on the ball; seam 5-0 is clean.",
+        "problems": [
+          "Eye missing in frame 4: a dark red/brown bar covers eye and nose, then the eye is back in 5; reads as a blink-like flash",
+          "Mouth/nose red area changes shape in frame 4",
+          "Lower blue button vanishes in frame 3 and is back in 4",
+          "Ball jitters sideways by one pixel (right in 1, back in 2, left in 3 and 4, back in 5) while its shading stays put"
+        ]
+      },
+      "Y": {
+        "steps": "Same leg action and frames as X. Ball stays exactly in place; eye, nose, teeth and both buttons are there in every frame.",
+        "problems": []
+      },
+      "shared": [
+        "Legs switch abruptly between 2 and 3",
+        "Ball does not visibly roll (highlight fixed)"
+      ],
+      "worse": "X",
+      "why": "Same walk, but X loses the eye in frame 4 and a button in 3, and its ball jitters; Y is steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "6 frames. 0: both feet on the ball, front foot toe up; 1: front foot lands flat; 2-4: it stands flat and carries the body while the far leg passes behind; 5: far leg lifted behind, foot still flat; seam 5-0 is fine.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same body and arms. 0: both feet on the ball; 1: front foot tilted toe down, not landed; 2-3: standing foot is still a steep toe-down spike; 4-5: suddenly flat; seam 5-0 as in X.",
+        "problems": [
+          "Standing foot is a diagonal toe-down wedge in frames 1-3 and snaps flat in 4; no believable landing or flat stance",
+          "Ball shifts sideways (left in 1, right in 3, left in 5) and its outline changes shape, with bumps and stray dark/orange edge pixels (2, 4, 5)",
+          "Crown and nose outline change shape between frames (0, 1)"
+        ]
+      },
+      "shared": [
+        "Ball does not visibly roll",
+        "Far leg almost disappears behind the near one in 3-4"
+      ],
+      "worse": "Y",
+      "why": "Y's standing foot points down like a spike in 1-3 and snaps flat in 4, and its ball wobbles and changes outline; X lands and stands flat on a steady ball."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "13 frames. 0-2: hands rest low; 3-4: rise; 5-9: at the mouth, mouth covered; 10: hands leave the mouth; 11-12: go down; seam 12-0 is clean.",
+        "problems": [
+          "Toothy grin is practically identical in 0-4 and 11-12: the visible mouth never shuts or chews"
+        ]
+      },
+      "Y": {
+        "steps": "Same hands and body timing as X. The mouth looks shut in 2, 11 and 12 and toothy in 0, 1, 3 and 4, but by smeared pixels more than by a clear chew.",
+        "problems": [
+          "Face is redrawn from frame to frame: eye nearly gone in 11 and smeared in 12, teeth turn into a red blob in 2, 11 and 12",
+          "Hair tufts and their outline change shape in most frames (0-2, 4-9), including while the head is still at the mouth (6-9)",
+          "Stray orange/yellow pixels at the mouth and cheek (0, 1, 5, 12), purple pixels at the hair (1, 12)",
+          "Face pops at the seam 12-0: red blob to open teeth and eye"
+        ]
+      },
+      "shared": ["Hands barely move at the mouth in 5-9", "Chewing is hidden by the hands"],
+      "worse": "Y",
+      "why": "The action is identical; Y's eye, teeth and hair flicker and carry stray pixels. X's grin is stiff, but the drawing is steady."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "13 frames, from behind. 0-1: hand rests low; 2: rises; 3-9: at the mouth, small bobs in 5, 7-8; 10: leaves; 11-12: goes down; seam 12-0 is clean.",
+        "problems": ["Far red shoulder is absent in 10 and appears at once in 11"]
+      },
+      "Y": {
+        "steps": "Same frames and hand timing as X; far shoulder already shows a little in 10.",
+        "problems": [
+          "Hair tuft at the back changes shape in 1, 5, 8 and 9 while the head is otherwise still",
+          "Nose sits a pixel higher in 0 and 11 than in the neighbouring frames, and hops at the seam 12-0-1",
+          "Single brown pixels break the crown outline in 4, 6 and 7",
+          "Stray yellow pixels at the face and sleeve in 9; nose colour shifts to orange in 4, 6 and 7"
+        ]
+      },
+      "shared": [
+        "Long, nearly static hold at the mouth (4-8)",
+        "Chewing cannot be seen from behind"
+      ],
+      "worse": "Y",
+      "why": "Nearly identical; Y has small flicker in hair, nose and outline. X's only extra fault is the far shoulder popping in at 11."
+    }
+  }
+}

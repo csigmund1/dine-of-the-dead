@@ -55,13 +55,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - `tests/e2e/zombie-sprite.spec.ts` ("zombie-wandering-chef (a VIP) walks in…") timed out
   once in the full parallel run (2026-12-21); 3 of 3 alone. Same cause as above.
   "zombie-sous-chef walks in…" did the same on 2026-12-25; 2 of 2 alone.
+- `tests/e2e/shop.spec.ts` ("there are no doors and nothing slides") timed out once in the full parallel run
+  (2026-12-25): each click gets 500 ms. 6 of 6 alone.
 
 ## Art pipeline
 
-- The worker's `walk-se-5` sinks 1 px since 2026-12-25; `walk-carry-se-5` doesn't yet. Changing it is the
-  user's decision.
-- The cop's, blonde's and Wandering Chef's walks end on almost the same picture as frame 0, so their
-  loops stall for a frame (`npm run sprites:ase -- motion <sprite>` lists more).
+- In several zombie walks the feet still slide or the legs pass in one frame, and hands change shape a little.
+  Cleaning up can't fix that: it needs newly drawn poses. The "Still not right" lists on the
+  [full review page](art-reviews/full-sprite-review/index.html) name them per character.
 - `node scripts/objects/cli.ts build` no longer reproduces the committed dishes: on
   2026-12-21 all 189 files (`art/final/dishes`, `public/assets/dishes`, `objects/served`)
   came out with different pixels. Find out which is right before running it again
@@ -89,7 +90,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - The Necronomicuisine has no cover: the bookcase draws a stand-in (`secretCoverArt` in
   `src/game/ui/bookcase/spineArt.ts`). Needs a PixelLab cover like the others, approved by the user.
 - The ten secret dishes have no pictures: each is under a silver cover (`drawCloche` in
-  `printedPage.ts`). Needs dish art.
+  `src/game/ui/dishPicture.ts`). Needs dish art.
 
 ## The bookcase (B1 to B5)
 
@@ -113,4 +114,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
   Passed alone.
 - With the computer busy (Spotlight indexing, load near 30), a different browser test failed in each
   full run that day: `worker-place.spec.ts` (a missed animation frame), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
-  alone; `npx playwright test --workers=3` gets through.
+  alone; `npx playwright test --workers=3` gets through. The same on 2026-12-26, with another worktree's
+  browser tests running at the same time: let one finish before starting the other.
+
+## The zombie scrapbook (Z1 to Z5)
+
+- Who has been in, how often, and who is new are not saved (user, 2026-12-25): after a reload every
+  zombie is announced and new again. Saving them means moving the counts from
+  `src/game/guestBook.ts` into `GameState`, which needs the look of an ordinary zombie to be known to
+  the sim, and a new `SAVE_VERSION`.
+- Stats and Settings are empty pages. Settings may be hard to find behind a level jar.
+- It loads all 18 zombies' sheets a second time (from the browser's cache) for one frame of each.

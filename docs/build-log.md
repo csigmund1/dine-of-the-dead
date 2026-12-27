@@ -598,6 +598,45 @@ check that every pose is the one it claims to be and that the mouth still moves,
 that play once. Tried on the astronaut's eating ([review page](art-reviews/astronaut-eat/index.html)),
 which the user approved; it is in the game, with her sitting pose.
 
+## Full sprite review (2026-12-25, branch `art/full-sprite-review`)
+
+The user asked for every sprite to be looked at again, refined where it needs it, and shown before and after
+before anything goes into the game. Thirteen characters got proposals (47 animations), all made
+from their own frames at the original speed, without PixelLab
+([review page](art-reviews/full-sprite-review/index.html)). The page now takes a decision per animation. Left
+alone: the walks and eating approved before, the worker's other animations, and all furniture and scenery.
+
+The user approved all 47 the same day; they are in the game, with their `.aseprite` files in `art/final` and
+new sitting poses from frame 0 of eating. The walks of the cop, the blonde and the Wandering Chef and the High
+Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour. The Wandering Chef's
+`idle-ne` faced the wrong way and is mirrored.
+
+## The zombie scrapbook (Z1–Z5)
+
+- **Z1, the art (2026-12-26).** Four rounds of mockups with the user: a scrapbook was picked over a
+  specimen cabinet, a photo wall and a file drawer; then photos over both pages, several pages that
+  flip to a zombie's own; then PixelLab art (52 generations), of which the leather cover and the
+  photo mounts were picked, and more texture in the paper. Copied into the game by
+  `node scripts/objects/cli.ts encyclopedia`.
+- **Z2, entries and guest book (2026-12-26).** `src/game/zombieEntries.ts` has each zombie's name,
+  favorite and sentence; `src/game/guestBook.ts` counts who comes through the door, once each. It is
+  in the game layer because the sim doesn't know the ordinary zombies' looks and nothing in it
+  changes play. Not saved (user, 2026-12-25). `knowsDish` in `src/sim/dishes.ts` says whether a
+  favorite may be shown.
+- **Z3, the drawing code (2026-12-26).** `src/game/ui/encyclopedia/`, taken over from the approved
+  mockup into layout, page order, motion and drawing. On the smallest phones there are fewer photos
+  to an upright page and long names move over instead of being cut. Page turning
+  (`bookcase/turningPage.ts`) and dish pictures (`dishPicture.ts`) are now shared with the cookbook,
+  which also cures a one-pixel jump the cookbook's pages made when they landed.
+- **Z4, the window (2026-12-26).** The jar is a button with a Guests tag and a New sticker, and opens
+  the scrapbook; a zombie met for the first time is announced. All 51 pages (photos, 13 zombies,
+  Stats and Settings, on three screens) are the approved mockup's, pixel for pixel. The slowest frame
+  took 10 ms, while the book opens. Dev mode has Meet everyone.
+- **Z5, review (2026-12-26).** Checked on two sizes of phone each way up, with the keyboard and with
+  less motion. Whole-codebase sweep: loading a set of pictures by name is one function now
+  (`loadPictures` in `canvasArt.ts`; the shop and the shelves had their own), and a brain test that
+  measured the canvas before it was redrawn waits for it. `bookcaseView.ts` is still the one long file.
+
 ## Another five customers (2026-12-26, branch `art/five-new-customers`)
 
 The hazmat zombie, farmer, cowboy, basketball player and buccaneer are ordinary zombies' looks
@@ -611,3 +650,6 @@ before that, also not a first draft. No palette, sim or save change.
 - `sprites:check` leaves a moving prop (`propColors`, the ball) out when it looks for the feet.
 - The basketball player's dribbling hand was drawn in Aseprite, as was the farmer's raised arm in the back view:
   PixelLab kept the one still and let the other drop.
+- Each has a page in the zombie scrapbook, which came in from `main`: Nos. 10 to 14, before the VIPs. The photos
+  now take three openings on a computer. The Sous-Chef and the Wandering Chef became neighbours, too wide
+  together for the smallest phones, so there the caption is "Wandering Chef".

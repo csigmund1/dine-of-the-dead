@@ -1,0 +1,87 @@
+{
+  "fingerprint": "e735ff938177dcfc",
+  "animations": {
+    "walk-ne": {
+      "X": {
+        "steps": "Pirate from behind. Frames 0-6: peg planted, sliding back under him, while the boot lifts behind (0-1), passes behind the peg (2, hidden in 3), swings out to the front (4-5) and comes down (6-7). Frames 7-8: weight goes to the boot, the peg lifts. Frames 8-10: the peg hangs in front and comes down while the boot slides back; 11: the peg is about to land, then the seam to 0.",
+        "problems": [
+          "Frame 11: stray grey pixels outside the outline at the right hip, for one frame",
+          "Frame 9: bright red spot on the coat's hem, for one frame",
+          "Frame 6: the hook turns dull brown-grey for one frame, then is blue-white again in 7",
+          "Frames 0, 3 and 11: tiny outline and colour specks at the coat and knee"
+        ]
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X, frame for frame.",
+        "problems": []
+      },
+      "shared": [
+        "Frame 3: the boot disappears completely behind the peg for one frame",
+        "Frames 7-8: the change of support from peg to boot is abrupt",
+        "The hook arm and parrot barely move"
+      ],
+      "worse": "X",
+      "why": "The motion is identical; X only adds small one-frame flickers (stray pixels in 11, red spot in 9, dull hook in 6). A slight difference."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "Pirate from the front. Frames 0-2: boot planted in front, peg behind. Frames 3-5: the boot is drawn back past the peg. Frames 6-7: boot held behind, peg under the body. Frames 8-10: the boot tucks in and is hidden. Frame 11: the boot is in front again, on to 0.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X, frame for frame.",
+        "problems": []
+      },
+      "shared": [
+        "Frame 10 to 11: the boot is hidden in 10 and stands fully in front in 11; its forward swing is skipped",
+        "The peg never visibly lifts; it jumps forward along the floor in 4-6",
+        "Arms, hook and face are nearly frozen",
+        "Frames 4-5 and 10: only one leg readable"
+      ],
+      "worse": "same",
+      "why": "Only a few isolated pixels of nearly equal shade differ (hat, coat front, sleeve). No fault is visible in one and not in the other at playing speed."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Pirate from behind, seated. The hook rests in 0, rises in 1-3, is at the mouth in 4-9, goes down in 10-12 and rests in 13, which equals 0. The head dips in 3-9; the parrot leans towards the food in 6-9. The mouth can't be seen.",
+        "problems": [
+          "The parrot's yellow face patch is bright only in 0 and 13; in 1-12 it is dull olive or partly green and changes shape, so it blinks at the seam (0 to 1 and 12 to 13)",
+          "Frame 6: the parrot's face is a flat olive patch; in 8 the yellow is almost gone"
+        ]
+      },
+      "Y": {
+        "steps": "The same action, poses and timing as X; the parrot's yellow face patch stays bright through all frames.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 13 and 0 are identical, a short rest at the seam",
+        "The hook changes shape between frames, most in 1, 5-7 and 11",
+        "Legs and lower body are frozen, fine for sitting"
+      ],
+      "worse": "X",
+      "why": "The eating motion is identical; X's parrot loses and regains its yellow face patch, a small flicker. Y holds it steady."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "Pirate from the front, seated. The hand rests in 0, rises in 1-2 with the mouth open (widest in 2), is at the mouth in 3-10, goes down in 11-12 and rests in 13, which equals 0. The jaw shifts behind the hand in 4-10; the mouth is shut again by 12.",
+        "problems": [
+          "The white eye is missing in every frame, so the face has no gaze and smears into dark and olive patches, worst in 4-6 and 8-10",
+          "The parrot changes shape and colour: dull green in 2-7, a round blob with a flat dark tail in 8-12, then normal in 13",
+          "Frames 8 and 9: stray grey pixels beside the knee",
+          "Hat trim and outline change in 1-12; the crown is ragged in 11 and 12"
+        ]
+      },
+      "Y": {
+        "steps": "The same action and timing as X, with a steady white eye, parrot and hat.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 13 and 0 are identical, a short rest at the seam",
+        "Frames 3-10: hand and hook cover most of the mouth, so the chewing is hard to read",
+        "The hook changes shape between frames while it is raised"
+      ],
+      "worse": "X",
+      "why": "The action is the same, but X has no visible eye, a parrot that deforms, a restless hat and stray pixels in 8-9. Y is steady throughout."
+    }
+  }
+}

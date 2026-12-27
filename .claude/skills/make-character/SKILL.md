@@ -223,7 +223,8 @@ Follow `CLAUDE.md`'s step process (tests, screenshots you look at,
 1. Move the frames and the `.aseprite` file to `art/final/<name>/`; in `art/sprites.json` rename the
    entry to `<name>`, add `"sourceFolders": ["<name>"]`, drop `draft`;
    delete the packed `<name>-drafts` files and index entry; `npm run sprites:pack`.
-2. Add `'<name>'` to `CUSTOMER_SPRITES` in `src/game/pose.ts`. The unit tests
+2. Add `'<name>'` to `CUSTOMER_SPRITES` in `src/game/pose.ts`, and its scrapbook entry (name, a favorite no
+   other zombie has, one sentence) to `src/game/zombieEntries.ts`; show the user the words. The unit tests
    (`spriteIndex.test.ts`, `pose.test.ts`) and the browser test
    (`tests/e2e/zombie-sprite.spec.ts`, every look comes in) cover a new look
    without changes (the looks test stocks one serving per look).

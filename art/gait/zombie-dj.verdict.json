@@ -1,0 +1,99 @@
+{
+  "fingerprint": "609a886bee6d4732",
+  "animations": {
+    "eat-se": {
+      "X": {
+        "steps": "Seated, eating from the front. 0: one hand on the box, the other held out, mouth open. 1-2: both hands rise. 3-9: both fists at the mouth, which opens at 3, 6 and 9 and shows teeth between. 10-13: hands go down and out; 13 to 0 closes well.",
+        "problems": [
+          "Frame 7: the hair suddenly changes shape and shading (a notch and a dark curl at the upper right) and snaps back in 8: a visible pop",
+          "Frame 5: a stray orange pixel under the mouth",
+          "Frame 1: a dark reddish patch on the box's dial beside the hand, and a light speck at the edge of the face",
+          "Hair speckles change a little between frames"
+        ]
+      },
+      "Y": {
+        "steps": "Seated, eating from the front. 0: one hand on the box, the other held out, mouth open. 1-2: both hands rise. 3-9: both fists at the mouth, which opens at 3, 6 and 9 and shows teeth between. 10-13: hands go down and out; 13 to 0 closes well. Same poses as X.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 4-8 are almost a still: arms, head and body frozen, only a few mouth pixels change",
+        "Near hand jumps from beside the box (12, 13) onto it (0)"
+      ],
+      "worse": "X",
+      "why": "Same action; X's hair pops in frame 7 and it has stray pixels in 1 and 5, while Y's hair is steady."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "Seated, eating, seen from behind. 0-2: near hand rises from in front of the body. 3-9: hand at the mouth with a small bob of head and shoulders. 10-13: hand goes down and out; 13 to 0 closes.",
+        "problems": [
+          "Headphones flicker while eating: thick white band without a round cup in 4, 6, 8, a cup with beige patches in 3, 5, 7, 9",
+          "Black nub sticks out of the back at the left in 4, 6, 8 and is gone in 5, 7, 9",
+          "A second (far) hand shows only in frame 0; in 1 just a dark smudge is left, then nothing; it pops in again at the seam 13 to 0",
+          "Hair outline changes in 12 (point at the right)"
+        ]
+      },
+      "Y": {
+        "steps": "Seated, eating, seen from behind. 0-2: near hand rises from in front of the body. 3-9: hand at the mouth with a small bob of head and shoulders. 10-13: hand goes down and out; 13 to 0 closes.",
+        "problems": ["The far hand is never seen (X shows it in frame 0 only)"]
+      },
+      "shared": ["The hold at the mouth is only a two-pose bob, 3-9"],
+      "worse": "X",
+      "why": "Same action; X's headphones and back nub flicker on every frame of 3-9 and a hand blinks at the seam. Y is steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "Walk from behind. 0-1: right foot planted, left foot lifts behind. 2-3: right leg alone carries. 4: right foot tilts and pushes off. 5-6: legs pass. 7-8: left foot planted, right foot lifts behind. 9: left foot tilts, right leg swings; 9 to 0 closes. All limbs present.",
+        "problems": ["The box at the right shows as a sliver in 4, is hidden in 2-3 (slight)"]
+      },
+      "Y": {
+        "steps": "Walk from behind. 0-1: right foot planted, left foot lifts behind. 2-3: right leg alone carries. 4: right foot tilts and pushes off. 5-6: legs pass. 7-8: left foot planted, right foot lifts behind. 9: left foot tilts, right leg swings; 9 to 0 closes. All limbs present.",
+        "problems": [
+          "Left hand has dark grey patches that change shape in 0-4, like a hole or a held object, clearest in 1-3",
+          "Frame 4: hair outline, collar and headphone cup are redrawn and snap back in 5; again a smaller change in 8",
+          "Headphone band is broken up by blue-grey pixels in 0 and 5-9, whole in 1-3",
+          "Box outline is ragged and partly missing at the top in 5-9"
+        ]
+      },
+      "shared": ["Big change of the legs from 5 to 6 to 7"],
+      "worse": "Y",
+      "why": "Legs are the same; Y has a blotched left hand in 0-4, a head pop in 4 and a flickering headphone band."
+    },
+    "idle-ne": {
+      "X": {
+        "steps": "One standing picture from behind, no motion; both pictures identical.",
+        "problems": [
+          "Left hand is mostly dark grey, reads as a hole or an object",
+          "Headphone band is broken by blue-grey pixels and barely joins the cup",
+          "Box at the right has a ragged outline"
+        ]
+      },
+      "Y": {
+        "steps": "One standing picture from behind, no motion; both pictures identical.",
+        "problems": []
+      },
+      "shared": [],
+      "worse": "X",
+      "why": "Same pose; Y has a clean green hand, a whole headphone band and a clean box edge."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "Walk from the front. 0-1: front foot flat, rear foot lifted behind. 2: legs pass. 3: one leg carries. 4-5: foot out in front with the toe up, other foot behind. 6: foot flat. 7-8: far leg lifts and swings forward. 9: long stride, toe up; 9 to 0 closes.",
+        "problems": [
+          "Far hand is broken up by dark and grey pixels in 3 and 4 (4: fingertips dissolve into the background), also dark in 2",
+          "Bright yellow stray pixels at the far cuff in 2 and 8",
+          "Small changes in the hair edge at 6 and 7"
+        ]
+      },
+      "Y": {
+        "steps": "Walk from the front. 0-1: front foot flat, rear foot lifted behind. 2: legs pass. 3: one leg carries. 4-5: foot out in front with the toe up, other foot behind. 6: foot flat. 7-8: far leg lifts and swings forward. 9: long stride, toe up; 9 to 0 closes.",
+        "problems": []
+      },
+      "shared": [
+        "Far hand turns dark again in 5-7 in both",
+        "Far arm is hidden in 0, 1 and 9 and appears in 2"
+      ],
+      "worse": "X",
+      "why": "Legs and timing are the same; X's far hand is ragged in 2-4, in Y it is a whole green hand there. A small difference."
+    }
+  }
+}

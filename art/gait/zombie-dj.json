@@ -1,0 +1,119 @@
+{
+  "walk-se": {
+    "near": [
+      "swing 20",
+      "swing 22",
+      "swing 27",
+      "swing ~",
+      "land 32",
+      "planted 31",
+      "planted 28",
+      "planted 26",
+      "planted 24",
+      "push 20"
+    ],
+    "far": [
+      "planted 38",
+      "planted 35",
+      "planted 33",
+      "planted 30",
+      "push ~",
+      "swing ~",
+      "swing ~",
+      "swing 33",
+      "swing 36",
+      "land 39"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "planted 37",
+      "planted 36",
+      "planted 33",
+      "planted 33",
+      "push 30",
+      "swing ~",
+      "swing 33",
+      "swing 36",
+      "swing 36",
+      "swing 37"
+    ],
+    "far": [
+      "swing 26",
+      "swing 27",
+      "swing 25",
+      "swing 34",
+      "swing 36",
+      "land 29",
+      "planted 25",
+      "planted 27",
+      "planted 25",
+      "push 23"
+    ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 45",
+      "raise 43",
+      "raise 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "lower 40",
+      "lower 43",
+      "lower 45"
+    ],
+    "mouth": [
+      "closed 31,25",
+      "open 31,24",
+      "open 32,25",
+      "open 32,26",
+      "open 32,26",
+      "closed 32,26",
+      "closed 32,26",
+      "open 32,26",
+      "open 32,26",
+      "open 32,26",
+      "open 32,25",
+      "open 32,25",
+      "open 31,24"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 46",
+      "raise 44",
+      "raise 41",
+      "hold 40",
+      "hold 39",
+      "hold 40",
+      "hold 39",
+      "hold 40",
+      "hold 39",
+      "hold 40",
+      "lower 42",
+      "lower 45",
+      "lower 46"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  },
+  "idle-ne": null
+}

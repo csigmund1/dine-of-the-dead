@@ -1,0 +1,96 @@
+{
+  "fingerprint": "f46f591f918383da",
+  "animations": {
+    "walk-ne": {
+      "X": {
+        "steps": "13 frames, from behind. Near (right) leg reaches forward at 11-12 and 0-1, is planted by 2, stands under the body 3-4, slides back 5-6, pushes off 7-8, swings through 9-10. Far leg trails 0-2, lifts and passes 3-5, reaches forward 6-8, stands 9-10, slides back 11-12. Full cycle, seam closes.",
+        "problems": [
+          "Far shoe is a solid black blob without shading in 4-12, but brown in 0-2: it changes colour at the seam (12 to 0)",
+          "Far trouser leg jumps from dark brown (10-12) to light tan (0) at the seam",
+          "Far hand at the chin changes shape nearly every frame: spread claws in 0, 4, 5, 8-10, 12, a compact lump in 1 and 7",
+          "Stray light pixels at the near hand in 0, 11 and 12 and beside the front foot in 0"
+        ]
+      },
+      "Y": {
+        "steps": "Same 13-frame walk and same foot timing as X; far shoe is brown with an outline and readable in every frame.",
+        "problems": ["Far hand at the chin keeps one shape throughout, slightly stiff"]
+      },
+      "shared": [
+        "Far leg is drawn short and its foot hangs in the air in 6-8",
+        "Far trouser leg is still somewhat darker in 9-11 than in 0-2",
+        "Upper body mostly rigid, only bobbing"
+      ],
+      "worse": "X",
+      "why": "Same motion, but X has a black blob for the far foot in 4-12 that pops to brown at the seam, and a flickering far hand."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "13 frames, from the front. Far leg is forward and planted at 0-1, slides back under the body 2-4, is lifted behind 6-9, swings through 10-11 and lands 12. Near leg trails 0-3, passes 4, reaches forward 6-7, stands 8-10, slides back 11-12. Full cycle, seam closes.",
+        "problems": [
+          "Face, hair and collar in 0 differ from all other frames: eyes dark, hair bluish, shirt a different shape; blinks once per loop at the seam (12 to 0 to 1)",
+          "Outstretched hand turns almost black in 11, then green again in 12",
+          "Greenish-grey patch on the shoe toe comes and goes (seen in 5-12, absent in 0-3)",
+          "Stray brown pixels at the outstretched fingertips in 0 and 5"
+        ]
+      },
+      "Y": {
+        "steps": "Same 13-frame walk and foot timing as X, with the face, hand and shoes held steady.",
+        "problems": []
+      },
+      "shared": [
+        "Large change in head and body height between 2, 3 and 4",
+        "Black area on the outstretched hand in 5",
+        "Cuffs and jacket shading shift slightly from frame to frame"
+      ],
+      "worse": "X",
+      "why": "Identical motion; X adds a face and collar flash in 0, a blackened hand in 11 and flickering shoe toes."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "13 frames, from the front. Hands rest 0-1, rise 2-3, at the mouth 4-9 with the head dipping, go down 10-11, rest 12. Mouth shows open at 3, then is mostly hidden by the hands.",
+        "problems": [
+          "Eyes flicker: two bright white eyes in 7, a white smear in 8, a wide white eye in 9 and 12, one small eye in the other frames",
+          "Wide eye in 12 snaps back to the small one at the seam",
+          "Eye socket and hairline change shape in 6, and the lower face turns dark in 7",
+          "White collar vanishes at 3 and 10 and is only a few specks in 11"
+        ]
+      },
+      "Y": {
+        "steps": "12 frames. Hands rest 0-1, rise 2-3, at the mouth 4-9, go down 10-11 and straight to rest at 0. One eye of steady size, collar visible while the hands move.",
+        "problems": ["One rest frame fewer, so a slightly shorter pause"]
+      },
+      "shared": [
+        "Quick jump from hands apart (3) to hands at the mouth (4)",
+        "Chewing is hardly visible: hands cover the mouth in 4-9",
+        "Checkered jacket at rest becomes plain while eating",
+        "Legs completely still"
+      ],
+      "worse": "X",
+      "why": "Same movement, but X's eyes flash between shapes in 6-9 and 12, right where the viewer looks."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "12 frames, from behind. Hand rests 0-1, rises 2-3, at the mouth 4-9 with small hand movements, goes down 10-11, back to rest at 0. Mouth can't be seen.",
+        "problems": ["One frame fewer at the mouth"]
+      },
+      "Y": {
+        "steps": "13 frames. Hand rests 0-1, rises 2-3, at the mouth 4-10, goes down 11-12, back to rest at 0. Mouth can't be seen.",
+        "problems": [
+          "Jacket hem grows a pointed bump at the lower left in 4 and 8 only, so it pops in and out",
+          "Outline of the raised hand is open at the right in 5 and 9",
+          "Raised hand's outline is broken in 3, with discoloured pixels",
+          "Hair and forehead edge change shape between frames (1-7), with a loose dark pixel by the face in 1",
+          "Small gap in the outline at the nape in 8"
+        ]
+      },
+      "shared": [
+        "Hand jumps quickly from 3 to 4 and from the mouth to lowered",
+        "Little head movement while eating, so it looks a bit stiff",
+        "Only one arm is visible",
+        "Legs still"
+      ],
+      "worse": "Y",
+      "why": "Same action, but Y has a popping hem (4, 8), broken outlines (3, 5, 8, 9) and an unsteady hairline; X is clean."
+    }
+  }
+}

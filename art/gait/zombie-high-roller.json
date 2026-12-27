@@ -1,0 +1,130 @@
+{
+  "walk-se": {
+    "near": [
+      "push 24",
+      "push 22",
+      "push 22",
+      "push 24",
+      "swing 28",
+      "land 32",
+      "planted 34",
+      "planted 34",
+      "planted 33",
+      "planted 31",
+      "planted 30",
+      "planted 28",
+      "planted 24"
+    ],
+    "far": [
+      "planted 40",
+      "planted 38",
+      "planted 36",
+      "planted 34",
+      "push 32",
+      "swing ~",
+      "swing 22",
+      "swing 21",
+      "swing 22",
+      "swing ~",
+      "swing ~",
+      "swing 32",
+      "land 36"
+    ]
+  },
+  "walk-ne": {
+    "near": [
+      "planted 38",
+      "planted 39",
+      "planted 38",
+      "planted 35",
+      "planted 32",
+      "planted 30",
+      "planted 26",
+      "push 22",
+      "push 23",
+      "swing 26",
+      "swing 32",
+      "land 36",
+      "planted 39"
+    ],
+    "far": [
+      "planted 24",
+      "push 22",
+      "swing 21",
+      "swing 22",
+      "swing ~",
+      "swing 32",
+      "swing 36",
+      "land 36",
+      "planted ~",
+      "planted ~",
+      "planted ~",
+      "planted ~",
+      "planted ~"
+    ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 43",
+      "rest 43",
+      "raise 42",
+      "raise 41",
+      "raise 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "hold 39",
+      "lower 39",
+      "lower 41",
+      "lower 42",
+      "rest 43"
+    ],
+    "mouth": [
+      "closed 31,16",
+      "closed 31,16",
+      "closed 31,16",
+      "closed 32,18",
+      "closed 32,18",
+      "hidden ~",
+      "hidden ~",
+      "closed 32,19",
+      "hidden ~",
+      "closed 32,19",
+      "closed 32,18",
+      "closed 31,17",
+      "closed 31,16"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 43",
+      "rest 43",
+      "raise 43",
+      "raise 42",
+      "hold 40",
+      "hold 40",
+      "hold 41",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 41",
+      "lower 43",
+      "rest 43"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  }
+}

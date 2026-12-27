@@ -1,0 +1,281 @@
+{
+  "balance_before": 221.3,
+  "balance_after": 169.3,
+  "generations_charged": 52,
+  "calls": [
+    {
+      "name": "cover-leather",
+      "tool": "create_image_pro_flash",
+      "job_id": "55a3c4e3-bb45-4026-88a7-943463461e6e",
+      "image_id": "d19de0d1-2f7e-540b-82de-64885ea16796",
+      "generations": 6,
+      "params": {
+        "width": 192,
+        "height": 208,
+        "no_background": true,
+        "seed": 101,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#3b2418",
+          "#5a2412",
+          "#6e3f2e",
+          "#945124",
+          "#b55c32",
+          "#de7d53",
+          "#b98550",
+          "#d8a741",
+          "#e8e4d7",
+          "#d3c1ad"
+        ],
+        "description": "The front cover of a closed scrapbook, seen perfectly straight on, filling the canvas. Warm red-brown leather with a darker leather spine, tan stitching just inside the edge, and small rounded brass corner guards on the two right corners. The spine strip runs down the left side. A plain blank cream paper label sits a little above the middle. Nearly new, with only slightly rubbed corners. The middle of each edge is plain and even so it can be made longer. No pages showing, no perspective. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/cover.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    },
+    {
+      "name": "cover-cloth",
+      "tool": "create_image_pro_flash",
+      "job_id": "a6b891b3-e718-4738-a4e5-320351a37320",
+      "image_id": "099b9138-83b0-52f5-bc6e-ca7aa63eca82",
+      "generations": 6,
+      "params": {
+        "width": 192,
+        "height": 208,
+        "no_background": true,
+        "seed": 102,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#1f3324",
+          "#35552f",
+          "#3b2418",
+          "#5a2412",
+          "#6e3f2e",
+          "#8a5a32",
+          "#b98550",
+          "#d8a741",
+          "#e8e4d7",
+          "#d3c1ad",
+          "#5a7f3a"
+        ],
+        "description": "The front cover of a closed scrapbook, seen perfectly straight on, filling the canvas. Dark moss-green bookcloth with a fine weave, a brown leather spine, and brown leather triangles with tan stitching on the two right corners. The spine strip runs down the left side. A plain blank cream paper label sits a little above the middle. Nearly new, with only slightly rubbed corners. The middle of each edge is plain and even so it can be made longer. No pages showing, no perspective. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/cover.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    },
+    {
+      "name": "page-1",
+      "tool": "create_image_pro_flash",
+      "job_id": "74df8023-4529-4eb3-bbe3-cc9a3e84a956",
+      "image_id": "bf239ddb-78f9-573d-8032-6ee5c0fcf3c3",
+      "generations": 6,
+      "params": {
+        "width": 184,
+        "height": 200,
+        "no_background": false,
+        "seed": 111,
+        "palette": ["#f3f6ef", "#e8e4d7", "#d3c1ad", "#b98550"],
+        "description": "One blank right-hand page of a new scrapbook, seen straight on: a single flat sheet of thick cream card that covers the whole canvas right to every edge. Nearly new and very clean: almost flat plain colour across the whole middle so photos and text can go over it, with a faint grain of the card. Straight, whole edges, a slightly darker tan line along the right and bottom edges. A soft narrow shadow down the left edge where it meets the binding, but no binding strip, rings or holes. Pixel art, clean clusters, light from the upper left. No tears, no burns, no dirt, no text, no lines, no drawings, no photos, no book cover, no border. The only wear: the bottom right corner is a little soft and bent."
+      }
+    },
+    {
+      "name": "page-2",
+      "tool": "create_image_pro_flash",
+      "job_id": "367b918f-3322-43d7-8e57-d65821cd9f8c",
+      "image_id": "ae75a02f-3205-589b-baa0-92fe10072f7a",
+      "generations": 6,
+      "params": {
+        "width": 184,
+        "height": 200,
+        "no_background": false,
+        "seed": 112,
+        "palette": ["#f3f6ef", "#e8e4d7", "#d3c1ad", "#b98550"],
+        "description": "One blank right-hand page of a new scrapbook, seen straight on: a single flat sheet of thick cream card that covers the whole canvas right to every edge. Nearly new and very clean: almost flat plain colour across the whole middle so photos and text can go over it, with a faint grain of the card. Straight, whole edges, a slightly darker tan line along the right and bottom edges. A soft narrow shadow down the left edge where it meets the binding, but no binding strip, rings or holes. Pixel art, clean clusters, light from the upper left. No tears, no burns, no dirt, no text, no lines, no drawings, no photos, no book cover, no border. The only wear: one short faint crease across the top right corner."
+      }
+    },
+    {
+      "name": "page-3",
+      "tool": "create_image_pro_flash",
+      "job_id": "660b86b5-e30f-4ff8-84a1-73b55b906b85",
+      "image_id": "a1c942a9-fdc0-5d17-8e10-3666ae22c4e0",
+      "generations": 6,
+      "params": {
+        "width": 184,
+        "height": 200,
+        "no_background": false,
+        "seed": 113,
+        "palette": ["#f3f6ef", "#e8e4d7", "#d3c1ad", "#b98550"],
+        "description": "One blank right-hand page of a new scrapbook, seen straight on: a single flat sheet of thick cream card that covers the whole canvas right to every edge. Nearly new and very clean: almost flat plain colour across the whole middle so photos and text can go over it, with a faint grain of the card. Straight, whole edges, a slightly darker tan line along the right and bottom edges. A soft narrow shadow down the left edge where it meets the binding, but no binding strip, rings or holes. Pixel art, clean clusters, light from the upper left. No tears, no burns, no dirt, no text, no lines, no drawings, no photos, no book cover, no border. The only wear: one small pale tea stain near the bottom edge."
+      }
+    },
+    {
+      "name": "print-large",
+      "tool": "create_image_pro_flash",
+      "job_id": "8293693a-54be-4cf7-8b5a-c232fae40eb0",
+      "image_id": "c77adade-e1b1-56a6-b85d-822c7c778044",
+      "generations": 6,
+      "params": {
+        "width": 132,
+        "height": 164,
+        "no_background": true,
+        "seed": 121,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#3b2418",
+          "#5e3a22",
+          "#8a5a32",
+          "#b98550",
+          "#d8a741",
+          "#d3c1ad",
+          "#e8e4d7",
+          "#d9e0e4",
+          "#f3f6ef",
+          "#779abd"
+        ],
+        "description": "An empty instant photo print stuck in a scrapbook, seen perfectly straight on. A white glossy card border, even at the top and sides and much deeper at the bottom, with softly worn corners and a thin gray shade along its right and bottom edges. One short strip of torn yellow paper tape holds each upper corner. The picture area is one flat plain blue rectangle with nothing in it. The deep bottom border is plain and empty. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/print-large.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    },
+    {
+      "name": "print-small",
+      "tool": "create_image_pro_flash",
+      "job_id": "7692bdf0-c899-4447-8337-faa7581988be",
+      "image_id": "f0e00df9-4664-52b0-9b55-3453dffb4d99",
+      "generations": 5,
+      "params": {
+        "width": 52,
+        "height": 76,
+        "no_background": true,
+        "seed": 122,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#3b2418",
+          "#5e3a22",
+          "#8a5a32",
+          "#b98550",
+          "#d8a741",
+          "#d3c1ad",
+          "#e8e4d7",
+          "#d9e0e4",
+          "#f3f6ef",
+          "#779abd"
+        ],
+        "description": "An empty instant photo print stuck in a scrapbook, seen perfectly straight on. A white glossy card border, even at the top and sides and much deeper at the bottom, with softly worn corners and a thin gray shade along its right and bottom edges. One short strip of torn yellow paper tape holds the middle of the top edge. The picture area is one flat plain blue rectangle with nothing in it. The deep bottom border is plain and empty. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/print-small.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    },
+    {
+      "name": "mount-large",
+      "tool": "create_image_pro_flash",
+      "job_id": "1afd52b6-4999-429a-ac48-37ba415487b6",
+      "image_id": "1b65e387-9fd3-5953-b56f-c0c9014adbd8",
+      "generations": 6,
+      "params": {
+        "width": 132,
+        "height": 164,
+        "no_background": true,
+        "seed": 123,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#3b2418",
+          "#5e3a22",
+          "#8a5a32",
+          "#b98550",
+          "#d8a741",
+          "#d3c1ad",
+          "#e8e4d7",
+          "#d9e0e4",
+          "#f3f6ef",
+          "#779abd"
+        ],
+        "description": "An empty photo mount in a scrapbook, seen perfectly straight on. Stiff cream card with a bevelled inner edge and one thin gold line round the opening, deeper at the bottom. A small dark brown paper photo corner holds each of its four corners. The picture area is one flat plain blue rectangle with nothing in it. The deep bottom part of the card is plain and empty. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/mount-large.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    },
+    {
+      "name": "mount-small",
+      "tool": "create_image_pro_flash",
+      "job_id": "586a513a-0e90-4114-a2a1-cf7225a14766",
+      "image_id": "164e02f8-363d-56cc-853e-02e6d7ac0a30",
+      "generations": 5,
+      "params": {
+        "width": 52,
+        "height": 76,
+        "no_background": true,
+        "seed": 124,
+        "palette": [
+          "#0e0b14",
+          "#2a1f33",
+          "#3b2418",
+          "#5e3a22",
+          "#8a5a32",
+          "#b98550",
+          "#d8a741",
+          "#d3c1ad",
+          "#e8e4d7",
+          "#d9e0e4",
+          "#f3f6ef",
+          "#779abd"
+        ],
+        "description": "An empty photo mount in a scrapbook, seen perfectly straight on. Stiff cream card with a bevelled inner edge and one thin gold line round the opening, deeper at the bottom. A small dark brown paper photo corner holds each of its four corners. The picture area is one flat plain blue rectangle with nothing in it. The deep bottom part of the card is plain and empty. Pixel art with a closed 1 px dark outline, clean clusters, light from the upper left. No text, no letters, no drawings, no people.",
+        "style_image": {
+          "image": "guides/mount-small.png",
+          "usage_description": "Keep this shape, size, position and straight-on view. Redraw the material and the details properly."
+        },
+        "style_options": {
+          "color_palette": true,
+          "outline": true,
+          "detail": false,
+          "shading": false
+        }
+      }
+    }
+  ]
+}

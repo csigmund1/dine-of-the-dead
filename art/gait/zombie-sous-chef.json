@@ -62,5 +62,53 @@
       "push 23",
       "push 23"
     ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 49",
+      "raise 48",
+      "raise 41",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "lower 44",
+      "lower 48",
+      "rest 50"
+    ],
+    "mouth": [
+      "open 32,20",
+      "open 33,21",
+      "open 32,21",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "open 32,21",
+      "open 32,21",
+      "open 32,20"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 48",
+      "raise 46",
+      "raise 42",
+      "hold 41",
+      "hold 41",
+      "hold 40",
+      "lower 41",
+      "lower 46",
+      "rest 47"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
   }
 }
