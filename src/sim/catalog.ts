@@ -1,4 +1,4 @@
-import type { ItemKind } from './items';
+import type { FurnitureSet, ItemKind } from './items';
 
 /** Prices and level requirements for what the player can buy. Numbers are tunable (docs/design.md). */
 
@@ -9,6 +9,14 @@ export const SHOP: Record<ItemKind, { name: string; price: number; level: number
   chair: { name: 'Chair', price: 20, level: 1 },
   stove: { name: 'Stove', price: 150, level: 2 },
   sink: { name: 'Sink', price: 100, level: 3 },
+};
+
+/** What the shop calls each look. Every one costs the same and is for sale from the same level. */
+export const SET_NAMES: Record<FurnitureSet, string> = {
+  grimy: 'Grimy',
+  highclass: 'High-class',
+  midnight: 'Midnight',
+  retro: 'Retro diner',
 };
 
 /** The order items are listed in the shop. */

@@ -14,10 +14,17 @@ export type ItemFacing = Direction;
 /** New items face down-left: away from the back-right wall, where the kitchen starts. */
 export const DEFAULT_FACING: ItemFacing = 'rowPlus';
 
+/** The furniture's looks. A piece works the same whatever its set. */
+export const FURNITURE_SETS = ['grimy', 'highclass', 'midnight', 'retro'] as const;
+export type FurnitureSet = (typeof FURNITURE_SETS)[number];
+/** What a new diner starts with. */
+export const STARTING_SET: FurnitureSet = 'grimy';
+
 interface ItemBase {
   id: number;
   tile: Tile;
   facing: ItemFacing;
+  set: FurnitureSet;
 }
 
 /** Where every dish is cooked. */
@@ -60,8 +67,10 @@ export const ofKind =
 
 export const isStove = ofKind('stove');
 
-/** The state each kind of item starts with (beyond id, kind and tile). */
-const ITEM_DEFAULTS: { [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' | 'facing'> } = {
+/** The state each kind of item starts with (beyond what every item has). */
+const ITEM_DEFAULTS: {
+  [K in ItemKind]: Omit<ItemOf<K>, 'id' | 'kind' | 'tile' | 'facing' | 'set'>;
+} = {
   stove: {},
   counter: {},
   table: { dirtyPlates: 0 },
@@ -89,9 +98,10 @@ export function placeItem<K extends ItemKind>(
   kind: K,
   tile: Tile,
   facing: ItemFacing = DEFAULT_FACING,
+  set: FurnitureSet = STARTING_SET,
 ): ItemOf<K> | null {
   if (!canPlaceAt(state, { kind, tile, facing })) return null;
-  const item = newItem(state, kind, tile, facing);
+  const item = newItem(state, kind, tile, facing, set);
   state.items.push(item);
   return item;
 }
@@ -102,12 +112,14 @@ export function newItem<K extends ItemKind>(
   kind: K,
   tile: Tile,
   facing: ItemFacing = DEFAULT_FACING,
+  set: FurnitureSet = STARTING_SET,
 ): ItemOf<K> {
   return {
     id: state.nextItemId++,
     kind,
     tile: { ...tile },
     facing,
+    set,
     ...ITEM_DEFAULTS[kind],
   } as ItemOf<K>;
 }

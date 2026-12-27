@@ -1158,121 +1158,481 @@
       "kind": "object",
       "animations": [
         {
-          "key": "chair-ne",
-          "base": "chair",
+          "key": "chair-grimy-ne",
+          "base": "chair-grimy",
           "direction": "ne",
           "frames": [
-            "chair-ne-0"
+            "chair-grimy-ne-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "chair-nw",
-          "base": "chair",
+          "key": "chair-grimy-nw",
+          "base": "chair-grimy",
           "direction": "nw",
           "frames": [
-            "chair-nw-0"
+            "chair-grimy-nw-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "chair-se",
-          "base": "chair",
+          "key": "chair-grimy-se",
+          "base": "chair-grimy",
           "direction": "se",
           "frames": [
-            "chair-se-0"
+            "chair-grimy-se-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "chair-sw",
-          "base": "chair",
+          "key": "chair-grimy-sw",
+          "base": "chair-grimy",
           "direction": "sw",
           "frames": [
-            "chair-sw-0"
+            "chair-grimy-sw-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "counter-se",
-          "base": "counter",
+          "key": "chair-highclass-ne",
+          "base": "chair-highclass",
+          "direction": "ne",
+          "frames": [
+            "chair-highclass-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-highclass-nw",
+          "base": "chair-highclass",
+          "direction": "nw",
+          "frames": [
+            "chair-highclass-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-highclass-se",
+          "base": "chair-highclass",
           "direction": "se",
           "frames": [
-            "counter-se-0"
+            "chair-highclass-se-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "counter-sw",
-          "base": "counter",
+          "key": "chair-highclass-sw",
+          "base": "chair-highclass",
           "direction": "sw",
           "frames": [
-            "counter-sw-0"
+            "chair-highclass-sw-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "sink-se",
-          "base": "sink",
+          "key": "chair-midnight-ne",
+          "base": "chair-midnight",
+          "direction": "ne",
+          "frames": [
+            "chair-midnight-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-midnight-nw",
+          "base": "chair-midnight",
+          "direction": "nw",
+          "frames": [
+            "chair-midnight-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-midnight-se",
+          "base": "chair-midnight",
           "direction": "se",
           "frames": [
-            "sink-se-0"
+            "chair-midnight-se-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "sink-sw",
-          "base": "sink",
+          "key": "chair-midnight-sw",
+          "base": "chair-midnight",
           "direction": "sw",
           "frames": [
-            "sink-sw-0"
+            "chair-midnight-sw-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "stove-se",
-          "base": "stove",
+          "key": "chair-retro-ne",
+          "base": "chair-retro",
+          "direction": "ne",
+          "frames": [
+            "chair-retro-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-retro-nw",
+          "base": "chair-retro",
+          "direction": "nw",
+          "frames": [
+            "chair-retro-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-retro-se",
+          "base": "chair-retro",
           "direction": "se",
           "frames": [
-            "stove-se-0"
+            "chair-retro-se-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "stove-sw",
-          "base": "stove",
+          "key": "chair-retro-sw",
+          "base": "chair-retro",
           "direction": "sw",
           "frames": [
-            "stove-sw-0"
+            "chair-retro-sw-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "table-se",
-          "base": "table",
+          "key": "counter-grimy-se",
+          "base": "counter-grimy",
           "direction": "se",
           "frames": [
-            "table-se-0"
+            "counter-grimy-se-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "table-sw",
-          "base": "table",
+          "key": "counter-grimy-sw",
+          "base": "counter-grimy",
           "direction": "sw",
           "frames": [
-            "table-sw-0"
+            "counter-grimy-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-highclass-se",
+          "base": "counter-highclass",
+          "direction": "se",
+          "frames": [
+            "counter-highclass-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-highclass-sw",
+          "base": "counter-highclass",
+          "direction": "sw",
+          "frames": [
+            "counter-highclass-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-midnight-se",
+          "base": "counter-midnight",
+          "direction": "se",
+          "frames": [
+            "counter-midnight-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-midnight-sw",
+          "base": "counter-midnight",
+          "direction": "sw",
+          "frames": [
+            "counter-midnight-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-retro-se",
+          "base": "counter-retro",
+          "direction": "se",
+          "frames": [
+            "counter-retro-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "counter-retro-sw",
+          "base": "counter-retro",
+          "direction": "sw",
+          "frames": [
+            "counter-retro-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-grimy-se",
+          "base": "sink-grimy",
+          "direction": "se",
+          "frames": [
+            "sink-grimy-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-grimy-sw",
+          "base": "sink-grimy",
+          "direction": "sw",
+          "frames": [
+            "sink-grimy-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-highclass-se",
+          "base": "sink-highclass",
+          "direction": "se",
+          "frames": [
+            "sink-highclass-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-highclass-sw",
+          "base": "sink-highclass",
+          "direction": "sw",
+          "frames": [
+            "sink-highclass-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-midnight-se",
+          "base": "sink-midnight",
+          "direction": "se",
+          "frames": [
+            "sink-midnight-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-midnight-sw",
+          "base": "sink-midnight",
+          "direction": "sw",
+          "frames": [
+            "sink-midnight-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-retro-se",
+          "base": "sink-retro",
+          "direction": "se",
+          "frames": [
+            "sink-retro-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "sink-retro-sw",
+          "base": "sink-retro",
+          "direction": "sw",
+          "frames": [
+            "sink-retro-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-grimy-se",
+          "base": "stove-grimy",
+          "direction": "se",
+          "frames": [
+            "stove-grimy-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-grimy-sw",
+          "base": "stove-grimy",
+          "direction": "sw",
+          "frames": [
+            "stove-grimy-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-highclass-se",
+          "base": "stove-highclass",
+          "direction": "se",
+          "frames": [
+            "stove-highclass-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-highclass-sw",
+          "base": "stove-highclass",
+          "direction": "sw",
+          "frames": [
+            "stove-highclass-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-midnight-se",
+          "base": "stove-midnight",
+          "direction": "se",
+          "frames": [
+            "stove-midnight-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-midnight-sw",
+          "base": "stove-midnight",
+          "direction": "sw",
+          "frames": [
+            "stove-midnight-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-retro-se",
+          "base": "stove-retro",
+          "direction": "se",
+          "frames": [
+            "stove-retro-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "stove-retro-sw",
+          "base": "stove-retro",
+          "direction": "sw",
+          "frames": [
+            "stove-retro-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-grimy-se",
+          "base": "table-grimy",
+          "direction": "se",
+          "frames": [
+            "table-grimy-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-grimy-sw",
+          "base": "table-grimy",
+          "direction": "sw",
+          "frames": [
+            "table-grimy-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-highclass-se",
+          "base": "table-highclass",
+          "direction": "se",
+          "frames": [
+            "table-highclass-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-highclass-sw",
+          "base": "table-highclass",
+          "direction": "sw",
+          "frames": [
+            "table-highclass-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-midnight-se",
+          "base": "table-midnight",
+          "direction": "se",
+          "frames": [
+            "table-midnight-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-midnight-sw",
+          "base": "table-midnight",
+          "direction": "sw",
+          "frames": [
+            "table-midnight-sw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-retro-se",
+          "base": "table-retro",
+          "direction": "se",
+          "frames": [
+            "table-retro-se-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "table-retro-sw",
+          "base": "table-retro",
+          "direction": "sw",
+          "frames": [
+            "table-retro-sw-0"
           ],
           "fps": 8,
           "loop": true
@@ -1293,21 +1653,81 @@
       "kind": "object",
       "animations": [
         {
-          "key": "chair-back-ne",
-          "base": "chair-back",
+          "key": "chair-back-grimy-ne",
+          "base": "chair-back-grimy",
           "direction": "ne",
           "frames": [
-            "chair-back-ne-0"
+            "chair-back-grimy-ne-0"
           ],
           "fps": 8,
           "loop": true
         },
         {
-          "key": "chair-back-nw",
-          "base": "chair-back",
+          "key": "chair-back-grimy-nw",
+          "base": "chair-back-grimy",
           "direction": "nw",
           "frames": [
-            "chair-back-nw-0"
+            "chair-back-grimy-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-highclass-ne",
+          "base": "chair-back-highclass",
+          "direction": "ne",
+          "frames": [
+            "chair-back-highclass-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-highclass-nw",
+          "base": "chair-back-highclass",
+          "direction": "nw",
+          "frames": [
+            "chair-back-highclass-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-midnight-ne",
+          "base": "chair-back-midnight",
+          "direction": "ne",
+          "frames": [
+            "chair-back-midnight-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-midnight-nw",
+          "base": "chair-back-midnight",
+          "direction": "nw",
+          "frames": [
+            "chair-back-midnight-nw-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-retro-ne",
+          "base": "chair-back-retro",
+          "direction": "ne",
+          "frames": [
+            "chair-back-retro-ne-0"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "key": "chair-back-retro-nw",
+          "base": "chair-back-retro",
+          "direction": "nw",
+          "frames": [
+            "chair-back-retro-nw-0"
           ],
           "fps": 8,
           "loop": true

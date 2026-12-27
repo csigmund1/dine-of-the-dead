@@ -23,7 +23,7 @@ describe('save data', () => {
       servings: 8,
     };
     stockBrainBites(state, 8);
-    const second = placeItem(state, 'stove', { col: 3, row: 2 })!;
+    const second = placeItem(state, 'stove', { col: 3, row: 2 }, 'colPlus', 'midnight')!;
     second.job = { recipeId: 'spiderPizzaSlice', remainingMs: 0, totalMs: 9000, servings: 8 };
     itemOfKind(state, 'table').dirtyPlates = 2;
     itemOfKind(state, 'chair').facing = 'rowMinus'; // a back view: only chairs have one
@@ -135,6 +135,17 @@ describe('save data', () => {
         state: {
           ...createInitialState(),
           items: [{ ...createInitialState().items[0], facing: 'rowMinus' }],
+        },
+      }),
+    ],
+    [
+      'item in a set that does not exist',
+      JSON.stringify({
+        version: SAVE_VERSION,
+        savedAtMs: 0,
+        state: {
+          ...createInitialState(),
+          items: [{ ...createInitialState().items[0], set: 'gold' }],
         },
       }),
     ],

@@ -61,6 +61,12 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   mirror `<kind>-sw-0` (into the object drafts by default). The approved set:
   `stove:probe-2 counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
   (raw names in `object-drafts/raw/`), with approved frames in `art/final/<kind>/`.
+- `set-guides.cjs`: the plain grey guides PixelLab redrew for the furniture sets, one for each piece:
+  right angle, size and layout, so the prompt only says what it looks like.
+- `set-shapes.cjs`: grey guides built from small solid models, seen at the exact 2:1 angle; for new
+  shapes. A chair's back view comes from the same model.
+- `clean-set-stoves.ts` and `clean-set-pieces.ts` (each with a `.lua`): put PixelLab's raw furniture on
+  the palette, cut it to its guide and write the layered `.aseprite` files, into the drafts folder.
 - `cut-fronts.cjs`: cuts the parts drawn over whoever is in the middle of a
   piece: the chair's backrest (`chair-back-{ne,nw}-0`) and the doorway's near
   jamb and lintel (`door-front-0`). Then `npm run sprites:pack chair-back wall-left`.

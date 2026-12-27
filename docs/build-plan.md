@@ -58,9 +58,10 @@ branch `zombie-encyclopedia`. Its look in the game is waiting for the user's rev
 
 **Furniture sets** (F1–F5): five sets of table, chair, stove, counter and sink, looks only; the oven
 is gone and every dish cooks on a stove (user, 2026-12-26). Steps and decisions:
-[furniture-sets.md](plans/furniture-sets.md). Done: F1, on branch `furniture-sets`.
+[furniture-sets.md](plans/furniture-sets.md). Done, on branch `furniture-sets`: F1 to F3 and
+F5, with four sets in the game. F4 (a recoloured fifth set) and different shapes for each set are open.
 
-**Next:** F2, one stove for each set, once the user approves the PixelLab calls. The user's review of the skill tree is still open. Open review items are in
+**Next:** the furniture sets' own shapes, once PixelLab's generations renew (2027-01-07). The user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was Z5's (2026-12-26).
 
 ## Steps

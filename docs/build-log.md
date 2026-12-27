@@ -661,3 +661,10 @@ before that, also not a first draft. No palette, sim or save change.
   "station". Save version 25, so older saves are discarded. The mid and endgame presets have
   stoves where the ovens were. The `make-object` skill now covers sets, recolours and finishing in Aseprite,
   as `make-sprite` does.
+- **F2, F3 and F5, four sets in the game (2026-12-26).** Grimy, high-class, midnight and retro diner: stove,
+  counter, sink, table and chair (with its back view), drawn by PixelLab from grey guides and finished in
+  Aseprite. The grimy set replaced the first furniture. Each item has a `set`, saved with it (save version
+  26); `buyItem` takes one, and the catalogue has a tag that turns to the next. Four palette colours were
+  added (user's OK). The first two rounds of stoves were rejected: proportions, then grates added
+  afterwards. The user wants the sets to have different shapes too; that waits for new generations
+  ([open points](plans/furniture-sets.md)). `PORT=5183 npm run e2e` now tests a second working folder.

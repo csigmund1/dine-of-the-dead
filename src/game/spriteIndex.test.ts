@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { facingsOf, ITEM_KINDS } from '../sim/items';
+import { facingsOf, FURNITURE_SETS, ITEM_KINDS } from '../sim/items';
 import { PLACE_ANIMATION } from '../sim/workers';
 import { DISH_SPRITE } from './dishArt';
 import { FURNITURE_SPRITE, furnitureFrame } from './furnitureArt';
@@ -74,10 +74,12 @@ describe('gameSprites', () => {
 const packed = JSON.parse(readFileSync('public/assets/sprites/index.json', 'utf8')) as SpriteIndex;
 
 describe('the packed furniture sprite', () => {
-  it('has exactly one frame per item kind and facing, and no others', () => {
+  it('has exactly one frame per item kind, set and facing, and no others', () => {
     const frames = packed.sprites[FURNITURE_SPRITE]?.animations.flatMap((a) => a.frames) ?? [];
     const expected = ITEM_KINDS.flatMap((kind) =>
-      facingsOf(kind).map((facing) => furnitureFrame(kind, facing)),
+      FURNITURE_SETS.flatMap((set) =>
+        facingsOf(kind).map((facing) => furnitureFrame({ kind, set, facing })),
+      ),
     );
     expect([...frames].sort()).toEqual(expected.sort());
   });

@@ -2,7 +2,14 @@ import { BOOKS, learn, recipesTaught, type BookId } from './books';
 import type { Check } from './check';
 import { tileDistance, type Tile } from './grid';
 import { EXPANSIONS, SHOP, SHOP_KINDS, type Expansion } from './catalog';
-import { DEFAULT_FACING, placeItem, type ItemKind, type ItemOf } from './items';
+import {
+  DEFAULT_FACING,
+  placeItem,
+  STARTING_SET,
+  type FurnitureSet,
+  type ItemKind,
+  type ItemOf,
+} from './items';
 import { spend } from './ledger';
 import { canPlaceAt } from './layout';
 import type { GameState } from './state';
@@ -39,16 +46,17 @@ export function shopOptions(state: GameState): ShopOption[] {
 }
 
 /**
- * Pays for an item and puts it at placementTile; the player then moves it where they want.
+ * Pays for an item in one of the looks and puts it at placementTile; the player then moves it where they want.
  * Returns the new item, or why it could not be bought.
  */
 export function buyItem<K extends ItemKind>(
   state: GameState,
   kind: K,
+  set: FurnitureSet = STARTING_SET,
 ): ItemOf<K> | Exclude<BuyResult, 'ok'> {
   const check = buyCheck(state, kind);
   if (check.result !== 'ok') return check.result;
-  const item = placeItem(state, kind, check.tile);
+  const item = placeItem(state, kind, check.tile, DEFAULT_FACING, set);
   if (!item) return 'noRoom';
   spend(state, check.price);
   return item;

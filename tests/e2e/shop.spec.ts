@@ -6,6 +6,7 @@ import {
   editSign,
   enterEditMode,
   inShop,
+  itemLook,
   items,
   openShop,
   selectedItemId,
@@ -48,6 +49,37 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   expect(await selectedItemId(page)).toBe(table.id);
   expect(await turnArrowScreenPos(page, 'right')).not.toBeNull();
   await page.screenshot({ path: 'test-results/shop-bought.png' });
+  expect(errors).toEqual([]);
+});
+
+test('the style button turns the whole catalogue to the next set, and that is what you buy', async ({
+  page,
+}) => {
+  const errors = await startGame(page, '?dev&preset=late');
+  await openShop(page);
+  await inShop(page, 'Catalogue').click();
+  for (const [now, next] of [
+    ['Grimy', 'High-class'],
+    ['High-class', 'Midnight'],
+    ['Midnight', 'Retro diner'],
+    ['Retro diner', 'Grimy'],
+    ['Grimy', 'High-class'],
+  ] as const) {
+    await page.screenshot({ path: `test-results/shop-set-${now.replace(' ', '-')}.png` });
+    await inShop(page, `Style: ${now}. Show the next style`).click();
+    await expect(shop(page)).toContainText(`Style: ${next}.`);
+  }
+  await inShop(page, 'Seats').click();
+  await page.mouse.move(5, 5);
+  await page.screenshot({ path: 'test-results/shop-set-seats.png' });
+  await inShop(page, 'Buy Table for 60 coins').click();
+  await expect(shop(page)).toBeHidden();
+  const table = (await items(page)).at(-1)!;
+  expect(table).toMatchObject({ kind: 'table', set: 'highclass' });
+  expect(await itemLook(page, table.id)).toEqual({
+    texture: 'furniture',
+    frame: 'table-highclass-sw-0',
+  });
   expect(errors).toEqual([]);
 });
 

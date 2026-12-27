@@ -1,8 +1,9 @@
 import './shop.css';
-import type { ItemKind } from '../../../sim/items';
-import { SHOP_KINDS } from '../../../sim/catalog';
+import { FURNITURE_SETS, STARTING_SET, type FurnitureSet, type ItemKind } from '../../../sim/items';
+import { SET_NAMES, SHOP_KINDS } from '../../../sim/catalog';
 import { hudImageUrl, SHOP_IMAGES, shopImageUrl } from '../../artUrls';
 import { formatCoins } from '../../format';
+import { FURNITURE_SPRITE, shopFrame } from '../../furnitureArt';
 import { fillOn, loadPicture, loadPictures, type Art, wiped } from '../canvasArt';
 import { el } from '../dom';
 import { clamp, easeOut } from '../easing';
@@ -31,7 +32,7 @@ import { ShopMotion, type Sheet } from './shopMotion';
 
 export interface ShopActions {
   /** Each pays at once, and says whether it could. */
-  onBuyItem: (kind: ItemKind) => boolean;
+  onBuyItem: (kind: ItemKind, set: FurnitureSet) => boolean;
   onExpand: () => boolean;
   onHire: () => boolean;
   /** The shop has given the diner back after one of those. */
@@ -81,6 +82,8 @@ export class ShopView {
   /** What the merchant says about it instead of what it is for: why it is on his board. */
   private advice: string | undefined;
   private lastPart: Part = 'kitchen';
+  /** The look the catalogue shows. Not saved, but kept until the game is closed. */
+  private set: FurnitureSet = STARTING_SET;
   /** The floor size whose bigger one the player has looked at. Not saved: New again next time. */
   private lookedAt = 0;
   private sales = 0;
@@ -107,13 +110,22 @@ export class ShopView {
   }
 
   private async load(): Promise<void> {
+    const looks = FURNITURE_SETS.map(async (set) => {
+      const items = await loadFrames(FURNITURE_SPRITE, SHOP_KINDS, (kind) => shopFrame(kind, set));
+      return [set, items] as const;
+    });
     const [art, coins, items, { worker }] = await Promise.all([
       loadPictures(SHOP_IMAGES, shopImageUrl),
       loadPicture(hudImageUrl('coins')),
-      loadFrames('furniture', SHOP_KINDS, (kind) => `${kind}-se-0`),
+      Promise.all(looks),
       loadFrames('worker', ['worker'], () => 'idle-se-0'),
     ]);
-    this.pictures = { art, coins, worker, items };
+    this.pictures = {
+      art,
+      coins,
+      worker,
+      items: Object.fromEntries(items) as ShopPictures['items'],
+    };
   }
 
   show(): void {
@@ -188,6 +200,7 @@ export class ShopView {
     },
     onBack: () => this.back(),
     onPick: (id) => this.pick(id),
+    onNextSet: () => this.nextSet(),
     onBuy: (id) => this.buy(id),
   };
 
@@ -209,6 +222,11 @@ export class ShopView {
     this.advice = advice;
     this.motion.say(pitch(goodOf(this.status, id), this.status.coins, advice));
   }
+  private nextSet(): void {
+    if (!this.motion.sheetReady) return;
+    const next = FURNITURE_SETS.indexOf(this.set) + 1;
+    this.set = FURNITURE_SETS[next % FURNITURE_SETS.length] ?? STARTING_SET;
+  }
   /** What he says about the picked thing goes on being true as coins come in. */
   private keepWordsTrue(status: ShopStatus): void {
     if (this.picked && this.motion.drawnSheet)
@@ -229,7 +247,7 @@ export class ShopView {
         ? actions.onExpand()
         : id === 'worker'
           ? actions.onHire()
-          : actions.onBuyItem(id);
+          : actions.onBuyItem(id, this.set);
     if (!paid) return;
     motion.sell(id);
     motion.say(soldWords(this.sales++));
@@ -275,7 +293,7 @@ export class ShopView {
     const { touched } = this.hits;
     const { shown, way, sheetAt, drawnSheet, words, spoken, coins, face, sold } = motion;
     const drawn = JSON.stringify([
-      [this.window, status, picked, touched, this.lookedAt, motion.ready],
+      [this.window, status, picked, this.set, touched, this.lookedAt, motion.ready],
       [shown, way, sheetAt, drawnSheet, words, Math.floor(spoken), Math.round(coins), face, sold],
     ]);
     if (drawn === this.drawn) return;
@@ -297,6 +315,7 @@ export class ShopView {
       touched: canPress ? touched : null,
       press: this.press,
       picked: picked && goodOf(status, picked),
+      set: this.set,
       floorIsNew: floorOnSale(status) && this.lookedAt !== status.floorSize,
       keep: (key, make) => this.keep(key, make),
     };
@@ -350,6 +369,7 @@ export class ShopView {
     if (picked && motion.drawnSheet) {
       const good = goodOf(status, picked);
       parts.push(`${good.name}: ${priceText(good).replace('¢', '')}. ${good.have}.`);
+      if (isPart(motion.drawnSheet)) parts.push(`Style: ${SET_NAMES[this.set]}.`);
     }
     parts.push(`${MERCHANT} says: ${motion.words}`);
     const words = parts.join(' ');

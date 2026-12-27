@@ -392,6 +392,10 @@ Shop table (tunable):
 | Stove   |   150 |     2 |
 | Sink    |   100 |     3 |
 
+- Furniture comes in four sets: Grimy, High-class, Midnight and Retro diner. A set is only a look: every
+  piece works the same, costs the same and is for sale from the same level in each. A new diner starts
+  with the grimy set. In the catalogue, the tag over the picked thing turns everything to the next
+  set, and what is bought comes in that one.
 - A board on the shop's wall shows one item (`src/sim/shopBoard.ts`). It is what unlocked last, on
   the level it came and after that until the player owns one. When nothing is new it is the first
   thing the diner is short of, with the reason: a chair (a table has none), a counter (fewer than

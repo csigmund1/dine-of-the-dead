@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
-import { isStove, type ItemKind, type PlacedItem, type Stove } from '../../sim/items';
+import {
+  isStove,
+  type FurnitureSet,
+  type ItemKind,
+  type PlacedItem,
+  type Stove,
+} from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import {
@@ -149,7 +155,7 @@ export class RestaurantScene extends Phaser.Scene {
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
       onResetBrain: () => resetTree(this.session.state),
-      onBuyItem: (kind) => this.buyFromShop(kind),
+      onBuyItem: (kind, set) => this.buyFromShop(kind, set),
       onExpand: () => expandFloor(this.session.state) === 'ok',
       onHire: () => hireWorker(this.session.state) === 'ok',
       onBought: (id) => this.leaveShop(id),
@@ -261,12 +267,9 @@ export class RestaurantScene extends Phaser.Scene {
     syncSprites(
       this.itemSprites,
       this.session.state.items,
-      (item) =>
-        this.view.world(
-          this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item.kind, item.facing)),
-        ),
+      (item) => this.view.world(this.add.image(0, 0, FURNITURE_SPRITE, furnitureFrame(item))),
       (sprite, item) => {
-        setFrameIfChanged(sprite, furnitureFrame(item.kind, item.facing));
+        setFrameIfChanged(sprite, furnitureFrame(item));
         const foot = this.itemFoot(item);
         const dragging = this.editor.isDragging(item);
         // A dragged item floats above everything so it is never hidden by what it passes over.
@@ -401,8 +404,8 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
-  private buyFromShop(kind: ItemKind): boolean {
-    const item = buyItem(this.session.state, kind);
+  private buyFromShop(kind: ItemKind, set: FurnitureSet): boolean {
+    const item = buyItem(this.session.state, kind, set);
     if (typeof item === 'string') return false;
     this.bought = item;
     return true;

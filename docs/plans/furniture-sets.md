@@ -29,4 +29,18 @@ Five sets of table, chair, stove, counter and sink (user, 2026-12-26). Made with
 | F4  | Set 5, recoloured from set 2                                               | Same shapes, pixel for pixel; the user has picked the colours                 |
 | F5  | In the game: a set on each item, saved, and a way to choose it in the shop | Rules, save and browser tests; how the shop shows sets is the user's decision |
 
-Open: prices and levels for each set, and how the shop shows them.
+Done: F1, F2, F3 and F5 (2026-12-26). In the game each item has a `set` (`src/sim/items.ts`), and the
+presets show one set each: new and early grimy, mid retro, late midnight, endgame high-class.
+
+## Open
+
+- **A design of its own for each set** (user, 2026-12-26): the sinks, tables and chairs should be
+  completely different styles, not one shape in other materials. The pieces in the game share their
+  shapes, and stay until the redo. Grey proposals, not yet approved, are drawn by
+  `art/tools/set-shapes.cjs` (`raw/guide-<piece>-<set>.png`): high-class a farmhouse sink, a round table
+  under a cloth and an upholstered chair; midnight a bowl on a slab, a folded-slab table and a Z chair;
+  retro a double basin on legs, a round column table and a swivel chair. 12 pictures, 60 generations; the
+  plan renews on 2027-01-07. A round or draped piece changes what `cut-fronts.cjs` cuts from each chair.
+- **Prices and levels:** every set costs the same for now, and is for sale from the item's own level.
+- **How the shop shows sets:** one tag over the show room turns to the next set. The user has not reviewed it.
+- **F4,** the recoloured fifth set.

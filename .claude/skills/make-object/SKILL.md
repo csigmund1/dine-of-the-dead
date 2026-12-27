@@ -116,6 +116,12 @@ Props (pot, bowl, plate) use the same idea on a smaller canvas; the frame size
 and anchor for props are decided with the user the first time (record them in
 `docs/art-style.md`).
 
+**Better than the bare box: a grey guide** (2026-12-26). Draw the parts on it too, in neutral grey, with
+their layout: `art/tools/set-guides.cjs` (the sets' pieces) or `art/tools/set-shapes.cjs` (new shapes from
+small solid models). From a bare box, proportions and centring go wrong. Show the user the grey shapes
+and get an OK before any call, above all when sets or variants should differ in shape. The furniture in
+the game is at `art/final/<kind>/<kind>-<set>.aseprite`; the stoves' box is 44×24.
+
 ## 3. The PixelLab call (5 generations, approval first)
 
 Show the user the exact call and its cost, wait for an OK, then hand it to the

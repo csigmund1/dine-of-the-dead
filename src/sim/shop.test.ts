@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_TILE, STARTING_FLOOR_SIZE } from './grid';
 import { atWorkTile, route } from './occupancy';
 import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
-import { placeItem, type ItemKind } from './items';
+import { FURNITURE_SETS, placeItem, type ItemKind } from './items';
 import { buyCheck, buyItem, expandCheck, expandFloor, nextExpansion, shopOptions } from './shop';
 import { createInitialState } from './state';
 import { atLevel, rich, placeAnyway } from './testUtils';
@@ -23,6 +23,16 @@ describe('the shop', () => {
     expect(table.dirtyPlates).toBe(0);
     expect(state.items).toHaveLength(before + 1);
     expect(state.coins).toBe(10_000 - SHOP.table.price);
+  });
+
+  it('sells every set for the same price, and the grimy one unless asked', () => {
+    const state = rich();
+    for (const set of FURNITURE_SETS) {
+      const { coins } = state;
+      expect(buyItem(state, 'chair', set)).toMatchObject({ kind: 'chair', set });
+      expect(coins - state.coins).toBe(SHOP.chair.price);
+    }
+    expect(buyItem(state, 'chair')).toMatchObject({ set: 'grimy' });
   });
 
   it('puts new items near the middle of the floor', () => {

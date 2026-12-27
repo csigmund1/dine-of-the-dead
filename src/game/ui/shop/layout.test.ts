@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SET_NAMES } from '../../../sim/catalog';
 import type { BoardReason } from '../../../sim/shopBoard';
 import { textWidth, wrapText } from '../shelf/font';
 import type { Rect } from '../shelf/pixels';
@@ -129,6 +130,9 @@ describe.each(WINDOWS)('the shop in a window of %i by %i', (width, height) => {
     expect(tabs * scale).toBeGreaterThanOrEqual(38);
     for (const cell of [...cells, room]) expect(inside(cell, sheet)).toBe(true);
     for (const cell of cells) expect(Math.min(cell.w, cell.h) * scale).toBeGreaterThanOrEqual(38);
+    // The style tag hangs inside the room.
+    for (const name of Object.values(SET_NAMES))
+      expect(textWidth(`${name} >`) + 10, name).toBeLessThanOrEqual(room.w);
     // The words start under the name (and what you have, upright) and end above the Buy tag.
     const left = upright ? room.x + room.w + 6 : room.x;
     const w = upright ? sheet.x + sheet.w - 6 - left : room.w;

@@ -1,4 +1,4 @@
-import type { ItemKind } from '../../../sim/items';
+import type { FurnitureSet, ItemKind } from '../../../sim/items';
 import type { ShopImage } from '../../artUrls';
 import type { Art } from '../canvasArt';
 import type { Fill } from '../shelf/pixels';
@@ -12,8 +12,8 @@ export interface ShopPictures {
   art: Record<ShopImage, Art>;
   coins: Art;
   worker: Art;
-  /** Every item, as it stands on the floor facing you. */
-  items: Record<ItemKind, Art>;
+  /** Every item in every look, as it stands on the floor facing you. */
+  items: Record<FurnitureSet, Record<ItemKind, Art>>;
 }
 
 /** What pressing things in the shop does. */
@@ -24,6 +24,8 @@ export interface ShopPresses {
   onBoard: () => void;
   onBack: () => void;
   onPick: (id: GoodId) => void;
+  /** The catalogue's next look. */
+  onNextSet: () => void;
   onBuy: (id: GoodId) => void;
 }
 
@@ -40,6 +42,8 @@ export interface ShopScene {
   pictures: ShopPictures;
   /** What is picked in the sheet that lies open. */
   picked: Good | null;
+  /** The look the catalogue shows and sells. */
+  set: FurnitureSet;
   /** The plan has something new on it that the player has not looked at. */
   floorIsNew: boolean;
   press: ShopPresses;

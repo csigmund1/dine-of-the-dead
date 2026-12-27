@@ -1,7 +1,7 @@
-import type { ItemFacing, ItemKind, PlacedItem } from '../sim/items';
+import type { FurnitureSet, ItemFacing, ItemKind, PlacedItem } from '../sim/items';
 import type { Point } from './iso';
 
-/** The packed sprite holding one frame per item kind and drawn view from art/final/. */
+/** The packed sprite holding one frame per item kind, set and drawn view from art/final/. */
 export const FURNITURE_SPRITE = 'furniture';
 
 /**
@@ -18,8 +18,12 @@ const FACING_VIEW: Record<ItemFacing, View> = {
 };
 
 /** The atlas frame for an item; its anchor (the origin) is the tile's foot point. */
-export const furnitureFrame = (kind: ItemKind, facing: ItemFacing): string =>
-  `${kind}-${FACING_VIEW[facing]}-0`;
+export const furnitureFrame = (item: Pick<PlacedItem, 'kind' | 'set' | 'facing'>): string =>
+  `${item.kind}-${item.set}-${FACING_VIEW[item.facing]}-0`;
+
+/** The frame that shows an item in the shop: its front, facing down-right. */
+export const shopFrame = (kind: ItemKind, set: FurnitureSet): string =>
+  furnitureFrame({ kind, set, facing: 'colPlus' });
 
 /** The packed sprite with the chair's backrest alone, for its two back views. */
 export const CHAIR_BACK_SPRITE = 'chair-back';
@@ -28,9 +32,11 @@ export const CHAIR_BACK_SPRITE = 'chair-back';
  * The frame to draw again over whoever sits on an item, or null for none: a chair seen from behind
  * has its backrest nearer the viewer than its seat.
  */
-export function chairBackFrame({ kind, facing }: Pick<PlacedItem, 'kind' | 'facing'>) {
+export function chairBackFrame({ kind, set, facing }: Pick<PlacedItem, 'kind' | 'set' | 'facing'>) {
   const view = FACING_VIEW[facing];
-  return kind === 'chair' && (view === 'ne' || view === 'nw') ? `chair-back-${view}-0` : null;
+  return kind === 'chair' && (view === 'ne' || view === 'nw')
+    ? `chair-back-${set}-${view}-0`
+    : null;
 }
 
 /**

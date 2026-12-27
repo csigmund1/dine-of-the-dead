@@ -1,6 +1,7 @@
 import { drawText, textWidth, COIN } from '../shelf/font';
 import { GOLD, INK, PAPER, type Fill, type Rect } from '../shelf/pixels';
 import { drawFocus } from '../shelf/wood';
+import { SET_NAMES } from '../../../sim/catalog';
 import { formatCoins } from '../../format';
 import {
   BLUEPRINT,
@@ -150,8 +151,15 @@ function drawCatalogue(scene: ShopScene, sheet: Rect, part: Part): void {
 }
 
 const isLocked = ({ result }: Good): boolean => result === 'needsLevel';
-const pictureOf = ({ pictures }: ShopScene, { id }: Good) =>
-  id === 'floor' || id === 'worker' ? pictures.worker : pictures.items[id];
+const pictureOf = ({ pictures, set }: ShopScene, { id }: Good) =>
+  id === 'floor' || id === 'worker' ? pictures.worker : pictures.items[set][id];
+
+/** Over the show room: the look everything is shown in; pressing it turns to the next one. */
+function addSetTag({ tags, set, press }: ShopScene, room: Rect): void {
+  const name = `Style: ${SET_NAMES[set]}. Show the next style`;
+  const spec = { id: 'set', name, text: `${SET_NAMES[set]} >`, onPress: press.onNextSet };
+  tags.text(spec, Math.round(room.x + room.w / 2), room.y + 2);
+}
 
 /** One thing: its picture, its name and price, and a ring in red pencil when it is picked. */
 function drawGood(scene: ShopScene, good: Good, cell: Rect & { middle: number }): void {
@@ -201,6 +209,7 @@ function drawPicked(scene: ShopScene, good: Good, sheet: Rect, room: Rect): void
   context.globalAlpha = alpha;
   context.drawImage(art, x - Math.round(art.width / 2), foot - art.height);
   context.globalAlpha = 1;
+  addSetTag(scene, room);
 
   // Its words stand under the room, or beside it on an upright phone.
   const left = upright ? room.x + room.w + 6 : room.x;

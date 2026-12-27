@@ -65,13 +65,13 @@ function drawSign(fill: Fill, screenW: number): void {
 }
 
 function drawBoards(scene: ShopScene): void {
-  const { context, fill, layout, status, pictures, press, keep } = scene;
+  const { context, fill, layout, status, pictures, set, press, keep } = scene;
   const { board: wall, staff } = layout;
   const good = itemGood(status, status.board.kind);
   const heading = boardHeading(status.board);
   const [name, price] = [good.name, priceText(good)];
-  const art = pictures.items[status.board.kind];
-  const news = keep(`poster ${heading} ${name} ${price}`, () =>
+  const art = pictures.items[set][status.board.kind];
+  const news = keep(`poster ${heading} ${name} ${price} ${set}`, () =>
     poster(pictures.art.poster, wall.rect, { art, heading, name, price }),
   );
   drawHung(context, fill, news, wall.rect.x, wall.rect.y);

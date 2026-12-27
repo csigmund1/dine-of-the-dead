@@ -1,5 +1,5 @@
 import { DIRECTION_NAMES } from './grid';
-import { canFace, ITEM_KINDS, type PlacedItem } from './items';
+import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
 import { DISH_IDS } from './dishes';
 import { RECIPE_IDS } from './recipes';
@@ -11,7 +11,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 
 /** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
 export interface SaveData {
@@ -190,6 +190,7 @@ function isPlacedItem(value: unknown): value is PlacedItem {
     !isRecord(value) ||
     !isPositiveInteger(value.id) ||
     !isTile(value.tile) ||
+    !isOneOf(FURNITURE_SETS, value.set) ||
     !(isOneOf(ITEM_KINDS, value.kind) && canFace(value.kind, value.facing))
   ) {
     return false;
