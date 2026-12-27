@@ -653,3 +653,11 @@ before that, also not a first draft. No palette, sim or save change.
 - Each has a page in the zombie scrapbook, which came in from `main`: Nos. 10 to 14, before the VIPs. The photos
   now take three openings on a computer. The Sous-Chef and the Wandering Chef became neighbours, too wide
   together for the smallest phones, so there the caption is "Wandering Chef".
+
+## Furniture sets (F1–F5, branch `furniture-sets`)
+
+- **F1, no more oven (2026-12-26).** The user removed it: every dish cooks on a stove, with its level, cost,
+  time and price unchanged. Recipes no longer name their equipment, and the sim says "stove" where it said
+  "station". Save version 25, so older saves are discarded. The mid and endgame presets have
+  stoves where the ovens were. The `make-object` skill now covers sets, recolours and finishing in Aseprite,
+  as `make-sprite` does.

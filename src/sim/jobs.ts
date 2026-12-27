@@ -1,7 +1,7 @@
 import { hasPower } from './bonuses';
 import { isOnFloor, sameTile, type Tile } from './grid';
 import { ofKind, type PlacedItem } from './items';
-import { isDone, simmers, stations } from './kitchen';
+import { isDone, simmers, stoves } from './kitchen';
 import { canEnter, isRoomFor, route, workTiles } from './occupancy';
 import { findPathFromAny } from './pathfinding';
 import type { GameState } from './state';
@@ -57,11 +57,11 @@ function openJobs(state: GameState): OpenJob[] {
     if (!counter) continue;
     offer({ kind: 'serve', customerId: customer.id, nextCustomerId: null }, counter);
   }
-  const cooking = stations(state);
-  for (const station of cooking) {
-    if (!station.job || !isDone(station.job)) continue;
-    if (!findCounter(state, station.job.recipeId, null)) continue; // nowhere to put it yet
-    offer({ kind: 'deliver', stationId: station.id, counterId: null }, station);
+  const cooking = stoves(state);
+  for (const stove of cooking) {
+    if (!stove.job || !isDone(stove.job)) continue;
+    if (!findCounter(state, stove.job.recipeId, null)) continue; // nowhere to put it yet
+    offer({ kind: 'deliver', stoveId: stove.id, counterId: null }, stove);
   }
   const hasSink = state.items.some(ofKind('sink')); // otherwise plates stay on the tables
   const tablesLeft = hasPower(state, 'stackedPlates') ? STACKED_TABLES : 1;
@@ -70,9 +70,9 @@ function openJobs(state: GameState): OpenJob[] {
       offer({ kind: 'clear', tableId: table.id, sinkId: null, tablesLeft }, table);
     }
   }
-  for (const station of cooking) {
-    if (station.job && !isDone(station.job) && !simmers(state, station.job)) {
-      offer({ kind: 'cook', stationId: station.id }, station);
+  for (const stove of cooking) {
+    if (stove.job && !isDone(stove.job) && !simmers(state, stove.job)) {
+      offer({ kind: 'cook', stoveId: stove.id }, stove);
     }
   }
   return jobs;

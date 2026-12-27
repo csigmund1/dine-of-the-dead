@@ -40,7 +40,6 @@ const index = JSON.parse(await readFile('art/sprites.json', 'utf8')).sprites;
 const references = await Promise.all(
   [
     ['furniture', 'stove', 'stove-sw-0', 'Stove'],
-    ['furniture', 'oven', 'oven-sw-0', 'Oven'],
     ['furniture', 'sink', 'sink-sw-0', 'Sink'],
     ['furniture', 'counter', 'counter-sw-0', 'Counter'],
     ['worker', 'worker', 'idle-se-0', 'Worker'],

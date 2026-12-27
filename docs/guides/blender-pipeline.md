@@ -8,7 +8,7 @@ experimental: the refrigerator, stove and worker below are drafts in
 [art-style.md](../art-style.md); this guide adds only what is specific to
 Blender.
 
-The approved stove, oven, sink, counter, and worker set the scale and finish for
+The approved stove, sink, counter, and worker set the scale and finish for
 new assets. The refrigerator is a Blender pipeline draft staged in `art/review/`.
 
 ## Setup and a first render

@@ -41,7 +41,6 @@ export function chairBackFrame({ kind, facing }: Pick<PlacedItem, 'kind' | 'faci
  */
 const ITEM_TOP: Record<ItemKind, number> = {
   stove: 20,
-  oven: 28,
   counter: 18,
   sink: 20,
   table: 18,

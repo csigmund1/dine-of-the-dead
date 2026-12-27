@@ -9,7 +9,6 @@ export const SHOP: Record<ItemKind, { name: string; price: number; level: number
   chair: { name: 'Chair', price: 20, level: 1 },
   stove: { name: 'Stove', price: 150, level: 2 },
   sink: { name: 'Sink', price: 100, level: 3 },
-  oven: { name: 'Oven', price: 600, level: 6 },
 };
 
 /** The order items are listed in the shop. */

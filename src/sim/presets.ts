@@ -32,7 +32,6 @@ interface Stage {
 /** What each character of a floor map stands for; a chair's arrow points at its table. */
 const LEGEND: Readonly<Record<string, { kind: ItemKind; facing?: ItemFacing }>> = {
   S: { kind: 'stove' },
-  O: { kind: 'oven' },
   C: { kind: 'counter' },
   K: { kind: 'sink' },
   T: { kind: 'table' },
@@ -73,7 +72,7 @@ export const STAGES = {
     ],
     nodes: [],
     floor: [
-      '.SOCC.K.',
+      '.SSCC.K.',
       '........',
       '........',
       '.T.T.T.T',
@@ -121,7 +120,7 @@ export const STAGES = {
     ],
     nodes: NODE_IDS,
     floor: [
-      '.SSOOCCCCK',
+      '.SSSSCCCCK',
       '..........',
       '.T.T.T.T.T',
       '.^.^.^.^.^',

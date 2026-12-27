@@ -447,7 +447,7 @@
     },
     "furniture": {
       "kind": "object",
-      "sourceFolders": ["chair", "counter", "oven", "sink", "stove", "table"],
+      "sourceFolders": ["chair", "counter", "sink", "stove", "table"],
       "frame": {
         "w": 48,
         "h": 64

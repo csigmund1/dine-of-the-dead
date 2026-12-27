@@ -27,8 +27,9 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   await inShop(page, 'Catalogue').click();
   // What is locked is shown, with its level, and has nothing to buy it with.
   await inShop(page, 'Stove, 150 coins, for sale from level 2').click();
-  await expect(shop(page)).toContainText('Cooks most dishes. For sale from level 2.');
+  await expect(shop(page)).toContainText('Cooks every dish. For sale from level 2.');
   await expect(inShop(page, /^Buy/)).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/shop-kitchen.png' });
   await inShop(page, 'Seats').click();
   await inShop(page, 'Table, 60 coins').click();
   await expect(shop(page)).toContainText('Table: 60. You have 2.');
@@ -63,7 +64,7 @@ test('the board shows what a new level brought, and opens the catalogue at it', 
   await cheat(page, 'Level up');
   await expect(page.locator('.level-banner')).toContainText('New in the shop: Stove');
   await inShop(page, 'New in: Stove').click();
-  await expect(shop(page)).toContainText('Cooks most dishes. You are 50 short.');
+  await expect(shop(page)).toContainText('Cooks every dish. You are 50 short.');
   await expect(inShop(page, /^Buy Stove/)).toHaveAccessibleName(
     'Buy Stove for 150 coins, you need 50 more coins',
   );
@@ -133,12 +134,14 @@ test('the keyboard alone buys, goes back and leaves', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(inShop(page, 'Catalogue')).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(inShop(page, /^New in/)).toBeFocused();
+  await expect(inShop(page, 'Mort says: Stove')).toBeFocused();
   await page.screenshot({ path: 'test-results/shop-focus.png' });
   await inShop(page, 'Catalogue').focus();
   await page.keyboard.press('Enter');
   await expect(inShop(page, /^Buy Stove/)).toBeVisible(); // the catalogue has slid in
   await page.keyboard.press('ArrowDown');
+  await expect(shop(page)).toContainText('Counter: 80.');
+  await page.keyboard.press('ArrowLeft');
   await expect(shop(page)).toContainText('Sink: 100.');
   await page.keyboard.press('ArrowRight');
   await expect(shop(page)).toContainText('Counter: 80.');

@@ -56,7 +56,11 @@ been in. Look approved by the user 2026-12-26 after four rounds
 ([art](../art/final/encyclopedia/README.md)); built in full on
 branch `zombie-encyclopedia`. Its look in the game is waiting for the user's review.
 
-**Next:** nothing is planned; ask the user. The user's review of the skill tree is still open. Open review items are in
+**Furniture sets** (F1–F5): five sets of table, chair, stove, counter and sink, looks only; the oven
+is gone and every dish cooks on a stove (user, 2026-12-26). Steps and decisions:
+[furniture-sets.md](plans/furniture-sets.md). Done: F1, on branch `furniture-sets`.
+
+**Next:** F2, one stove for each set, once the user approves the PixelLab calls. The user's review of the skill tree is still open. Open review items are in
 [TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was Z5's (2026-12-26).
 
 ## Steps

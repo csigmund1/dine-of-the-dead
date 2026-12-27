@@ -286,7 +286,7 @@ User, 2026-12-22. A car drives by on the road outside now and then.
 
 User, 2026-12-22. The player can upgrade kitchen equipment.
 
-- Today every stove, oven, counter and sink of a kind is the same, and the only
+- Today every stove, counter and sink of a kind is the same, and the only
   way to improve the kitchen is to buy more of them or spend brains in the
   Kitchen lobe (`design.md`, Shop table and Skill tree).
 - To decide:
@@ -298,6 +298,9 @@ User, 2026-12-22. The player can upgrade kitchen equipment.
   - How it adds up with the Kitchen lobe's cook time and Big Pots bonuses, so
     the two don't make each other pointless.
   - Art: whether each tier looks different, which needs every facing drawn.
+  - Whether some dishes need a particular stove (user, 2026-12-26). Every dish cooks on any stove
+    since the oven went; the furniture sets are looks only for now, but later a dish may ask for
+    a certain one before it can be cooked.
 
 ### 15. Dish management: washing and plating
 

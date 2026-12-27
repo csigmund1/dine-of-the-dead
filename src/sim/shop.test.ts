@@ -10,7 +10,7 @@ import { atLevel, rich, placeAnyway } from './testUtils';
 describe('the shop', () => {
   it('sells every kind of item', () => {
     expect([...SHOP_KINDS].sort()).toEqual(
-      (['chair', 'counter', 'oven', 'sink', 'stove', 'table'] satisfies ItemKind[]).sort(),
+      (['chair', 'counter', 'sink', 'stove', 'table'] satisfies ItemKind[]).sort(),
     );
   });
 
@@ -35,11 +35,11 @@ describe('the shop', () => {
   it('items unlock with the level', () => {
     const state = rich(1);
     expect(buyCheck(state, 'stove').result).toBe('needsLevel');
-    expect(buyItem(state, 'oven')).toBe('needsLevel');
+    expect(buyItem(state, 'sink')).toBe('needsLevel');
     atLevel(state, SHOP.stove.level);
     expect(buyCheck(state, 'stove').result).toBe('ok');
-    atLevel(state, SHOP.oven.level);
-    expect(buyCheck(state, 'oven').result).toBe('ok');
+    atLevel(state, SHOP.sink.level);
+    expect(buyCheck(state, 'sink').result).toBe('ok');
   });
 
   it('refuses without enough coins and changes nothing', () => {
@@ -91,7 +91,7 @@ describe('the shop', () => {
       ...SHOP.stove,
       result: 'ok',
     });
-    expect(options.find((o) => o.kind === 'oven')?.result).toBe('needsLevel');
+    expect(options.find((o) => o.kind === 'sink')?.result).toBe('needsLevel');
   });
 });
 

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { isStation, type ItemKind, type PlacedItem, type Station } from '../../sim/items';
+import { isStove, type ItemKind, type PlacedItem, type Stove } from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import {
@@ -81,10 +81,10 @@ export class RestaurantScene extends Phaser.Scene {
   private guestBook!: GuestBook;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
-  /** The stove or oven the cookbook was opened for, if one was tapped. */
-  private cookOn: Station | null = null;
+  /** The stove the cookbook was opened for, if one was tapped. */
+  private cookOn: Stove | null = null;
   /**
-   * Play mode: tapping a free stove or oven opens the cookbook for it, a counter with food its
+   * Play mode: tapping a free stove opens the cookbook for it, a counter with food its
    * panel. Edit mode: tapping/dragging moves furniture.
    */
   private editMode = false;
@@ -219,13 +219,13 @@ export class RestaurantScene extends Phaser.Scene {
     }
   }
 
-  /** Opens the cookbook, for a tapped stove or oven (`station`) or for any that is free. */
-  private openCookbook(station: Station | null = null): void {
-    this.cookOn = station;
-    this.hud.openCookbook(station?.kind ?? null);
+  /** Opens the cookbook, for a tapped stove or for any that is free. */
+  private openCookbook(stove: Stove | null = null): void {
+    this.cookOn = stove;
+    this.hud.openCookbook(stove !== null);
   }
 
-  /** A book's dishes as the cookbook shows them, cooked on the tapped station if there is one. */
+  /** A book's dishes as the cookbook shows them, cooked on the tapped stove if there is one. */
   private dishesOf(book: ShelfBook['id']): DishRow[] {
     const { state } = this.session;
     if (book === SECRET_BOOK_ID) return secretPages(state).map(secretRow);
@@ -233,8 +233,8 @@ export class RestaurantScene extends Phaser.Scene {
     return cookbookPages(state, book, cookMs, this.cookOn?.id ?? null).map(recipeRow);
   }
 
-  private cookFromBook({ id, stationId }: CookbookEntry): void {
-    if (stationId !== null) startCooking(this.session.state, stationId, id, this.settings.cookMs);
+  private cookFromBook({ id, stoveId }: CookbookEntry): void {
+    if (stoveId !== null) startCooking(this.session.state, stoveId, id, this.settings.cookMs);
     this.hud.closeMenu();
   }
 
@@ -343,7 +343,7 @@ export class RestaurantScene extends Phaser.Scene {
     }
     const tile = worldToTile(world);
     const item = itemAt(state, tile);
-    if (isStation(item) && canTakeOrder(item)) {
+    if (isStove(item) && canTakeOrder(item)) {
       this.openCookbook(item);
       return;
     }

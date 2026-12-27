@@ -1,14 +1,12 @@
 import { BOOKS } from '../../../sim/books';
-import { SHOP } from '../../../sim/catalog';
 import { isOwned, type ShelfBook } from '../../../sim/cookbook';
-import type { StationKind } from '../../../sim/items';
 import { SECRET_BOOK, SECRET_BOOK_ID, SECRET_DISH_IDS } from '../../../sim/secretDishes';
 
 /** What the bookcase says about its books. */
 
-/** The title on the crown; `station` is the stove or oven the player tapped, if they did. */
-export const titleText = (station: StationKind | null): string =>
-  station ? `Cook on this ${SHOP[station].name.toLowerCase()}` : 'Choose a cookbook';
+/** The title on the crown; `onStove` when the player tapped a stove to open it. */
+export const titleText = (onStove: boolean): string =>
+  onStove ? 'Cook on this stove' : 'Choose a cookbook';
 
 export const bookName = (id: ShelfBook['id']): string =>
   id === SECRET_BOOK_ID ? SECRET_BOOK.name : BOOKS[id].name;

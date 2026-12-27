@@ -1,4 +1,4 @@
-import { isDone, stations, stockedCounters, type CookJob, type StockedCounter } from './kitchen';
+import { isDone, stoves, stockedCounters, type CookJob, type StockedCounter } from './kitchen';
 import { unorderedOn } from './orders';
 import { nextRandom, pickRandom, randomWhole } from './random';
 import type { DishId } from './dishes';
@@ -48,7 +48,7 @@ export const VIPS: Record<VipKind, VipRule> = {
   'sous-chef': {
     chance: 0.005,
     fromLevel: 1,
-    isUseful: (state) => stations(state).some(({ job }) => job && !isDone(job)),
+    isUseful: (state) => stoves(state).some(({ job }) => job && !isDone(job)),
     onSeat: sousChefCut,
   },
   'wandering-chef': { chance: 0.005, fromLevel: 4 },
@@ -66,7 +66,7 @@ export const SOUS_CHEF_CUT_MS = 2 * 60 * 60_000;
  */
 function sousChefCut(state: GameState, events: SimEvent[]): void {
   let target: CookJob | undefined;
-  for (const { job } of stations(state)) {
+  for (const { job } of stoves(state)) {
     if (job && !isDone(job) && (!target || job.remainingMs > target.remainingMs)) target = job;
   }
   if (!target) return;

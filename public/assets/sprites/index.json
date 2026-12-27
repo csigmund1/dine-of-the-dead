@@ -1218,26 +1218,6 @@
           "loop": true
         },
         {
-          "key": "oven-se",
-          "base": "oven",
-          "direction": "se",
-          "frames": [
-            "oven-se-0"
-          ],
-          "fps": 8,
-          "loop": true
-        },
-        {
-          "key": "oven-sw",
-          "base": "oven",
-          "direction": "sw",
-          "frames": [
-            "oven-sw-0"
-          ],
-          "fps": 8,
-          "loop": true
-        },
-        {
           "key": "sink-se",
           "base": "sink",
           "direction": "se",

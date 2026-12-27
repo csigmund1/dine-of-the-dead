@@ -30,7 +30,7 @@ export const PARTS = ['kitchen', 'seats'] as const;
 export type Part = (typeof PARTS)[number];
 export const PART_NAMES: Record<Part, string> = { kitchen: 'Kitchen', seats: 'Seats' };
 const PART_KINDS: Record<Part, readonly ItemKind[]> = {
-  kitchen: ['stove', 'oven', 'sink', 'counter'],
+  kitchen: ['stove', 'sink', 'counter'],
   seats: ['table', 'chair'],
 };
 export const partOf = (kind: ItemKind): Part =>
@@ -52,8 +52,7 @@ export interface Good {
 }
 
 const BLURBS: Record<ItemKind, string> = {
-  stove: 'Cooks most dishes.',
-  oven: 'Bakes pies.',
+  stove: 'Cooks every dish.',
   counter: 'Holds one dish for serving.',
   table: 'Zombies eat here. Needs a chair.',
   chair: 'A seat beside a table.',

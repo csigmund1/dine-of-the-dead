@@ -1,5 +1,5 @@
 import { DIRECTION_NAMES } from './grid';
-import { canFace, ITEM_KINDS, STATION_KINDS, type PlacedItem } from './items';
+import { canFace, ITEM_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
 import { DISH_IDS } from './dishes';
 import { RECIPE_IDS } from './recipes';
@@ -11,7 +11,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 
 /** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
 export interface SaveData {
@@ -151,9 +151,9 @@ function isTask(value: unknown): boolean {
   if (!isRecord(value)) return false;
   switch (value.kind) {
     case 'cook':
-      return isPositiveInteger(value.stationId);
+      return isPositiveInteger(value.stoveId);
     case 'deliver':
-      return isPositiveInteger(value.stationId) && isIdOrNull(value.counterId);
+      return isPositiveInteger(value.stoveId) && isIdOrNull(value.counterId);
     case 'serve':
       return isPositiveInteger(value.customerId) && isIdOrNull(value.nextCustomerId);
     case 'clear':
@@ -194,8 +194,9 @@ function isPlacedItem(value: unknown): value is PlacedItem {
   ) {
     return false;
   }
-  if (isOneOf(STATION_KINDS, value.kind)) return value.job === undefined || isCookJob(value.job);
   switch (value.kind) {
+    case 'stove':
+      return value.job === undefined || isCookJob(value.job);
     case 'counter':
       return value.dish === undefined || isDish(value.dish);
     case 'table':

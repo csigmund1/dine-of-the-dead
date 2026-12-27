@@ -1,7 +1,6 @@
 import './bookcase.css';
 import { BOOKS, type BookId } from '../../../sim/books';
 import { isOwned, type CookbookEntry, type ShelfBook } from '../../../sim/cookbook';
-import type { StationKind } from '../../../sim/items';
 import { formatCoins } from '../../format';
 import { fillOn, wiped } from '../canvasArt';
 import { el } from '../dom';
@@ -44,8 +43,8 @@ export interface BookcaseStatus {
   shelf: readonly ShelfBook[];
   /** The row of books on the HUD, which the case grows out of. */
   hud: Pick<ShelfStatus, 'books' | 'parcel'>;
-  /** The stove or oven the player tapped, if they did. */
-  station: StationKind | null;
+  /** Whether the player tapped a stove to open it. */
+  onStove: boolean;
   /** A book's dishes, in order. */
   dishes: (id: ShelfBook['id']) => DishRow[];
 }
@@ -227,7 +226,7 @@ export class BookcaseView {
     // Drawn again only when something it shows has changed.
     const drawn = JSON.stringify([
       [innerWidth, innerHeight, this.dishesLoaded],
-      [status.level, status.coins, status.shelf, status.station, book],
+      [status.level, status.coins, status.shelf, status.onStove, book],
       [motion.phase, motion.grown, motion.opened, motion.selected, motion.spread],
       [motion.turn, motion.unwrapping, status.shelf.map(({ id }) => motion.outOf(id))],
       [this.hits.touched, this.knock(status), this.hop(status, nowMs), this.dishHop(nowMs)],
@@ -415,7 +414,7 @@ export class BookcaseView {
         outline: INK,
       });
     const roomy = w > 240;
-    write(titleText(status.station), roomy ? middle : middle - 4, y + 7, GOLD, roomy);
+    write(titleText(status.onStove), roomy ? middle : middle - 4, y + 7, GOLD, roomy);
     const beside = tight
       ? `   ${COIN}${formatCoins(status.coins)}`
       : wide
@@ -658,7 +657,7 @@ export class BookcaseView {
   /** What a screen reader finds: the title, then the chosen book or the open pages. */
   private describe(status: BookcaseStatus, book: OpenBookStatus | null): void {
     const chosen = status.shelf.find(({ id }) => id === this.motion.selected);
-    const parts = [titleText(status.station), `Level ${status.level}`];
+    const parts = [titleText(status.onStove), `Level ${status.level}`];
     if (book && this.motion.phase === 'book')
       parts.push(book.name, book.learned, pageText(book, this.motion.spread));
     else {

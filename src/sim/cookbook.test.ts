@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, BOOKS, recipesTaught } from './books';
 import { cookbookPages, cookbookShelf, isOwned } from './cookbook';
-import { stations } from './kitchen';
+import { stoves } from './kitchen';
 import { gainXp, grantCoins } from './ledger';
 import { xpForLevel } from './levels';
 import { RECIPE_IDS, RECIPES } from './recipes';
@@ -25,11 +25,6 @@ describe('the books', () => {
       expect(RECIPES[first!].level).toBe(BOOKS[b].level);
       for (const r of rest) expect(RECIPES[r].level).toBeGreaterThanOrEqual(BOOKS[b].level);
     }
-  });
-
-  it('oven recipes come no earlier than the oven (level 6)', () => {
-    for (const id of RECIPE_IDS)
-      if (RECIPES[id].equipment === 'oven') expect(RECIPES[id].level).toBeGreaterThanOrEqual(6);
   });
 
   it('a new game owns the Graveyard Grill and knows only the Brain Burger', () => {
@@ -112,11 +107,11 @@ describe('the cookbook shelf', () => {
 });
 
 describe('a book’s pages', () => {
-  it('list its recipes in order, known or not, with a free station to cook on', () => {
+  it('list its recipes in order, known or not, with a free stove to cook on', () => {
     const state = createInitialState();
     const pages = cookbookPages(state, 'graveyardGrill');
     expect(pages.map((e) => e.id)).toEqual(BOOKS.graveyardGrill.recipes);
-    const stove = stations(state)[0]!;
+    const stove = stoves(state)[0]!;
     expect(pages[0]).toEqual({
       id: 'brainBurger',
       known: true,
@@ -124,18 +119,18 @@ describe('a book’s pages', () => {
       cookMs: 60_000,
       servings: 8,
       cook: 'ok',
-      stationId: stove.id,
+      stoveId: stove.id,
     });
     expect(pages[1]).toMatchObject({ known: false, cook: 'unknownRecipe' });
   });
 
-  it('say when every station of the right kind is busy, or there is none', () => {
+  it('say when every stove is busy, or there is none', () => {
     const state = createInitialState();
-    for (const s of stations(state))
+    for (const s of stoves(state))
       s.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill')[0]).toMatchObject({
-      cook: 'noFreeStation',
-      stationId: null,
+      cook: 'noFreeStove',
+      stoveId: null,
     });
   });
 
@@ -145,16 +140,13 @@ describe('a book’s pages', () => {
   });
 });
 
-describe('a book opened from a tapped station', () => {
-  it('cooks every recipe there, saying when the station is the wrong kind or busy', () => {
+describe('a book opened from a tapped stove', () => {
+  it('cooks every recipe there, saying when it is busy', () => {
     const state = createInitialState();
     grantCoins(state, 10_000);
-    state.knownRecipes.push('spiderPizzaSlice');
-    const stove = stations(state)[0]!;
+    const stove = stoves(state)[0]!;
     const pages = cookbookPages(state, 'graveyardGrill', null, stove.id);
-    expect(pages[0]).toMatchObject({ cook: 'ok', stationId: stove.id });
-    const pizza = pages.find((e) => e.id === 'spiderPizzaSlice');
-    expect(pizza).toMatchObject({ cook: 'wrongEquipment', stationId: stove.id });
+    expect(pages[0]).toMatchObject({ cook: 'ok', stoveId: stove.id });
     stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };
     expect(cookbookPages(state, 'graveyardGrill', null, stove.id)[0]?.cook).toBe('busy');
   });

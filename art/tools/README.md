@@ -59,7 +59,7 @@ sprite pipeline (`scripts/sprites/`); kept so a later session can reuse them.
   frame's highest (red) and lowest (cyan) point.
 - `finish-object.cjs kind se.png [outDir]`: writes `<kind>-se-0` and its
   mirror `<kind>-sw-0` (into the object drafts by default). The approved set:
-  `stove:probe-2 oven:oven-iso counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
+  `stove:probe-2 counter:counter-iso sink:sink-iso table:probe2-table chair:probe2-chair`
   (raw names in `object-drafts/raw/`), with approved frames in `art/final/<kind>/`.
 - `cut-fronts.cjs`: cuts the parts drawn over whoever is in the middle of a
   piece: the chair's backrest (`chair-back-{ne,nw}-0`) and the doorway's near

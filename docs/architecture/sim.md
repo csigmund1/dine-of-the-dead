@@ -51,7 +51,7 @@ actions follow the same shape.
   sidewalk) are ignored. Tests that need a layout the game would refuse use
   `placeAnyway` (`testUtils.ts`).
 - `workTiles` (`occupancy.ts`) is the one answer to "where does a worker stand
-  to use this": the tile in front for stoves, ovens, counters and sinks; any
+  to use this": the tile in front for stoves, counters and sinks; any
   side for tables. Jobs, tasks and the layout rule all go through it. Two
   appliances facing the same tile share it.
 - Facings are per kind (`facingsOf`, `canFace`): chairs turn all four ways,

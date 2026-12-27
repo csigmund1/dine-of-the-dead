@@ -144,7 +144,7 @@
         "y": 0.8125
       }
     },
-    "oven-se-0": {
+    "sink-se-0": {
       "frame": {
         "x": 0,
         "y": 384,
@@ -168,7 +168,7 @@
         "y": 0.8125
       }
     },
-    "oven-sw-0": {
+    "sink-sw-0": {
       "frame": {
         "x": 0,
         "y": 448,
@@ -192,7 +192,7 @@
         "y": 0.8125
       }
     },
-    "sink-se-0": {
+    "stove-se-0": {
       "frame": {
         "x": 0,
         "y": 512,
@@ -216,7 +216,7 @@
         "y": 0.8125
       }
     },
-    "sink-sw-0": {
+    "stove-sw-0": {
       "frame": {
         "x": 0,
         "y": 576,
@@ -240,7 +240,7 @@
         "y": 0.8125
       }
     },
-    "stove-se-0": {
+    "table-se-0": {
       "frame": {
         "x": 0,
         "y": 640,
@@ -264,58 +264,10 @@
         "y": 0.8125
       }
     },
-    "stove-sw-0": {
-      "frame": {
-        "x": 0,
-        "y": 704,
-        "w": 48,
-        "h": 64
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 64
-      },
-      "sourceSize": {
-        "w": 48,
-        "h": 64
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 0.8125
-      }
-    },
-    "table-se-0": {
-      "frame": {
-        "x": 0,
-        "y": 768,
-        "w": 48,
-        "h": 64
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 64
-      },
-      "sourceSize": {
-        "w": 48,
-        "h": 64
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 0.8125
-      }
-    },
     "table-sw-0": {
       "frame": {
         "x": 0,
-        "y": 832,
+        "y": 704,
         "w": 48,
         "h": 64
       },
@@ -341,7 +293,7 @@
     "image": "furniture.png",
     "size": {
       "w": 48,
-      "h": 896
+      "h": 768
     },
     "scale": "1"
   }

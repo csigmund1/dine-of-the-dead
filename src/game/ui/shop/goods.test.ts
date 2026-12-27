@@ -30,18 +30,18 @@ describe('the catalogue', () => {
 
   it('shows a price, or the level it is for sale from, and says why it cannot be bought', () => {
     const poor = statusAt(2, 30);
-    const [stove, oven, chair] = [
+    const [stove, sink, chair] = [
       goodOf(poor, 'stove'),
-      goodOf(poor, 'oven'),
+      goodOf(poor, 'sink'),
       goodOf(poor, 'chair'),
     ];
-    expect([stove, oven, chair].map(priceText)).toEqual(['¢150', 'Level 6', '¢20']);
-    expect([stove, oven, chair].map(hasPrice)).toEqual([true, false, true]);
-    expect(pickName(oven, 30)).toBe('Oven, 600 coins, for sale from level 6');
+    expect([stove, sink, chair].map(priceText)).toEqual(['¢150', 'Level 3', '¢20']);
+    expect([stove, sink, chair].map(hasPrice)).toEqual([true, false, true]);
+    expect(pickName(sink, 30)).toBe('Sink, 100 coins, for sale from level 3');
     expect(buyName(stove, 30)).toBe('Buy Stove for 150 coins, you need 120 more coins');
     expect(buyName(chair, 30)).toBe('Buy Chair for 20 coins');
-    expect(pitch(stove, 30)).toBe('Cooks most dishes. You are 120 short.');
-    expect(pitch(oven, 30)).toBe('Bakes pies. For sale from level 6.');
+    expect(pitch(stove, 30)).toBe('Cooks every dish. You are 120 short.');
+    expect(pitch(sink, 30)).toBe('Where dirty plates go. For sale from level 3.');
     expect(pitch(chair, 30)).toBe('A seat beside a table.');
     expect(pitch({ ...chair, result: 'noRoom' }, 30)).toBe(
       'A seat beside a table. No room on your floor.',

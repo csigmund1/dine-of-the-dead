@@ -187,7 +187,7 @@ proportions.
 |                           | occasional subtle fidget (`fidget`)                                                                              |
 |                           | walking without a dish (`walk`)                                                                                  |
 |                           | walking with a dish, pot or plates (`walk-carry`)                                                                |
-|                           | cooking at a stove or oven (`cook`; for now `idle`, see below)                                                   |
+|                           | cooking at a stove (`cook`; for now `idle`, see below)                                                           |
 |                           | placing a dish or plates on a counter, table or sink (`place`, 7 frames, plays once; pick-up plays it backwards) |
 |                           | standing still while carrying (`stand-carry`, 1 frame)                                                           |
 | Zombie (customer)         | standing still (`idle`, 1 frame)                                                                                 |

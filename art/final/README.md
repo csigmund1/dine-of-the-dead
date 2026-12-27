@@ -7,7 +7,7 @@ under `art/review/`.
 
 One folder per asset: characters (`worker`, `zombie`, `zombie-blonde`,
 `zombie-cop`, `zombie-dentist`, `zombie-pirate`, `zombie-astronaut`,
-`zombie-acrobat`, `zombie-dj`, `zombie-clown`, and the VIPs), furniture (`stove`, `oven`, `counter`, `sink`,
+`zombie-acrobat`, `zombie-dj`, `zombie-clown`, and the VIPs), furniture (`stove`, `counter`, `sink`,
 `table`, `chair`, `chair-back`), food (`dishes`, `plates`, `dish-library`,
 `cookbooks`) and the backdrop (`ground`, `wall-left`, `wall-right`,
 `headstones`, `trees`, `street-props`). `art/sprites.json` is the full list of

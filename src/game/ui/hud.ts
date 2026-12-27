@@ -2,7 +2,6 @@ import { PRESET_IDS, presetInfo, type PresetId } from '../../sim/presets';
 import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
-import type { StationKind } from '../../sim/items';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
@@ -21,7 +20,7 @@ import { ShelfView, type ShelfActions, type ShelvesStatus } from './shelf/shelfV
 export interface HudStatus
   extends
     Omit<ShelvesStatus, 'books' | 'parcel' | 'booksOut'>,
-    Omit<BookcaseStatus, 'hud' | 'station'> {
+    Omit<BookcaseStatus, 'hud' | 'onStove'> {
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
@@ -71,8 +70,8 @@ export class Hud {
   private readonly shop: ShopView;
   /** The zombies who have been in. */
   private readonly encyclopedia: EncyclopediaView;
-  /** The stove or oven the cookbook was opened for, if one was tapped. */
-  private station: StationKind | null = null;
+  /** Whether the cookbook was opened by tapping a stove. */
+  private onStove = false;
   private menu: HTMLElement | null = null;
   /** The books on sale the player has seen in the bookcase; the others wear a New sticker. */
   private readonly lookedAt = new Set<BookId>();
@@ -110,7 +109,7 @@ export class Hud {
     const { bookcase } = this;
     if (bookcase.isWhole) for (const id of forSale(shelf)) this.lookedAt.add(id);
     const hud = booksOnHud(shelf, this.lookedAt);
-    bookcase.update({ ...status, hud, station: this.station }, nowMs);
+    bookcase.update({ ...status, hud, onStove: this.onStove }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
     this.encyclopedia.update(status.guests, nowMs);
@@ -179,14 +178,14 @@ export class Hud {
     ]);
   }
 
-  /** The cookbook, or the same one now cooking on another stove or oven. */
-  openCookbook(station: StationKind | null): void {
+  /** The cookbook, or the same one now cooking on another stove. */
+  openCookbook(onStove: boolean): void {
     this.menu?.remove();
     this.menu = null;
     this.brain.close();
     this.shop.close();
     this.encyclopedia.close();
-    this.station = station;
+    this.onStove = onStove;
     this.bookcase.show();
   }
 

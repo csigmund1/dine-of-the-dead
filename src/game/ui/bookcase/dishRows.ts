@@ -1,6 +1,4 @@
-import { SHOP } from '../../../sim/catalog';
 import type { CookbookEntry, CookNowResult, SecretEntry } from '../../../sim/cookbook';
-import type { StationKind } from '../../../sim/items';
 import { RECIPES } from '../../../sim/recipes';
 import { formatCoins, formatDuration } from '../../format';
 import { COIN } from '../shelf/font';
@@ -24,12 +22,12 @@ export interface DishRow {
 }
 
 export function recipeRow(entry: CookbookEntry): DishRow {
-  const { name, equipment, price, xp, level } = RECIPES[entry.id];
+  const { name, price, xp, level } = RECIPES[entry.id];
   if (!entry.known) return lockedRow(entry.id, entry.id, level);
   const time = formatDuration(entry.cookMs);
   const earns = entry.servings * price;
-  const why = cookBlocked(entry.cook, equipment);
-  const station = SHOP[equipment].name;
+  const why = cookBlocked(entry.cook);
+  const note = why ?? 'Stove';
   return {
     id: entry.id,
     picture: entry.id,
@@ -39,10 +37,10 @@ export function recipeRow(entry: CookbookEntry): DishRow {
       `${time}   ${entry.servings} servings`,
       `Earns ${COIN}${formatCoins(earns)}, ${xp} XP`,
     ],
-    note: why ?? station,
+    note,
     warns: why !== null,
     cook: { cost: entry.cost, entry },
-    spoken: `${name}. ${time}, ${entry.servings} servings. Earns ${earns} coins and ${xp} XP. ${why ?? station}.`,
+    spoken: `${name}. ${time}, ${entry.servings} servings. Earns ${earns} coins and ${xp} XP. ${note}.`,
   };
 }
 
@@ -75,17 +73,14 @@ const lockedRow = (id: string, picture: string | null, level: number): DishRow =
 });
 
 /** Why a dish can't be cooked now, or null if it can. */
-export function cookBlocked(result: CookNowResult, equipment: StationKind): string | null {
-  const station = SHOP[equipment].name.toLowerCase();
+export function cookBlocked(result: CookNowResult): string | null {
   switch (result) {
     case 'ok':
       return null;
-    case 'noFreeStation':
-      return `No free ${station}`;
+    case 'noFreeStove':
+      return 'No free stove';
     case 'notEnoughCoins':
       return 'Not enough coins';
-    case 'wrongEquipment':
-      return `Cooked in the ${station}`;
     case 'busy':
       return 'Already cooking';
     default:

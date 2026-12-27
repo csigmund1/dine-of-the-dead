@@ -34,11 +34,10 @@ describe('a dish on a page', () => {
 
 describe('cookBlocked', () => {
   it('names why a recipe cannot be cooked now, or null if it can', () => {
-    expect(cookBlocked('ok', 'stove')).toBeNull();
-    expect(cookBlocked('noFreeStation', 'oven')).toBe('No free oven');
-    expect(cookBlocked('notEnoughCoins', 'stove')).toBe('Not enough coins');
-    expect(cookBlocked('wrongEquipment', 'oven')).toBe('Cooked in the oven');
-    expect(cookBlocked('busy', 'stove')).toBe('Already cooking');
+    expect(cookBlocked('ok')).toBeNull();
+    expect(cookBlocked('noFreeStove')).toBe('No free stove');
+    expect(cookBlocked('notEnoughCoins')).toBe('Not enough coins');
+    expect(cookBlocked('busy')).toBe('Already cooking');
   });
 });
 

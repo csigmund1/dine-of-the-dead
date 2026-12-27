@@ -34,11 +34,11 @@ export function shopBoard(state: GameState): ShopBoard {
     return { kind: newest, reason: 'new', bareTables: 0 };
 
   const bareTables = Math.max(0, owned('table') - owned('chair'));
-  const cookers = owned('stove') + owned('oven');
+  const stoves = owned('stove');
   const shortages: [boolean, ItemKind, BoardReason][] = [
     [bareTables > 0, 'chair', 'tablesWithoutChairs'],
-    [owned('counter') < cookers, 'counter', 'fewCounters'],
-    [cookers < state.workers.length, 'stove', 'fewStoves'],
+    [owned('counter') < stoves, 'counter', 'fewCounters'],
+    [stoves < state.workers.length, 'stove', 'fewStoves'],
     [owned('sink') * TABLES_PER_SINK < owned('table'), 'sink', 'fewSinks'],
   ];
   const short = shortages.find(([isShort, kind]) => isShort && onSale.includes(kind));
