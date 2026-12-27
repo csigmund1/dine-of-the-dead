@@ -24,8 +24,8 @@ export interface ShopPresses {
   onBoard: () => void;
   onBack: () => void;
   onPick: (id: GoodId) => void;
-  /** The catalogue's next look. */
-  onNextSet: () => void;
+  /** Turns the catalogue to another kind of item. */
+  onKind: (kind: ItemKind) => void;
   onBuy: (id: GoodId) => void;
 }
 
@@ -42,7 +42,9 @@ export interface ShopScene {
   pictures: ShopPictures;
   /** What is picked in the sheet that lies open. */
   picked: Good | null;
-  /** The look the catalogue shows and sells. */
+  /** The page the catalogue is open at. */
+  kind: ItemKind;
+  /** The style picked last, which the board on the wall shows too. */
   set: FurnitureSet;
   /** The plan has something new on it that the player has not looked at. */
   floorIsNew: boolean;

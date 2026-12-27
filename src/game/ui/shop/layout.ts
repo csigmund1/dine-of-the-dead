@@ -1,5 +1,7 @@
 import type { Rect } from '../shelf/pixels';
-import { PARTS, type Part } from './goods';
+import type { ItemKind } from '../../../sim/items';
+import { textWidth } from '../shelf/font';
+import { KIND_PAGES, PARTS, type Part } from './goods';
 import type { Sheet } from './shopMotion';
 
 /** Where everything in the shop stands, in its own pixels, for every size of window. No drawing. */
@@ -156,16 +158,30 @@ export function sheetRect(layout: ShopLayout, sheet: Sheet): Rect {
   return { x, y: Math.round((screen.h - h - tabs) / 2) + tabs, w, h };
 }
 
+/** The room at the top of the left page for the names of the part's pages. */
+const PAGE_HEAD = 21;
+
+/** The names of a part's pages along the top of the left one: the middle of each, and its box. */
+export function pageNames(sheet: Rect, kinds: readonly ItemKind[]) {
+  let x = sheet.x + 7;
+  return kinds.map((kind) => {
+    const w = textWidth(KIND_PAGES[kind], true) + 10;
+    const rect: Rect = { x, y: sheet.y + 5, w, h: TAG_HEIGHT };
+    x += w + 5;
+    return { kind, middle: rect.x + Math.round(w / 2), rect };
+  });
+}
+
 /** The catalogue's two pages: what there is, and the room the picked thing stands in. */
 export function pagesOf(sheet: Rect, count: number, upright: boolean) {
   const half = upright ? sheet.w : Math.floor(sheet.w / 2);
   const listH = upright ? sheet.h - 116 : sheet.h;
-  const columns = count > 4 ? 3 : 2;
-  const rowH = Math.floor((listH - 18) / 2);
+  const columns = 2;
+  const rowH = Math.floor((listH - PAGE_HEAD - 1) / Math.ceil(count / columns));
   const cellW = Math.floor((half - 8) / columns);
   const cells = Array.from({ length: count }, (_, i): Rect & { middle: number } => {
     const middle = Math.round(sheet.x + 4 + ((i % columns) + 0.5) * cellW);
-    const y = sheet.y + 16 + Math.floor(i / columns) * rowH;
+    const y = sheet.y + PAGE_HEAD + Math.floor(i / columns) * rowH;
     return { middle, x: Math.round(middle - cellW / 2) + 1, y, w: cellW - 2, h: rowH };
   });
   const room: Rect = upright

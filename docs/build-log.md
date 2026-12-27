@@ -675,3 +675,7 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   added (user's OK). The first two rounds of stoves were rejected: proportions, then grates added
   afterwards. The user wants the sets to have different shapes too; that waits for new generations
   ([open points](plans/furniture-sets.md)). `PORT=5183 npm run e2e` now tests a second working folder.
+- **F6, a page for each kind (2026-12-27).** The user turned down the tag that changed the whole catalogue's
+  style: pieces are bought one by one, chairs with chairs. Kitchen and Seats now have a page for each kind, with
+  the four styles on it. On a small phone held sideways the sinks have no price under them (their taps are
+  too tall); it is on the Buy tag.

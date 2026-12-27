@@ -1,11 +1,5 @@
 import Phaser from 'phaser';
-import {
-  isStove,
-  type FurnitureSet,
-  type ItemKind,
-  type PlacedItem,
-  type Stove,
-} from '../../sim/items';
+import { isStove, type PlacedItem, type Stove } from '../../sim/items';
 import { RECIPES } from '../../sim/recipes';
 import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
 import {
@@ -54,7 +48,7 @@ import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
-import { boughtNotice, type GoodId, type ShopStatus } from '../ui/shop/goods';
+import { boughtNotice, ownedOf, type GoodId, type Piece, type ShopStatus } from '../ui/shop/goods';
 import { GuestBook } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
@@ -155,7 +149,7 @@ export class RestaurantScene extends Phaser.Scene {
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
       onResetBrain: () => resetTree(this.session.state),
-      onBuyItem: (kind, set) => this.buyFromShop(kind, set),
+      onBuyItem: (piece) => this.buyFromShop(piece),
       onExpand: () => expandFloor(this.session.state) === 'ok',
       onHire: () => hireWorker(this.session.state) === 'ok',
       onBought: (id) => this.leaveShop(id),
@@ -386,10 +380,13 @@ export class RestaurantScene extends Phaser.Scene {
 
   private shopStatus(): ShopStatus {
     const { state } = this.session;
-    const owned = (kind: ItemKind) => state.items.filter((item) => item.kind === kind).length;
     return {
       coins: state.coins,
-      items: shopOptions(state).map((option) => ({ ...option, owned: owned(option.kind) })),
+      level: state.level,
+      items: shopOptions(state).map((option) => ({
+        ...option,
+        owned: ownedOf(state.items, option.kind),
+      })),
       hire: {
         result: hireCheck(state).result,
         cost: hireCost(state),
@@ -404,7 +401,7 @@ export class RestaurantScene extends Phaser.Scene {
     };
   }
 
-  private buyFromShop(kind: ItemKind, set: FurnitureSet): boolean {
+  private buyFromShop({ kind, set }: Piece): boolean {
     const item = buyItem(this.session.state, kind, set);
     if (typeof item === 'string') return false;
     this.bought = item;

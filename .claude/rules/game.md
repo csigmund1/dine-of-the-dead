@@ -42,7 +42,7 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
   Hiring is in Shop (user, 2026-12-21; `docs/plans/hud-baseline.md`).
 - The shop is a place with a zombie merchant (user, 2026-12-25; `docs/design.md`, The shop): one
   catalogue with a tab for each part, not a book for each; what is locked is faded, with its level;
-  buying goes straight to the floor; one tag turns the catalogue to the next furniture set; things on the counter lie flat at the counter's own angle.
+  buying goes straight to the floor; a page for each kind of furniture (stoves with stoves, chairs with chairs), each style sold by itself, never as a set (user, 2026-12-27); things on the counter lie flat at the counter's own angle.
 - The zombie encyclopedia is a leather scrapbook opened with the jar, whose tag says Guests (user,
   2026-12-26; `docs/design.md`, The zombie encyclopedia): four mounted photos to a page, each with its
   number and name; a photo flips several pages, an arrow turns one; one not met shows only its shape.

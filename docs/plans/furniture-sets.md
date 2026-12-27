@@ -32,6 +32,8 @@ Five sets of table, chair, stove, counter and sink (user, 2026-12-26). Made with
 Done: F1, F2, F3 and F5 (2026-12-26). In the game each item has a `set` (`src/sim/items.ts`), and the
 presets show one set each: new and early grimy, mid retro, late midnight, endgame high-class.
 
+In the shop every piece is sold by itself, on a page for its kind (user, 2026-12-27).
+
 ## Open
 
 - **A design of its own for each set** (user, 2026-12-26): the sinks, tables and chairs should be
@@ -41,6 +43,5 @@ presets show one set each: new and early grimy, mid retro, late midnight, endgam
   under a cloth and an upholstered chair; midnight a bowl on a slab, a folded-slab table and a Z chair;
   retro a double basin on legs, a round column table and a swivel chair. 12 pictures, 60 generations; the
   plan renews on 2027-01-07. A round or draped piece changes what `cut-fronts.cjs` cuts from each chair.
-- **Prices and levels:** every set costs the same for now, and is for sale from the item's own level.
-- **How the shop shows sets:** one tag over the show room turns to the next set. The user has not reviewed it.
+- **Prices and levels:** every set costs the same for now (user, 2026-12-27), and is for sale from the item's own level.
 - **F4,** the recoloured fifth set.

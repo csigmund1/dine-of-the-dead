@@ -27,20 +27,21 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
 
   await inShop(page, 'Catalogue').click();
   // What is locked is shown, with its level, and has nothing to buy it with.
-  await inShop(page, 'Stove, 150 coins, for sale from level 2').click();
+  await inShop(page, 'Stoves').click();
+  await inShop(page, 'Grimy stove, 150 coins, for sale from level 2').click();
   await expect(shop(page)).toContainText('Cooks every dish. For sale from level 2.');
   await expect(inShop(page, /^Buy/)).toHaveCount(0);
   await page.screenshot({ path: 'test-results/shop-kitchen.png' });
   await inShop(page, 'Seats').click();
-  await inShop(page, 'Table, 60 coins').click();
-  await expect(shop(page)).toContainText('Table: 60. You have 2.');
+  await inShop(page, 'Grimy table, 60 coins').click();
+  await expect(shop(page)).toContainText('Grimy table: 60. You have 2.');
   await page.screenshot({ path: 'test-results/shop-catalogue.png' });
-  await inShop(page, 'Buy Table for 60 coins').click();
+  await inShop(page, 'Buy Grimy table for 60 coins').click();
   await expect(shop(page)).toContainText('Sold.');
   expect(await coins(page)).toBe(40);
 
   await expect(shop(page)).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText('Table bought. Drag it into place.');
+  await expect(page.getByRole('status')).toHaveText('Grimy table bought. Drag it into place.');
   const all = await items(page);
   expect(all).toHaveLength(before + 1);
   const table = all.at(-1)!;
@@ -52,33 +53,38 @@ test('buying a table places it, selected in edit mode, ready to move', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('the style button turns the whole catalogue to the next set, and that is what you buy', async ({
-  page,
-}) => {
+test('every kind has a page of its own, with each style sold by itself', async ({ page }) => {
   const errors = await startGame(page, '?dev&preset=late');
   await openShop(page);
   await inShop(page, 'Catalogue').click();
-  for (const [now, next] of [
-    ['Grimy', 'High-class'],
-    ['High-class', 'Midnight'],
-    ['Midnight', 'Retro diner'],
-    ['Retro diner', 'Grimy'],
-    ['Grimy', 'High-class'],
-  ] as const) {
-    await page.screenshot({ path: `test-results/shop-set-${now.replace(' ', '-')}.png` });
-    await inShop(page, `Style: ${now}. Show the next style`).click();
-    await expect(shop(page)).toContainText(`Style: ${next}.`);
+  const styles = ['Grimy', 'High-class', 'Midnight', 'Retro diner'];
+  const pages = {
+    Kitchen: { Stoves: 'stove', Sinks: 'sink', Counters: 'counter' },
+    Seats: { Tables: 'table', Chairs: 'chair' },
+  };
+  for (const [part, kinds] of Object.entries(pages)) {
+    await inShop(page, part).click();
+    for (const [name, kind] of Object.entries(kinds)) {
+      await inShop(page, name).click();
+      for (const style of styles)
+        await expect(inShop(page, new RegExp(`^${style} ${kind}, `))).toBeVisible();
+      await expect(inShop(page, /^(?!Buy).* coins$/)).toHaveCount(styles.length);
+      await page.mouse.move(5, 5);
+      await page.screenshot({ path: `test-results/shop-page-${kind}.png` });
+    }
   }
-  await inShop(page, 'Seats').click();
-  await page.mouse.move(5, 5);
-  await page.screenshot({ path: 'test-results/shop-set-seats.png' });
-  await inShop(page, 'Buy Table for 60 coins').click();
+  // The style picked last is the one the next page opens at.
+  await inShop(page, 'High-class chair, 20 coins').click();
+  await inShop(page, 'Tables').click();
+  await expect(shop(page)).toContainText('High-class table: 60. You have 0.');
+  await inShop(page, 'Midnight table, 60 coins').click();
+  await inShop(page, 'Buy Midnight table for 60 coins').click();
   await expect(shop(page)).toBeHidden();
   const table = (await items(page)).at(-1)!;
-  expect(table).toMatchObject({ kind: 'table', set: 'highclass' });
+  expect(table).toMatchObject({ kind: 'table', set: 'midnight' });
   expect(await itemLook(page, table.id)).toEqual({
     texture: 'furniture',
-    frame: 'table-highclass-sw-0',
+    frame: 'table-midnight-sw-0',
   });
   expect(errors).toEqual([]);
 });
@@ -97,12 +103,12 @@ test('the board shows what a new level brought, and opens the catalogue at it', 
   await expect(page.locator('.level-banner')).toContainText('New in the shop: Stove');
   await inShop(page, 'New in: Stove').click();
   await expect(shop(page)).toContainText('Cooks every dish. You are 50 short.');
-  await expect(inShop(page, /^Buy Stove/)).toHaveAccessibleName(
-    'Buy Stove for 150 coins, you need 50 more coins',
+  await expect(inShop(page, /^Buy Grimy stove/)).toHaveAccessibleName(
+    'Buy Grimy stove for 150 coins, you need 50 more coins',
   );
-  await expect(inShop(page, /^Buy Stove/)).toBeDisabled();
+  await expect(inShop(page, /^Buy Grimy stove/)).toBeDisabled();
   await cheat(page, '+100 coins');
-  await expect(inShop(page, 'Buy Stove for 150 coins')).toBeEnabled();
+  await expect(inShop(page, 'Buy Grimy stove for 150 coins')).toBeEnabled();
   await expect(shop(page)).not.toContainText('short');
 });
 
@@ -152,7 +158,7 @@ test('you come in through the doors, but not right after buying', async ({ page 
   await expect(inShop(page, 'Catalogue')).toBeVisible({ timeout: 200 });
 
   await inShop(page, 'Catalogue').click();
-  await inShop(page, 'Buy Stove for 150 coins').click();
+  await inShop(page, 'Buy Grimy stove for 150 coins').click();
   await expect(shop(page)).toBeHidden();
   await drawnAt(420, 'shop-again');
   await expect(inShop(page, 'Catalogue')).toBeVisible({ timeout: 200 });
@@ -170,15 +176,15 @@ test('the keyboard alone buys, goes back and leaves', async ({ page }) => {
   await page.screenshot({ path: 'test-results/shop-focus.png' });
   await inShop(page, 'Catalogue').focus();
   await page.keyboard.press('Enter');
-  await expect(inShop(page, /^Buy Stove/)).toBeVisible(); // the catalogue has slid in
+  await expect(inShop(page, /^Buy Grimy stove/)).toBeVisible(); // the catalogue has slid in
   await page.keyboard.press('ArrowDown');
-  await expect(shop(page)).toContainText('Counter: 80.');
+  await expect(shop(page)).toContainText('Midnight stove: 150.');
   await page.keyboard.press('ArrowLeft');
-  await expect(shop(page)).toContainText('Sink: 100.');
-  await page.keyboard.press('ArrowRight');
-  await expect(shop(page)).toContainText('Counter: 80.');
+  await expect(shop(page)).toContainText('High-class stove: 150.');
+  await page.keyboard.press('ArrowDown');
+  await expect(shop(page)).toContainText('Retro diner stove: 150.');
   await page.keyboard.press('ArrowRight'); // the last one
-  await expect(shop(page)).toContainText('Counter: 80.');
+  await expect(shop(page)).toContainText('Retro diner stove: 150.');
   await page.keyboard.press('Escape');
   await expect(inShop(page, 'Close')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -189,7 +195,8 @@ test('the keyboard alone buys, goes back and leaves', async ({ page }) => {
   await page.keyboard.press('Enter');
   await inShop(page, 'Catalogue').focus();
   await page.keyboard.press('Enter');
-  await expect(inShop(page, /^Buy Stove/)).toBeVisible();
+  // It opens at the style picked last.
+  await expect(inShop(page, /^Buy Retro diner stove/)).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(shop(page)).toContainText('Sold.');
   expect(await page.evaluate(() => window.__session!.state.items.length)).toBe(before + 1);
@@ -200,8 +207,9 @@ test('leaving while the stamp comes down still gives you what you bought', async
   await openShop(page);
   await inShop(page, 'Catalogue').click();
   await inShop(page, 'Seats').click();
-  await inShop(page, 'Chair, 20 coins').click();
-  await inShop(page, 'Buy Chair for 20 coins').click();
+  await inShop(page, 'Chairs').click();
+  await inShop(page, 'Grimy chair, 20 coins').click();
+  await inShop(page, 'Buy Grimy chair for 20 coins').click();
   await page.keyboard.press('Escape');
   await expect(shop(page)).toHaveCount(0);
   expect(await selectedItemId(page)).toBe((await items(page)).at(-1)!.id);
@@ -242,6 +250,16 @@ for (const [name, width, height] of [
       }
     };
     await check('counter');
+    await inShop(page, 'Catalogue').click();
+    for (const kind of ['Sinks', 'Counters'] as const) {
+      await inShop(page, kind).click();
+      await check(kind.toLowerCase());
+    }
+    await inShop(page, 'Seats').click();
+    await inShop(page, 'Chairs').click();
+    await check('chairs');
+    await inShop(page, 'Back to the counter').click();
+    await expect(inShop(page, 'Close')).toBeVisible();
     for (const sheet of ['Catalogue', 'Staff', /^Bigger floor/] as const) {
       await inShop(page, sheet).click();
       await check(typeof sheet === 'string' ? sheet.toLowerCase() : 'plan');
