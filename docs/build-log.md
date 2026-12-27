@@ -4,7 +4,7 @@ What was built in each step, in the order it happened, with the user's decisions
 and dates, moved here from `docs/build-plan.md` on 2026-12-20. This is a record,
 not instructions: names and numbers in it may have changed since. For how the
 code works now, read [ARCHITECTURE.md](../ARCHITECTURE.md) and
-[docs/architecture/](architecture/); for what is next, [build-plan.md](build-plan.md).
+[docs/architecture/](architecture/); for the finished v1 step table, [build-plan.md](build-plan.md).
 Read this when you need the reason behind something or the history of an asset.
 
 Add a short dated entry here when a step or sub-step is finished.

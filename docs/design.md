@@ -591,7 +591,7 @@ yet judged by playing)
 
 **Later**
 
-- Offline bonuses, if offline play is built ([future work](future-work.md), idea 12).
+- Offline bonuses, if offline play is built ("Offline catch-up" in [future work](future-work.md)).
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
@@ -664,7 +664,7 @@ separate cook menu.
 
 ## The zombie encyclopedia
 
-Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
+Moved into scope by the user, 2026-12-25, from the ideas in
 [future-work.md](future-work.md); look approved 2026-12-26
 ([art](../art/final/encyclopedia/README.md)).
 
@@ -699,10 +699,12 @@ Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
   loop can be tested quickly.
 - Cheat buttons: add coins, XP (to the next level). Brains come with levels.
 
-## Out of scope for v1
+## Not in the game
+
+Left out of v1; don't add any without asking.
 
 Social features and raids, combo chains, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
 monster types (VIPs aside), feeding and dish records, prestige, offline play, iOS.
 
-Ideas for after v1 are collected in `docs/future-work.md`.
+Ideas for later are collected in `docs/future-work.md`.

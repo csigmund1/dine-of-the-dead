@@ -99,6 +99,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The brain screen (BR1 to BR4)
 
+- The user's review of the skill tree is still open.
 - `camera.ts` takes the pixel size from the bookcase's `caseLayout`; the scale could move to a place
   of its own.
 - The browser tests time out in many places at once when the computer goes to sleep during a run

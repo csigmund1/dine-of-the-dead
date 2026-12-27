@@ -8,17 +8,16 @@ Read only what your task needs. Paths are from the repo root.
 | ------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | [CLAUDE.md](../CLAUDE.md)             | Rules, commands, process (loaded automatically)              | Always                                                                 |
 | [ARCHITECTURE.md](../ARCHITECTURE.md) | Layers, dependency rules, state, main flows, where code goes | A change spans sim and game, or you don't know where something belongs |
-| [build-plan.md](build-plan.md)        | Current status, the step table with acceptance criteria      | Starting or finishing a step                                           |
 
 ## Product
 
 [Restaurant HUD baseline](plans/hud-baseline.md) covers the approved layout,
 visual reference and PixelLab versus code checklist.
 
-| Document                         | What it is                                                                          | Read it when                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [design.md](design.md)           | The v1 game design: rules, numbers, recipes, skill tree, VIPs, scope                | Changing anything the player sees or any tunable number                  |
-| [future-work.md](future-work.md) | Ideas for after v1 (encyclopedia, tower, events, decor, chefs, orders, ingredients) | Only when the user asks about post-v1 ideas; never build from it unasked |
+| Document                         | What it is                                                        | Read it when                                                            |
+| -------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [design.md](design.md)           | The game design: rules, numbers, recipes, skill tree, VIPs, scope | Changing anything the player sees or any tunable number                 |
+| [future-work.md](future-work.md) | Ideas for later, rated by difficulty and value                    | Only when the user asks what to build next; never build from it unasked |
 
 ## Code
 
@@ -59,6 +58,7 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 | Document                                                                  | What it is                                                                                                  | Read it when                                        |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [build-log.md](build-log.md)                                              | Dated record of steps 0–12 and T1–T4, with the user's decisions                                             | You need the reason or date behind something        |
+| [build-plan.md](build-plan.md)                                            | The finished v1 step table (closed 2026-12-27)                                                              | You need what an old step id (B4, Z2) meant         |
 | [plans/furniture-sets.md](plans/furniture-sets.md)                        | The five furniture sets: looks, decisions, steps F1–F5                                                      | Working on furniture art or sets                    |
 | [plans/vip-sprites/](plans/vip-sprites/README.md)                         | Handoff prompts for the four VIP looks, one per session (`/make-character`)                                 | Starting a VIP sprite session                       |
 | [plans/additional-characters/](plans/additional-characters/README.md)     | The pirate, astronaut, acrobat, DJ and clown: prompts, PixelLab ids, frame picks, what failed               | Redoing one of their animations                     |
