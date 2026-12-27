@@ -2,6 +2,7 @@ import { clamp } from '../easing';
 import { noise } from '../noise';
 import { textWidth } from '../shelf/font';
 import type { Rect } from '../shelf/pixels';
+import { caseLayout, coverRect } from '../bookcase/layout';
 import type { Side } from '../bookcase/leaves';
 import type { Tab } from './spreads';
 
@@ -13,13 +14,15 @@ export const TABS: readonly { id: Tab; name: string }[] = [
   { id: 'settings', name: 'Settings' },
 ];
 
-/** The most a page takes: as wide as its picture in an open book, as high as it when alone. */
-const PAGE = { w: 183, h: 196, alone: 340 };
 const COLUMNS = 2;
 /** The room above a page's photos and below them, and beside them. */
 const HEAD = 23;
 const FOOT = 15;
 const SIDE = 6;
+/** How far the open tab reaches above the cover. */
+const TAB_RISE = 16;
+/** The room for the arrows and Close under the pages of an upright window. */
+const UNDER = 38;
 /** The least height of a photo with its name in the upright layout. */
 const ROW = 62;
 
@@ -47,20 +50,18 @@ export interface ScrapbookLayout {
   photo: { h: number; foot: number };
 }
 
+/** The scrapbook, its tabs included, takes the same place as the cookbook lying open. */
 export function scrapbookLayout(width: number, height: number): ScrapbookLayout {
-  const single = height > width;
-  const scale = single
-    ? Math.max(2, Math.floor(width / 195))
-    : Math.max(2, Math.min(Math.floor(width / 420), Math.floor(height / 195)));
-  const w = Math.ceil(width / scale);
-  const h = Math.ceil(height / scale);
-  const tight = !single && h < 200;
+  const { scale, screen, wide, tight, open } = caseLayout(width, height);
+  const cover = coverRect(open);
+  const single = !wide;
   const rim = single || tight ? 5 : 9;
-  const page = single
-    ? { w: w - 12, h: Math.min(h - 70, PAGE.alone) }
-    : { w: Math.min(PAGE.w, (w >> 1) - 17), h: tight ? h - 32 : Math.min(h - 44, PAGE.h) };
-  const spine = single ? 5 : Math.round(w / 2);
-  const top = single ? 24 : Math.round((h - page.h - 20) / 2) + 20;
+  const top = cover.y + TAB_RISE + rim;
+  const spine = single ? 5 : open.x + open.w / 2;
+  const page = {
+    w: cover.x + cover.w - rim - spine,
+    h: cover.y + cover.h - top - (single ? UNDER : rim),
+  };
   const edge = single ? spine : spine - page.w;
   const foot = top + page.h + 12;
   let x = edge + (single ? 4 : 8);
@@ -71,7 +72,7 @@ export function scrapbookLayout(width: number, height: number): ScrapbookLayout 
   });
   return {
     scale,
-    screen: { w, h },
+    screen,
     single,
     tight,
     page,
@@ -80,13 +81,13 @@ export function scrapbookLayout(width: number, height: number): ScrapbookLayout 
     rim,
     tabs,
     close: single
-      ? { x: Math.round(w / 2), y: foot + 6 }
+      ? { x: Math.round(screen.w / 2), y: foot + 6 }
       : { x: spine + page.w - 22, y: top - 13 - rim },
     arrows: single
-      ? { left: 20, right: w - 20, y: foot, w: 20 }
+      ? { left: 20, right: screen.w - 20, y: foot, w: 20 }
       : {
-          left: edge - 7,
-          right: spine + page.w + 7,
+          left: open.x + (tight ? 1 : -7),
+          right: open.x + open.w + (tight ? -1 : 7),
           y: top + (page.h >> 1) - 13,
           w: tight ? 14 : 20,
         },

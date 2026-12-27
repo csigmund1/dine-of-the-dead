@@ -175,3 +175,11 @@ export function caseRect({ x, y, w, h, screen }: CaseLayout): Rect {
   const left = x - OVERHANG;
   return { x: left, y, w: w + 2 * OVERHANG, h: Math.min(h, screen.h - y) };
 }
+
+/** The open book with the edge of its cover (openBook.ts, drawCover). */
+export const coverRect = ({ x, y, w, h }: Rect): Rect => ({
+  x: x - 4,
+  y: y - 4,
+  w: w + 8,
+  h: h + 9,
+});
