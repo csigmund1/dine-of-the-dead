@@ -3,7 +3,7 @@ import type { ShopImage } from '../../artUrls';
 import type { Art } from '../canvasArt';
 import type { Fill } from '../shelf/pixels';
 import type { Tags, Touched } from '../tags';
-import type { Good, GoodId, ShopStatus } from './goods';
+import type { Good, GoodId, PieceId, ShopStatus } from './goods';
 import type { ShopLayout } from './layout';
 import type { Sheet, ShopMotion } from './shopMotion';
 
@@ -13,7 +13,7 @@ export interface ShopPictures {
   coins: Art;
   worker: Art;
   /** Every item in every look, as it stands on the floor facing you. */
-  items: Record<FurnitureSet, Record<ItemKind, Art>>;
+  items: Record<PieceId, Art>;
 }
 
 /** What pressing things in the shop does. */

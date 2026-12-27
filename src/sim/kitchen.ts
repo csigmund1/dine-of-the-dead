@@ -1,8 +1,8 @@
 import type { Check } from './check';
-import { isStove, ofKind, type Counter, type PlacedItem, type Stove } from './items';
+import { isStove, ofKind, type Counter, type Stove } from './items';
 import { TICK_MS } from './clock';
 import { gainXp, spend } from './ledger';
-import { itemById } from './occupancy';
+import { itemOfKindById } from './occupancy';
 import type { DishId } from './dishes';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
 import { boosted, hasPower } from './bonuses';
@@ -51,16 +51,8 @@ export function cookProgress(job: CookJob): number {
   return Math.min(1, 1 - job.remainingMs / job.totalMs);
 }
 
-/** Whether an item can be given a dish to cook right now: a stove that is not in use. */
-export function canTakeOrder(item: PlacedItem): boolean {
-  return isStove(item) && !item.job;
-}
-
-/** The stove with this id, if it still exists. */
-export function stoveById(state: GameState, id: number): Stove | undefined {
-  const item = itemById(state, id);
-  return isStove(item) ? item : undefined;
-}
+/** Whether a stove can be given a dish to cook right now. */
+export const canTakeOrder = (stove: Stove): boolean => !stove.job;
 
 export function stoves(state: GameState): Stove[] {
   return state.items.filter(isStove);
@@ -95,7 +87,7 @@ export function cookCheck(
   stoveId: number,
   recipeId: RecipeId,
 ): Check<CookResult, { stove: Stove }> {
-  const stove = stoveById(state, stoveId);
+  const stove = itemOfKindById(state, stoveId, 'stove');
   if (!stove) return { result: 'notStove' };
   if (stove.job) return { result: 'busy' };
   if (!state.knownRecipes.includes(recipeId)) return { result: 'unknownRecipe' };

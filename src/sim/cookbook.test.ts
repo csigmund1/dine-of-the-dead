@@ -7,6 +7,7 @@ import { xpForLevel } from './levels';
 import { RECIPE_IDS, RECIPES } from './recipes';
 import { buyBook, buyBookCheck } from './shop';
 import { createInitialState, tick, type GameState } from './state';
+import { stoveOf } from './testUtils';
 
 /** A new game levelled up the way play does it: XP, then a tick grants the levels. */
 function reachedLevel(level: number): GameState {
@@ -111,7 +112,7 @@ describe('a book’s pages', () => {
     const state = createInitialState();
     const pages = cookbookPages(state, 'graveyardGrill');
     expect(pages.map((e) => e.id)).toEqual(BOOKS.graveyardGrill.recipes);
-    const stove = stoves(state)[0]!;
+    const stove = stoveOf(state);
     expect(pages[0]).toEqual({
       id: 'brainBurger',
       known: true,
@@ -144,7 +145,7 @@ describe('a book opened from a tapped stove', () => {
   it('cooks every recipe there, saying when it is busy', () => {
     const state = createInitialState();
     grantCoins(state, 10_000);
-    const stove = stoves(state)[0]!;
+    const stove = stoveOf(state);
     const pages = cookbookPages(state, 'graveyardGrill', null, stove.id);
     expect(pages[0]).toMatchObject({ cook: 'ok', stoveId: stove.id });
     stove.job = { recipeId: 'brainBurger', remainingMs: 1, totalMs: 1, servings: 8 };

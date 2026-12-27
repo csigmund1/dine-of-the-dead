@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, BOOKS } from './books';
 import { cookbookShelf, secretPages } from './cookbook';
-import { cookCheck, stoves } from './kitchen';
+import { cookCheck } from './kitchen';
 import { deserialize, serialize } from './save';
 import { RECIPE_IDS, type RecipeId } from './recipes';
 import {
@@ -12,6 +12,7 @@ import {
   secretDishesUnlockedAt,
 } from './secretDishes';
 import { createInitialState } from './state';
+import { stoveOf } from './testUtils';
 
 describe('the Necronomicuisine dishes', () => {
   it('are ten, unlocking every second level from 4 to 22, as the design table', () => {
@@ -55,7 +56,7 @@ describe('discovering a secret dish', () => {
     const state = createInitialState();
     const before = [...state.knownRecipes];
     discoverDish(state, 'brainWellington');
-    const stove = stoves(state).find((s) => s.kind === 'stove')!;
+    const stove = stoveOf(state);
     // Not a RecipeId: the cookbook never offers it, and cookCheck must refuse it too.
     const secret = 'brainWellington' as RecipeId;
     expect(cookCheck(state, stove.id, secret).result).toBe('unknownRecipe');

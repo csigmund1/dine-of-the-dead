@@ -61,8 +61,8 @@ anchors are in [docs/art-style.md](../art-style.md).
   places (`places.ts`); moving a node means tracing again ([how](../../art/final/brain/README.md)).
 - **What a purchase changes waits for the lightning:** the sim owns the node at once, the screen
   shows it from `hasLanded` on (`shownState` in `scene.ts`).
-- **The shop** (`ui/shop/`) is built like the brain. `shopView.ts` asks the scene for a `ShopStatus`
-  while it is open (four times a second, and whenever the coins change: whether an item fits depends
+- **The shop** (`ui/shop/`) is built like the brain. `shopView.ts` asks for a `ShopStatus` (`status.ts` makes it
+  from the state) while it is open (four times a second, and whenever the coins change: whether an item fits depends
   on who stands where) and joins: `goods.ts` (what is for sale and every word about it),
   `layout.ts` (where everything stands in any window) and `shopMotion.ts` (doors, sheets, speech,
   the stamp), all three without drawing and unit tested; `counterScene.ts` (the counter and the

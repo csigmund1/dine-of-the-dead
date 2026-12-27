@@ -31,7 +31,10 @@ function cut(from, to, keep) {
 // NE: the posts are columns 12–14 and 22–25; the rail between them ends on row 32, above the seat.
 const backrest = (x, y) => x <= 14 || (x >= 22 && x <= 25) || (x <= 25 && y <= 32);
 // Every set's chair has the same shape.
-for (const set of ['grimy', 'highclass', 'midnight', 'retro']) {
+const sets = fs
+  .readdirSync(F + 'chair')
+  .flatMap((f) => /^chair-(\w+)-ne-0\.png$/.exec(f)?.[1] ?? []);
+for (const set of sets) {
   cut(`chair/chair-${set}-ne-0.png`, `chair-back/chair-back-${set}-ne-0.png`, backrest);
   cut(`chair/chair-${set}-nw-0.png`, `chair-back/chair-back-${set}-nw-0.png`, (x, y) =>
     backrest(47 - x, y),

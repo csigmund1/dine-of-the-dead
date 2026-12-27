@@ -1,7 +1,7 @@
 import type { Rect } from '../shelf/pixels';
 import type { ItemKind } from '../../../sim/items';
 import { textWidth } from '../shelf/font';
-import { KIND_PAGES, PARTS, type Part } from './goods';
+import { pageName, PARTS, type Part } from './goods';
 import type { Sheet } from './shopMotion';
 
 /** Where everything in the shop stands, in its own pixels, for every size of window. No drawing. */
@@ -165,19 +165,22 @@ const PAGE_HEAD = 21;
 export function pageNames(sheet: Rect, kinds: readonly ItemKind[]) {
   let x = sheet.x + 7;
   return kinds.map((kind) => {
-    const w = textWidth(KIND_PAGES[kind], true) + 10;
+    const w = textWidth(pageName(kind), true) + 10;
     const rect: Rect = { x, y: sheet.y + 5, w, h: TAG_HEIGHT };
     x += w + 5;
     return { kind, middle: rect.x + Math.round(w / 2), rect };
   });
 }
 
+/** How many rows of pictures a page of the catalogue has; there is no height for more. */
+const PAGE_ROWS = 2;
+
 /** The catalogue's two pages: what there is, and the room the picked thing stands in. */
 export function pagesOf(sheet: Rect, count: number, upright: boolean) {
   const half = upright ? sheet.w : Math.floor(sheet.w / 2);
   const listH = upright ? sheet.h - 116 : sheet.h;
-  const columns = 2;
-  const rowH = Math.floor((listH - PAGE_HEAD - 1) / Math.ceil(count / columns));
+  const columns = Math.ceil(count / PAGE_ROWS);
+  const rowH = Math.floor((listH - PAGE_HEAD - 1) / PAGE_ROWS);
   const cellW = Math.floor((half - 8) / columns);
   const cells = Array.from({ length: count }, (_, i): Rect & { middle: number } => {
     const middle = Math.round(sheet.x + 4 + ((i % columns) + 0.5) * cellW);

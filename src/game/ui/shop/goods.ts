@@ -1,10 +1,5 @@
 import { SET_NAMES, SHOP, SHOP_KINDS } from '../../../sim/catalog';
-import {
-  FURNITURE_SETS,
-  type FurnitureSet,
-  type ItemKind,
-  type PlacedItem,
-} from '../../../sim/items';
+import { FURNITURE_SETS, type FurnitureSet, type ItemKind } from '../../../sim/items';
 import type { BoardReason, ShopBoard } from '../../../sim/shopBoard';
 import type { ExpansionOption, ShopOption } from '../../../sim/shop';
 import type { HireResult } from '../../../sim/workers';
@@ -17,7 +12,6 @@ import { COIN } from '../shelf/font';
 /** The restaurant as the shop shows it. */
 export interface ShopStatus {
   coins: number;
-  level: number;
   items: readonly (ShopOption & { owned: Record<FurnitureSet, number> })[];
   hire: { result: HireResult; cost: number; slotLevel: number | null };
   workers: number;
@@ -41,13 +35,7 @@ export const PART_KINDS: Record<Part, readonly ItemKind[]> = {
   kitchen: ['stove', 'sink', 'counter'],
   seats: ['table', 'chair'],
 };
-export const KIND_PAGES: Record<ItemKind, string> = {
-  stove: 'Stoves',
-  sink: 'Sinks',
-  counter: 'Counters',
-  table: 'Tables',
-  chair: 'Chairs',
-};
+export const pageName = (kind: ItemKind): string => `${SHOP[kind].name}s`;
 export const partOf = (kind: ItemKind): Part =>
   PARTS.find((part) => PART_KINDS[part].includes(kind)) ?? 'kitchen';
 
@@ -58,11 +46,12 @@ export interface Piece {
 }
 export type PieceId = `${ItemKind}-${FurnitureSet}`;
 export const pieceId = ({ kind, set }: Piece): PieceId => `${kind}-${set}`;
-const PIECES = new Map<GoodId, Piece>(
+/** Every piece of furniture the shop sells. */
+export const PIECES = Object.fromEntries(
   SHOP_KINDS.flatMap((kind) =>
-    FURNITURE_SETS.map((set) => [pieceId({ kind, set }), { kind, set }] as const),
+    FURNITURE_SETS.map((set) => [pieceId({ kind, set }), { kind, set }]),
   ),
-);
+) as Record<PieceId, Piece>;
 
 export type GoodId = PieceId | 'floor' | 'worker';
 
@@ -70,8 +59,6 @@ export type GoodId = PieceId | 'floor' | 'worker';
 export interface Good {
   id: GoodId;
   name: string;
-  /** Its name where the page already says what kind of thing it is. */
-  title: string;
   /** What it is, if it is a piece of furniture. */
   piece?: Piece;
   /** What it is for. */
@@ -82,6 +69,12 @@ export interface Good {
   level: number;
   result: GoodResult;
 }
+export interface PieceGood extends Good {
+  id: PieceId;
+  piece: Piece;
+  /** Its name where the page already says what kind of thing it is. */
+  title: string;
+}
 
 const BLURBS: Record<ItemKind, string> = {
   stove: 'Cooks every dish.',
@@ -91,24 +84,11 @@ const BLURBS: Record<ItemKind, string> = {
   sink: 'Where dirty plates go.',
 };
 
-/** How many of a kind the player has in each style. */
-export const ownedOf = (
-  items: readonly PlacedItem[],
-  kind: ItemKind,
-): Record<FurnitureSet, number> => {
-  const count = (set: FurnitureSet) =>
-    items.filter((item) => item.kind === kind && item.set === set).length;
-  return Object.fromEntries(FURNITURE_SETS.map((set) => [set, count(set)])) as Record<
-    FurnitureSet,
-    number
-  >;
-};
-
 /** What an item is called: "Midnight table". */
 export const pieceName = ({ kind, set }: Piece): string =>
   `${SET_NAMES[set]} ${SHOP[kind].name.toLowerCase()}`;
 
-export function pieceGood(status: ShopStatus, piece: Piece): Good {
+export function pieceGood(status: ShopStatus, piece: Piece): PieceGood {
   const { kind, set } = piece;
   const option = status.items.find((item) => item.kind === kind);
   if (!option) throw new Error(`The shop does not sell ${kind}`);
@@ -127,7 +107,7 @@ export function pieceGood(status: ShopStatus, piece: Piece): Good {
 }
 
 /** One page of the catalogue: a kind of item in every style. */
-export const goodsOf = (status: ShopStatus, kind: ItemKind): Good[] =>
+export const goodsOf = (status: ShopStatus, kind: ItemKind): PieceGood[] =>
   FURNITURE_SETS.map((set) => pieceGood(status, { kind, set }));
 
 export function floorGood({ expansion, floorSize }: ShopStatus): Good {
@@ -136,7 +116,6 @@ export function floorGood({ expansion, floorSize }: ShopStatus): Good {
     return {
       id: 'floor',
       name: 'Bigger floor',
-      title: 'Bigger floor',
       text: 'Your floor is as big as it gets.',
       have,
       price: 0,
@@ -144,11 +123,9 @@ export function floorGood({ expansion, floorSize }: ShopStatus): Good {
       result: 'full',
     };
   const { size, price, level, result } = expansion;
-  const name = `Bigger floor ${size}×${size}`;
   return {
     id: 'floor',
-    name,
-    title: name,
+    name: `Bigger floor ${size}×${size}`,
     have,
     price,
     level,
@@ -162,7 +139,6 @@ export function workerGood({ hire, workers, maxWorkers }: ShopStatus): Good {
   return {
     id: 'worker',
     name: 'Worker',
-    title: 'Worker',
     text: full
       ? `Your staff is full. ${maxWorkers} is the most you can have.`
       : 'Cooks, serves and clears plates.',
@@ -176,9 +152,7 @@ export function workerGood({ hire, workers, maxWorkers }: ShopStatus): Good {
 export function goodOf(status: ShopStatus, id: GoodId): Good {
   if (id === 'floor') return floorGood(status);
   if (id === 'worker') return workerGood(status);
-  const piece = PIECES.get(id);
-  if (!piece) throw new Error(`The shop does not sell ${id}`);
-  return pieceGood(status, piece);
+  return pieceGood(status, PIECES[id]);
 }
 
 /** Whether a bigger floor is on sale, even if there are too few coins for it. */
