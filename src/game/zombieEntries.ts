@@ -55,6 +55,31 @@ const ENTRIES: Record<ZombieSprite, Omit<ZombieEntry, 'id'>> = {
     favorite: 'handPie',
     about: 'Nobody laughs, but nobody dares take the ball away.',
   },
+  'zombie-hazmat': {
+    name: 'Toxic Todd',
+    favorite: 'slimePickleJar',
+    about: 'Wore the suit to keep the infection out, and zipped it in.',
+  },
+  'zombie-farmer': {
+    name: 'Farmer Mulch',
+    favorite: 'wormHotdog',
+    about: 'Rose with the chickens, a week after his funeral.',
+  },
+  'zombie-cowboy': {
+    name: 'Tex Mortis',
+    favorite: 'creepyChiliBowl',
+    about: 'Died with his boots on and has not taken them off since.',
+  },
+  'zombie-basketball': {
+    name: 'Air Mortem',
+    favorite: 'ribcageRibs',
+    about: 'Fouled out for good, then came back for the rebound.',
+  },
+  'zombie-buccaneer': {
+    name: 'Bonny Rotten',
+    favorite: 'tentacleTempura',
+    about: 'Buried her treasure, then climbed out from beside it.',
+  },
   'zombie-glutton': {
     name: 'The Glutton',
     favorite: 'gutsSpaghettiBowl',

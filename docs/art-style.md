@@ -145,6 +145,18 @@ Eight colours were added to the palette for them (user, 2026-12-23): dark red `6
 `7b365c` and `54203f`, mustard `d8a741`, hot pink `ee3f8e` and `b42a68`, teal `235a62` and
 parrot green `55b032`.
 
+Five more looks (2026-12-26; prompts, ids and reviews in
+[plans/additional-characters-2](plans/additional-characters-2/README.md)), all at 6 fps, finished in
+Aseprite, on the existing palette. What they hold is gone when they sit:
+
+| Look                | Frame, anchor   | Walk | Eat | Notes                                                                             |
+| ------------------- | --------------- | ---- | --- | --------------------------------------------------------------------------------- |
+| `zombie-hazmat`     | 56×56, (28, 53) | 10   | 18  | Yellow suit, black gloves and boots, cracked visor                                |
+| `zombie-farmer`     | 56×56, (28, 53) | 24   | 19  | Straw hat, overalls, pitchfork; no straw in his mouth when walking away           |
+| `zombie-cowboy`     | 48×56, (24, 53) | 12   | 19  | Hat, red neckerchief, chaps                                                       |
+| `zombie-basketball` | 48×64, (24, 50) | 24   | 15  | White jersey with an 8, which reads the same mirrored; dribbles, hand on the ball |
+| `zombie-buccaneer`  | 64×52, (32, 49) | 24   | 18  | Teal headscarf, cutlass                                                           |
+
 The Glutton (`zombie-glutton`, 2026-12-20) is the first VIP look: drawn by kind
 (`VIP_SPRITES`), never picked at random. He is 33×49 px standing, in 72×56
 frames with the anchor at (36, 54), because he is about 1.4 times as wide as the

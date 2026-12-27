@@ -22,13 +22,16 @@ const glutton = (book: ReturnType<typeof openedBook>) =>
 describe('the entries', () => {
   it('number every zombie once, the ordinary looks before the VIPs', () => {
     expect(ZOMBIE_ENTRIES.map(({ id }) => id)).toEqual(ZOMBIE_SPRITES);
-    expect(ZOMBIE_ENTRIES).toHaveLength(13);
-    expect(ZOMBIE_ENTRIES.slice(0, 9).map(({ id }) => id)).toEqual(CUSTOMER_SPRITES);
+    expect(ZOMBIE_ENTRIES.slice(0, CUSTOMER_SPRITES.length).map(({ id }) => id)).toEqual(
+      CUSTOMER_SPRITES,
+    );
   });
 
   it('give each a name and a favorite of its own, and one sentence', () => {
-    expect(new Set(ZOMBIE_ENTRIES.map(({ name }) => name)).size).toBe(13);
-    expect(new Set(ZOMBIE_ENTRIES.map(({ favorite }) => favorite)).size).toBe(13);
+    expect(new Set(ZOMBIE_ENTRIES.map(({ name }) => name)).size).toBe(ZOMBIE_ENTRIES.length);
+    expect(new Set(ZOMBIE_ENTRIES.map(({ favorite }) => favorite)).size).toBe(
+      ZOMBIE_ENTRIES.length,
+    );
     for (const { about } of ZOMBIE_ENTRIES) expect(about).toMatch(/^[^.]+\.$/);
   });
 });

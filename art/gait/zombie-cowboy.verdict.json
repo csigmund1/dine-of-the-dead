@@ -1,0 +1,82 @@
+{
+  "fingerprint": "97b30dd7f90e73c5",
+  "animations": {
+    "walk-ne": {
+      "X": {
+        "steps": "12 frames, seen from behind. The spotted leg is planted in 0-3 while the other lifts behind and passes (1-3); body highest at 3-4. The standing leg pushes off onto its toe in 4-6, the plain leg takes the weight in 7-10, the spotted leg swings through in 7-9, reaches in 10 and lands in 11. The seam 11 to 0 is continuous.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same as X in every frame, legs included.",
+        "problems": []
+      },
+      "shared": [
+        "The legs are hard to read in 6-8: the shins cross and the swinging foot merges with the standing one",
+        "The swinging leg is almost completely hidden in 3",
+        "The far hand beside the face slips behind the head in 3-5 and comes back in 6-7, changing shape"
+      ],
+      "worse": "same",
+      "why": "No visible difference in any frame, in the full pictures or the leg crops."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "19 frames, seen from behind. Hands forward in 0-1, rising in 2-3, at the mouth in 4-14 with small hand and head movements, going down in 15-17, forward again in 18. The mouth can't be seen. The seam 18 to 0 is smooth.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same as X in every frame, face crops included.",
+        "problems": []
+      },
+      "shared": [
+        "The hands and the dark gap between them change shape from frame to frame in 4-14",
+        "A few pale pixels between the hands in 8 only",
+        "The near hand jumps from stretched out in 2 to folded at the face in 3"
+      ],
+      "worse": "same",
+      "why": "No visible difference in any frame."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "12 frames, seen from the front. Wide stride in 0-1, weight moves over the front leg and the rear leg comes in during 2-4, the plain leg stands in 5-10 while the other passes and lifts its knee in 8-10, then reaches forward in 11. The seam 11 to 0 is continuous.",
+        "problems": [
+          "Stray white pixels at the rear calf or heel in every frame, 0-11, some of them loose outside the outline (1, 7-9); they hop about and twinkle",
+          "A second white speck between the legs in 10",
+          "The near eye flickers: a narrow dark slit in most frames, wide and white in 4, 5 and 11"
+        ]
+      },
+      "Y": {
+        "steps": "The same walk and the same poses as X, with a clean leg outline and a near eye that stays white and open.",
+        "problems": []
+      },
+      "shared": [
+        "The legs are crowded and hard to tell apart in 3-4",
+        "The far foot is a dark lump behind the leg in 6-7",
+        "The belt buckle changes size as the hand passes it",
+        "One dark red pixel at the heel in 3"
+      ],
+      "worse": "X",
+      "why": "The motion is the same, but X has white specks jumping around the heel in all frames and an eye that flickers; Y is steady."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "19 frames, seen from the front. Hands low in 0, rising in 1, at the mouth in 2-15, going down in 16-17, low again in 18. The mouth is open in 2 and mostly covered by the hands after that; the jaw area and the head's small bob suggest chewing. Both eyes stay visible. The seam 18 to 0 is smooth.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "The same hands, head and chewing as X, but the eyes go dark in 1, 3 and 9.",
+        "problems": [
+          "The white eyes vanish into a black band in single frames, 1, 3 and 9, and are back in the next: a flicker, not a readable blink",
+          "In 3 and 9 the right hat brim is thicker and droops over the face for one frame, then snaps back",
+          "The near eye is also wider and whiter in 0 than in the frames around it"
+        ]
+      },
+      "shared": [
+        "The hands cover the mouth for most of 3-15, so the chewing is hard to see",
+        "The hands go from low in 1 to the mouth in 2 in one step",
+        "The dark shape between the hands and the face changes from frame to frame"
+      ],
+      "worse": "Y",
+      "why": "The action is the same, but in Y the eyes drop out in 1, 3 and 9 and the hat brim changes shape in 3 and 9. X is steady."
+    }
+  }
+}

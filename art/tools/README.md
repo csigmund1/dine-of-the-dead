@@ -106,3 +106,6 @@ PixelLab results in `art/sprites/object-drafts/raw/`). Run in this order:
   mirrored; it compares each written figure with its draft. The ground and wall frames were copied from the drafts as they
   are. The game places the props by `src/game/graveyard.ts`, the live copy of the
   mock-up's rules.
+- `import-batch2.py`, `refine-batch2.py <look> [preview dir]`, `batch2_parts.py`: imported the five customers of
+  2026-12-26 and wrote their Aseprite recipes: one clean head, prop or arm per animation follows its own movement in
+  the generated frames. See `docs/plans/additional-characters-2/README.md`.

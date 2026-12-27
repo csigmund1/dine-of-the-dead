@@ -187,6 +187,7 @@ function gate(review: ReviewText, blind: boolean): string[] {
         after: after.frames,
         from: plan.frames.map((stem) => before.stems.indexOf(stem)),
         dropped: plan.dropped ?? {},
+        window: plan.window,
         chart,
         loops: !specFor(s.before).playOnce?.includes(base),
         floor: specFor(s.before).anchor.y,

@@ -100,3 +100,28 @@ export function writePng(path: string, img: Image): void {
   png.data = Buffer.from(img.data);
   writeFileSync(path, PNG.sync.write(png));
 }
+
+/** The pixels that `belongs` accepts, in groups that touch (diagonally too). */
+export function patches(
+  img: Image,
+  belongs: (x: number, y: number) => boolean,
+): Array<Array<[x: number, y: number]>> {
+  const seen = new Uint8Array(img.width * img.height);
+  const add = (x: number, y: number, patch: Array<[number, number]>) => {
+    if (x < 0 || y < 0 || x >= img.width || y >= img.height) return;
+    if (seen[y * img.width + x] || !belongs(x, y)) return;
+    seen[y * img.width + x] = 1;
+    patch.push([x, y]);
+  };
+  const found: Array<Array<[number, number]>> = [];
+  for (let y = 0; y < img.height; y++)
+    for (let x = 0; x < img.width; x++) {
+      const patch: Array<[number, number]> = [];
+      add(x, y, patch);
+      // the patch grows while it is walked through
+      for (const [px, py] of patch)
+        for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) add(px + dx, py + dy, patch);
+      if (patch.length) found.push(patch);
+    }
+  return found;
+}

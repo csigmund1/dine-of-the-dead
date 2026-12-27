@@ -38,6 +38,9 @@ art approved by the user 2026-12-23 ([art](../art/final/bookcase/README.md)). Do
 **Five more customer looks** (2026-12-23): pirate, astronaut, acrobat, DJ (with sound waves) and
 clown are in the game ([record](plans/additional-characters/README.md)).
 
+**Another five customer looks** (2026-12-26): hazmat, farmer, cowboy, basketball player and buccaneer are
+in the game ([record](plans/additional-characters-2/README.md)).
+
 **The brain screen** (BR1–BR4): the skill tree is a real brain that fills the window. Look
 approved by the user 2026-12-23 after ten rounds ([art](../art/final/brain/README.md)). Done.
 

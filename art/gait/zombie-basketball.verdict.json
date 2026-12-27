@@ -1,0 +1,90 @@
+{
+  "fingerprint": "b505007ed5077d2d",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "24 frames, two walk cycles, four dribbles. Frames 0-3 one leg stands while the other knee lifts, 4 swings through, 5-7 wide stride with the front foot planted, 8-10 the rear foot lifts and comes in, 11 passes, 12 stands; repeated 12-23. The dribbling arm bends with the hand high on the ball at 0, 6, 12, 13, 18, extends as the ball goes down (1-2, 7-8, 14-15, 19-20) and waits low while the ball is at the floor (3, 9, 16, 22). Seam 23 to 0 is clean.",
+        "problems": [
+          "The shaded gap between dribbling arm and vest changes size with the arm (small at 0, 6, 12; large at 1-3, 7-9), slightly busy"
+        ]
+      },
+      "Y": {
+        "steps": "Same legs and same ball rhythm. The dribbling arm keeps practically one bent pose in all 24 frames; the ball rises to the hand and falls away by itself. Seam is clean.",
+        "problems": [
+          "Dribbling arm and hand frozen in all frames: the hand never pushes or follows the ball",
+          "Frame 2: hair and headband broken at the back of the head, raised forearm and hand outline ragged; one-frame flash",
+          "Frame 5: hair and headband front replaced by green skin, raised hand misshapen; one-frame flash",
+          "Orange pixels flicker on the shorts' red trim (e.g. 2, 3, 4, 5, 10, 14, 15, 18, 21)",
+          "Stray grey pixels above the raised arm's shoulder (e.g. 0, 1, 3, 4, 11-13)",
+          "White strip between hand and shorts at 3, 4, 8, 9, 16, 17"
+        ]
+      },
+      "shared": [
+        "The ball hides the rear foot in the wide stride (5-7, 18-20), leaving dark scraps beside it",
+        "Number on the vest shimmers slightly"
+      ],
+      "worse": "Y",
+      "why": "The dribbling hand is dead in Y and works with the ball in X; Y also has broken head frames 2 and 5 and orange specks on the shorts."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "15 frames from behind. 0 arms out, 1 forearm rises, 2 hands at the face, 3-13 hands stay at the mouth with small up-and-down bites, 14 lowering, then frame 0. Head dips one step when the hands arrive and rises again at the end. Hair, headband and number keep their shape.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same arm, body and leg action and timing as X.",
+        "problems": [
+          "Hair and headband redraw from frame to frame: hair edge, band height and the dark patch below it change at 2-13",
+          "Background-coloured or light pixels cut into the front of the head at 0, 4, 10, 12",
+          "Head shape and ear area jump at 5, 7 and 11 against their neighbours",
+          "Vest number is a 2/8 shape at 0-1, a red blotch at 2-13, and half-formed at 14"
+        ]
+      },
+      "shared": [
+        "Far hand disappears between frames 0 and 1",
+        "Hands reach the face in two frames, quick",
+        "Front shoe changes slightly at 7"
+      ],
+      "worse": "Y",
+      "why": "The action is the same, but Y's head flickers through the whole meal and its number turns into a blotch; X is steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "24 frames from behind, two walk cycles. 0-2 one foot stands as the other passes, 3-4 the front foot reaches out, 5-6 it lands in a wide stride, 7-9 the rear foot pushes off and lifts, 10-11 it passes; repeated 12-23. The hand rises with the ball at 0, 6, 11, 12, 18, 23 and drops as it is pushed down. Seam is clean.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same walk, arm and ball as X in every frame.",
+        "problems": [
+          "Orange pixels flicker on the shorts' red trim (e.g. 1, 3, 4, 5, 6, 13, 15, 17, 18, 19, 20)",
+          "Frame 1: small notch in the outline at the top back of the hair"
+        ]
+      },
+      "shared": [
+        "Dark pixels between ball and shoe at 8 and 20",
+        "Black patch between hand and ball at 11 and 23",
+        "Shoe colours change a little between the two cycles"
+      ],
+      "worse": "Y",
+      "why": "Identical movement; Y has orange specks blinking on the shorts and a nick in the hair. A small difference."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "15 frames from the front. 0 hands rest, 1 hands rise, 2-4 hands at the closed mouth, 5-6 head up and mouth open (red), 7 closing, 8-10 head down chewing, 11-12 mouth open again, 13 closed, 14 hands lowering, then frame 0.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "Same as X in every frame.",
+        "problems": []
+      },
+      "shared": [
+        "Frames 8-10 are almost still",
+        "The mouth area is a dark blob between the hands at 5-7 and 11-13",
+        "Hands go from lap to chest in one frame (0 to 1, 14 to 0)",
+        "Head jumps two steps between 7 and 8 and between 10 and 11"
+      ],
+      "worse": "same",
+      "why": "No visible difference in any frame."
+    }
+  }
+}

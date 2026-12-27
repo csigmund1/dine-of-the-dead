@@ -5,6 +5,7 @@ import { textWidth, wrapText } from '../shelf/font';
 import type { Rect } from '../shelf/pixels';
 import { detailLines } from './details';
 import {
+  captionOf,
   NUMBER_ROOM,
   pageRect,
   photoPlaces,
@@ -36,7 +37,7 @@ const overlap = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 /** A photo's name and 3 pixels of air at either end. */
 function nameBox(i: number, cell: Rect, page: Rect): Rect {
-  const w = textWidth(ZOMBIE_ENTRIES[i]!.name);
+  const w = textWidth(captionOf(ZOMBIE_ENTRIES[i]!.name, cell));
   const x = startOf(w, cell.x + cell.w / 2, page);
   expect(x + w).toBeLessThanOrEqual(page.x + page.w - 6);
   return { x: x - 1, y: cell.y + cell.h - 11, w: w + 3, h: 10 };
@@ -107,4 +108,11 @@ describe.each(WINDOWS)('in a window of %d by %d', (width, height) => {
       expect(lines.dish.length).toBeLessThanOrEqual(3);
     }
   });
+});
+
+it('shortens the name under a photo only where it is too wide', () => {
+  const cell = { x: 0, y: 0, w: 69, h: 60 };
+  expect(captionOf('The Wandering Chef', cell)).toBe('Wandering Chef');
+  expect(captionOf('The Sous-Chef', cell)).toBe('The Sous-Chef');
+  expect(captionOf('The Wandering Chef', { ...cell, w: 85 })).toBe('The Wandering Chef');
 });

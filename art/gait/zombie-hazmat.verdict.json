@@ -1,0 +1,85 @@
+{
+  "fingerprint": "c3e0a126fe6b9fb8",
+  "animations": {
+    "walk-se": {
+      "X": {
+        "steps": "10-frame walk. Feet close together f0-1, near leg pushes off and the other foot takes the weight f2-3, stands f3-6, the free leg passes f5-6, reaches forward f7-8, lands f8-9; seam clean.",
+        "problems": [
+          "The mouth changes at random: wide red f0, dark open f1-2, red f3, white teeth f4, dark f5-8, white and red f9, red again f0",
+          "The jaw's shape changes with it, so the face flickers with no action behind it"
+        ]
+      },
+      "Y": {
+        "steps": "Same walk and legs; the mouth stays open in one shape. Seam clean.",
+        "problems": ["The face holds one expression through the whole walk (minor)"]
+      },
+      "shared": [
+        "Visor highlights shift a little from frame to frame",
+        "The raised rear boot is a dark lump f2-5"
+      ],
+      "worse": "X",
+      "why": "Legs are the same; X's mouth and teeth flicker (f0, f3, f4, f9), Y's face is steady."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "10-frame walk from behind. Near foot planted f0-3 while the far leg swings through f1-3 and reaches forward f3-4; near foot pushes off f5-7, far foot lands f7-8, near leg swings through f7-9 and lands ahead f9; seam f9->f0 continues cleanly. Arms stay out and drift with the bob.",
+        "problems": [
+          "The far hand touches the visor's outline and merges with it into one dark blob, mostly f0 and f7-9"
+        ]
+      },
+      "Y": {
+        "steps": "Same walk, legs look identical frame by frame; seam clean.",
+        "problems": [
+          "The visor's dark front outline is missing in f0 and f8-9 but there in the middle of the cycle, so the edge blinks",
+          "The visor's inner marks and colour change in f8-9 (bluish, then pale)",
+          "The far hand floats loose in front of the visor in f0 and f8-9 but touches it in the other frames"
+        ]
+      },
+      "shared": [
+        "The far hand is a dark, hard-to-read shape that shrinks to a stub around f3-5",
+        "The far foot is a black shape with little detail f2-6",
+        "Near arm and torso are quite stiff"
+      ],
+      "worse": "Y",
+      "why": "The walk is the same; Y's visor edge and marks are less steady (f0, f8-9). X's blob is a smaller fault. Low confidence."
+    },
+    "eat-se": {
+      "X": {
+        "steps": "18 frames. Hands rest low f0-2, come together f3-4, are at the mouth f5-8, dip at f9, return f10-13, go down f14-15, rest f16-17; mouth open f0-2, f5-6, f10-11, shut or chewing f3-4, f7-9, f12-17. Seam clean.",
+        "problems": [
+          "The near eye keeps changing: ringed f0, dark f1, white f2-3, narrow slit f4, gone or shut f5-8, slit f9, gone f10-14, white f15-16, slit f17",
+          "f16: a yellow spike breaks the hood's top outline",
+          "f14: dark stray pixels at the back of the hood"
+        ]
+      },
+      "Y": {
+        "steps": "Same action, mouth and timing; the eye stays the same round white eye. Seam clean.",
+        "problems": ["The eye never blinks, a little staring (minor)"]
+      },
+      "shared": [
+        "f3: dark specks beside the visor's front edge",
+        "The hands stay below the visor and hardly reach the mouth",
+        "Visor highlights shimmer"
+      ],
+      "worse": "X",
+      "why": "Same eating action; X's eye changes shape or vanishes nearly every few frames and its hood outline breaks at f16. Y is steady."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "18 frames from behind. Hand rests f0, rises f1-3, stays at the visor f3-13 with small dips (f8), goes down f14-15, rests f16-17; seam clean. The mouth can't be seen.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "No visible difference from X in any frame.",
+        "problems": []
+      },
+      "shared": [
+        "f14-15: loose blue pixels between sleeve and glove, and a detached dark speck by the visor in f14",
+        "The far hand is only a small black blob at rest and vanishes f2-13",
+        "f6 and f11: a small bump on top of the hood"
+      ],
+      "worse": "same",
+      "why": "I can see no difference."
+    }
+  }
+}

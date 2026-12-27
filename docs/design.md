@@ -665,8 +665,8 @@ Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
 - **Way in:** pressing the level jar, which has a paper tag, Guests. A leather scrapbook rises
   shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Stats and
   Settings are placeholders for now.
-- **Photos:** both pages hold mounted photos of the 13 zombies, four to a page, each with its
-  number and name: the nine ordinary looks, then the four VIPs. Arrows at the sides turn the
+- **Photos:** both pages hold mounted photos of the 18 zombies, four to a page, each with its
+  number and name: the fourteen ordinary looks, then the four VIPs. Arrows at the sides turn the
   page. One not met yet shows its number, a dark silhouette and "???".
 - **A zombie's own pages:** pressing a photo flips through several pages, more for one further
   back, to the photo and name on the left and the details on the right: one sentence, favorite

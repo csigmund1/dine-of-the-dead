@@ -1,0 +1,138 @@
+{
+  "walk-se": {
+    "a": [
+      "planted 34",
+      "planted 32",
+      "push 31",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "planted 37"
+    ],
+    "b": [
+      "push 23",
+      "swing ~",
+      "swing ~",
+      "land 34",
+      "planted 34",
+      "planted 32",
+      "planted 29",
+      "planted 28",
+      "planted 25",
+      "push 23"
+    ]
+  },
+  "walk-ne": {
+    "black": [
+      "planted 38",
+      "planted 36",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "swing ~",
+      "land ~",
+      "planted 38"
+    ],
+    "grey": [
+      "push ~",
+      "swing ~",
+      "planted 34",
+      "planted 32",
+      "planted 29",
+      "push 26",
+      "push 25",
+      "push 29",
+      "swing 34",
+      "planted 27"
+    ]
+  },
+  "eat-se": {
+    "hand": [
+      "rest 45",
+      "raise 46",
+      "raise 45",
+      "raise 45",
+      "raise 43",
+      "hold 40",
+      "hold 39",
+      "hold 39",
+      "hold 40",
+      "hold 43",
+      "hold 40",
+      "hold 39",
+      "hold 39",
+      "hold 40",
+      "lower 43",
+      "lower 43",
+      "lower 45",
+      "lower 45"
+    ],
+    "mouth": [
+      "closed 31,22",
+      "closed 31,22",
+      "open 31,22",
+      "closed 30,22",
+      "closed 31,22",
+      "open 32,23",
+      "open 33,24",
+      "closed 33,24",
+      "closed 32,23",
+      "closed 31,22",
+      "open 32,23",
+      "open 33,24",
+      "closed 33,24",
+      "closed 32,23",
+      "closed 30,22",
+      "closed 29,22",
+      "closed 30,22",
+      "closed 31,22"
+    ]
+  },
+  "eat-ne": {
+    "hand": [
+      "rest 45",
+      "raise 43",
+      "raise 41",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 41",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 40",
+      "hold 41",
+      "lower 43",
+      "lower 44",
+      "lower 45",
+      "lower 45"
+    ],
+    "mouth": [
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~",
+      "hidden ~"
+    ]
+  }
+}

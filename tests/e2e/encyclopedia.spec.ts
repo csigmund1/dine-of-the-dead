@@ -19,12 +19,12 @@ test('a zombie that comes in is announced, and new in the scrapbook until it is 
 
   await openGuests(page);
   await expect(page.locator('.notice-banner')).toHaveCount(0);
-  await expect(words(page)).toContainText('1 of 13 met.');
+  await expect(words(page)).toContainText('1 of 18 met.');
   await inGuests(page, 'Next page').click();
-  await inGuests(page, 'Number 11, The High Roller, new').click();
+  await inGuests(page, 'Number 16, The High Roller, new').click();
   await expect(words(page)).toContainText('The High Roller. Favorite food: not known yet. Came in');
   await inGuests(page, 'Back to the photos').click();
-  await expect(inGuests(page, 'Number 11, The High Roller')).toBeVisible(); // no longer new
+  await expect(inGuests(page, 'Number 16, The High Roller')).toBeVisible(); // no longer new
   await page.keyboard.press('Escape');
   await expect(guests(page)).toBeHidden();
   await expect(page.getByRole('button', { name: 'Guests', exact: true })).toBeFocused();
@@ -34,10 +34,10 @@ test('a zombie that comes in is announced, and new in the scrapbook until it is 
 test('one not met yet gives nothing away', async ({ page }) => {
   await startGame(page, '?dev&speed=0.001');
   await openGuests(page);
-  await expect(words(page)).toContainText('0 of 13 met.');
+  await expect(words(page)).toContainText('0 of 18 met.');
   await shot(page, 'none-met');
   await inGuests(page, 'Number 3, not met yet').click();
-  await expect(words(page)).toHaveText('Number 3 of 13. Has not been in yet.');
+  await expect(words(page)).toHaveText('Number 3 of 18. Has not been in yet.');
   await expect(inGuests(page, 'Back to the photos')).toBeVisible();
   await shot(page, 'not-met');
   expect(await guests(page).innerHTML()).not.toMatch(/Rigor|Donut/);
@@ -47,27 +47,30 @@ test('the arrows run on from the photos to the first zombie, and to the last', a
   const errors = await startGame(page, '?dev&preset=late&speed=0.001');
   await cheat(page, 'Meet everyone');
   await openGuests(page);
-  await expect(words(page)).toHaveText('Zombies. 13 of 13 met. Page 1 of 2.');
+  await expect(words(page)).toHaveText('Zombies. 18 of 18 met. Page 1 of 3.');
   await expect(inGuests(page, 'Previous page')).toBeDisabled();
   await shot(page, 'photos');
   await inGuests(page, 'Next page').click();
-  await expect(words(page)).toContainText('Page 2 of 2.');
+  await expect(words(page)).toContainText('Page 2 of 3.');
+  await shot(page, 'photos-2');
+  await inGuests(page, 'Next page').click();
+  await expect(words(page)).toContainText('Page 3 of 3.');
   await inGuests(page, 'Next zombie').click();
   await expect(words(page)).toHaveText(
-    'Number 1 of 13. Plain Morty. Favorite food: Brain Burger. Came in once. ' +
+    'Number 1 of 18. Plain Morty. Favorite food: Brain Burger. Came in once. ' +
       'Came in for a burger once and never really left.',
   );
   await expect(inGuests(page, 'Back to the photos')).toBeVisible();
   await shot(page, 'zombie');
   await page.keyboard.press('ArrowLeft');
-  await expect(words(page)).toContainText('Page 2 of 2.');
+  await expect(words(page)).toContainText('Page 3 of 3.');
 
   // The last one, whose favorite is a secret dish.
-  await inGuests(page, /^Number 13, The Wandering Chef/).click();
+  await inGuests(page, /^Number 18, The Wandering Chef/).click();
   await expect(words(page)).toContainText('Favorite food: not known yet.');
   await expect(inGuests(page, 'Next zombie')).toBeDisabled();
   await page.keyboard.press('Escape');
-  await expect(inGuests(page, /^Number 13/)).toBeVisible();
+  await expect(inGuests(page, /^Number 18/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -85,7 +88,7 @@ test('Stats and Settings are there but not ready, and opening something else clo
   await page.waitForTimeout(1200); // its pages have landed
   await shot(page, 'settings');
   await inGuests(page, 'Zombies').click();
-  await expect(words(page)).toContainText('0 of 13 met.');
+  await expect(words(page)).toContainText('0 of 18 met.');
   await page.getByRole('button', { name: 'Shop', exact: true }).dispatchEvent('click');
   await expect(guests(page)).toBeHidden();
 });

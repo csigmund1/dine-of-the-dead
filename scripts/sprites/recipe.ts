@@ -47,6 +47,8 @@ interface AnimationRecipe {
   frames: string[];
   /** Why an original frame is left out, by its number. The gate refuses one without a reason. */
   dropped?: Record<string, string>;
+  /** Why the background shows through a new opening, e.g. between a raised arm and the body. */
+  window?: string;
   /** Moves whole new frames, by their number: takes out a jump of the figure. */
   nudge?: Record<string, Offset>;
   /** Bottom to top. */

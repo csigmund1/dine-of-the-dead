@@ -150,6 +150,10 @@ export function photoPlaces(
   });
 }
 
+/** The name under a small photo: "The Wandering Chef" loses its "The" where that is too wide. */
+export const captionOf = (name: string, { w }: Rect): string =>
+  textWidth(name) > w ? name.replace(/^The /, '') : name;
+
 /** The right end of the return arrow's tag, from the page's left edge. */
 export const RETURN_ROOM = 34;
 

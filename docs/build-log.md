@@ -636,3 +636,20 @@ Roller's eating are now 12 frames: the dropped one nearly repeated its neighbour
   less motion. Whole-codebase sweep: loading a set of pictures by name is one function now
   (`loadPictures` in `canvasArt.ts`; the shop and the shelves had their own), and a brain test that
   measured the canvas before it was redrawn waits for it. `bookcaseView.ts` is still the one long file.
+
+## Another five customers (2026-12-26, branch `art/five-new-customers`)
+
+The hazmat zombie, farmer, cowboy, basketball player and buccaneer are ordinary zombies' looks
+(`CUSTOMER_SPRITES`, now fourteen). PixelLab made the raw frames, and every animation was finished in Aseprite
+and passed the gate and a blind review ([record](plans/additional-characters-2/README.md),
+[review page](art-reviews/five-new-customers/index.html)). The user's new rule: no animation is shown to them
+before that, also not a first draft. No palette, sim or save change.
+
+- The gate accepts a large opening in a figure when the recipe gives a reason (`window`), for the background
+  between the farmer's raised arm and his pitchfork. Small gaps still fail.
+- `sprites:check` leaves a moving prop (`propColors`, the ball) out when it looks for the feet.
+- The basketball player's dribbling hand was drawn in Aseprite, as was the farmer's raised arm in the back view:
+  PixelLab kept the one still and let the other drop.
+- Each has a page in the zombie scrapbook, which came in from `main`: Nos. 10 to 14, before the VIPs. The photos
+  now take three openings on a computer. The Sous-Chef and the Wandering Chef became neighbours, too wide
+  together for the smallest phones, so there the caption is "Wandering Chef".

@@ -75,6 +75,11 @@ export const CUSTOMER_SPRITES = [
   'zombie-acrobat',
   'zombie-dj',
   'zombie-clown',
+  'zombie-hazmat',
+  'zombie-farmer',
+  'zombie-cowboy',
+  'zombie-basketball',
+  'zombie-buccaneer',
 ] as const;
 
 /** The VIPs' looks, by kind. Never picked at random. */
@@ -120,6 +125,11 @@ export const SEATED_HEAD_TOP: Record<ZombieSprite, Record<FigureView, Point>> = 
   'zombie-acrobat': { se: { x: 0, y: -43 }, ne: { x: -1, y: -41 } },
   'zombie-dj': { se: { x: 0.5, y: -47 }, ne: { x: 0, y: -46 } },
   'zombie-clown': { se: { x: -0.5, y: -45 }, ne: { x: -1, y: -45 } },
+  'zombie-hazmat': { se: { x: 1, y: -45 }, ne: { x: -0.5, y: -43 } },
+  'zombie-farmer': { se: { x: -1, y: -44 }, ne: { x: -2, y: -44 } },
+  'zombie-cowboy': { se: { x: -2, y: -45 }, ne: { x: -1.5, y: -45 } },
+  'zombie-basketball': { se: { x: 0, y: -44 }, ne: { x: -1, y: -43 } },
+  'zombie-buccaneer': { se: { x: -0.5, y: -43 }, ne: { x: -1, y: -42 } },
   'zombie-glutton': { se: { x: 0, y: -47 }, ne: { x: -2, y: -46 } },
   'zombie-high-roller': { se: { x: 0.5, y: -45 }, ne: { x: 0, y: -45 } },
   'zombie-sous-chef': { se: { x: -0.5, y: -44 }, ne: { x: 1, y: -42 } },

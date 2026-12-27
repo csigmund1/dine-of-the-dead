@@ -8,7 +8,7 @@ import { drawSticker } from '../shelf/wood';
 import { Tags, type Touched } from '../tags';
 import { centred, paperOf, TEXT, type Kit } from './bookArt';
 import { detailLines, LINE } from './details';
-import { NUMBER_ROOM, photoPlaces, RETURN_ROOM, startOf } from './layout';
+import { captionOf, NUMBER_ROOM, photoPlaces, RETURN_ROOM, startOf } from './layout';
 import { drawPhoto } from './photos';
 import { metWords, photosWords, type Spread, type Spreads } from './spreads';
 
@@ -102,7 +102,7 @@ function drawPhotos(
     drawPhoto(context, fill, kit, guest, i, 'small', card, NUMBER_ROOM, raised);
     const number = top + card.h - NUMBER_ROOM + 3;
     centred(fill, String(i + 1), card.x + card.w / 2, number, color, true);
-    const name = isMet(guest) ? guest.name : '???';
+    const name = isMet(guest) ? captionOf(guest.name, cell) : '???';
     const start = startOf(textWidth(name), cell.x + cell.w / 2, page);
     drawText(fill, name, start, cell.y + cell.h - 11, color);
     if (guest.isNew) drawSticker(fill, card.x + card.w - 8, top - 3);

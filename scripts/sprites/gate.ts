@@ -8,7 +8,7 @@
  * action chart (actionChart.ts).
  */
 import { createHash } from 'node:crypto';
-import { getPixel, type Image } from './image.ts';
+import { getPixel, patches, type Image } from './image.ts';
 import { checkAction, checkActionChart, LAP_ROWS } from './actionChart.ts';
 import type { Chart } from './chart.ts';
 import { difference, neighbours, rows, shape } from './compare.ts';
@@ -23,6 +23,8 @@ const SAME_POSE = 60;
 const POSE_REACH = 2;
 /** Share of the original's upper-body movement that must be left. */
 const MOVEMENT_KEPT = 0.75;
+/** A see-through area this large is a window between limbs, if the recipe says why it is there. */
+const WINDOW = 12;
 /** New see-through or solid black pixels a frame may gain. */
 const NEW_HOLES = 1;
 const NEW_BLACK = 3;
@@ -35,6 +37,8 @@ export interface GateInput {
   from: number[];
   /** Why an original frame was left out, by its number. */
   dropped: Record<string, string>;
+  /** Why the figure has a new opening, if it has one. */
+  window?: string | undefined;
   /** The step chart of a walk or the action chart of anything else; null if there is nothing to chart. */
   chart: Chart | null;
   floor: number;
@@ -51,8 +55,8 @@ export function upperMovement(frames: Image[], floor: number, loops = true): num
   return steps.reduce((a, b) => a + b, 0) / Math.max(1, steps.length);
 }
 
-/** See-through pixels shut in by the figure on all four sides. */
-export function holes(img: Image): number {
+/** See-through pixels shut in by the figure on all four sides, in areas smaller than `window`. */
+export function holes(img: Image, window = Infinity): number {
   const open = (x: number, y: number) => getPixel(img, x, y).a === 0;
   const seen = new Uint8Array(img.width * img.height);
   const queue: Array<[number, number]> = [];
@@ -62,18 +66,29 @@ export function holes(img: Image): number {
     seen[y * img.width + x] = 1;
     queue.push([x, y]);
   };
+  /** Marks everything open that the queue reaches, and counts it. */
+  const flood = (): number => {
+    let size = 0;
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [x, y] = next;
+      size++;
+      visit(x + 1, y);
+      visit(x - 1, y);
+      visit(x, y + 1);
+      visit(x, y - 1);
+    }
+    return size;
+  };
   for (let x = 0; x < img.width; x++) [0, img.height - 1].forEach((y) => visit(x, y));
   for (let y = 0; y < img.height; y++) [0, img.width - 1].forEach((x) => visit(x, y));
-  for (let next = queue.pop(); next; next = queue.pop()) {
-    const [x, y] = next;
-    visit(x + 1, y);
-    visit(x - 1, y);
-    visit(x, y + 1);
-    visit(x, y - 1);
-  }
+  flood();
   let shut = 0;
   for (let y = 0; y < img.height; y++)
-    for (let x = 0; x < img.width; x++) if (open(x, y) && !seen[y * img.width + x]) shut++;
+    for (let x = 0; x < img.width; x++) {
+      visit(x, y);
+      const size = flood();
+      if (size < window) shut += size;
+    }
   return shut;
 }
 
@@ -96,30 +111,13 @@ export function blackPatches(img: Image): number {
 
 /** Specks: groups of at most 3 pixels that touch nothing else, also not at a corner. */
 export function specks(img: Image): number {
-  const seen = new Uint8Array(img.width * img.height);
-  let n = 0;
-  for (let y = 0; y < img.height; y++)
-    for (let x = 0; x < img.width; x++) {
-      if (seen[y * img.width + x] || getPixel(img, x, y).a === 0) continue;
-      seen[y * img.width + x] = 1;
-      const group: Array<[number, number]> = [[x, y]];
-      for (let at = 0; at < group.length; at++) {
-        const [gx, gy] = group[at] ?? [0, 0];
-        for (let ny = Math.max(0, gy - 1); ny <= Math.min(img.height - 1, gy + 1); ny++)
-          for (let nx = Math.max(0, gx - 1); nx <= Math.min(img.width - 1, gx + 1); nx++) {
-            if (seen[ny * img.width + nx] || getPixel(img, nx, ny).a === 0) continue;
-            seen[ny * img.width + nx] = 1;
-            group.push([nx, ny]);
-          }
-      }
-      if (group.length <= 3) n++;
-    }
-  return n;
+  return patches(img, (x, y) => getPixel(img, x, y).a > 0).filter((p) => p.length <= 3).length;
 }
 
 /** Everything wrong with a refined animation; empty when it may go on to the blind review. */
 export function gateProblems(input: GateInput): string[] {
   const { before, after, from, dropped, chart, floor, loops, tempo } = input;
+  const limit = input.window?.trim() ? WINDOW : Infinity;
   if (from.length !== after.length)
     return [`${after.length} frames, but the recipe names ${from.length} originals`];
   const problems: string[] = [];
@@ -148,7 +146,7 @@ export function gateProblems(input: GateInput): string[] {
   after.forEach((frame, n) => {
     const original = before[from[n] ?? -1];
     if (!original) return;
-    const see = holes(frame) - holes(original);
+    const see = holes(frame, limit) - holes(original, limit);
     if (see > NEW_HOLES) problems.push(`frame ${n}: ${see} new see-through pixels in the figure`);
     if (specks(frame) > specks(original))
       problems.push(`frame ${n}: loose pixels float in the air`);

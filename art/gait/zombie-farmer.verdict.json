@@ -1,0 +1,90 @@
+{
+  "fingerprint": "47262904fcc38e75",
+  "animations": {
+    "eat-se": {
+      "X": {
+        "steps": "19 frames. Hands rest 0-1, rise 2-3, at the mouth 4-14, go down 15-18, rest at 0. Mouth or food shows red at 5-7 and 11-13, shut at 8-9 and 14-16. The hat keeps its shape and follows the head's bob; the eyes stay visible under the brim.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "19 frames with the same arm, hand and mouth timing as X: rise 2-3, at the mouth 4-14, down 15-18. The hat is redrawn from frame to frame and slides down over the face.",
+        "problems": [
+          "The hat changes shape: ragged tilted brim in 0-1, smooth round brim in 3-5, tilted in 6-8, round again in 9-10, tilted in 11-13, round in 14-15, so the brim wobbles through the whole meal",
+          "The eyes vanish or turn to dark smudges in 2-16 and the white eyes pop back at 18",
+          "The brim swallows most of the face in 4-5, 9-10 and 15, which hides the chewing",
+          "A loose straw spike on the brim is there in 0 and 17-18 but gone in between",
+          "The straw at the mouth is missing in 17-18 and pops in at the seam (18 to 0)"
+        ]
+      },
+      "shared": [
+        "The straw in the mouth disappears while eating (from about 4) and returns at the end",
+        "A yellow pixel flashes on the knee patch in 6 and 11",
+        "Dark area between the hands and chest in 14-16"
+      ],
+      "worse": "Y",
+      "why": "Same action in both, but Y's hat keeps changing shape and covers the eyes for most of the loop; X holds hat and eyes steady."
+    },
+    "eat-ne": {
+      "X": {
+        "steps": "19 frames, seen from behind. Hand rests 0-1, rises 2-3, at the mouth 4-15, lowers 16-18, rests at 0. The hat bobs and tilts with the bites (low at 7-8 and 13-14). The mouth cannot be seen. No jump at the seam.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "19 frames with the same arm and body action and timing as X. Only the hat's outline differs by a pixel or so in a few frames (about 3-5 and 10-11).",
+        "problems": []
+      },
+      "shared": [
+        "The hat's brim and crown change outline slightly from frame to frame while eating (4-15)",
+        "The straw is detached from the face in 0-1 and 18, and disappears while eating",
+        "The body and legs are still throughout; only the arm and hat move"
+      ],
+      "worse": "same",
+      "why": "The action is the same in every frame, and the one-pixel differences in the hat's brim do not make either version visibly steadier."
+    },
+    "walk-ne": {
+      "X": {
+        "steps": "24 frames, two strides of 12. Near foot stands in front at 0, slides back through 1-5, heel lifts 6, pushes off 7-8, swings through 9-10, lands 11. Far foot pushes off 0-1, swings 2-4 behind the near leg, shows in front 5-6, comes down 7-8, stands 9-10, slides back 11. The second stride (12-23) repeats it and the seam is smooth. The far arm stays raised at the fork and moves with the body.",
+        "problems": [
+          "The raised hand and sleeve cover the neck of the fork, so the base of the tines is a bit cluttered in all frames"
+        ]
+      },
+      "Y": {
+        "steps": "24 frames with the same leg action as X. The far arm hangs: it comes out behind the back from 1-2, is fully visible 3-8, and is gone again by 10-11. A straw sticks out at the mouth.",
+        "problems": [
+          "The straw changes shape, angle and length nearly every frame: long in 0-1, an upright stub in 4, a couple of loose dots in 5, slanted in 6-7, a dot in 9, upright in 10-11; it reads as a flickering stray mark, and the same happens in 12-23",
+          "The straw floats free of the face in most frames, and turns partly green in 7",
+          "The far arm vanishes completely in 0, 10-12 and 22-23 and grows out of the back in 1-3; it never shows in front of the body"
+        ]
+      },
+      "shared": [
+        "The fork's shaft has a sideways kink near its lower end",
+        "Red specks on the near forearm and hand come and go",
+        "The tines change shading slightly between frames",
+        "The far foot is hidden behind the near leg in 4 and 16"
+      ],
+      "worse": "Y",
+      "why": "The legs are the same. Y adds a straw that flickers in every frame and an arm that disappears for part of each stride; X's upper body is steady and complete."
+    },
+    "walk-se": {
+      "X": {
+        "steps": "24 frames, two strides of 12. Far foot stands in front at 0 and slides back 1-3; near foot pushes off behind at 0-1, swings through 2-3 and lands 4; it stands 5-8 while the far foot passes behind it, comes forward 8-9 and lands 10-11. The second stride (12-23) repeats it and the seam is smooth. The raised arm and the fork bob with the body.",
+        "problems": []
+      },
+      "Y": {
+        "steps": "24 frames with the same leg and body action as X. The fork and the area behind it are redrawn in every frame.",
+        "problems": [
+          "The fork's tines change shape and colour from frame to frame, with dark blobs in 5-8 and 17-19",
+          "Stray blue, orange and green pixels flicker between the tines and the hat in nearly every frame, for example 0-3, 5-7, 10 and 13",
+          "The shaft changes colour: yellow highlights jump up and down it (2-3, 6-10, 14-22), and the upper shaft is lost in a dark brown patch at 3",
+          "The raised arm's sleeve and hand change in single frames: 3, 7, 9, 15, 19 and 21 have a darker or ragged sleeve and a different hand"
+        ]
+      },
+      "shared": [
+        "The far foot is mostly hidden behind the near leg in 5-7 and 17-19",
+        "The knee patch changes shape and colour slightly between frames"
+      ],
+      "worse": "Y",
+      "why": "The walk is the same, but Y's fork flickers and has stray coloured pixels throughout, and its raised arm glitches in single frames. X's fork and arm are clean and steady."
+    }
+  }
+}
