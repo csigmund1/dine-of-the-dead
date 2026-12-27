@@ -1,9 +1,9 @@
 import './shop.css';
 import type { ItemKind } from '../../../sim/items';
 import { SHOP_KINDS } from '../../../sim/catalog';
-import { hudImageUrl, SHOP_IMAGES, shopImageUrl, type ShopImage } from '../../artUrls';
+import { hudImageUrl, SHOP_IMAGES, shopImageUrl } from '../../artUrls';
 import { formatCoins } from '../../format';
-import { fillOn, loadPicture, type Art, wiped } from '../canvasArt';
+import { fillOn, loadPicture, loadPictures, type Art, wiped } from '../canvasArt';
 import { el } from '../dom';
 import { clamp, easeOut } from '../easing';
 import { HitLayer } from '../hitLayer';
@@ -108,7 +108,7 @@ export class ShopView {
 
   private async load(): Promise<void> {
     const [art, coins, items, { worker }] = await Promise.all([
-      loadAll(SHOP_IMAGES),
+      loadPictures(SHOP_IMAGES, shopImageUrl),
       loadPicture(hudImageUrl('coins')),
       loadFrames('furniture', SHOP_KINDS, (kind) => `${kind}-se-0`),
       loadFrames('worker', ['worker'], () => 'idle-se-0'),
@@ -355,11 +355,4 @@ export class ShopView {
     const words = parts.join(' ');
     if (this.words.textContent !== words) this.words.textContent = words;
   }
-}
-
-async function loadAll(names: readonly ShopImage[]): Promise<Record<ShopImage, Art>> {
-  const pictures = await Promise.all(
-    names.map(async (name) => [name, await loadPicture(shopImageUrl(name))] as const),
-  );
-  return Object.fromEntries(pictures) as Record<ShopImage, Art>;
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { coinStack, coins, editSign, jar, startGame } from './helpers';
 
 test('the jar draws the same pixels as the approved renderer at every fill', async ({ page }) => {
@@ -152,26 +152,32 @@ test('the keyboard reaches every shelf button in order, and only those', async (
   await startGame(page, '');
   await drawn(page);
   const names: (string | null)[] = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab');
     names.push(await page.evaluate(() => document.activeElement!.getAttribute('aria-label')));
   }
-  expect(names).toEqual(['Edit', 'Shop', 'Cookbook', 'Brains, 0 points to spend']);
+  expect(names).toEqual(['Guests', 'Edit', 'Shop', 'Cookbook', 'Brains, 0 points to spend']);
   await shelfShot(page, 'right', 'hud-focus.png');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Brain' })).toBeVisible();
 });
 
-test('the jar and the coins let taps through to the game', async ({ page }) => {
+test('the coins let taps through to the game, and the jar opens the scrapbook', async ({
+  page,
+}) => {
   await startGame(page);
-  for (const thing of [jar(page), coinStack(page)]) {
+  const under = async (thing: Locator) => {
     const box = (await thing.boundingBox())!;
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)!.closest('#game') !== null,
+    return page.evaluate(
+      ([x, y]) => {
+        const node = document.elementFromPoint(x, y)!;
+        return node.closest('#game') ? 'the game' : node.getAttribute('aria-label');
+      },
       [box.x + box.width / 2, box.y + box.height / 2] as const,
     );
-    expect(hit).toBe(true);
-  }
+  };
+  expect(await under(coinStack(page))).toBe('the game');
+  expect(await under(jar(page))).toBe('Guests');
 });
 
 test('a fortune fits on the shelf, and Shop has every coin of it', async ({ page }) => {

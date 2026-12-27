@@ -90,7 +90,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - The Necronomicuisine has no cover: the bookcase draws a stand-in (`secretCoverArt` in
   `src/game/ui/bookcase/spineArt.ts`). Needs a PixelLab cover like the others, approved by the user.
 - The ten secret dishes have no pictures: each is under a silver cover (`drawCloche` in
-  `printedPage.ts`). Needs dish art.
+  `src/game/ui/dishPicture.ts`). Needs dish art.
 
 ## The bookcase (B1 to B5)
 
@@ -114,4 +114,14 @@ Mostly preparation for the next VIP steps; do each with the step named.
   Passed alone.
 - With the computer busy (Spotlight indexing, load near 30), a different browser test failed in each
   full run that day: `worker-place.spec.ts` (a missed animation frame), `sprite-preview.spec.ts` (Chromium could not take a picture). All pass
-  alone; `npx playwright test --workers=3` gets through.
+  alone; `npx playwright test --workers=3` gets through. The same on 2026-12-26, with another worktree's
+  browser tests running at the same time: let one finish before starting the other.
+
+## The zombie scrapbook (Z1 to Z5)
+
+- Who has been in, how often, and who is new are not saved (user, 2026-12-25): after a reload every
+  zombie is announced and new again. Saving them means moving the counts from
+  `src/game/guestBook.ts` into `GameState`, which needs the look of an ordinary zombie to be known to
+  the sim, and a new `SAVE_VERSION`.
+- Stats and Settings are empty pages. Settings may be hard to find behind a level jar.
+- It loads all 13 zombies' sheets a second time (from the browser's cache) for one frame of each.

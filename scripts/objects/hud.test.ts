@@ -5,6 +5,8 @@ import {
   BOOKCASE_IMAGES,
   BOOKCASE_IMAGES_URL,
   BRAIN_FOLDS_URL,
+  ENCYCLOPEDIA_IMAGES,
+  ENCYCLOPEDIA_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
   SHOP_IMAGES,
@@ -23,8 +25,10 @@ import { BOOK_PIXELS } from '../../src/game/ui/shelf/spines.ts';
 import {
   bookRow,
   BUTTON_RECTS,
+  jarLift,
   LEFT,
   paintLeft,
+  paintOverJar,
   paintRight,
   RIGHT,
   type ShelfArt,
@@ -106,6 +110,7 @@ describe('HUD art', () => {
 describe.each([
   { screen: 'bookcase', names: BOOKCASE_IMAGES, url: BOOKCASE_IMAGES_URL },
   { screen: 'shop', names: SHOP_IMAGES, url: SHOP_IMAGES_URL },
+  { screen: 'encyclopedia', names: ENCYCLOPEDIA_IMAGES, url: ENCYCLOPEDIA_IMAGES_URL },
 ])('$screen art', ({ screen, names, url }) => {
   it.each(names)('%s in public/assets is the approved file, in palette colours', (name) => {
     const file = join(ROOT, 'art', 'final', screen, `${name}.png`);
@@ -155,9 +160,21 @@ describe('the painted shelves', () => {
       left({ state: 'ready', leftMs: 0 }, { hovered: 'bell', focused: 'bell' }),
       left({ state: 'rush', leftMs: 45_000 }),
       left({ state: 'cooldown', leftMs: 540_000 }),
+      left(null, { pressed: 'guests', focused: 'guests' }),
+      painted(LEFT, (fill) => paintOverJar(fill, true)),
     ];
     const used = new Set(pictures.flat(2).filter(Boolean));
     expect([...used].filter((color) => !palette.has(color))).toEqual([]);
+  });
+
+  it('lift the jar when it is pointed at, and give it a sticker only for someone new', () => {
+    const lift = (touch: Partial<Touch>) => jarLift({ ...untouched, ...touch });
+    expect(lift({ hovered: 'guests' })).toBeGreaterThan(0);
+    expect(lift({ hovered: 'guests', pressed: 'guests' })).toBeLessThan(0);
+    expect(lift({ hovered: 'bell' })).toBe(0);
+    const over = (isNew: boolean) => painted(LEFT, (fill) => paintOverJar(fill, isNew)).flat();
+    expect(over(true).some(Boolean)).toBe(true);
+    expect(over(false).some(Boolean)).toBe(false);
   });
 
   it('stand every object on its shelf: its lowest pixel meets its shadow', () => {

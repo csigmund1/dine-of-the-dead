@@ -49,6 +49,7 @@ import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { Hud, type DevActions } from '../ui/hud';
 import { boughtNotice, type GoodId, type ShopStatus } from '../ui/shop/goods';
+import { GuestBook } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
@@ -77,6 +78,7 @@ export class RestaurantScene extends Phaser.Scene {
   private customers!: CustomerFigures;
   private soundWaves!: SoundWaves;
   private motion!: Motion;
+  private guestBook!: GuestBook;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
   /** The stove or oven the cookbook was opened for, if one was tapped. */
@@ -112,6 +114,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
     const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
+    this.guestBook = new GuestBook(spriteOf);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
     this.editor = new ItemEditor(this, this.session.state, this.view);
@@ -140,6 +143,8 @@ export class RestaurantScene extends Phaser.Scene {
       onCook: () => this.openCookbook(),
       onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
+      onGuests: () => this.hud.openGuests(),
+      onGuestSeen: (id) => this.guestBook.lookAt(id),
       onBuyBook: (book) => buyBook(this.session.state, book),
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
@@ -179,6 +184,8 @@ export class RestaurantScene extends Phaser.Scene {
 
   private updateHud(events: readonly SimEvent[], time: number): void {
     const state = this.session.state;
+    for (const { name } of this.guestBook.update(state.customers))
+      this.hud.showNotice(`New zombie: ${name}`);
     this.hud.update(
       {
         coins: state.coins,
@@ -186,6 +193,8 @@ export class RestaurantScene extends Phaser.Scene {
         progress: levelProgress(state),
         brains: state.brains,
         shelf: cookbookShelf(state),
+        guests: () => this.guestBook.guests(state),
+        hasNewGuest: this.guestBook.hasNew,
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
@@ -235,6 +244,7 @@ export class RestaurantScene extends Phaser.Scene {
     return {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
+      onMeetEveryone: () => this.guestBook.meetEveryone(),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };

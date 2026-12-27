@@ -240,7 +240,7 @@ All numbers are starting points for tuning.
   waits with the same patience, eats, pays (price plus tip) and leaves. Every
   serving gives XP as usual.
 - The VIP kind is part of the zombie in the rules (the first zombie types the
-  sim knows), ready for the zombie encyclopedia in `docs/future-work.md`.
+  sim knows); in the zombie encyclopedia the VIPs come after the ordinary looks.
 
 **The Glutton**
 
@@ -655,6 +655,35 @@ separate cook menu.
   made at once.
 - Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
   "Feeding and dish records") and a favourite customer per dish.
+
+## The zombie encyclopedia
+
+Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
+[future-work.md](future-work.md); look approved 2026-12-26
+([art](../art/final/encyclopedia/README.md)).
+
+- **Way in:** pressing the level jar, which has a paper tag, Guests. A leather scrapbook rises
+  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Stats and
+  Settings are placeholders for now.
+- **Photos:** both pages hold mounted photos of the 13 zombies, four to a page, each with its
+  number and name: the nine ordinary looks, then the four VIPs. Arrows at the sides turn the
+  page. One not met yet shows its number, a dark silhouette and "???".
+- **A zombie's own pages:** pressing a photo flips through several pages, more for one further
+  back, to the photo and name on the left and the details on the right: one sentence, favorite
+  food, how many times it came in. The arrows go to the zombies beside it, and run on from the
+  last photos to the first zombie; a return arrow flips back to the photos. An upright phone
+  shows one page at a time, with photo and details together.
+- **Pictures:** one still frame of the zombie's walk, enlarged on its own page. A favorite dish
+  that is known has the cookbook's shadow under it.
+- **Paper:** nearly new, since the book is being made as zombies are met: card with a visible
+  grain, and here and there a crease, a bent corner or a tea stain.
+- **Encounter:** a zombie counts once, when it steps through the door, served or not.
+- **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
+  silhouette until the player knows the recipe, so that no cookbook is given away.
+- **First meeting:** a short notice names the new zombie; the jar and its photo have a New
+  label until its own page is looked at. Zombies already inside when the game loads are counted
+  without a notice.
+- **Not saved yet** (user): counts and discoveries start again when the game loads.
 
 ## Dev mode
 

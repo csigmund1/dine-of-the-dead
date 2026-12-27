@@ -48,8 +48,13 @@ Kitchen and Seats have tabs in v1; buying goes straight to the floor, as before;
 skipped for 20 seconds after buying; the New label on the blueprint is not saved, so it comes back
 when the game loads. Done (S1 to S5).
 
+**The zombie scrapbook** (Z1–Z5): pressing the level jar opens a scrapbook of every zombie that has
+been in. Look approved by the user 2026-12-26 after four rounds
+([art](../art/final/encyclopedia/README.md)); built in full on
+branch `zombie-encyclopedia`. Its look in the game is waiting for the user's review.
+
 **Next:** nothing is planned; ask the user. The user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was S5's (2026-12-25).
+[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was Z5's (2026-12-26).
 
 ## Steps
 
@@ -101,6 +106,11 @@ when the game loads. Done (S1 to S5).
 | S3  | The shop's drawing code: places on three screens, motion, words, the counter, the catalogue, the staff board, the doors (nothing visible yet)            | Unit tests: everything fits every screen size; every button at least 38 px; words stay on their paper                                                                                                                                          |
 | S4  | The shop replaces the Shop list: buy, hire, expand, back, close                                                                                          | Browser tests for each on three screens; every action of the old list works; the old code is gone                                                                                                                                              |
 | S5  | The shop: phones, keyboard, reduced motion, compared with the mockup, review, docs                                                                       | Differing pixels are counted and explained; `npm run check` passes                                                                                                                                                                             |
+| Z1  | The zombie scrapbook: the approved art, copied into the game's assets by script                                                                          | The game's files are the approved ones                                                                                                                                                                                                         |
+| Z2  | The 13 entries, and the guest book: who has been in, how often, and who is new (not saved)                                                               | Unit tests: a zombie counts once, at the door; New until looked at; a favorite stays hidden until its recipe is known                                                                                                                          |
+| Z3  | The scrapbook's drawing code: places on every screen, its pages in order, motion (nothing visible yet)                                                   | Unit tests: everything fits every screen size; every button at least 38 px; words stay on their paper                                                                                                                                          |
+| Z4  | The jar opens it: photos, a zombie's pages, tabs, the first-meeting notice                                                                               | Browser tests on three screens, screenshots compared with the mockup                                                                                                                                                                           |
+| Z5  | Keyboard, reduced motion, review, docs                                                                                                                   | `npm run check` passes; differing pixels are counted and explained                                                                                                                                                                             |
 
 Art can be made alongside the code from step 4 onward.
 

@@ -35,6 +35,17 @@ export async function loadPicture(url: string): Promise<Art> {
   return picture(image.width, image.height, (context) => context.drawImage(image, 0, 0));
 }
 
+/** Pictures by name, all loaded at once. */
+export async function loadPictures<K extends string>(
+  names: readonly K[],
+  urlOf: (name: K) => string,
+): Promise<Record<K, Art>> {
+  const loaded = await Promise.all(
+    names.map(async (name) => [name, await loadPicture(urlOf(name))] as const),
+  );
+  return Object.fromEntries(loaded) as Record<K, Art>;
+}
+
 /** A picture's colours, or those of a part of it. */
 export function pixelsOf(
   source: Art,

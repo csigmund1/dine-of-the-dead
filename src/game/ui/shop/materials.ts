@@ -1,14 +1,9 @@
 import { picture, resized, silhouette, toAndFro, type Art } from '../canvasArt';
+import { noise } from '../noise';
 import { INK, PAPER, type Fill, type Rect } from '../shelf/pixels';
 import { WOOD } from '../shelf/wood';
 
 /** What the shop is made of: wood, wallpaper, paper, the lamp, and how things stand and hang. */
-
-/** A small steady random number, from 0 to 1. */
-export function noise(a: number, b = 0): number {
-  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return n - Math.floor(n);
-}
 
 /** A picture given pixel by pixel; null is see-through. */
 export function pixelPicture(

@@ -10,6 +10,8 @@ import { button, choiceList, el } from './dom';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
 import type { BrainStatus } from './brain/brainWords';
+import type { Guest } from '../guestBook';
+import { EncyclopediaView, type EncyclopediaActions } from './encyclopedia/encyclopediaView';
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
@@ -23,10 +25,13 @@ export interface HudStatus
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
+  /** Who has been in; only asked for while the scrapbook is open. */
+  guests: () => readonly Guest[];
 }
 
 /** Callbacks for the HUD's buttons. */
-export interface HudActions extends ShelfActions, BookcaseActions, BrainActions, ShopActions {
+export interface HudActions
+  extends ShelfActions, BookcaseActions, BrainActions, ShopActions, EncyclopediaActions {
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -34,6 +39,7 @@ export interface HudActions extends ShelfActions, BookcaseActions, BrainActions,
 export interface DevActions {
   onAddCoins: () => void;
   onLevelUp: () => void;
+  onMeetEveryone: () => void;
   /** The ready-made restaurant being played, or null for the player's own. */
   preset: PresetId | null;
   onPreset: (preset: PresetId | null) => void;
@@ -52,7 +58,8 @@ const BANNER_MS = 4000;
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
  * (a counter's food), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts),
- * the shop (shop/shopView.ts) and the level-up banner. Holds no game rules; it shows what it is given and reports clicks.
+ * the shop (shop/shopView.ts), the zombie scrapbook (encyclopedia/encyclopediaView.ts) and the
+ * level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
@@ -62,6 +69,8 @@ export class Hud {
   /** The skill tree. */
   private readonly brain: BrainView;
   private readonly shop: ShopView;
+  /** The zombies who have been in. */
+  private readonly encyclopedia: EncyclopediaView;
   /** The stove or oven the cookbook was opened for, if one was tapped. */
   private station: StationKind | null = null;
   private menu: HTMLElement | null = null;
@@ -78,6 +87,7 @@ export class Hud {
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
+    this.encyclopedia = new EncyclopediaView(this.root, actions);
     const { dev } = actions;
     if (dev) {
       const cheats = el('div', { className: 'hud-cheats' });
@@ -87,6 +97,7 @@ export class Hud {
         ),
         button('+100 coins', dev.onAddCoins),
         button('Level up', dev.onLevelUp),
+        button('Meet everyone', dev.onMeetEveryone),
       );
       this.root.append(cheats);
     }
@@ -102,6 +113,7 @@ export class Hud {
     bookcase.update({ ...status, hud, station: this.station }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
+    this.encyclopedia.update(status.guests, nowMs);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
 
@@ -135,9 +147,19 @@ export class Hud {
 
   openShop(): void {
     this.closeMenu();
-    // Back for more: the notice of what was just bought would cover the merchant.
-    for (const notice of this.banners.querySelectorAll('.notice-banner')) notice.remove();
+    this.clearNotices(); // what was just bought would cover the merchant
     this.shop.show();
+  }
+
+  /** The scrapbook of the zombies who have been in. */
+  openGuests(): void {
+    this.closeMenu();
+    this.clearNotices(); // who has just come in would cover the photos
+    this.encyclopedia.show();
+  }
+
+  private clearNotices(): void {
+    for (const notice of this.banners.querySelectorAll('.notice-banner')) notice.remove();
   }
 
   /** Dev mode: the ready-made restaurants, and the way back to the player's own. */
@@ -163,6 +185,7 @@ export class Hud {
     this.menu = null;
     this.brain.close();
     this.shop.close();
+    this.encyclopedia.close();
     this.station = station;
     this.bookcase.show();
   }
@@ -208,6 +231,7 @@ export class Hud {
     this.bookcase.close();
     this.brain.close();
     this.shop.close();
+    this.encyclopedia.close();
     this.menu?.remove();
     this.menu = null;
   }
@@ -216,6 +240,7 @@ export class Hud {
     this.bookcase.destroy();
     this.brain.destroy();
     this.shop.destroy();
+    this.encyclopedia.destroy();
     this.root.remove();
   }
 }

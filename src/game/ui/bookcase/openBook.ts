@@ -6,9 +6,11 @@ import { spreadCount } from './dishRows';
 import { drawPage, type OpenBookStatus, type PageTouch } from './printedPage';
 import type { CaseLayout } from './layout';
 import { leafOf, leavesUnder, paperOf, spreadOf, type Side } from './leaves';
-import { bentPage, LANDED, lifted } from './pageBend';
+import { LANDED } from './pageBend';
 import { BOOK_COLORS } from './spineArt';
+import { dishPicture } from '../dishPicture';
 import { Tags } from '../tags';
+import { drawPageShadow, drawTurningPage, type LeafShape, type TurningPage } from './turningPage';
 
 /** An open book: its cover's edge, its paper with the dishes printed on it, and turning a page. */
 
@@ -27,24 +29,17 @@ export interface BookArt {
   dish: (id: string) => Art | null;
 }
 
-interface Leaf {
+interface Leaf extends LeafShape {
   paper: Art;
-  shade: Art;
-  outline: Art;
 }
 
 /** Everything drawn once for a turn. */
-interface TurnArt {
+interface TurnArt extends TurningPage {
   key: string;
   left: Art;
   right: Art;
-  front: Art;
-  back: Art;
   landed: Art;
-  leaves: { front: Leaf; back: Leaf };
 }
-
-const DISH = 48;
 
 export class OpenBook {
   /** Leaves at the sizes last used; the book has another size in every frame while it opens. */
@@ -154,12 +149,9 @@ export class OpenBook {
     const spine = rect.x + w;
     if (t < LANDED) {
       const art = this.artOf(book, turn, layout, rect);
-      const edge = bentPage(t, w).at(-1)?.x ?? 0;
-      const reach = Math.min(w, Math.round(Math.abs(edge) + 16 * lifted(t)));
-      context.globalAlpha = 0.24;
-      fill(edge * way >= 0 ? spine : spine - reach, rect.y, reach, rect.h, SHADE);
-      context.globalAlpha = 1;
-      drawBentPage(context, art, t, way, { x: spine, y: rect.y, w, h: rect.h });
+      const page = { x: spine, y: rect.y, w, h: rect.h };
+      drawPageShadow(context, t, way, page);
+      drawTurningPage(context, art, t, way, page);
       return;
     }
     const settled = (t - LANDED) / (1 - LANDED);
@@ -258,8 +250,7 @@ export class OpenBook {
     if (made) return made;
     const small = this.art.dish(id);
     if (!small) return null;
-    const dish = known ? small : silhouette(small, '#a7a5a3');
-    const art = picture(DISH, DISH, (context) => context.drawImage(dish, 4, 4, 40, 40));
+    const art = dishPicture(small, known);
     this.dishes.set(key, art);
     return art;
   };
@@ -298,50 +289,4 @@ function fittedPage(source: Art, w: number, h: number, cut = source.height >> 1)
     along(w, source.width, source.width >> 1),
     along(h, source.height, cut),
   );
-}
-
-/** The page in the air: each column of it where the bend puts it, the nearest to the player last. */
-function drawBentPage(
-  context: CanvasRenderingContext2D,
-  { front, back, leaves }: TurnArt,
-  t: number,
-  way: 1 | -1,
-  { x: spine, y, w, h }: Rect,
-): void {
-  const bend = bentPage(t, w);
-  const high = lifted(t);
-  const columns = [];
-  for (let i = 0; i < w; i++) {
-    const [from, to] = [bend[i], bend[i + 1]];
-    if (!from || !to) continue;
-    const tall = Math.round(h * (1 + (0.17 * from.z) / w));
-    const ends = [spine + way * from.x, spine + way * to.x];
-    const left = Math.floor(Math.min(...ends));
-    const facing = Math.cos(to.lean) >= 0;
-    columns.push({
-      z: (from.z + to.z) / 2,
-      x: left,
-      y: Math.round(y + (h - tall) / 2) + Math.round(-10 * high * (i / w) ** 2),
-      w: Math.max(1, Math.ceil(Math.max(...ends)) - left),
-      h: tall,
-      facing,
-      lean: Math.sin(to.lean),
-      /** The column of the page's picture. */
-      source: facing === way > 0 ? i : w - 1 - i,
-    });
-  }
-  columns.sort((a, b) => a.z - b.z);
-  for (const c of columns) {
-    const { outline } = c.facing ? leaves.front : leaves.back;
-    context.drawImage(outline, c.source, 0, 1, h, c.x - 1, c.y - 1, c.w + 2, c.h + 2);
-  }
-  for (const c of columns) {
-    const place = [c.source, 0, 1, h, c.x, c.y, c.w, c.h] as const;
-    context.drawImage(c.facing ? front : back, ...place);
-    const dark = (Math.round(c.lean * (c.facing ? 5 : 3.2)) / 5) * 0.34;
-    if (dark <= 0.03) continue;
-    context.globalAlpha = dark;
-    context.drawImage((c.facing ? leaves.front : leaves.back).shade, ...place);
-    context.globalAlpha = 1;
-  }
 }

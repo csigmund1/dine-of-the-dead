@@ -283,6 +283,8 @@ test('it follows the window when that changes', async ({ page }) => {
   await goTo(page, 'street');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(spot(page, 'street-2')).toBeVisible();
-  const size = await page.locator('.brain-canvas').boundingBox();
-  expect(size).toMatchObject({ width: 390, height: 844 });
+  // It is drawn at the new size in the next frame.
+  await expect
+    .poll(() => page.locator('.brain-canvas').boundingBox())
+    .toMatchObject({ width: 390, height: 844 });
 });
