@@ -14,6 +14,8 @@ export interface GuestRecord {
 /** Those who have been in; anyone else has not been met. */
 export type GuestBook = Partial<Record<Look, GuestRecord>>;
 
+const firstVisit = (): GuestRecord => ({ visits: 1, isNew: true });
+
 /** A zombie steps through the door. Its first time is reported as a 'met' event. */
 export function countVisit(
   state: GameState,
@@ -26,7 +28,7 @@ export function countVisit(
     guest.visits++;
     return;
   }
-  state.guests[look] = { visits: 1, isNew: true };
+  state.guests[look] = firstVisit();
   events.push({ kind: 'met', look });
 }
 
@@ -41,5 +43,5 @@ export const hasNewGuest = (state: GameState): boolean =>
 
 /** Dev mode only: everyone who has not been in yet comes in once. */
 export function meetEveryone(state: GameState): void {
-  for (const look of LOOKS) state.guests[look] ??= { visits: 1, isNew: true };
+  for (const look of LOOKS) state.guests[look] ??= firstVisit();
 }

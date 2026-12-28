@@ -1,11 +1,5 @@
-import {
-  NODE_COSTS,
-  SKILL_NODES,
-  skillNode,
-  type NodeId,
-  type SkillNode,
-} from '../../../sim/skillNodes';
-import type { BuyNodeResult, ResetResult } from '../../../sim/skillTree';
+import { NODE_COSTS, SKILL_NODES, type NodeId, type SkillNode } from '../../../sim/skillNodes';
+import { brainsIn, type BuyNodeResult, type ResetResult } from '../../../sim/skillTree';
 import { countOf } from '../../format';
 
 /** What the brain screen says. */
@@ -90,8 +84,8 @@ export function restingText({ owned, brains, level }: BrainStatus): LabelText {
 }
 
 export function resetQuestion(owned: readonly NodeId[]): string {
-  const back = owned.reduce((sum, id) => sum + NODE_COSTS[skillNode(id).size], 0);
-  return `Put every part back to sleep and get all ${countOf(back, 'brain')} back?`;
+  const back = countOf(brainsIn(owned), 'brain');
+  return `Put every part back to sleep and get all ${back} back?`;
 }
 
 /** What a screen reader calls a node. */

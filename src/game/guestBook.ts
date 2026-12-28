@@ -1,4 +1,4 @@
-import { dishInfo, isSecretDish, knowsDish, type DishId } from '../sim/dishes';
+import { dishInfo, knowsDish, type DishId } from '../sim/dishes';
 import type { GameState } from '../sim/state';
 import { ZOMBIE_ENTRIES, type ZombieEntry } from './zombieEntries';
 
@@ -8,9 +8,11 @@ export interface Guest extends Pick<ZombieEntry, 'id' | 'name' | 'about'> {
   times: number;
   /** Met, and its pages not looked at yet. */
   isNew: boolean;
-  /** Its favorite. `pictured` is false for a secret dish, which has no picture. */
-  dish: { id: DishId; name: string; known: boolean; pictured: boolean };
+  /** Its favorite. */
+  dish: { id: DishId; name: string; known: boolean };
 }
+
+export const isMet = ({ times }: Guest): boolean => times > 0;
 
 /** Every zombie, in the order of its number. The sim counts who has been in (sim/guests.ts). */
 export const guestsOf = (
@@ -26,6 +28,5 @@ export const guestsOf = (
       id: favorite,
       name: dishInfo(favorite).name,
       known: knowsDish(state, favorite),
-      pictured: !isSecretDish(favorite),
     },
   }));

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../sim/state';
 import { guestsOf } from './guestBook';
-import { CUSTOMER_SPRITES, ZOMBIE_SPRITES } from './pose';
+import { ORDINARY_LOOKS } from '../sim/looks';
+import { ZOMBIE_SPRITES } from './pose';
 import { ZOMBIE_ENTRIES } from './zombieEntries';
 
 describe('the entries', () => {
   it('number every zombie once, the ordinary looks before the VIPs', () => {
     expect(ZOMBIE_ENTRIES.map(({ id }) => id)).toEqual(ZOMBIE_SPRITES);
-    expect(ZOMBIE_ENTRIES.slice(0, CUSTOMER_SPRITES.length).map(({ id }) => id)).toEqual(
-      CUSTOMER_SPRITES,
+    expect(ZOMBIE_ENTRIES.slice(0, ORDINARY_LOOKS.length).map(({ id }) => id)).toEqual(
+      ORDINARY_LOOKS,
     );
   });
 

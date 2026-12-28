@@ -155,6 +155,10 @@ export class RestaurantScene extends Phaser.Scene {
       onBell: () => ringBell(this.session.state),
       onGuests: () => this.hud.openGuests(),
       onGuestSeen: (id) => lookAtGuest(this.session.state, id),
+      onResetGame: () => {
+        this.session.startOver(Date.now());
+        window.location.reload();
+      },
       onBuyBook: (book) => buyBook(this.session.state, book),
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),

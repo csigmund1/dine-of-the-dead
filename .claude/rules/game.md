@@ -48,3 +48,7 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - The zombie encyclopedia is a leather scrapbook opened with the jar, whose tag says Guests (user,
   2026-12-26; `docs/design.md`, The zombie encyclopedia): four mounted photos to a page, each with its
   number and name; a photo flips several pages, an arrow turns one; one not met shows only its shape.
+- The scrapbook's Stats are ten plain lines without pictures; which ones, and which were left out on
+  purpose, is in `docs/plans/stats-and-settings.md` (user, 2026-12-28).
+- Reduced motion is the game's own setting, Off to begin with (user, 2026-12-28): ask `reducedMotion()`
+  (`src/game/preferences.ts`), never the device's `prefers-reduced-motion`.

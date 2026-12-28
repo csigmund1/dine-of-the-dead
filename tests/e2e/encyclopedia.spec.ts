@@ -9,6 +9,7 @@ import {
   startGame,
   stockCounter,
   waitForScene,
+  reduceMotion,
 } from './helpers';
 
 const words = (page: Page) => guests(page).locator('[aria-live]');
@@ -18,7 +19,7 @@ const shot = (page: Page, name: string) =>
 test('a zombie that comes in is announced, and new in the scrapbook until it is looked at', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); // the flips have a test of their own
+  await reduceMotion(page); // the flips have a test of their own
   const errors = await startGame(page, '?dev&vip=high-roller&speed=20');
   await stockCounter(page, 20); // nobody comes to an empty counter
   await expect(page.locator('.notice-banner').first()).toHaveText('New zombie: The High Roller', {
@@ -42,7 +43,7 @@ test('a zombie that comes in is announced, and new in the scrapbook until it is 
 });
 
 test('who has been in, and who is new, is there after a reload', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reduceMotion(page);
   const errors = await startGame(page, '?dev&vip=glutton&speed=20');
   await stockCounter(page, 60);
   await expect(page.locator('.notice-banner').first()).toHaveText('New zombie: The Glutton', {
@@ -132,19 +133,91 @@ test('Stats counts what the diner earns, spends, cooks and serves', async ({ pag
   expect(errors).toEqual([]);
 });
 
-test('Settings is there but not ready, and opening something else closes it', async ({ page }) => {
+test('Reduced motion is chosen in Settings, works at once and is kept', async ({ page }) => {
   await startGame(page, '?dev&speed=0.001');
   await openGuests(page);
   await inGuests(page, 'Settings').click();
-  await expect(words(page)).toHaveText('Settings. Not ready yet.');
-  await expect(inGuests(page, 'Settings, open')).toBeVisible();
+  await expect(inGuests(page, 'Reduced motion: off, chosen')).toBeVisible();
+  await expect(words(page)).toContainText('Settings. Reduced motion is off.');
   await expect(inGuests(page, /^Next/)).toHaveCount(0);
   await page.waitForTimeout(1200); // its pages have landed
   await shot(page, 'settings');
-  await inGuests(page, 'Zombies').click();
-  await expect(words(page)).toContainText('0 of 18 met.');
+
+  // With the keyboard alone.
+  await inGuests(page, 'Reduced motion: on').focus();
+  await page.keyboard.press('Enter');
+  await expect(inGuests(page, 'Reduced motion: on, chosen')).toBeFocused();
+  await expect(words(page)).toContainText('Reduced motion is on.');
+  await shot(page, 'settings-on');
+
+  await page.reload();
+  await waitForScene(page);
+  await openGuests(page);
+  await inGuests(page, 'Settings').click();
+  await expect(inGuests(page, 'Reduced motion: on, chosen')).toBeVisible();
   await page.getByRole('button', { name: 'Shop', exact: true }).dispatchEvent('click');
   await expect(guests(page)).toBeHidden();
+});
+
+test('Reset game asks first, then opens a new diner and keeps the settings', async ({ page }) => {
+  await reduceMotion(page);
+  const errors = await startGame(page, '?dev&speed=0.001');
+  const myCoins = () => page.evaluate(() => window.__session!.state.coins);
+  const start = await myCoins();
+  await page.evaluate(() => {
+    window.__session!.state.coins = 4321;
+    window.__session!.save(Date.now());
+  });
+  await openGuests(page);
+  await inGuests(page, 'Settings').click();
+  await inGuests(page, 'Reset game').click();
+  await expect(words(page)).toHaveText("Throw this diner away? It can't be brought back.");
+  await expect(inGuests(page, 'Keep my diner')).toBeFocused();
+  await shot(page, 'reset');
+
+  // Escape and the tag both keep it, and so does going to another page.
+  await page.keyboard.press('Escape');
+  await expect(inGuests(page, 'Reset game')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(inGuests(page, 'Keep my diner')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(inGuests(page, 'Reset game')).toBeFocused();
+  await inGuests(page, 'Reset game').click();
+  await inGuests(page, 'Stats').click();
+  await inGuests(page, 'Settings').click();
+  await expect(inGuests(page, 'Reset game')).toBeVisible();
+  expect(await myCoins()).toBe(4321);
+
+  await inGuests(page, 'Reset game').click();
+  const reloaded = page.waitForEvent('load');
+  await inGuests(page, 'Reset: throw this diner away').click();
+  await reloaded;
+  await waitForScene(page);
+  expect(await myCoins()).toBe(start);
+  await page.reload(); // the old diner was not saved over the new one
+  await waitForScene(page);
+  expect(await myCoins()).toBe(start);
+  await openGuests(page);
+  await inGuests(page, 'Settings').click();
+  await expect(inGuests(page, 'Reduced motion: on, chosen')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Reset game in a preset leaves the own diner alone', async ({ page }) => {
+  await reduceMotion(page);
+  await startGame(page, '?dev&speed=0.001');
+  await page.evaluate(() => (window.__session!.state.coins = 4321));
+  await page.goto('/?dev&preset=early&speed=0.001');
+  await waitForScene(page);
+  await openGuests(page);
+  await inGuests(page, 'Settings').click();
+  await inGuests(page, 'Reset game').click();
+  const reloaded = page.waitForEvent('load');
+  await inGuests(page, 'Reset: throw this diner away').click();
+  await reloaded;
+  await page.goto('/?dev&speed=0.001');
+  await waitForScene(page);
+  expect(await page.evaluate(() => window.__session!.state.coins)).toBe(4321);
 });
 
 test('it swings open, and several pages flip to a zombie', async ({ page }) => {
@@ -174,7 +247,7 @@ test('it swings open, and several pages flip to a zombie', async ({ page }) => {
 });
 
 test('with less motion it is open at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reduceMotion(page);
   await startGame(page, '?dev&speed=0.001');
   await page.getByRole('button', { name: 'Guests' }).click();
   const frames = await page.evaluate(async () => {
@@ -221,5 +294,11 @@ for (const [name, width, height] of [
     await page.waitForTimeout(1200); // its pages have landed
     await fits();
     await shot(page, `${name}-stats`);
+    await inGuests(page, 'Settings').click();
+    await inGuests(page, 'Reset game').click();
+    await expect(inGuests(page, 'Keep my diner')).toBeVisible();
+    await page.waitForTimeout(1200); // its pages have landed
+    await fits();
+    await shot(page, `${name}-settings`);
     expect(errors).toEqual([]);
   });

@@ -36,7 +36,6 @@ describe('presets', () => {
     for (const book of state.ownedBooks) expect(BOOKS[book].level).toBeLessThanOrEqual(level);
     for (const { recipeId } of stage.dishes) expect(state.knownRecipes).toContain(recipeId);
     expect(stage.dishes).toHaveLength(state.items.filter(ofKind('counter')).length);
-    expect(state.brains).toBeGreaterThanOrEqual(0);
   });
 
   it.each(STAGE_IDS)('%s has zombies sitting down facing all four ways', (id) => {

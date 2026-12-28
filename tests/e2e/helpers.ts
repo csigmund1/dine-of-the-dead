@@ -3,6 +3,7 @@ import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import type { Point } from '../../src/game/iso';
+import { PREFERENCES_KEY } from '../../src/game/preferences';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
@@ -23,6 +24,14 @@ export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
     window.__session!.options.forcedKind ??= 'normal';
   });
   return errors;
+}
+
+/** Turns on the game's own Reduced motion setting for every page opened from here on. */
+export function reduceMotion(page: Page): Promise<unknown> {
+  return page.addInitScript(
+    (key) => localStorage.setItem(key, JSON.stringify({ reducedMotion: true })),
+    PREFERENCES_KEY,
+  );
 }
 
 export function waitForScene(page: Page): Promise<unknown> {

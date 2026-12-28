@@ -699,3 +699,9 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
 - **S3, the dev presets (2026-12-28).** Early, mid and late own 4, 10 and 19 skill nodes, bought through the
   game's own check, so a preset with an unreachable or unaffordable node fails; the endgame still has them
   all. The floors of early, mid and endgame are laid out again with chairs facing all four ways.
+- **S4, Settings (2026-12-28).** Reduced motion is the player's choice now, in `src/game/preferences.ts` under a
+  storage key of its own, and all five windows ask it instead of the device. Reset game writes a new diner
+  to the store and loads the page again; the old one can no longer be saved over it.
+- **Whole-codebase review (2026-12-28).** What the brain screen says a reset gives back comes from the sim's
+  rule now, saves with bad stats or guests are tested to be refused, and the screens' layout tests share one
+  list of windows. Left for later: the four full-window screens' common set-up (TECH_DEBT).

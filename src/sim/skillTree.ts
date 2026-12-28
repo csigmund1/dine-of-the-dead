@@ -37,6 +37,10 @@ export type ResetResult = 'ok' | 'nothingOwned' | 'notEnoughCoins';
 /** What resetting the tree costs now, in coins. */
 export const resetCost = (state: GameState): number => RESET_COST_PER_LEVEL * state.level;
 
+/** The brains spent on nodes, all of which come back with a reset. */
+export const brainsIn = (nodes: readonly NodeId[]): number =>
+  nodes.reduce((sum, id) => sum + nodeCost(id), 0);
+
 /** Whether the tree can be reset now: its cost and the brains that come back, or why not. */
 export function resetCheck(
   state: GameState,
@@ -44,8 +48,7 @@ export function resetCheck(
   if (state.ownedNodes.length === 0) return { result: 'nothingOwned' };
   const cost = resetCost(state);
   if (state.coins < cost) return { result: 'notEnoughCoins' };
-  const brainsBack = state.ownedNodes.reduce((sum, id) => sum + nodeCost(id), 0);
-  return { result: 'ok', cost, brainsBack };
+  return { result: 'ok', cost, brainsBack: brainsIn(state.ownedNodes) };
 }
 
 /** Pays to give up every node and get back every brain spent on them. */

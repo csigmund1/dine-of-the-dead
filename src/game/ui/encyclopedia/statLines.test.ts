@@ -3,7 +3,7 @@ import { RECIPE_IDS } from '../../../sim/recipes';
 import { newStats } from '../../../sim/stats';
 import { textWidth } from '../shelf/font';
 import { pageRect, scrapbookLayout } from './layout';
-import { WINDOWS } from './testWindows';
+import { WINDOWS } from '../testWindows';
 import { INDENT, placeStats, statPages, statWords, type StatPage } from './statLines';
 
 const NEW = { stats: newStats(), simTimeMs: 0 };

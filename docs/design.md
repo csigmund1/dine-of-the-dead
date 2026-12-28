@@ -669,8 +669,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 ([art](../art/final/encyclopedia/README.md)).
 
 - **Way in:** pressing the level jar, which has a paper tag, Guests. A leather scrapbook rises
-  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Settings
-  is a placeholder for now.
+  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings.
 - **Size:** the same as the open cookbook's, and in the same place, on every screen; the tabs are
   within it (user, 2026-12-26).
 - **Photos:** both pages hold mounted photos of the 18 zombies, four to a page, each with its
@@ -706,6 +705,12 @@ Moved into scope by the user, 2026-12-25, from the ideas in
   | Most cooked     | The dish with the most pots, and how many           |
   | Plates served   | Servings; a Glutton has several                     |
 
+- **Settings** (user, 2026-12-28): two things, one to a page, or one under the other on an upright phone.
+  - **Reduced motion**, On or Off, Off to begin with: windows change at once instead of moving. The
+    device's own setting is not followed. It belongs to the browser, not the diner, so a new diner keeps it.
+  - **Reset game** asks first (Keep my diner or Reset; Escape keeps it), then opens a new diner. Coins,
+    level, stats and guests go.
+  - No sound settings while there is no sound.
 - **Saved** (user, 2026-12-28): who has been in, how often and who is New are there after a reload.
 
 ## Dev mode

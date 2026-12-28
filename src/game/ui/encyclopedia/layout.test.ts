@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { overlap } from '../testRects';
 import { dishInfo } from '../../../sim/dishes';
 import { ZOMBIE_ENTRIES } from '../../zombieEntries';
 import { textWidth, wrapText } from '../shelf/font';
@@ -16,10 +17,8 @@ import {
   startOf,
   TABS,
 } from './layout';
-import { WINDOWS } from './testWindows';
+import { WINDOWS } from '../testWindows';
 
-const overlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 /** A photo's name and 3 pixels of air at either end. */
 function nameBox(i: number, cell: Rect, page: Rect): Rect {
   const w = textWidth(captionOf(ZOMBIE_ENTRIES[i]!.name, cell));

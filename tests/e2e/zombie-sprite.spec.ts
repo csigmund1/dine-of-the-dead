@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER_SPRITES, ZOMBIE_SPRITES } from '../../src/game/pose';
-import { lookOf } from '../../src/sim/looks';
+import { ZOMBIE_SPRITES } from '../../src/game/pose';
+import { lookOf, ORDINARY_LOOKS } from '../../src/sim/looks';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
@@ -106,7 +106,7 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
 test('zombies come in with different looks', async ({ page }) => {
   const errors = await startGame(page, '?dev&preset=late&speed=8');
   // lookOf spreads ids: a few more customers than looks bring every look.
-  await stockCounter(page, 5 * CUSTOMER_SPRITES.length);
+  await stockCounter(page, 5 * ORDINARY_LOOKS.length);
   // Each zombie is drawn with its own look's sprite, and every look comes in.
   const seen = new Set<string>();
   await expect
@@ -121,7 +121,7 @@ test('zombies come in with different looks', async ({ page }) => {
       },
       { timeout: 25_000, intervals: [50] },
     )
-    .toEqual(expect.arrayContaining([...CUSTOMER_SPRITES]));
+    .toEqual(expect.arrayContaining([...ORDINARY_LOOKS]));
   await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
   expect(errors).toEqual([]);
 });

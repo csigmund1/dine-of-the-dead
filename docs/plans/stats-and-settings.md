@@ -8,7 +8,7 @@ each. The rules are in [design.md](../design.md), The zombie encyclopedia.
 | **S1, Stats**           | The sim counts, the page shows it as in the mockup on every screen, and it is there after a reload. Save version 27 | Done  |
 | **S2, visit counts**    | Who has been in, how often and the New labels are there after a reload                                              | Done  |
 | **S3, the dev presets** | Every ready-made diner has skill nodes that suit its level, and zombies seated facing all four ways                 | Done  |
-| **S4, Settings**        | Reduced motion (On or Off) works in every window and survives a reset; Reset game asks first and starts a new diner |       |
+| **S4, Settings**        | Reduced motion (On or Off) works in every window and survives a reset; Reset game asks first and starts a new diner | Done  |
 
 What the user decided, in rounds of the mockup:
 

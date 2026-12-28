@@ -3,7 +3,7 @@ import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/worke
 import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
 import { pointFacing, type FigureView } from './walkerView';
-import { LOOKS, ORDINARY_LOOKS, type Look } from '../sim/looks';
+import { LOOKS, type Look } from '../sim/looks';
 
 /**
  * Which animation a figure with real art shows (no Phaser here). The randomness of the idle fidget
@@ -64,8 +64,7 @@ export function choosePose(
   return 'fidget';
 }
 
-/** The sprites a zombie is drawn with: a packed one for each of the sim's looks, all with the same poses. */
-export const CUSTOMER_SPRITES = ORDINARY_LOOKS;
+/** The sprites a zombie is drawn with: one for each of the sim's looks, all with the same poses. */
 export const ZOMBIE_SPRITES = LOOKS;
 export type ZombieSprite = Look;
 

@@ -25,7 +25,7 @@ anchors are in [docs/art-style.md](../art-style.md).
 | Sprites             | `spriteArt.ts`, `spriteIndex.ts`, `artUrls.ts`                                                                                                                                                                                      | Load `public/assets/sprites/index.json` and atlases; one Phaser animation per entry                                             |
 | Placeholders        | `placeholderArt.ts`, `pixels.ts`                                                                                                                                                                                                    | Art still drawn in code (floor tiles, overlays, turn arrows, pot, bowl, thought bubble)                                         |
 | HUD                 | `ui/hud.ts`, `ui/hud.css`, `ui/bookcase/`, `ui/counterView.ts`, `ui/brain/`, `ui/shop/`, `ui/sell/` (the Sell tag), `ui/encyclopedia/`, `ui/hitLayer.ts`, `ui/tags.ts`, `ui/dom.ts`, `ui/canvasArt.ts`, `ui/easing.ts`, `ui/shelf/` | HTML over the canvas: the shelves in the bottom corners, panels, banners                                                        |
-| Save plumbing       | `session.ts`, `storage.ts`, `autosave.ts`                                                                                                                                                                                           | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
+| Save plumbing       | `session.ts`, `browserStore.ts`, `storage.ts`, `autosave.ts`, `preferences.ts` (the player's settings, kept apart from the save)                                                                                                    | Real time → ticks; localStorage or preset; save every 5 s and on hide                                                           |
 
 ## Contracts and invariants
 
@@ -75,7 +75,7 @@ anchors are in [docs/art-style.md](../art-style.md).
   order, and which are seen when several flip), `scrapbookMotion.ts` (rising, swinging open, pages in
   the air), `layout.ts` and `details.ts` (where everything is in any window), `statLines.ts` (what Stats says, and where), all without
   drawing and unit tested; `openScrapbook.ts` (the open book, the flips, the cover swinging over),
-  `printedPages.ts`, `statsPage.ts`, `photos.ts` and `bookArt.ts` (cover, paper and mounts at the sizes needed). It
+  `printedPages.ts`, `statsPage.ts`, `settingsPage.ts`, `photos.ts` and `bookArt.ts` (cover, paper and mounts at the sizes needed). It
   turns pages with the cookbook's `bookcase/turningPage.ts` and shows dishes with `dishPicture.ts`.
 - **Who has been in** is counted and saved by the sim (`sim/guests.ts`); a first visit is a `met` event.
   `guestBook.ts` joins it with what is said about each zombie, in `zombieEntries.ts`; a new look without
@@ -99,7 +99,7 @@ anchors are in [docs/art-style.md](../art-style.md).
   the sim's handling progress; the carried prop follows `PLACE_HANDS`.
 - **A zombie's look** comes from `lookOf(customer)` (`sim/looks.ts`), which is also the name of its sprite: a VIP's
   from its kind (`VIP_LOOKS`), an ordinary zombie's from its id by Fibonacci
-  hashing. The sim saves the id and the kind, never the look. `spriteOf` in
+  hashing. A customer is saved without its look; the guest book is saved by look, so renaming one discards saves. `spriteOf` in
   `RestaurantScene.create` is the one place that picks a zombie's sprite;
   `?dev&look=<sprite>` overrides it for every zombie and changes no rules, so the scrapbook still counts who they really are. Idle fidgets are random in the game only (`FIDGET_GAP_MS`).
 - **The DJ's sound waves** (`soundWaves.ts`) are arcs drawn in code from his speaker (`SPEAKER`,

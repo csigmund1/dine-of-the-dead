@@ -1,4 +1,4 @@
-import type { Guest } from '../../guestBook';
+import { isMet, type Guest } from '../../guestBook';
 import { silhouette } from '../canvasArt';
 import type { Fill, Rect } from '../shelf/pixels';
 import { drawOval } from '../dishPicture';
@@ -33,7 +33,7 @@ export function drawPhoto(
 ): void {
   const mount = mountOf(kit, size, card, foot);
   const { scale, floor, above } = LOOKS[size];
-  const met = guest.times > 0;
+  const met = isMet(guest);
   const { wall, floor: ground } = met ? (WALLS[i % WALLS.length] ?? WALLS[0]) : UNKNOWN;
   const y = card.y - (raised ? 1 : 0);
   const { x: left, y: top, w, h } = windowIn(size, { ...card, y }, foot);

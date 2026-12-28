@@ -1,4 +1,4 @@
-/** The windows the scrapbook's unit tests lay it out in: computers, tablets, and phones both ways up. */
+/** The windows that unit tests lay screens out in: computers, tablets, and phones both ways up. */
 export const WINDOWS = [
   [1280, 720],
   [1440, 900],
