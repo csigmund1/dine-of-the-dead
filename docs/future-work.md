@@ -8,6 +8,9 @@ Started 2026-12-20.
 
 ## Ideas to add
 
+**The core loop draft** (2026-12-28) picks up ideas 1, 4, 7, 12 and dish records together:
+[plans/core-loop.md](plans/core-loop.md). Where it differs from an idea below, the draft is newer.
+
 ### 1. Collecting: the zombie encyclopedia
 
 **The first version is built** (2026-12-26): see "The zombie encyclopedia" in
