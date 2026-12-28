@@ -696,3 +696,6 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   (`src/sim/guests.ts`), under the same save version. The zombies' looks are the sim's now (`looks.ts`); a
   look follows from the id and kind, so nothing more is saved with a zombie. With `?look=` the scrapbook counts
   who a zombie really is, not how it is drawn.
+- **S3, the dev presets (2026-12-28).** Early, mid and late own 4, 10 and 19 skill nodes, bought through the
+  game's own check, so a preset with an unreachable or unaffordable node fails; the endgame still has them
+  all. The floors of early, mid and endgame are laid out again with chairs facing all four ways.

@@ -135,7 +135,10 @@ actions follow the same shape.
 `presets.ts` holds ready-made restaurants (`new`, `early`, `mid`, `late`,
 `endgame`) as a small floor map plus level, coins, workers, books and nodes.
 They open with `?dev&preset=…` and are never saved. **When something new
-unlocks with level, add it to the stages that should have it.**
+unlocks with level, add it to the stages that should have it.** Each has skill nodes bought one by one
+as a player would, over more of the lobes at a higher level and with brains left to spend (endgame has
+every node), and chairs facing all four ways, so that sitting and eating can be checked from every side
+(user, 2026-12-28). `presets.test.ts` checks both. Late's floor is a copy of the user's own diner.
 
 ## Tests
 
