@@ -120,9 +120,5 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The zombie scrapbook (Z1 to Z5)
 
-- Who has been in, how often, and who is new are not saved (user, 2026-12-25): after a reload every
-  zombie is announced and new again. Saving them means moving the counts from
-  `src/game/guestBook.ts` into `GameState`, which needs the look of an ordinary zombie to be known to
-  the sim, and a new `SAVE_VERSION`.
 - Settings is an empty page, and may be hard to find behind a level jar.
 - It loads all 18 zombies' sheets a second time (from the browser's cache) for one frame of each.

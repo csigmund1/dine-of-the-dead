@@ -8,6 +8,7 @@ import {
   openGuests,
   startGame,
   stockCounter,
+  waitForScene,
 } from './helpers';
 
 const words = (page: Page) => guests(page).locator('[aria-live]');
@@ -37,6 +38,31 @@ test('a zombie that comes in is announced, and new in the scrapbook until it is 
   await page.keyboard.press('Escape');
   await expect(guests(page)).toBeHidden();
   await expect(page.getByRole('button', { name: 'Guests', exact: true })).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('who has been in, and who is new, is there after a reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await startGame(page, '?dev&vip=glutton&speed=20');
+  await stockCounter(page, 60);
+  await expect(page.locator('.notice-banner').first()).toHaveText('New zombie: The Glutton', {
+    timeout: 20_000,
+  });
+  await openGuests(page);
+  await inGuests(page, 'Next page').click();
+  await inGuests(page, 'Number 15, The Glutton, new').click();
+  await expect(words(page)).toContainText('The Glutton. Favorite food');
+  await page.waitForTimeout(200); // looked at
+  await page.goto('/?dev&speed=0.001');
+  await waitForScene(page);
+  await expect(page.getByRole('button', { name: 'Guests', exact: true })).toBeVisible();
+  await openGuests(page);
+  await expect(words(page)).toContainText('1 of 18 met.');
+  await inGuests(page, 'Next page').click();
+  await inGuests(page, 'Number 15, The Glutton').click();
+  await expect(words(page)).toContainText('Came in');
+  await shot(page, 'after-reload');
+  await expect(page.locator('.notice-banner')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

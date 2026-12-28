@@ -59,13 +59,15 @@ import {
   type Piece,
   type ShopStatus,
 } from '../ui/shop/goods';
-import { GuestBook } from '../guestBook';
+import { guestsOf } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
 import { SoundWaves } from '../soundWaves';
-import { customerSprite } from '../pose';
+import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
+import { hasNewGuest, lookAtGuest, meetEveryone } from '../../sim/guests';
+import { lookOf } from '../../sim/looks';
 import { WorkerFigures } from '../workerFigures';
 
 const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
@@ -88,7 +90,6 @@ export class RestaurantScene extends Phaser.Scene {
   private customers!: CustomerFigures;
   private soundWaves!: SoundWaves;
   private motion!: Motion;
-  private guestBook!: GuestBook;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
   /** The stove the cookbook was opened for, if one was tapped. */
@@ -123,8 +124,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
-    this.guestBook = new GuestBook(spriteOf);
+    const spriteOf = (customer: Customer) => this.settings.look ?? lookOf(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
     this.editor = new ItemEditor(this, this.session.state, this.view);
@@ -154,7 +154,7 @@ export class RestaurantScene extends Phaser.Scene {
       onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
       onGuests: () => this.hud.openGuests(),
-      onGuestSeen: (id) => this.guestBook.lookAt(id),
+      onGuestSeen: (id) => lookAtGuest(this.session.state, id),
       onBuyBook: (book) => buyBook(this.session.state, book),
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
@@ -198,8 +198,6 @@ export class RestaurantScene extends Phaser.Scene {
 
   private updateHud(events: readonly SimEvent[], time: number): void {
     const state = this.session.state;
-    for (const { name } of this.guestBook.update(state.customers))
-      this.hud.showNotice(`New zombie: ${name}`);
     this.hud.update(
       {
         coins: state.coins,
@@ -207,8 +205,8 @@ export class RestaurantScene extends Phaser.Scene {
         progress: levelProgress(state),
         brains: state.brains,
         shelf: cookbookShelf(state),
-        scrapbook: () => ({ guests: this.guestBook.guests(state), stats: () => statPages(state) }),
-        hasNewGuest: this.guestBook.hasNew,
+        scrapbook: () => ({ guests: guestsOf(state), stats: () => statPages(state) }),
+        hasNewGuest: hasNewGuest(state),
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
@@ -225,6 +223,7 @@ export class RestaurantScene extends Phaser.Scene {
       time,
     );
     for (const event of events) {
+      if (event.kind === 'met') this.hud.showNotice(`New zombie: ${zombieName(event.look)}`);
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
       if (event.kind === 'sousChefCut') {
         this.hud.showNotice(
@@ -259,7 +258,7 @@ export class RestaurantScene extends Phaser.Scene {
     return {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
-      onMeetEveryone: () => this.guestBook.meetEveryone(),
+      onMeetEveryone: () => meetEveryone(state),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };

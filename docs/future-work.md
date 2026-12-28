@@ -10,7 +10,7 @@ Difficulty covers what is left to do, code and art. Within a group, the first is
 
 | Idea                    | What is left                                                                                                                                              | Difficulty  | Value     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
-| **Encyclopedia extras** | Save who has been in (the sim must first know each zombie's look); then favorite dishes that affect play, and rewards.                                    | Medium      | High      |
+| **Encyclopedia extras** | Favorite dishes that affect play, and rewards for meeting everyone.                                                                                       | Medium      | High      |
 | **Offline catch-up**    | Dishes take up to 12 hours but nothing cooks while the game is closed. Simulate the time away at base pay, no tips or VIPs, and show a summary on return. | Medium-high | Very high |
 
 ## Later

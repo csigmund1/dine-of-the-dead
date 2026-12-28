@@ -1,6 +1,7 @@
 import { TICK_MS } from './clock';
 import { updateCustomers, type Customer } from './customers';
 import { STARTING_FLOOR_SIZE } from './grid';
+import type { GuestBook } from './guests';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
 import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
@@ -45,6 +46,8 @@ export interface GameState {
   /** Sim time at which the dinner bell was last rung, or null if it never was. */
   bellRungMs: number | null;
   stats: LifetimeStats;
+  /** Who has been in, and how often (see guests.ts). */
+  guests: GuestBook;
   /** Seeded random generator state (see random.ts). */
   rngState: number;
 }
@@ -73,6 +76,7 @@ export function createInitialState(seed = 1): GameState {
     nextArrivalMs: 0,
     bellRungMs: null,
     stats: newStats(),
+    guests: {},
     rngState: seed >>> 0,
   };
   for (const { kind, tile, facing } of STARTING_LAYOUT) {

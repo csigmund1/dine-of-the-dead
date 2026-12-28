@@ -30,6 +30,7 @@ about how the code is arranged.
 | Customers           | `customers.ts`, `vips.ts`, `seating.ts`, `orders.ts`, `street.ts`                               | Arrival, seating, patience, eating, paying, leaving                                              |
 | Money and levels    | `ledger.ts`, `levels.ts`, `shop.ts`, `sell.ts`, `catalog.ts`                                    | `gainXp`, `earn`, `reachLevels`; buying items, books and expansions; selling items               |
 | Lifetime stats      | `stats.ts`                                                                                      | Counted where each thing happens (`spend`, `earn`, a finished pot, food handed over); only shown |
+| Guests              | `guests.ts`, `looks.ts`                                                                         | Who has been in, how often, who is New; which look a zombie has                                  |
 | Skill tree          | `skillNodes.ts`, `skillTree.ts`, `bonuses.ts`, `dinnerBell.ts`                                  | Data; buy and reset; the bonus queries the rules use                                             |
 | Shared              | `check.ts`, `testUtils.ts`                                                                      | The `Check` result type; helpers for unit tests only                                             |
 

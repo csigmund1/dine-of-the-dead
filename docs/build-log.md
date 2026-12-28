@@ -692,3 +692,7 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   of the mockup; the page is the approved one's, pixel for pixel, on four screens. `earn` now takes a bill, the
   price and the tip apart. The stats change all the time, so a screen reader hears them as they were when the
   page was opened.
+- **S2, visit counts (2026-12-28).** Who has been in moved from the game layer into `GameState.guests`
+  (`src/sim/guests.ts`), under the same save version. The zombies' looks are the sim's now (`looks.ts`); a
+  look follows from the id and kind, so nothing more is saved with a zombie. With `?look=` the scrapbook counts
+  who a zombie really is, not how it is drawn.

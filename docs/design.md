@@ -689,8 +689,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 - **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
   silhouette until the player knows the recipe, so that no cookbook is given away.
 - **First meeting:** a short notice names the new zombie; the jar and its photo have a New
-  label until its own page is looked at. Zombies already inside when the game loads are counted
-  without a notice.
+  label until its own page is looked at.
 - **Stats:** plain lines, Money on the left page and Diner on the right, or one under the other on an
   upright phone (user, 2026-12-28). They count from the diner's first day and are saved with it.
 
@@ -707,7 +706,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
   | Most cooked     | The dish with the most pots, and how many           |
   | Plates served   | Servings; a Glutton has several                     |
 
-- **Not saved yet** (user): counts and discoveries start again when the game loads.
+- **Saved** (user, 2026-12-28): who has been in, how often and who is New are there after a reload.
 
 ## Dev mode
 

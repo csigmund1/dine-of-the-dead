@@ -1,6 +1,8 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
+import type { GuestBook } from './guests';
+import { LOOKS } from './looks';
 import { DISH_IDS } from './dishes';
 import { RECIPE_IDS } from './recipes';
 import { SECRET_DISH_IDS } from './secretDishes';
@@ -79,7 +81,21 @@ function isGameState(value: unknown): value is GameState {
     isPositiveInteger(value.nextCustomerId) &&
     (value.bellRungMs === null || isNonNegativeNumber(value.bellRungMs)) &&
     isStats(value.stats) &&
+    isGuestBook(value.guests) &&
     isUint32(value.rngState)
+  );
+}
+
+function isGuestBook(value: unknown): value is GuestBook {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([look, guest]) =>
+        isOneOf(LOOKS, look) &&
+        isRecord(guest) &&
+        isPositiveInteger(guest.visits) &&
+        typeof guest.isNew === 'boolean',
+    )
   );
 }
 
