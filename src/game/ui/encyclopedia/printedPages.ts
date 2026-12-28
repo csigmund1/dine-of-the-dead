@@ -6,16 +6,19 @@ import { drawText, textWidth, wrapText } from '../shelf/font';
 import type { Fill, Rect } from '../shelf/pixels';
 import { drawSticker } from '../shelf/wood';
 import { Tags, type Touched } from '../tags';
-import { centred, paperOf, TEXT, type Kit } from './bookArt';
+import { centred, dashes, heading, headLine, paperOf, TEXT, type Kit } from './bookArt';
 import { detailLines, LINE } from './details';
 import { captionOf, NUMBER_ROOM, photoPlaces, RETURN_ROOM, startOf } from './layout';
 import { drawPhoto } from './photos';
+import type { StatPage } from './statLines';
+import { drawStats } from './statsPage';
 import { metWords, photosWords, type Spread, type Spreads } from './spreads';
 
 /** What is on the scrapbook's pages: the photos, a zombie's own two pages, stats and settings. */
 
 export interface Printed {
   guests: readonly Guest[];
+  stats: readonly StatPage[];
   spreads: Spreads;
 }
 
@@ -28,10 +31,7 @@ export interface PageTouch {
 }
 
 const NOT_MET = 'Has not been in yet.';
-const NOT_READY = {
-  stats: { title: 'Stats', words: 'Coins earned, plates served and other sums will go here.' },
-  settings: { title: 'Settings', words: 'Sound and other choices will go here.' },
-};
+const NOT_READY = 'Sound and other choices will go here.';
 
 const photoId = (i: number): string => `photo-${i + 1}`;
 export const cameInWords = (times: number): string => (times === 1 ? 'once' : `${times} times`);
@@ -57,23 +57,16 @@ export function drawPage(
       return guest && drawGuest(context, fill, kit, printed, guest, spread.i, side, page, touch);
     }
     case 'stats':
+      return drawStats(fill, kit, printed.stats, side, page);
     case 'settings': {
-      const { title, words } = NOT_READY[spread.kind];
-      if (side === 'left') return heading(fill, page, title, true);
+      if (side === 'left') return heading(fill, page, 'Settings', true);
       heading(fill, page, 'Not ready yet');
-      wrapText(words, page.w - 16).forEach((line, k) =>
+      wrapText(NOT_READY, page.w - 16).forEach((line, k) =>
         drawText(fill, line, page.x + 8, page.y + 28 + LINE * k, TEXT.ink),
       );
     }
   }
 }
-
-/** The line across the top of a page, and what stands over it. */
-function heading(fill: Fill, page: Rect, text: string, isTitle = false): void {
-  centred(fill, text, page.x + page.w / 2, page.y + 8, isTitle ? TEXT.name : TEXT.soft, isTitle);
-  headLine(fill, page);
-}
-const headLine = (fill: Fill, { x, y, w }: Rect): void => fill(x + 8, y + 19, w - 16, 1, TEXT.line);
 
 function drawPhotos(
   context: CanvasRenderingContext2D,
@@ -159,8 +152,7 @@ function drawGuest(
     drawText(fill, line, at.left, at.about.y + LINE * k, TEXT.ink),
   );
   if (!met) return;
-  for (const y of at.rules)
-    for (let k = 0; k < at.width; k += 5) fill(at.left + k, y, 3, 1, TEXT.line);
+  for (const y of at.rules) dashes(fill, at.left, at.left + at.width, y);
   drawText(fill, 'Favorite food', at.left, at.favorite, TEXT.soft);
   drawFavorite(context, fill, kit, dish, at.left, at.dishTop);
   at.dish.forEach((line, k) =>

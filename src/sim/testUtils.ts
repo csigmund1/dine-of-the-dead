@@ -4,7 +4,7 @@ import { newItem, ofKind, type ItemKind, type ItemOf, type PlacedItem } from './
 import { stockCounter } from './kitchen';
 import { brainsFor, xpForLevel } from './levels';
 import type { CookJob } from './kitchen';
-import { createCustomer, payment, type Customer } from './customers';
+import { billOf, createCustomer, type Customer } from './customers';
 import type { RecipeId } from './recipes';
 import type { CustomerKind } from './vips';
 import { createInitialState, tick, type GameState } from './state';
@@ -131,7 +131,10 @@ export const pays = (
   order: RecipeId,
   waitedMs: number,
   kind: CustomerKind = 'normal',
-): number => payment(state, { kind, order, servings: 1, waitedMs });
+): number => {
+  const { price, tip } = billOf(state, { kind, order, servings: 1, waitedMs });
+  return price + tip;
+};
 
 /** Puts a zombie wanting Brain Burger in a chair (the first), already waiting for `waitedMs`. */
 export function seatZombie(

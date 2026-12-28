@@ -124,5 +124,5 @@ Mostly preparation for the next VIP steps; do each with the step named.
   zombie is announced and new again. Saving them means moving the counts from
   `src/game/guestBook.ts` into `GameState`, which needs the look of an ordinary zombie to be known to
   the sim, and a new `SAVE_VERSION`.
-- Stats and Settings are empty pages. Settings may be hard to find behind a level jar.
+- Settings is an empty page, and may be hard to find behind a level jar.
 - It loads all 18 zombies' sheets a second time (from the browser's cache) for one frame of each.

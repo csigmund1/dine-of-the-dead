@@ -684,3 +684,11 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   last of a kind stays. The tag first hung at the item, where it covered the furniture next to it on a phone, so
   now it hangs over the Edit sign. The browser suite needs `--workers=3` on the 8-core laptop: with 5 or more,
   tests time out.
+
+## Stats and Settings pages (S1 to S4, [plan](plans/stats-and-settings.md))
+
+- **S1, Stats (2026-12-28).** Ten lifetime totals in `GameState.stats` (`src/sim/stats.ts`), so save version
+  27: older saves are discarded (user's OK). The user went from eight photos to 22 lines to ten in four rounds
+  of the mockup; the page is the approved one's, pixel for pixel, on four screens. `earn` now takes a bill, the
+  price and the tip apart. The stats change all the time, so a screen reader hears them as they were when the
+  page was opened.

@@ -48,6 +48,7 @@ import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync
 import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
+import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
 import { CANT_SELL, type ForSale } from '../ui/sell/sellWords';
 import {
@@ -206,7 +207,7 @@ export class RestaurantScene extends Phaser.Scene {
         progress: levelProgress(state),
         brains: state.brains,
         shelf: cookbookShelf(state),
-        guests: () => this.guestBook.guests(state),
+        scrapbook: () => ({ guests: this.guestBook.guests(state), stats: () => statPages(state) }),
         hasNewGuest: this.guestBook.hasNew,
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,

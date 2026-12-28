@@ -71,11 +71,11 @@ anchors are in [docs/art-style.md](../art-style.md).
   `boards.ts`. The sim owns what was bought at once; `onBought` puts it in the player's hand when
   the shop has closed.
 - **The scrapbook** (`ui/encyclopedia/`, the zombie encyclopedia) is built the same way.
-  `encyclopediaView.ts` asks for the `Guest`s while it is up and joins: `spreads.ts` (its pages in
+  `encyclopediaView.ts` asks for the `Guest`s and stats while it is up and joins: `spreads.ts` (its pages in
   order, and which are seen when several flip), `scrapbookMotion.ts` (rising, swinging open, pages in
-  the air), `layout.ts` and `details.ts` (where everything is in any window), all without drawing and
-  unit tested; `openScrapbook.ts` (the open book, the flips, the cover swinging over),
-  `printedPages.ts`, `photos.ts` and `bookArt.ts` (cover, paper and mounts at the sizes needed). It
+  the air), `layout.ts` and `details.ts` (where everything is in any window), `statLines.ts` (what Stats says, and where), all without
+  drawing and unit tested; `openScrapbook.ts` (the open book, the flips, the cover swinging over),
+  `printedPages.ts`, `statsPage.ts`, `photos.ts` and `bookArt.ts` (cover, paper and mounts at the sizes needed). It
   turns pages with the cookbook's `bookcase/turningPage.ts` and shows dishes with `dishPicture.ts`.
 - **Who has been in** is counted by `guestBook.ts`, in the game layer: the sim knows a zombie's kind but
   not its look, and none of it changes play. The scene gives it the customers every frame. What is said

@@ -47,6 +47,20 @@ export function centred(
   drawText(fill, text, Math.round(middle - textWidth(text, bold) / 2), y, color, { bold });
 }
 
+/** The line across the top of a page, and what stands over it. */
+export function heading(fill: Fill, page: Rect, text: string, isTitle = false): void {
+  centred(fill, text, page.x + page.w / 2, page.y + 8, isTitle ? TEXT.name : TEXT.soft, isTitle);
+  headLine(fill, page);
+}
+
+export const headLine = (fill: Fill, { x, y, w }: Rect): void =>
+  fill(x + 8, y + 19, w - 16, 1, TEXT.line);
+
+/** A dashed line between parts of a page. */
+export function dashes(fill: Fill, left: number, right: number, y: number): void {
+  for (let x = left; x < right; x += 5) fill(x, y, 3, 1, TEXT.line);
+}
+
 /**
  * Which row or column of a picture `own` long comes at each place along `length`. A longer one
  * repeats the plain `band` before `grow`, there and back; a shorter one leaves out what is at `drop`.

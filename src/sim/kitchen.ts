@@ -2,6 +2,7 @@ import type { Check } from './check';
 import { isStove, ofKind, type Counter, type PlacedItem, type Stove } from './items';
 import { TICK_MS } from './clock';
 import { gainXp, spend } from './ledger';
+import { countDish } from './stats';
 import { itemById } from './occupancy';
 import type { DishId } from './dishes';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
@@ -36,7 +37,9 @@ export const simmers = (state: GameState, job: CookJob): boolean =>
 /** One tick of cooking; its XP comes when the dish is done. */
 export function cookOneTick(state: GameState, job: CookJob): void {
   job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
-  if (isDone(job)) gainXp(state, RECIPES[job.recipeId].xp);
+  if (!isDone(job)) return;
+  gainXp(state, RECIPES[job.recipeId].xp);
+  countDish(state, job.recipeId);
 }
 
 /** Dishes that simmer cook on with no worker. Call before updateJobs, so no tick counts twice. */
@@ -114,7 +117,7 @@ export function startCooking(
   if (check.result !== 'ok') return check.result;
   const { stove } = check;
   const terms = dishTerms(state, recipeId, cookMs);
-  spend(state, terms.cost);
+  spend(state, terms.cost, 'dish');
   stove.job = {
     recipeId,
     remainingMs: terms.cookMs,

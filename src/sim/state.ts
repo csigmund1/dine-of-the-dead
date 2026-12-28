@@ -9,6 +9,7 @@ import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
 import type { RecipeId } from './recipes';
 import type { SecretDishId } from './secretDishes';
 import type { NodeId } from './skillNodes';
+import { newStats, type LifetimeStats } from './stats';
 import { createWorker, STARTING_WORKER_TILE, stepWorkers, type Worker } from './workers';
 import type { CustomerKind } from './vips';
 
@@ -43,6 +44,7 @@ export interface GameState {
   nextArrivalMs: number;
   /** Sim time at which the dinner bell was last rung, or null if it never was. */
   bellRungMs: number | null;
+  stats: LifetimeStats;
   /** Seeded random generator state (see random.ts). */
   rngState: number;
 }
@@ -70,6 +72,7 @@ export function createInitialState(seed = 1): GameState {
     nextCustomerId: 1,
     nextArrivalMs: 0,
     bellRungMs: null,
+    stats: newStats(),
     rngState: seed >>> 0,
   };
   for (const { kind, tile, facing } of STARTING_LAYOUT) {

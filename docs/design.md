@@ -669,8 +669,8 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 ([art](../art/final/encyclopedia/README.md)).
 
 - **Way in:** pressing the level jar, which has a paper tag, Guests. A leather scrapbook rises
-  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Stats and
-  Settings are placeholders for now.
+  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Settings
+  is a placeholder for now.
 - **Size:** the same as the open cookbook's, and in the same place, on every screen; the tabs are
   within it (user, 2026-12-26).
 - **Photos:** both pages hold mounted photos of the 18 zombies, four to a page, each with its
@@ -691,6 +691,22 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 - **First meeting:** a short notice names the new zombie; the jar and its photo have a New
   label until its own page is looked at. Zombies already inside when the game loads are counted
   without a notice.
+- **Stats:** plain lines, Money on the left page and Diner on the right, or one under the other on an
+  upright phone (user, 2026-12-28). They count from the diner's first day and are saved with it.
+
+  | Stat            | What it counts                                      |
+  | --------------- | --------------------------------------------------- |
+  | Coins earned    | What zombies paid, tips and all; not sold furniture |
+  | From tips       | The part of that above the price                    |
+  | Biggest payment | The most one zombie paid at once                    |
+  | Coins spent     | Everything paid for                                 |
+  | On dishes       | The part of that spent on cooking                   |
+  | Time played     | While the game runs                                 |
+  | Zombies served  | When the food reaches it; a Glutton is one          |
+  | Dishes cooked   | Pots finished, not servings                         |
+  | Most cooked     | The dish with the most pots, and how many           |
+  | Plates served   | Servings; a Glutton has several                     |
+
 - **Not saved yet** (user): counts and discoveries start again when the game loads.
 
 ## Dev mode

@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cheat, guests, inGuests, openGuests, startGame, stockCounter } from './helpers';
+import {
+  cheat,
+  cookAt,
+  guests,
+  inGuests,
+  itemOfKind,
+  openGuests,
+  startGame,
+  stockCounter,
+} from './helpers';
 
 const words = (page: Page) => guests(page).locator('[aria-live]');
 const shot = (page: Page, name: string) =>
@@ -74,16 +83,35 @@ test('the arrows run on from the photos to the first zombie, and to the last', a
   expect(errors).toEqual([]);
 });
 
-test('Stats and Settings are there but not ready, and opening something else closes it', async ({
-  page,
-}) => {
+test('Stats counts what the diner earns, spends, cooks and serves', async ({ page }) => {
+  const errors = await startGame(page, '?dev&speed=20');
+  await openGuests(page);
+  await inGuests(page, 'Stats').click();
+  await expect(words(page)).toContainText('Coins earned: 0.');
+  await expect(words(page)).toContainText('Most cooked: Nothing yet.');
+  await page.keyboard.press('Escape');
+
+  await cookAt(page, (await itemOfKind(page, 'stove')).tile);
+  await page.waitForFunction(() => window.__session!.state.stats.coinsEarned > 0);
+  await page.evaluate(() => (window.__session!.clock.timeScale = 0.001));
+  const { coinsEarned, coinsSpent } = await page.evaluate(() => window.__session!.state.stats);
+  await openGuests(page);
+  await inGuests(page, 'Stats').click();
+  await expect(words(page)).toContainText(`Coins earned: ${coinsEarned}.`);
+  await expect(words(page)).toContainText(`Coins spent: ${coinsSpent}. On dishes: ${coinsSpent}.`);
+  await expect(words(page)).toContainText('Dishes cooked: 1. Most cooked: Brain Burger (1).');
+  await expect(inGuests(page, /^Next/)).toHaveCount(0);
+  await page.waitForTimeout(1200); // its pages have landed
+  await shot(page, 'stats');
+  expect(errors).toEqual([]);
+});
+
+test('Settings is there but not ready, and opening something else closes it', async ({ page }) => {
   await startGame(page, '?dev&speed=0.001');
   await openGuests(page);
-  for (const tab of ['Stats', 'Settings']) {
-    await inGuests(page, tab).click();
-    await expect(words(page)).toHaveText(`${tab}. Not ready yet.`);
-    await expect(inGuests(page, `${tab}, open`)).toBeVisible();
-  }
+  await inGuests(page, 'Settings').click();
+  await expect(words(page)).toHaveText('Settings. Not ready yet.');
+  await expect(inGuests(page, 'Settings, open')).toBeVisible();
   await expect(inGuests(page, /^Next/)).toHaveCount(0);
   await page.waitForTimeout(1200); // its pages have landed
   await shot(page, 'settings');
@@ -161,5 +189,11 @@ for (const [name, width, height] of [
     await expect(inGuests(page, 'Back to the photos')).toBeVisible();
     await fits();
     await shot(page, `${name}-zombie`);
+    await inGuests(page, 'Stats').click();
+    await expect(words(page)).toContainText('Money. Coins earned');
+    await expect(inGuests(page, 'Back to the photos')).toHaveCount(0);
+    await page.waitForTimeout(1200); // its pages have landed
+    await fits();
+    await shot(page, `${name}-stats`);
     expect(errors).toEqual([]);
   });
