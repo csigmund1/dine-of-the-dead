@@ -217,6 +217,31 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
   own patience, payment and XP, so that levelling up keeps bringing new zombies
   to discover.
 
+## Frenzy and bubbles
+
+From the core loop review (user, 2026-12-28 and 29; `src/sim/frenzy.ts`). It is always on. Its look is a
+placeholder.
+
+- **The meter** at the top of the window fills with a zombie served (+1), a special or a VIP (+3), a special given
+  its favorite (+5) and a bubble popped (+8, a frenzy bubble +14). A walkout takes 5 away. Full is what the diner
+  can serve in 4 minutes, so it grows with the diner.
+- It **drains all the time**, and has tiers:
+
+  | Stage                | Drain, of what serving brings in | Bonus                                                                                   |
+  | -------------------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+  | Tier 1               | 50%                              | None                                                                                    |
+  | Tier 2, from a third | 120%                             | Tips × 1.1                                                                              |
+  | Tier 3, from 2 / 3   | 120%                             | Tips × 1.25                                                                             |
+  | Frenzy, when full    | All of it in 60 s                | Tips × 2, zombies 3 times as often, twice as many specials, a bubble over 1 zombie in 2 |
+
+- Staff alone stall as tier 2 begins; bubbles, specials and favorites carry it on. A frenzy starts by itself.
+- **Bubbles** (coin, XP or frenzy) come over 1 zombie in 10, only while it eats, and fade after 8 s. A coin bubble
+  gives a fifth of the dish's price, an XP bubble 1 XP. Missing one costs nothing but the fill.
+- In a frenzy each pop pushes the meter up by 15%, then a tenth less each time: at most about 2½ minutes. Pops in a
+  row are the **combo**; a bubble that fades ends it.
+- The meter is saved, and stands still while the game is closed.
+- The Dinner Bell goes on as before; in a frenzy it brings no more than the frenzy does.
+
 ## While you are away
 
 From the check-in play style (user, 2026-12-29). When the game was closed, its tab hidden or the computer
@@ -734,7 +759,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 
 Left out of v1; don't add any without asking.
 
-Social features and raids, combo chains, star ratings, decor effects, worker
+Social features and raids, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
 monster types (VIPs aside), prestige, iOS.
 

@@ -5,7 +5,7 @@ import { countFed, countVisit } from './guests';
 import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
 import { FAVORITE_DRAW, FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites';
-import { frenzyArrivals, frenzyServed, frenzyTips, frenzyWalkout } from './frenzy';
+import { frenzyArrivals, frenzyServed, frenzySpecials, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
 import { helpUnasked } from './offers';
@@ -394,7 +394,7 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
   const isOut = (look: Look): boolean => dishes.includes(FAVORITES[look]);
-  const drawOf = (look: Look): number => (isOut(look) ? FAVORITE_DRAW : 1);
+  const drawOf = (look: Look): number => (isOut(look) ? FAVORITE_DRAW : 1) * frenzySpecials(state);
   const ordinary = lookForRoll(nextRandom(state), state.level, drawOf); // rolled even for a VIP
   const look = kind === 'normal' ? ordinary : VIP_LOOKS[kind];
   const wants = isSpecial(look) && isOut(look) ? FAVORITES[look] : dish;

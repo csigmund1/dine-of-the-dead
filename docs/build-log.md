@@ -728,3 +728,7 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   closed after hours hidden is saved as of its last frame. The Sous-Chef and the Glutton can be told what to do
   (`offers.ts`); the Sous-Chef helps by itself as it leaves, no longer as it sits down. Save version 29.
   Selling away from the game is within 0.8 to 1.3 of the live rate in a new diner (tested).
+- **Step 5, the full frenzy (2026-12-29).** The prototype's flag is gone: the meter is on for everyone, saved and
+  checked on loading (save version 30), and a frenzy brings twice as many specials. The meter and the VIPs' buttons
+  share one column at the top. **Open:** the art is a placeholder, and full seats still keep a frenzy from serving
+  many more zombies.

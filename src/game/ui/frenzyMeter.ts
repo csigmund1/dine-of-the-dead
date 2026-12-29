@@ -2,7 +2,7 @@ import { TIER_STARTS, tierOf, type Frenzy } from '../../sim/frenzy';
 import { el } from './dom';
 import './frenzyMeter.css';
 
-/** PROTOTYPE: the frenzy meter over the diner, a plain bar (docs/plans/core-loop.md, step 1). */
+/** The frenzy meter over the diner. A placeholder: a plain bar until its art is designed. */
 export class FrenzyMeter {
   readonly root = el('div', { className: 'frenzy', role: 'meter', 'aria-label': 'Frenzy' });
   private readonly fill = el('div', { className: 'frenzy-fill' });

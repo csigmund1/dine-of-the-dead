@@ -41,7 +41,7 @@ export interface HudStatus
   /** Who has been in, and the stats; only asked for while the scrapbook is open. */
   scrapbook: () => ScrapbookContent;
   /** The prototype's meter; undefined where it doesn't run. */
-  frenzy: Frenzy | undefined;
+  frenzy: Frenzy;
   /** The VIPs that can be told what to do. */
   offers: readonly Offer[];
 }
@@ -64,8 +64,7 @@ export interface DevActions {
   onAddCoins: () => void;
   onLevelUp: () => void;
   onMeetEveryone: () => void;
-  /** Only with the frenzy prototype. */
-  onFillMeter?: () => void;
+  onFillMeter: () => void;
   /** The ready-made restaurant being played, or null for the player's own. */
   preset: PresetId | null;
   onPreset: (preset: PresetId | null) => void;
@@ -116,7 +115,9 @@ export class Hud {
     this.shelves = new ShelfView(actions);
     this.sellTag = new SellTag(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(this.shelves.root, this.sellTag.root, this.offerTags.root, this.banners);
+    const top = el('div', { className: 'hud-top' });
+    top.append(this.frenzyMeter.root, this.offerTags.root);
+    this.root.append(top, this.shelves.root, this.sellTag.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
@@ -131,8 +132,9 @@ export class Hud {
         button('+100 coins', dev.onAddCoins),
         button('Level up', dev.onLevelUp),
         button('Meet everyone', dev.onMeetEveryone),
+        button('Fill meter', dev.onFillMeter),
       );
-      if (dev.onFillMeter) cheats.append(button('Fill meter', dev.onFillMeter));
+      top.classList.add('under-cheats');
       this.root.append(cheats);
     }
     parent.append(this.root);
@@ -148,10 +150,7 @@ export class Hud {
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
     this.encyclopedia.update(status.scrapbook, nowMs);
-    if (status.frenzy) {
-      if (!this.frenzyMeter.root.isConnected) this.root.prepend(this.frenzyMeter.root);
-      this.frenzyMeter.update(status.frenzy);
-    }
+    this.frenzyMeter.update(status.frenzy);
     this.offerTags.update(status.offers);
     this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);

@@ -3,9 +3,11 @@ import { serveCustomer } from './customers';
 import {
   BUBBLE_CHANCE,
   BUBBLE_MS,
+  FAVORITE_POINTS,
   fillMeter,
   FRENZY_BUBBLE_CHANCE,
   FRENZY_MS,
+  FRENZY_SPECIALS,
   FRENZY_TIPS,
   frenzyTips,
   newFrenzy,
@@ -18,18 +20,17 @@ import {
   type BubbleKind,
   type Frenzy,
 } from './frenzy';
+import { isSpecial } from './looks';
 import { deserialize, serialize } from './save';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import { arrivalGap, noArrivals, pays, seatZombie, stockBrainBites, ticksFor } from './testUtils';
 
-/** A diner with the prototype on, where nobody serves and no zombies come in by themselves. */
+/** A diner where nobody serves and no zombies come in by themselves. */
 function diner(): { state: GameState; frenzy: Frenzy } {
   const state = noArrivals(createInitialState());
   state.workers = [];
-  const frenzy = newFrenzy();
-  state.frenzy = frenzy;
   tick(state); // sets how much the meter holds
-  return { state, frenzy };
+  return { state, frenzy: state.frenzy };
 }
 
 function bubbleOver(state: GameState, frenzy: Frenzy, kind: BubbleKind): number {
@@ -59,6 +60,14 @@ describe('the meter', () => {
     seatZombie(state, 60_000);
     tick(state);
     expect(frenzy.meter).toBe(0);
+  });
+
+  it('fills more for a special, and most for one given its favorite', () => {
+    const { state, frenzy } = diner();
+    serveCustomer(state, { ...seatZombie(state), look: 'zombie-cop' });
+    expect(frenzy.meter).toBe(SPECIAL_POINTS);
+    serveCustomer(state, { ...seatZombie(state), look: 'zombie-farmer', order: 'wormHotdog' });
+    expect(frenzy.meter).toBe(SPECIAL_POINTS + FAVORITE_POINTS);
   });
 
   it('drains all the time, faster from the second tier on', () => {
@@ -115,6 +124,24 @@ describe('a frenzy', () => {
     }
     expect(ticks).toBeGreaterThan(ticksFor(FRENZY_MS) * 1.5);
     expect(ticks).toBeLessThanOrEqual(ticksFor(FRENZY_MS) * 3);
+  });
+
+  it('brings twice as many specials', () => {
+    const specials = (isOn: boolean) => {
+      const state = createInitialState(7);
+      state.workers = [];
+      stockBrainBites(state, 5000);
+      let seen = 0;
+      for (let i = 0; i < 4000; i++) {
+        state.frenzy = { ...newFrenzy(), full: 100, meter: 50, isOn };
+        state.nextArrivalMs = 0;
+        state.customers = [];
+        tick(state, { forcedKind: 'normal' });
+        if (isSpecial(state.customers[0]!.look)) seen++;
+      }
+      return seen;
+    };
+    expect(specials(true) / specials(false)).toBeCloseTo(FRENZY_SPECIALS, 0);
   });
 
   it('brings zombies three times as often', () => {
@@ -191,9 +218,8 @@ describe('where bubbles come', () => {
   });
 });
 
-it('is never saved', () => {
-  const { state } = diner();
-  const loaded = deserialize(serialize(state, 0))?.state;
-  expect(loaded).toBeDefined();
-  expect(loaded).not.toHaveProperty('frenzy');
+it('is saved: a frenzy goes on after a reload', () => {
+  const { state, frenzy } = inFrenzy();
+  bubbleOver(state, frenzy, 'xp');
+  expect(deserialize(serialize(state, 0))?.state.frenzy).toEqual(frenzy);
 });

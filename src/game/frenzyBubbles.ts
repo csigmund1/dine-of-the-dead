@@ -7,7 +7,7 @@ import type { Motion } from './motion';
 import { syncSprites } from './spriteSync';
 import type { View } from './view';
 
-/** PROTOTYPE: the bubbles to pop, with placeholder art (docs/plans/core-loop.md, step 1). */
+/** The bubbles to pop. Placeholders: drawn in code until their art is designed. */
 
 /** A bubble's middle above the zombie's feet, and its radius (world px). */
 const ABOVE_FEET = 56;
@@ -31,11 +31,9 @@ export class FrenzyBubbles {
   ) {}
 
   update(state: GameState): void {
-    const { frenzy } = state;
-    if (!frenzy) return;
     syncSprites(
       this.sprites,
-      frenzy.bubbles,
+      state.frenzy.bubbles,
       ({ kind }) => this.draw(kind),
       (sprite, bubble) => {
         const at = this.middleOf(state, bubble);
@@ -50,7 +48,7 @@ export class FrenzyBubbles {
     const p = this.view.worldToScreen(world);
     let nearest: Bubble | undefined;
     let distance = REACH;
-    for (const bubble of state.frenzy?.bubbles ?? []) {
+    for (const bubble of state.frenzy.bubbles) {
       const at = this.screenPos(state, bubble);
       const away = at ? Math.hypot(at.x - p.x, at.y - p.y) : Infinity;
       if (away > distance) continue;

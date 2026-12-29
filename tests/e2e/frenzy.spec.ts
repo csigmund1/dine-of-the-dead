@@ -3,7 +3,7 @@ import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import { startGame } from './helpers';
 
 const meter = (page: Page) => page.getByRole('meter', { name: 'Frenzy' });
-const frenzy = (page: Page) => page.evaluate(() => window.__session!.state.frenzy!);
+const frenzy = (page: Page) => page.evaluate(() => window.__session!.state.frenzy);
 
 /** Waits for a bubble and presses it where it is on the screen. */
 async function popOne(page: Page): Promise<void> {
@@ -17,7 +17,7 @@ async function popOne(page: Page): Promise<void> {
 }
 
 test('the meter fills into a frenzy, and pressing bubbles pops them', async ({ page }) => {
-  const errors = await startGame(page, '?dev&frenzy&preset=endgame');
+  const errors = await startGame(page, '?dev&preset=endgame');
   await expect(meter(page)).toHaveAttribute('data-tier', '1');
   await page.screenshot({ path: 'test-results/frenzy-calm.png' });
 
@@ -35,15 +35,26 @@ test('the meter fills into a frenzy, and pressing bubbles pops them', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('without its flag there is no meter', async ({ page }) => {
-  await startGame(page, '?dev&preset=late');
-  await expect(page.getByRole('button', { name: 'Level up' })).toBeVisible();
-  await expect(meter(page)).toHaveCount(0);
+test('a player sees the meter at the top, and it is still there after a reload', async ({
+  page,
+}) => {
+  await startGame(page, '');
+  await expect(meter(page)).toHaveAttribute('data-tier', '1');
+  // The first tick works out how much it holds.
+  await expect.poll(async () => (await frenzy(page)).full).toBeGreaterThan(1);
+  await page.evaluate(() => {
+    const { frenzy } = window.__session!.state;
+    frenzy.meter = frenzy.full * 0.6;
+  });
+  await expect(meter(page)).toContainText('Tier 2');
+  await page.screenshot({ path: 'test-results/frenzy-player.png' });
+  await page.reload();
+  await expect(meter(page)).toHaveAttribute('data-tier', '2');
 });
 
 test('on a phone the meter is clear of the shelves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await startGame(page, '?dev&frenzy&preset=late');
+  await startGame(page, '?dev&preset=late');
   await page.getByRole('button', { name: 'Fill meter' }).click();
   await expect(meter(page)).toContainText('FRENZY!');
   await page.waitForTimeout(1500);

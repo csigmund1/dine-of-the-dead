@@ -164,21 +164,30 @@
   white-space: nowrap;
 }
 
-/* The VIPs that can be told what to do (offers.ts), and the portrait in their window. */
-.offers {
+/* The top of the window: the frenzy meter, then the VIPs that can be told what to do (offers.ts). */
+.hud-top {
   position: absolute;
-  top: 100px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.hud-top.under-cheats {
+  top: 52px;
+}
+@media (max-width: 700px) {
+  .hud-top.under-cheats {
+    top: 136px; /* the buttons take three rows here */
+  }
+}
+.offers {
   display: grid;
   gap: 6px;
   width: max-content;
 }
-@media (max-width: 700px) {
-  .offers {
-    top: 184px;
-  }
-}
+/* A VIP's portrait in its window. */
 .offer-portrait {
   display: grid;
   place-items: end center;

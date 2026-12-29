@@ -1,6 +1,5 @@
 import { AWAY_FROM_MS, catchUp, happenedAway, type AwayReport } from '../sim/away';
 import { FixedStepClock } from '../sim/clock';
-import { newFrenzy } from '../sim/frenzy';
 import type { SimEvent } from '../sim/ledger';
 import { deserialize, serialize, type SaveStore } from '../sim/save';
 import { createInitialState, runTicks, type GameState, type TickOptions } from '../sim/state';
@@ -10,8 +9,6 @@ export interface SessionOptions extends TickOptions {
   timeScale?: number;
   /** Starts a new game's random sequence (ignored when a save is loaded). */
   seed?: number;
-  /** Runs the prototype of the frenzy (see sim/frenzy.ts). */
-  frenzy?: boolean;
   /** Real time now: the diner catches up with the time since it was saved. */
   nowMs?: number;
 }
@@ -31,7 +28,7 @@ export class Session {
 
   constructor(
     store: SaveStore,
-    { timeScale = 1, seed = Date.now(), frenzy = false, nowMs, ...options }: SessionOptions = {},
+    { timeScale = 1, seed = Date.now(), nowMs, ...options }: SessionOptions = {},
   ) {
     this.store = store;
     this.options = options;
@@ -42,7 +39,6 @@ export class Session {
       this.asOfMs = saved?.savedAtMs;
       this.catchUpTo(nowMs);
     }
-    if (frenzy) this.state.frenzy = newFrenzy();
   }
 
   /**

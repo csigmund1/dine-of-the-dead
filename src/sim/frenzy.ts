@@ -8,8 +8,8 @@ import { nextRandom, pickRandom } from './random';
 import type { GameState } from './state';
 
 /**
- * PROTOTYPE (docs/plans/core-loop.md, step 1): the frenzy meter and the bubbles that fill it. It only
- * runs where `state.frenzy` is there (dev mode, `?dev&frenzy`), and it is never saved.
+ * The frenzy meter and the bubbles that fill it (see "Frenzy and bubbles" in docs/design.md). It
+ * drains all the time; when it is full a frenzy starts by itself and burns it down to nothing.
  */
 
 export const BUBBLE_KINDS = ['coin', 'xp', 'frenzy'] as const;
@@ -59,6 +59,8 @@ export const FRENZY_TIPS = 2;
 /** How long a frenzy lasts if nothing is popped. */
 export const FRENZY_MS = 60_000;
 export const FRENZY_ARRIVALS = 3;
+/** Specials are this many times as large a share of the zombies that come in a frenzy. */
+export const FRENZY_SPECIALS = 2;
 /** The first pop of a frenzy gives back this share of the meter, each one after it a little less. */
 export const POP_PUSH = { first: 0.15, next: 0.9 } as const;
 
@@ -90,13 +92,16 @@ export const tierOf = ({ meter, full }: Frenzy): 0 | 1 | 2 => {
 
 /** How many times as big tips are now. */
 export function frenzyTips({ frenzy }: GameState): number {
-  if (!frenzy) return 1;
   return frenzy.isOn ? FRENZY_TIPS : TIER_TIPS[tierOf(frenzy)];
 }
 
 /** How many times as often zombies come now. */
 export const frenzyArrivals = ({ frenzy }: GameState): number =>
-  frenzy?.isOn ? FRENZY_ARRIVALS : 1;
+  frenzy.isOn ? FRENZY_ARRIVALS : 1;
+
+/** How many times as many of them are specials now. */
+export const frenzySpecials = ({ frenzy }: GameState): number =>
+  frenzy.isOn ? FRENZY_SPECIALS : 1;
 
 /** Fills the meter (or knocks it down); a frenzy only burns down, whatever is served. */
 function addPoints(frenzy: Frenzy, points: number): void {
@@ -111,7 +116,6 @@ function pointsFor(customer: Customer): number {
 /** A zombie was handed its food: it fills the meter, and may get a bubble. */
 export function frenzyServed(state: GameState, customer: Customer): void {
   const { frenzy } = state;
-  if (!frenzy) return;
   addPoints(frenzy, pointsFor(customer));
   if (nextRandom(state) >= (frenzy.isOn ? FRENZY_BUBBLE_CHANCE : BUBBLE_CHANCE)) return;
   const kind = pickRandom(state, BUBBLE_KINDS) ?? 'coin';
@@ -120,13 +124,12 @@ export function frenzyServed(state: GameState, customer: Customer): void {
 
 /** A zombie gave up waiting for its food. */
 export function frenzyWalkout({ frenzy }: GameState): void {
-  if (frenzy) addPoints(frenzy, WALKOUT_POINTS);
+  addPoints(frenzy, WALKOUT_POINTS);
 }
 
 /** One tick. `servedPerMinute` is what this diner serves when all goes well. */
 export function updateFrenzy(state: GameState, servedPerMinute: number): void {
   const { frenzy } = state;
-  if (!frenzy) return;
   frenzy.full = servedPerMinute * FULL_MINUTES;
   if (frenzy.isOn) {
     frenzy.meter -= (frenzy.full * TICK_MS) / FRENZY_MS;
@@ -172,9 +175,9 @@ export interface Popped {
 /** The player pops a bubble. Null if it has faded. */
 export function popBubble(state: GameState, bubbleId: number): Popped | null {
   const { frenzy } = state;
-  const bubble = frenzy?.bubbles.find(({ id }) => id === bubbleId);
+  const bubble = frenzy.bubbles.find(({ id }) => id === bubbleId);
   const customer = state.customers.find(({ id }) => id === bubble?.customerId);
-  if (!frenzy || !bubble || !customer) return null;
+  if (!bubble || !customer) return null;
   frenzy.bubbles = frenzy.bubbles.filter((b) => b !== bubble);
 
   if (frenzy.isOn) {
@@ -196,5 +199,5 @@ export function popBubble(state: GameState, bubbleId: number): Popped | null {
 
 /** Dev mode only: the next tick starts a frenzy. */
 export function fillMeter({ frenzy }: GameState): void {
-  if (frenzy && !frenzy.isOn) frenzy.meter = frenzy.full;
+  if (!frenzy.isOn) frenzy.meter = frenzy.full;
 }

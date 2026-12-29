@@ -1,11 +1,10 @@
 # Core loop: making what you cook matter (draft)
 
-Design draft from a review with the user, 2026-12-28. Not built: nothing here starts
-until the user agrees it, its rules are in [design.md](../design.md) and its steps are in this file.
-All numbers are first guesses.
+Design draft from a review with the user, 2026-12-28. The build order at the end says what is built; the rules of
+that are in [design.md](../design.md). All numbers are first guesses.
 
 **Picking this up in a new chat:** the four big questions were answered on 2026-12-29 and are under "Agreed
-with the user". What is left is in "Open questions". Only the prototype of step 1 has been coded.
+with the user". What is left is in "Open questions". What is coded is in the build order.
 
 **The loop it aims for:** pick what each counter is for → attract the zombies you want → pop bubbles
 and fill the meter → reach a frenzy → unlock dishes and chef hats → pick again.
@@ -158,13 +157,12 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 
 ## Build order (agreed 2026-12-29)
 
-1. A prototype of bubbles and the frenzy: is popping them still fun after 20 minutes? **Built 2026-12-29, waiting
-   for the user to play it** (below).
-2. Zombie types, rarity and saved records (the Stats page already saves pots cooked per recipe and zombies
+1. **Built.** A prototype of bubbles and the frenzy (below). The user: OK for now, to be improved later.
+2. **Built, but for the common reskins.** Zombie types, rarity and saved records (the Stats page already saves pots cooked per recipe and zombies
    served; who was fed what is missing).
-3. Favorites that attract and pay.
-4. Offline catch-up, and the Sous-Chef window (each stands alone).
-5. The full frenzy, finished before what follows.
+3. **Built.** Favorites that attract and pay.
+4. **Built.** Offline catch-up, and the Sous-Chef window (each stands alone).
+5. **Built with placeholder art.** The full frenzy, finished before what follows.
 6. Recipe challenges, then chef hats.
 7. Decor.
 8. The quest board and its story.
@@ -172,10 +170,8 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 
 ### The prototype (step 1)
 
-`?dev&frenzy`, best with a preset: `?dev&frenzy&preset=late`. "Fill meter" starts a frenzy at once. The rules are in
-`src/sim/frenzy.ts`, the art is a placeholder, and nothing of it is saved.
+It is part of the game now (step 5): try it with `?dev&preset=late`, where "Fill meter" starts a frenzy at once.
 
-- Left out: specials (only VIPs give the +3) and favorites, which are steps 2 and 3.
 - First numbers: a frenzy lasts 60 s with no pops and 2½ minutes at the very most. A coin bubble is a fifth of the
   dish's price, an XP bubble 1 XP. Coin and XP bubbles fill the meter by 8, a frenzy bubble by 14.
 

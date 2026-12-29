@@ -1,6 +1,7 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
+import { BUBBLE_KINDS, type Frenzy } from './frenzy';
 import type { GuestBook } from './guests';
 import { LOOKS } from './looks';
 import { DISH_IDS } from './dishes';
@@ -14,9 +15,9 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 
-/** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
+/** What is written to storage. savedAtMs is real wall-clock time, so that the diner can catch up with the time since (away.ts). */
 export interface SaveData {
   version: number;
   savedAtMs: number;
@@ -30,9 +31,7 @@ export interface SaveStore {
 }
 
 export function serialize(state: GameState, savedAtMs: number): string {
-  const saved = { ...state };
-  delete saved.frenzy; // a prototype
-  const data: SaveData = { version: SAVE_VERSION, savedAtMs, state: saved };
+  const data: SaveData = { version: SAVE_VERSION, savedAtMs, state };
   return JSON.stringify(data);
 }
 
@@ -84,7 +83,26 @@ function isGameState(value: unknown): value is GameState {
     (value.bellRungMs === null || isNonNegativeNumber(value.bellRungMs)) &&
     isStats(value.stats) &&
     isGuestBook(value.guests) &&
+    isFrenzy(value.frenzy) &&
     isUint32(value.rngState)
+  );
+}
+
+function isFrenzy(value: unknown): value is Frenzy {
+  return (
+    isRecord(value) &&
+    (['meter', 'full', 'pops', 'combo'] as const).every((key) => isNonNegativeNumber(value[key])) &&
+    typeof value.isOn === 'boolean' &&
+    isPositiveInteger(value.nextBubbleId) &&
+    Array.isArray(value.bubbles) &&
+    value.bubbles.every(
+      (bubble) =>
+        isRecord(bubble) &&
+        isPositiveInteger(bubble.id) &&
+        isPositiveInteger(bubble.customerId) &&
+        isOneOf(BUBBLE_KINDS, bubble.kind) &&
+        isNonNegativeNumber(bubble.ageMs),
+    )
   );
 }
 

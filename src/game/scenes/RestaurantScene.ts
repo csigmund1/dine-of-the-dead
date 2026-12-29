@@ -257,7 +257,7 @@ export class RestaurantScene extends Phaser.Scene {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
       onMeetEveryone: () => meetEveryone(state),
-      ...(state.frenzy ? { onFillMeter: () => fillMeter(state) } : {}),
+      onFillMeter: () => fillMeter(state),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
