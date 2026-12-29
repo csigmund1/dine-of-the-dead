@@ -5,8 +5,9 @@ import type {
   CookNowResult,
   SecretEntry,
 } from '../../../sim/cookbook';
+import type { HatProgress } from '../../../sim/hats';
 import { RECIPES } from '../../../sim/recipes';
-import { formatCoins, formatDuration } from '../../format';
+import { countOf, formatCoins, formatDuration } from '../../format';
 import { zombieName } from '../../zombieEntries';
 import { COIN } from '../shelf/font';
 
@@ -19,22 +20,25 @@ export interface DishRow {
   name: string;
   /** Up to two lines of numbers; for a locked recipe, what will teach it. */
   numbers: string[];
-  /** Where it is cooked, or why it can't be now. */
+  /** How far it is to its next chef hat, or why it can't be cooked now. */
   note: string;
   /** The note is a reason it can't be cooked. */
   warns: boolean;
+  /** Its chef hats, under its picture; null for a dish that can't have any. */
+  hats: HatProgress | null;
   cook: { cost: number; entry: CookbookEntry } | null;
   /** The whole row for a screen reader. */
   spoken: string;
 }
 
 export function recipeRow(entry: CookbookEntry): DishRow {
-  const { name, price, xp } = RECIPES[entry.id];
+  const { name, xp } = RECIPES[entry.id];
   if (!entry.known) return challengeRow(entry);
   const time = formatDuration(entry.cookMs);
-  const earns = entry.servings * price;
+  const earns = Math.round(entry.servings * entry.price);
   const why = cookBlocked(entry.cook);
-  const note = why ?? 'Stove';
+  const { mastery } = entry;
+  const note = why ?? servedWords(mastery);
   return {
     id: entry.id,
     picture: entry.id,
@@ -46,10 +50,15 @@ export function recipeRow(entry: CookbookEntry): DishRow {
     ],
     note,
     warns: why !== null,
+    hats: mastery,
     cook: { cost: entry.cost, entry },
-    spoken: `${name}. ${time}, ${entry.servings} servings. Earns ${earns} coins and ${xp} XP. ${note}.`,
+    spoken: `${name}. ${time}, ${entry.servings} servings. Earns ${earns} coins and ${xp} XP. ${countOf(mastery.hats, 'chef hat')}. ${note}.`,
   };
 }
+
+/** How far a dish is to its next chef hat. */
+const servedWords = ({ served, next }: HatProgress): string =>
+  next === null ? `${served} served` : `${served}/${next} served`;
 
 export function secretRow({ id, name, price, level, discovered }: SecretEntry): DishRow {
   if (!discovered) return lockedRow(id, null, [], `Recipe at Lv ${level}`);
@@ -61,6 +70,7 @@ export function secretRow({ id, name, price, level, discovered }: SecretEntry): 
     numbers: [`${COIN}${price} a serving`],
     note: 'From the Wandering Chef',
     warns: false,
+    hats: null,
     cook: null,
     spoken: `${name}. ${price} coins a serving. Brought by the Wandering Chef.`,
   };
@@ -80,6 +90,7 @@ const lockedRow = (
   numbers,
   note,
   warns: true,
+  hats: null,
   cook: null,
   spoken: `${['???', ...numbers, note].join('. ').replace('Lv', 'level')}.`,
 });

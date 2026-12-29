@@ -94,7 +94,7 @@ works is still a proposal, below.
   All of a book's challenges count at once from the day it is bought. Finishing one unlocks its recipe, whatever
   the player's level (2026-12-29); only the book itself has a level.
 - They run from easy to hard and come from a few templates: serve N of a dish, feed a zombie N times, serve N
-  zombies in a time, hold a frenzy for 3 minutes. Per book of about ten: 4 easy, 4 that change the menu,
+  zombies in a time, hold a frenzy for 3 minutes (built as 75 to 100 s: a frenzy can last 2½ minutes at most). Per book of about ten: 4 easy, 4 that change the menu,
   2 that need the player there.
 - They are long: about 200 of a dish, or a zombie fed 10–20 times (more in later books). The first two or
   three in the starting book are short (25–50 servings).
@@ -163,7 +163,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 3. **Built.** Favorites that attract and pay.
 4. **Built.** Offline catch-up, and the Sous-Chef window (each stands alone).
 5. **Built with placeholder art.** The full frenzy, finished before what follows.
-6. **Challenges built.** Recipe challenges, then chef hats.
+6. **Built, the hats with placeholder art.** Recipe challenges, then chef hats.
 7. Decor.
 8. The quest board and its story.
 9. Seeds and the grow room, with seeds as quest rewards.

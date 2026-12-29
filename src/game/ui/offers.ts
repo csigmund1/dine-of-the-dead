@@ -4,14 +4,12 @@ import type { Choice, Offer } from '../../sim/offers';
 import { countOf, formatDuration } from '../format';
 import { zombieName } from '../zombieEntries';
 import { button, el } from './dom';
+import { cutWords } from './notices';
 import { loadFrames } from './spritePictures';
 
 /** What the player reads about the VIPs that can be told what to do (sim/offers.ts). */
 
 const nameOf = (dish: DishId): string => dishInfo(dish).name;
-
-export const cutWords = (dish: DishId, savedMs: number): string =>
-  `The Sous-Chef cut ${formatDuration(savedMs)} off ${nameOf(dish)}.`;
 
 /** Said once the player has chosen. */
 export function chosenWords(choice: Choice): string {

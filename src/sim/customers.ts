@@ -5,7 +5,8 @@ import { DOOR_TILE, sameTile, type Tile } from './grid';
 import { countFed, countVisit } from './guests';
 import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
-import { FAVORITE_DRAW, FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites';
+import { FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites';
+import { favoriteDraw, servingPrice } from './hats';
 import { frenzyArrivals, frenzyServed, frenzySpecials, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
@@ -14,7 +15,6 @@ import { foodOnTheWay, unclaimedDishes } from './orders';
 import { COMMON_LOOKS, isSpecial, lookForRoll, VIP_LOOKS, type Look } from './looks';
 import { nextRandom, pickRandom, randomBetween } from './random';
 import type { DishId } from './dishes';
-import { dishInfo } from './dishes';
 import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
@@ -154,7 +154,7 @@ export function billOf(
   customer: Pick<Customer, 'kind' | 'look' | 'order' | 'servings' | 'waitedMs'>,
 ): Bill {
   const { kind, order, servings, waitedMs } = customer;
-  const price = dishInfo(order).price * (hasFavorite(customer) ? FAVORITE_PAY : 1);
+  const price = servingPrice(state, order) * (hasFavorite(customer) ? FAVORITE_PAY : 1);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
   const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs)) * frenzyTips(state);
@@ -396,7 +396,8 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
   const isOut = (look: Look): boolean => dishes.includes(FAVORITES[look]);
-  const drawOf = (look: Look): number => (isOut(look) ? FAVORITE_DRAW : 1) * frenzySpecials(state);
+  const drawOf = (look: Look): number =>
+    (isOut(look) ? favoriteDraw(state, look) : 1) * frenzySpecials(state);
   const ordinary = lookForRoll(nextRandom(state), state.level, drawOf); // rolled even for a VIP
   const look = kind === 'normal' ? ordinary : VIP_LOOKS[kind];
   const wants = isSpecial(look) && isOut(look) ? FAVORITES[look] : dish;

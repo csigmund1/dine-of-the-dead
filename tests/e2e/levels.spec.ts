@@ -47,6 +47,27 @@ test('finishing a challenge teaches its recipe, and says so', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test('a dish served often enough earns a chef hat, shown in the cookbook', async ({ page }) => {
+  const errors = await startGame(page, '?dev&preset=late');
+  await page.evaluate(() => {
+    const { dishesServed } = window.__session!.state.stats;
+    dishesServed.brainBurger = 240;
+    dishesServed.wormHotdog = 100_000;
+  });
+  await expect(page.getByText('Chef hat for Brain Burger: bigger pots')).toBeVisible();
+  await expect(page.getByText('2nd chef hat for Worm Hotdog: its fans come more')).toBeVisible();
+  await page.screenshot({ path: 'test-results/hat-notices.png' });
+  await page.getByRole('button', { name: 'Cookbook' }).click();
+  await openBook(page);
+  await expect(cookbookRecipe(page, 'Brain Burger')).toContainText('1 chef hat. 240/720 served');
+  await expect(cookbookRecipe(page, 'Worm Hotdog')).toContainText('3 chef hats. 100000 served');
+  await page.screenshot({ path: 'test-results/hat-book.png' });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/hat-book-phone.png' });
+  expect(errors).toEqual([]);
+});
+
 test('the cheats are only there in dev mode', async ({ page }) => {
   await startGame(page, '');
   await expect(jar(page)).toBeVisible();

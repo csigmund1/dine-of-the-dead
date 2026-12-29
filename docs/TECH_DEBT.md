@@ -21,9 +21,6 @@ Product ideas belong in [future-work.md](future-work.md), not here.
 
 Mostly preparation for the next VIP steps; do each with the step named.
 
-- V6/V8: no sit-down hook and no message event. Pull the arriving → waiting
-  code in `advance` into an `onSeated(state, customer, events)`; add a message
-  `SimEvent` and a general `Hud.showMessage` (reuse `showLevelUp`'s banner).
 - The counter opener is still in `RestaurantScene.ts` (about 400
   lines after the probes moved, 2026-12-21). Move it to a small panel
   controller when the next step adds to the scene.
@@ -35,6 +32,13 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - Sim modules with no test file of their own: `ledger`, `occupancy`, `orders`,
   `seating`, `tasks`, `walking`, `check`. They are covered through other suites;
   add focused unit tests the next time one of them changes.
+
+## From the whole-codebase review after the core loop's step 6 (2026-12-29)
+
+- `src/sim/customers.ts` is over 400 lines. How zombies are let in (`admitCustomer`, the arrival rates,
+  `servedPerMinute`) could be a module of its own, `arrivals.ts`; do it with the next change to who comes.
+- Placeholder art, drawn in code: the frenzy meter, its bubbles, the chef hats and the VIPs' window.
+- The common zombies' 6 to 8 reskins are not made: 85 to 90% of zombies are Morty or Rottina.
 
 ## Sim
 

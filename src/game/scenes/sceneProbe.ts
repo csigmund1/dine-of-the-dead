@@ -43,7 +43,7 @@ export class SceneProbe {
     return p && this.parts.view.worldToScreen(p);
   }
 
-  /** Where the prototype's bubbles are on the screen. */
+  /** Where the bubbles are on the screen. */
   bubblesOnScreen(state: GameState) {
     return state.frenzy.bubbles.map((bubble) => ({
       ...bubble,

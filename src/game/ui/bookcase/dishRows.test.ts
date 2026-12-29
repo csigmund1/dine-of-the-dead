@@ -10,10 +10,10 @@ describe('a dish on a page', () => {
     expect(burger).toMatchObject({
       name: 'Brain Burger',
       numbers: ['1m   8 servings', 'Earns ¢16, 1 XP'],
-      note: 'Stove',
+      note: '0/240 served',
       warns: false,
       cook: { cost: 10 },
-      spoken: 'Brain Burger. 1m, 8 servings. Earns 16 coins and 1 XP. Stove.',
+      spoken: 'Brain Burger. 1m, 8 servings. Earns 16 coins and 1 XP. 0 chef hats. 0/240 served.',
     });
   });
 

@@ -47,7 +47,7 @@ describe('buying a book', () => {
     expect(poor.ownedBooks).toEqual(['graveyardGrill']);
   });
 
-  it('pays, and teaches the recipes up to the current level at once', () => {
+  it('pays, teaches its first recipe and opens the challenges for the others', () => {
     const state = reachedLevel(4);
     state.coins = BOOKS.deadOfMorning.price + 5;
     expect(buyBook(state, 'deadOfMorning')).toBe('ok');
@@ -105,6 +105,8 @@ describe('a book’s pages', () => {
       id: 'brainBurger',
       known: true,
       challenge: null,
+      mastery: { hats: 0, served: 0, next: 240 },
+      price: 2,
       cost: 10,
       cookMs: 60_000,
       servings: 8,

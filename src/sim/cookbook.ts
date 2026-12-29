@@ -1,5 +1,6 @@
 import { BOOK_IDS, BOOKS, type BookId } from './books';
 import { goalOf, type Goal } from './challenges';
+import { hatProgress, type HatProgress } from './hats';
 import {
   canTakeOrder,
   cookCheck,
@@ -90,6 +91,8 @@ export interface CookbookEntry extends DishTerms {
   known: boolean;
   /** What will teach it, while it is not known. */
   challenge: ChallengeProgress | null;
+  /** Its chef hats. */
+  mastery: HatProgress;
   /** Whether it can be started now on the stove, and why not. */
   cook: CookNowResult;
   /** The stove it would be cooked on, when there is one. */
@@ -112,6 +115,7 @@ export function cookbookPages(
     id,
     known: state.knownRecipes.includes(id),
     challenge: challengeNow(state, id),
+    mastery: hatProgress(state, id),
     ...dishTerms(state, id, cookMs),
     cook: cookOn === null ? 'noFreeStove' : cookCheck(state, cookOn, id).result,
     stoveId: cookOn,

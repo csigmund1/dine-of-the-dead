@@ -101,7 +101,7 @@ describe('levelling up', () => {
     expect(state.brains).toBe(0);
   });
 
-  it('reaching a level grants brains, teaches its recipes and is reported', () => {
+  it('reaching a level grants brains and is reported', () => {
     const state = createInitialState();
     expect(gain(state, 10)).toEqual([{ kind: 'levelUp', level: 2, unlocks: unlocksAt(2) }]);
     expect(state.brains).toBe(3);

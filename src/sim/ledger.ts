@@ -15,6 +15,7 @@ export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
   | { kind: 'levelUp'; level: number; unlocks: Unlocks }
   | { kind: 'learned'; recipeId: RecipeId }
+  | { kind: 'hat'; recipeId: RecipeId; hats: number }
   | { kind: 'met'; look: Look }
   | { kind: 'sousChefCut'; dish: DishId; savedMs: number };
 

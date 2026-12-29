@@ -1,6 +1,6 @@
 import { countServings } from './challenges';
 import { servedPerMinute, SERVE_XP } from './customers';
-import { dishInfo } from './dishes';
+import { servingPrice } from './hats';
 import {
   cook,
   isDone,
@@ -112,7 +112,7 @@ function sellOne(state: GameState, report: AwayReport): boolean {
   countServed(state, { order: dish, servings: 1 });
   countServings(state, dish, 1);
   gainXp(state, SERVE_XP);
-  earn(state, [], { price: dishInfo(dish).price, tip: 0 }, 0);
+  earn(state, [], { price: servingPrice(state, dish), tip: 0 }, 0);
   report.served++;
   report.coins += state.coins - before;
   return true;

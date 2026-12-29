@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { isStove, type PlacedItem, type Stove } from '../../sim/items';
-import { RECIPES } from '../../sim/recipes';
 import { choose, offersNow, type Choice } from '../../sim/offers';
 import {
   cookbookPages,
@@ -40,7 +39,8 @@ import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
-import { chosenWords, cutWords } from '../ui/offers';
+import { noticeOf } from '../ui/notices';
+import { chosenWords } from '../ui/offers';
 import { counterView } from '../ui/counterView';
 import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
@@ -53,7 +53,6 @@ import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
 import { FrenzyBubbles } from '../frenzyBubbles';
 import { SoundWaves } from '../soundWaves';
-import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
 import { hasNewGuest, lookAtGuest, meetEveryone } from '../../sim/guests';
 import { WorkerFigures } from '../workerFigures';
@@ -224,14 +223,9 @@ export class RestaurantScene extends Phaser.Scene {
       time,
     );
     for (const event of events) {
-      if (event.kind === 'met') this.hud.showNotice(`New zombie: ${zombieName(event.look)}`);
-      if (event.kind === 'learned') {
-        this.hud.showNotice(`New recipe: ${RECIPES[event.recipeId].name}`);
-      }
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
-      if (event.kind === 'sousChefCut') {
-        this.hud.showNotice(cutWords(event.dish, event.savedMs));
-      }
+      const notice = noticeOf(event);
+      if (notice) this.hud.showNotice(notice);
     }
   }
 

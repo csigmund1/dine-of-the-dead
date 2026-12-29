@@ -16,7 +16,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 /** What is written to storage. savedAtMs is real wall-clock time, so that the diner can catch up with the time since (away.ts). */
 export interface SaveData {
@@ -85,6 +85,7 @@ function isGameState(value: unknown): value is GameState {
     isStats(value.stats) &&
     isGuestBook(value.guests) &&
     isFrenzy(value.frenzy) &&
+    isTally(value.hats, RECIPE_IDS) &&
     isRecord(value.challenges) &&
     Object.entries(value.challenges).every(
       ([id, now]) => isOneOf(Object.keys(CHALLENGES), id) && isNonNegativeNumber(now),

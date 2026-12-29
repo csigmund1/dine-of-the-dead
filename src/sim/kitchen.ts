@@ -6,6 +6,7 @@ import { countDish } from './stats';
 import { itemOfKindById } from './occupancy';
 import type { DishId } from './dishes';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
+import { HAT_POT, hatsOf, servingPrice } from './hats';
 import { boosted, hasPower } from './bonuses';
 import type { GameState } from './state';
 
@@ -66,6 +67,8 @@ export interface DishTerms {
   cost: number;
   cookMs: number;
   servings: number;
+  /** What a serving sells for, before tips. */
+  price: number;
 }
 
 /** `cookMs` stands in for the recipe's cook time (dev mode); bonuses count on it too. */
@@ -78,7 +81,10 @@ export function dishTerms(
   return {
     cost: Math.round(boosted(state, 'dishCost', recipe.cost)),
     cookMs: Math.round(boosted(state, 'cookTime', cookMs ?? recipe.cookMs)),
-    servings: Math.round(boosted(state, 'servings', recipe.servings)),
+    servings: Math.round(
+      boosted(state, 'servings', recipe.servings) * (hatsOf(state, recipeId) >= 1 ? HAT_POT : 1),
+    ),
+    price: servingPrice(state, recipeId),
   };
 }
 

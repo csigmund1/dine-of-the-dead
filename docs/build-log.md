@@ -736,3 +736,10 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   the other 57 has a challenge of one of five kinds. A test follows every book's challenges to check that all can be
   done with the books up to it. "Hold a frenzy for 3 minutes" from the draft can't be done (2½ minutes is the most),
   so those ask for 75 to 100 seconds. Save version 31.
+- **Step 6b, chef hats (2026-12-29).** Three a dish, kept in the save (version 32) rather than worked out from the
+  servings, so that a change of targets never takes one away. A bot with all favorites out feeds one fan 12 times an
+  hour in the early preset and about 60 in the endgame, which set the later books' challenges.
+- **A flaky test from step 2, fixed with step 4.** Two browser tests measured a zombie as a 52 px frame, but one in
+  ten is a special now, and some of those are taller. They make it a Plain Morty first (`makePlain`).
+- **Whole-codebase review (2026-12-29).** What a notice says about an event is in one place (`ui/notices.ts`), and
+  the list of VIPs "whose effect is built" is gone, as all are. Left for later: splitting `customers.ts` (TECH_DEBT).

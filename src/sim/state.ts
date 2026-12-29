@@ -1,5 +1,6 @@
 import { TICK_MS } from './clock';
 import { servedPerMinute, updateCustomers, type Customer } from './customers';
+import { awardHats, type Hats } from './hats';
 import { newFrenzy, updateFrenzy, type Frenzy } from './frenzy';
 import { STARTING_FLOOR_SIZE } from './grid';
 import type { GuestBook } from './guests';
@@ -54,6 +55,8 @@ export interface GameState {
   rngState: number;
   /** How far the challenges for the owned books' other recipes are. */
   challenges: Challenges;
+  /** The chef hats earned. */
+  hats: Hats;
   /** When each zombie of the last few minutes was served (see RUSH_MS), oldest first. */
   servedAtMs: number[];
   /** The frenzy meter and its bubbles. */
@@ -79,6 +82,7 @@ export function createInitialState(seed = 1): GameState {
     ownedBooks: [...STARTING_BOOKS],
     knownRecipes: [],
     challenges: {},
+    hats: {},
     servedAtMs: [],
     discoveredDishes: [],
     customers: [],
@@ -114,6 +118,7 @@ export function tick(state: GameState, { forcedKind }: TickOptions = {}): SimEve
   updateCustomers(state, events, forcedKind);
   updateFrenzy(state, servedPerMinute(state));
   finishChallenges(state, events);
+  awardHats(state, events);
   reachLevels(state, events);
   return events;
 }

@@ -53,14 +53,6 @@ export const VIPS: Record<VipKind, VipRule> = {
 /** The High Roller tips this many times what a normal zombie would. */
 export const HIGH_ROLLER_TIP = 100;
 
-/** The VIPs whose effect is built. The others come as normal zombies. */
-const BUILT: ReadonlySet<VipKind> = new Set([
-  'glutton',
-  'high-roller',
-  'sous-chef',
-  'wandering-chef',
-]);
-
 /** The VIP a roll in [0, 1) lands on, if any: each takes its chance's share, in table order. */
 export function vipForRoll(roll: number): VipKind | undefined {
   let end = 0;
@@ -81,7 +73,7 @@ export const canCome = (state: GameState, kind: VipKind): boolean =>
 export function rollKind(state: GameState, forced: CustomerKind | null = null): CustomerKind {
   const landed = vipForRoll(nextRandom(state)) ?? 'normal'; // rolled even if forced
   const kind = forced ?? landed;
-  if (kind === 'normal' || !BUILT.has(kind)) return 'normal';
+  if (kind === 'normal') return 'normal';
   const comes = forced ? isUseful(state, kind) : canCome(state, kind);
   return comes ? kind : 'normal';
 }

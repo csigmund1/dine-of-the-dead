@@ -1,4 +1,5 @@
 import type { CookbookEntry, ShelfBook } from '../../../sim/cookbook';
+import { MOST_HATS } from '../../../sim/hats';
 import { formatCoins } from '../../format';
 import { fillOn, type Art } from '../canvasArt';
 import { drawCloche, drawDishShadow } from '../dishPicture';
@@ -112,6 +113,7 @@ function drawDish(
     drawText(fill, row.note, left, y + 16 + 10 * lines.length, TEXT.warning);
     return;
   }
+  if (row.hats) drawHats(fill, row.hats.hats, x + 7, y + 46);
   const name = wrapText(row.name, width - 49, true);
   name.forEach((line, i) => drawText(fill, line, left, y + 9 * i, TEXT.ink, { bold: true }));
   const top = y + 9 * (name.length - 1);
@@ -135,6 +137,21 @@ function drawDish(
     top + 41,
     2,
   );
+}
+
+/** A dish's chef hats side by side, those not earned yet only as a shape. A placeholder for real art. */
+function drawHats(fill: Fill, hats: number, x: number, y: number): void {
+  for (let i = 0; i < MOST_HATS; i++) {
+    const cloth = i === MOST_HATS - 1 ? '#f0cf4e' : '#f3f6ef';
+    const [line, inside] = i < hats ? [TEXT.ink, cloth] : [TEXT.line, PAPER];
+    const at = x + 12 * i;
+    fill(at + 2, y, 6, 1, line);
+    fill(at + 1, y + 1, 8, 3, line);
+    fill(at + 2, y + 4, 6, 4, line);
+    fill(at + 2, y + 1, 6, 2, inside);
+    fill(at + 3, y + 3, 4, 2, inside);
+    fill(at + 3, y + 6, 4, 1, inside);
+  }
 }
 
 /** How far a dish is off the page, a while after its Cook tag was first pointed at. */

@@ -665,7 +665,24 @@ yet judged by playing)
 ## Feeding and dish records
 
 The game counts how often each zombie was fed (`guests`) and how many servings of each dish were served (`stats`),
-from the diner's first day, and saves both. Recipe challenges and chef hats are built on these counts.
+from the diner's first day, and saves both.
+
+### Chef hats
+
+From the core loop review (user, 2026-12-28; `src/sim/hats.ts`). Every cookbook dish can earn three, by servings
+served, with the player there or not. A hat stays once it is earned.
+
+| Hat    | Servings        | What it brings                                                                                                       |
+| ------ | --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| First  | The target      | A fifth more servings in a pot                                                                                       |
+| Second | 3 times as many | Its fans come 5 times as often instead of 3; a dish that is no special's favorite sells for 10% more (Claude's idea) |
+| Golden | 8 times as many | Each zombie served it fills the frenzy meter twice as much                                                           |
+
+- The target is 30 × (cook minutes)^−0.3 pots, so 240 Brain Burgers (30 pots, half an hour of cooking) and 1,330
+  Ribcage Ribs (4 pots, 50 hours): neither end of the menu is the best grind.
+- With the second hat on four favorites, specials are about 35% of zombies late in the game: the intended cap.
+- The cookbook shows a dish's three hats under its picture (placeholder art) and "240/720 served" where it said
+  "Stove". A notice names each hat as it is earned. Secret dishes have none.
 
 ## The shop
 
@@ -715,8 +732,7 @@ separate cook menu.
   turns with one big flop and lies still when it lands.
 - Escape goes back one step, Enter opens the book. With reduced motion every change is
   made at once.
-- Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
-  "Feeding and dish records") and a favourite customer per dish.
+- Not built (seen in the reference): a favourite customer per dish.
 
 ## The zombie encyclopedia
 

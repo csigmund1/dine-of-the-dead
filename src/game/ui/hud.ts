@@ -39,7 +39,6 @@ export interface HudStatus
   forSale: ForSale | null;
   /** Who has been in, and the stats; only asked for while the scrapbook is open. */
   scrapbook: () => ScrapbookContent;
-  /** The prototype's meter; undefined where it doesn't run. */
   frenzy: Frenzy;
   /** The VIPs that can be told what to do. */
   offers: readonly Offer[];

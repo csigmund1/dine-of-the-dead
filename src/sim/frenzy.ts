@@ -3,6 +3,7 @@ import { TICK_MS } from './clock';
 import type { Customer } from './customers';
 import { dishInfo } from './dishes';
 import { hasFavorite } from './favorites';
+import { HAT_POINTS, hatsOf } from './hats';
 import { gainCoins, gainXp } from './ledger';
 import { isSpecial } from './looks';
 import { nextRandom, pickRandom } from './random';
@@ -112,15 +113,18 @@ function addPoints(frenzy: Frenzy, points: number): void {
   if (!frenzy.isOn) frenzy.meter = Math.max(0, frenzy.meter + points);
 }
 
-function pointsFor(customer: Customer): number {
-  if (hasFavorite(customer)) return FAVORITE_POINTS;
-  return customer.kind !== 'normal' || isSpecial(customer.look) ? SPECIAL_POINTS : SERVED_POINTS;
+/** What serving a zombie puts in the meter; a dish with a golden hat counts more. */
+function pointsFor(state: GameState, customer: Customer): number {
+  const { kind, look, order } = customer;
+  const times = hatsOf(state, order) >= 3 ? HAT_POINTS : 1;
+  if (hasFavorite(customer)) return times * FAVORITE_POINTS;
+  return times * (kind !== 'normal' || isSpecial(look) ? SPECIAL_POINTS : SERVED_POINTS);
 }
 
 /** A zombie was handed its food: it fills the meter, and may get a bubble. */
 export function frenzyServed(state: GameState, customer: Customer): void {
   const { frenzy } = state;
-  addPoints(frenzy, pointsFor(customer));
+  addPoints(frenzy, pointsFor(state, customer));
   if (nextRandom(state) >= (frenzy.isOn ? FRENZY_BUBBLE_CHANCE : BUBBLE_CHANCE)) return;
   const kind = pickRandom(state, BUBBLE_KINDS) ?? 'coin';
   frenzy.bubbles.push({ id: frenzy.nextBubbleId++, customerId: customer.id, kind, ageMs: 0 });
