@@ -3,7 +3,6 @@ import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
 import type { Unlocks } from '../../sim/levels';
-import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
 import type { AwayReport } from '../../sim/away';
 import type { Choice, Offer } from '../../sim/offers';
@@ -159,7 +158,6 @@ export class Hud {
   /** Announces a new level and what it brought. */
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${countOf(unlocks.brains, 'brain')}`];
-    for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
     // Which book it is stays a surprise until the parcel is looked at.
     if (unlocks.books.length > 0) gains.push('A parcel has come for you');
     for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);

@@ -7,7 +7,8 @@ import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
 import { reachLevels, type SimEvent } from './ledger';
 import { updateJobs } from './jobs';
 import { updateKitchen } from './kitchen';
-import { recipesTaught, STARTING_BOOKS, type BookId } from './books';
+import { STARTING_BOOKS, type BookId } from './books';
+import { finishChallenges, openBook, type Challenges } from './challenges';
 import type { RecipeId } from './recipes';
 import type { SecretDishId } from './secretDishes';
 import type { NodeId } from './skillNodes';
@@ -51,6 +52,10 @@ export interface GameState {
   guests: GuestBook;
   /** Seeded random generator state (see random.ts). */
   rngState: number;
+  /** How far the challenges for the owned books' other recipes are. */
+  challenges: Challenges;
+  /** When each zombie of the last few minutes was served (see RUSH_MS), oldest first. */
+  servedAtMs: number[];
   /** The frenzy meter and its bubbles. */
   frenzy: Frenzy;
 }
@@ -72,7 +77,9 @@ export function createInitialState(seed = 1): GameState {
     nextItemId: 1,
     workers: [createWorker(1, STARTING_WORKER_TILE)],
     ownedBooks: [...STARTING_BOOKS],
-    knownRecipes: recipesTaught(STARTING_BOOKS, 1),
+    knownRecipes: [],
+    challenges: {},
+    servedAtMs: [],
     discoveredDishes: [],
     customers: [],
     nextCustomerId: 1,
@@ -83,6 +90,7 @@ export function createInitialState(seed = 1): GameState {
     frenzy: newFrenzy(),
     rngState: seed >>> 0,
   };
+  for (const id of STARTING_BOOKS) openBook(state, id);
   for (const { kind, tile, facing } of STARTING_LAYOUT) {
     if (!placeItem(state, kind, tile, facing))
       throw new Error(`Starting layout blocked at ${kind}`);
@@ -105,6 +113,7 @@ export function tick(state: GameState, { forcedKind }: TickOptions = {}): SimEve
   updateJobs(state);
   updateCustomers(state, events, forcedKind);
   updateFrenzy(state, servedPerMinute(state));
+  finishChallenges(state, events);
   reachLevels(state, events);
   return events;
 }

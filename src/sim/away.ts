@@ -1,3 +1,4 @@
+import { countServings } from './challenges';
 import { servedPerMinute, SERVE_XP } from './customers';
 import { dishInfo } from './dishes';
 import {
@@ -45,6 +46,7 @@ export const happenedAway = ({ finished, served }: AwayReport): boolean =>
 
 export function catchUp(state: GameState, awayMs: number): AwayReport {
   const report: AwayReport = { awayMs, finished: [], served: 0, coins: 0 };
+  state.servedAtMs = []; // no rush goes on over the time away
   /** Servings the workers could have sold but for a part of one. */
   let owed = 0;
   for (let left = awayMs; left > 0; left -= STEP_MS) {
@@ -108,6 +110,7 @@ function sellOne(state: GameState, report: AwayReport): boolean {
   const before = state.coins;
   takeServings(counter);
   countServed(state, { order: dish, servings: 1 });
+  countServings(state, dish, 1);
   gainXp(state, SERVE_XP);
   earn(state, [], { price: dishInfo(dish).price, tip: 0 }, 0);
   report.served++;

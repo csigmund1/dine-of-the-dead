@@ -10,8 +10,6 @@ import {
   xpForLevel,
   xpToNextLevel,
 } from './levels';
-import { BOOK_IDS, recipesTaught } from './books';
-import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import {
   arrivalGap,
@@ -105,11 +103,9 @@ describe('levelling up', () => {
 
   it('reaching a level grants brains, teaches its recipes and is reported', () => {
     const state = createInitialState();
-    expect(gain(state, 10)).toEqual([
-      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2, ['graveyardGrill']) },
-    ]);
+    expect(gain(state, 10)).toEqual([{ kind: 'levelUp', level: 2, unlocks: unlocksAt(2) }]);
     expect(state.brains).toBe(3);
-    expect(state.knownRecipes).toEqual(['brainBurger', 'fingerFries', 'wormHotdog']);
+    expect(state.knownRecipes).toEqual(['brainBurger']); // challenges teach recipes
   });
 
   it('a big gain passes several levels, each granted and reported in order', () => {
@@ -117,31 +113,18 @@ describe('levelling up', () => {
     const events = gain(state, xpForLevel(6));
     expect(events.map((e) => e.kind === 'levelUp' && e.level)).toEqual([2, 3, 4, 5, 6]);
     expect(state.brains).toBe(totalBrainsAt(6));
-    expect(state.knownRecipes).toEqual(recipesTaught(['graveyardGrill'], 6));
   });
 
-  it('each recipe unlocks at its own level, once its book is owned', () => {
-    for (const id of RECIPE_IDS) {
-      expect(unlocksAt(RECIPES[id].level, BOOK_IDS).recipes).toContain(id);
-      expect(unlocksAt(RECIPES[id].level, []).recipes).not.toContain(id);
-    }
-    expect(unlocksAt(3, ['graveyardGrill'])).toEqual({
+  it('a level brings brains and what goes on sale at it', () => {
+    expect(unlocksAt(3)).toEqual({
       brains: brainsFor(3),
-      recipes: ['toenailChips', 'batWingNuggets'],
       books: [],
       items: ['sink'],
       expansion: true,
       staffSlot: true,
     });
-    expect(unlocksAt(4, []).staffSlot).toBe(false);
-    expect(unlocksAt(4, []).books).toEqual(['sweetRotSweets']);
-  });
-
-  it('a recipe already known is not learned twice', () => {
-    const state = createInitialState();
-    state.knownRecipes.push('fingerFries');
-    gain(state, 10);
-    expect(state.knownRecipes).toEqual(['brainBurger', 'fingerFries', 'wormHotdog']);
+    expect(unlocksAt(4).staffSlot).toBe(false);
+    expect(unlocksAt(4).books).toEqual(['sweetRotSweets']);
   });
 
   it('XP to the next level is exactly what reaches it', () => {
@@ -165,9 +148,7 @@ describe('levelling up', () => {
     startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
     runUntil(state, () => hasStarted(stoveOf(state).job));
     const events = runTicks(state, ticksFor(3000));
-    expect(events).toEqual([
-      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2, ['graveyardGrill']) },
-    ]);
+    expect(events).toEqual([{ kind: 'levelUp', level: 2, unlocks: unlocksAt(2) }]);
   });
 });
 

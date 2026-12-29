@@ -1,4 +1,5 @@
-import { STARTING_BOOKS, type BookId } from './books';
+import { learn, recipesTaught, STARTING_BOOKS, type BookId } from './books';
+import { openBook } from './challenges';
 import { ofKind, placeItem, type FurnitureSet, type ItemFacing, type ItemKind } from './items';
 import { stockCounter } from './kitchen';
 import { gainXp, reachLevels } from './ledger';
@@ -196,8 +197,10 @@ function stageState(stage: Stage): GameState {
   const state = createInitialState();
   state.coins = stage.coins;
   state.ownedBooks = [...STARTING_BOOKS, ...stage.books];
+  for (const id of stage.books) openBook(state, id);
+  learn(state, recipesTaught(state.ownedBooks, stage.level)); // as if their challenges were done
   gainXp(state, xpForLevel(stage.level));
-  reachLevels(state, []); // grants each level's brains and recipes
+  reachLevels(state, []); // grants each level's brains
   for (const id of stage.nodes) {
     const result = buyNode(state, id);
     if (result !== 'ok') throw new Error(`Preset ${stage.name} can't buy ${id}: ${result}`);

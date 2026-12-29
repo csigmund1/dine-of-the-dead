@@ -1,3 +1,4 @@
+import { countGuest } from './challenges';
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
@@ -169,6 +170,7 @@ export function serveCustomer(state: GameState, customer: Customer): void {
   gainXp(state, SERVE_XP * customer.servings);
   countServed(state, customer);
   countFed(state, customer.look);
+  countGuest(state, customer);
   frenzyServed(state, customer);
 }
 

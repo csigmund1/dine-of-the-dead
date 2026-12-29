@@ -163,7 +163,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 3. **Built.** Favorites that attract and pay.
 4. **Built.** Offline catch-up, and the Sous-Chef window (each stands alone).
 5. **Built with placeholder art.** The full frenzy, finished before what follows.
-6. Recipe challenges, then chef hats.
+6. **Challenges built.** Recipe challenges, then chef hats.
 7. Decor.
 8. The quest board and its story.
 9. Seeds and the grow room, with seeds as quest rewards.

@@ -1,4 +1,5 @@
 import { BOOK_IDS, BOOKS, type BookId } from './books';
+import { goalOf, type Goal } from './challenges';
 import {
   canTakeOrder,
   cookCheck,
@@ -59,17 +60,36 @@ export function secretPages(state: GameState): SecretEntry[] {
   }));
 }
 
+/** A recipe's challenge and how far it is. */
+export interface ChallengeProgress {
+  goal: Goal;
+  now: number;
+  /** Whether the player has found the dish or met the zombie it is about; if not, it stays unnamed. */
+  isNamed: boolean;
+}
+
+function challengeNow(state: GameState, id: RecipeId): ChallengeProgress | null {
+  const goal = goalOf(id);
+  if (!goal || state.knownRecipes.includes(id)) return null;
+  const isNamed =
+    (goal.kind !== 'serve' || state.knownRecipes.includes(goal.dish)) &&
+    (goal.kind !== 'feed' || state.guests[goal.look] !== undefined);
+  return { goal, now: state.challenges[id] ?? 0, isNamed };
+}
+
 /** Why a recipe can't be cooked from the cookbook: cookCheck's reasons, or no free stove. */
 export type CookNowResult = CookResult | 'noFreeStove';
 
 /**
  * One recipe in an open cookbook, with what it takes and gives now. Locked recipes are listed too,
- * with the level that teaches them.
+ * with the challenge that teaches them.
  */
 export interface CookbookEntry extends DishTerms {
   id: RecipeId;
   /** Whether the restaurant knows it (and so can cook it). */
   known: boolean;
+  /** What will teach it, while it is not known. */
+  challenge: ChallengeProgress | null;
   /** Whether it can be started now on the stove, and why not. */
   cook: CookNowResult;
   /** The stove it would be cooked on, when there is one. */
@@ -91,6 +111,7 @@ export function cookbookPages(
   return BOOKS[book].recipes.map((id) => ({
     id,
     known: state.knownRecipes.includes(id),
+    challenge: challengeNow(state, id),
     ...dishTerms(state, id, cookMs),
     cook: cookOn === null ? 'noFreeStove' : cookCheck(state, cookOn, id).result,
     stoveId: cookOn,

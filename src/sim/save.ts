@@ -1,5 +1,6 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
+import { CHALLENGES } from './challenges';
 import { BOOK_IDS } from './books';
 import { BUBBLE_KINDS, type Frenzy } from './frenzy';
 import type { GuestBook } from './guests';
@@ -15,7 +16,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 /** What is written to storage. savedAtMs is real wall-clock time, so that the diner can catch up with the time since (away.ts). */
 export interface SaveData {
@@ -84,6 +85,12 @@ function isGameState(value: unknown): value is GameState {
     isStats(value.stats) &&
     isGuestBook(value.guests) &&
     isFrenzy(value.frenzy) &&
+    isRecord(value.challenges) &&
+    Object.entries(value.challenges).every(
+      ([id, now]) => isOneOf(Object.keys(CHALLENGES), id) && isNonNegativeNumber(now),
+    ) &&
+    Array.isArray(value.servedAtMs) &&
+    value.servedAtMs.every(isNonNegativeNumber) &&
     isUint32(value.rngState)
   );
 }
@@ -91,7 +98,9 @@ function isGameState(value: unknown): value is GameState {
 function isFrenzy(value: unknown): value is Frenzy {
   return (
     isRecord(value) &&
-    (['meter', 'full', 'pops', 'combo'] as const).every((key) => isNonNegativeNumber(value[key])) &&
+    (['meter', 'full', 'lastedMs', 'pops', 'combo'] as const).every((key) =>
+      isNonNegativeNumber(value[key]),
+    ) &&
     typeof value.isOn === 'boolean' &&
     isPositiveInteger(value.nextBubbleId) &&
     Array.isArray(value.bubbles) &&

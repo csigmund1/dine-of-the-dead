@@ -1,3 +1,4 @@
+import { countFrenzy, countFrenzyTime } from './challenges';
 import { TICK_MS } from './clock';
 import type { Customer } from './customers';
 import { dishInfo } from './dishes';
@@ -30,6 +31,8 @@ export interface Frenzy {
   full: number;
   /** Whether a frenzy is on: the meter then burns down to zero. */
   isOn: boolean;
+  /** How long this frenzy has lasted, or the last one did. */
+  lastedMs: number;
   /** Bubbles popped in this frenzy, or in the last one. */
   pops: number;
   /** Bubbles popped in a row in this frenzy, or in the last one: one that fades ends the row. */
@@ -77,6 +80,7 @@ export const newFrenzy = (): Frenzy => ({
   meter: 0,
   full: 1,
   isOn: false,
+  lastedMs: 0,
   pops: 0,
   combo: 0,
   bubbles: [],
@@ -132,6 +136,8 @@ export function updateFrenzy(state: GameState, servedPerMinute: number): void {
   const { frenzy } = state;
   frenzy.full = servedPerMinute * FULL_MINUTES;
   if (frenzy.isOn) {
+    frenzy.lastedMs += TICK_MS;
+    countFrenzyTime(state, frenzy.lastedMs);
     frenzy.meter -= (frenzy.full * TICK_MS) / FRENZY_MS;
     if (frenzy.meter <= 0) {
       frenzy.meter = 0;
@@ -150,6 +156,8 @@ function start(state: GameState, frenzy: Frenzy): void {
   frenzy.meter = frenzy.full;
   frenzy.isOn = true;
   frenzy.pops = 0;
+  frenzy.lastedMs = 0;
+  countFrenzy(state);
   frenzy.combo = 0;
   state.nextArrivalMs = Math.min(state.nextArrivalMs, state.simTimeMs);
 }

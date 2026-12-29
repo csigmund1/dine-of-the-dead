@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cookbookPages, secretPages } from '../../../sim/cookbook';
 import { createInitialState } from '../../../sim/state';
-import { cookBlocked, recipeRow, secretRow, spreadCount } from './dishRows';
+import { cookBlocked, goalWords, recipeRow, secretRow, spreadCount } from './dishRows';
 
 describe('a dish on a page', () => {
   const [burger, fries] = cookbookPages(createInitialState(), 'graveyardGrill').map(recipeRow);
@@ -18,7 +18,13 @@ describe('a dish on a page', () => {
   });
 
   it('keeps its name to itself until it is learned', () => {
-    expect(fries).toMatchObject({ name: '???', note: 'Recipe at Lv 2', cook: null });
+    expect(fries).toMatchObject({
+      name: '???',
+      numbers: ['Serve 25 Brain Burger'],
+      note: '0 of 25',
+      cook: null,
+    });
+    expect(fries?.spoken).toBe('???. Serve 25 Brain Burger. 0 of 25.');
     expect(JSON.stringify(fries?.spoken)).not.toContain('Fries');
   });
 
@@ -29,6 +35,17 @@ describe('a dish on a page', () => {
     expect(found).toMatchObject({ name: 'Brain Wellington', known: true, cook: null });
     expect(hidden).toMatchObject({ name: '???', known: false, cook: null });
     expect(hidden?.spoken).not.toContain('Vein');
+  });
+});
+
+describe('goalWords', () => {
+  it('names only dishes known and zombies met', () => {
+    const goal = { kind: 'feed', look: 'zombie-farmer', count: 10 } as const;
+    expect(goalWords({ goal, isNamed: true })).toBe('Feed Farmer Mulch 10 times');
+    expect(goalWords({ goal, isNamed: false })).toBe('Feed ??? 10 times');
+    expect(goalWords({ goal: { kind: 'rush', count: 20 }, isNamed: true })).toBe(
+      'Serve 20 zombies in 5 min',
+    );
   });
 });
 

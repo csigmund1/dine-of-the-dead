@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { isStove, type PlacedItem, type Stove } from '../../sim/items';
+import { RECIPES } from '../../sim/recipes';
 import { choose, offersNow, type Choice } from '../../sim/offers';
 import {
   cookbookPages,
@@ -224,6 +225,9 @@ export class RestaurantScene extends Phaser.Scene {
     );
     for (const event of events) {
       if (event.kind === 'met') this.hud.showNotice(`New zombie: ${zombieName(event.look)}`);
+      if (event.kind === 'learned') {
+        this.hud.showNotice(`New recipe: ${RECIPES[event.recipeId].name}`);
+      }
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
       if (event.kind === 'sousChefCut') {
         this.hud.showNotice(cutWords(event.dish, event.savedMs));

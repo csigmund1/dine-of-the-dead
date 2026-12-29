@@ -1,7 +1,6 @@
 import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
 import type { ItemKind } from './items';
-import { BOOK_IDS, BOOKS, recipesTaught, type BookId } from './books';
-import { RECIPES, type RecipeId } from './recipes';
+import { BOOK_IDS, BOOKS, type BookId } from './books';
 import type { GameState } from './state';
 
 /**
@@ -60,8 +59,6 @@ export function levelProgress({ xp, level }: Pick<GameState, 'xp' | 'level'>): L
 /** What reaching a level brings. */
 export interface Unlocks {
   brains: number;
-  /** Recipes learned at this level: those of the owned books. */
-  recipes: RecipeId[];
   /** Cookbooks that go on sale at this level. */
   books: BookId[];
   /** Items the shop starts selling at this level. */
@@ -72,11 +69,10 @@ export interface Unlocks {
   staffSlot: boolean;
 }
 
-/** What reaching `level` brings, with recipes from `ownedBooks` only. */
-export function unlocksAt(level: number, ownedBooks: readonly BookId[]): Unlocks {
+/** What reaching `level` brings. */
+export function unlocksAt(level: number): Unlocks {
   return {
     brains: brainsFor(level),
-    recipes: recipesTaught(ownedBooks, level).filter((id) => RECIPES[id].level === level),
     books: BOOK_IDS.filter((id) => BOOKS[id].level === level),
     items: SHOP_KINDS.filter((kind) => SHOP[kind].level === level),
     expansion: EXPANSIONS.some((e) => e.level === level),

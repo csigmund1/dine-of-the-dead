@@ -732,3 +732,7 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   checked on loading (save version 30), and a frenzy brings twice as many specials. The meter and the VIPs' buttons
   share one column at the top. **Open:** the art is a placeholder, and full seats still keep a frenzy from serving
   many more zombies.
+- **Step 6a, recipe challenges (2026-12-29).** Levels no longer teach recipes: a book teaches its first, and each of
+  the other 57 has a challenge of one of five kinds. A test follows every book's challenges to check that all can be
+  done with the books up to it. "Hold a frenzy for 3 minutes" from the draft can't be done (2½ minutes is the most),
+  so those ask for 75 to 100 seconds. Save version 31.

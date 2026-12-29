@@ -425,9 +425,9 @@ export async function expectAllPressable(dialog: Locator): Promise<void> {
 /** The cookbook: the bookcase, or a book open in front of it. */
 export const cookbook = (page: Page) => page.getByRole('dialog', { name: 'Cookbook' });
 
-/** A recipe's row in the open cookbook. */
+/** A known recipe's row in the open cookbook. (A locked one's challenge may name it too.) */
 export const cookbookRecipe = (page: Page, name: string) =>
-  cookbook(page).locator('.cookbook-recipe', { hasText: name });
+  cookbook(page).locator('.cookbook-recipe', { hasText: new RegExp(`^${name}\\.`) });
 
 /** Opens the book on the stand once it is there (the Grill comes out by itself). */
 export async function openBook(page: Page, name = 'The Graveyard Grill'): Promise<void> {

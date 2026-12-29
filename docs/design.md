@@ -36,7 +36,8 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 6. **Clear.** A worker takes the dirty plates off the table, and the table is
    free again. The worker carries them to a sink.
 7. **Grow.** XP from cooking and serving raises the restaurant's level. Levels
-   unlock recipes, equipment, expansions and hiring slots, and grant brains.
+   put cookbooks, equipment and expansions on sale, open hiring slots, and grant brains.
+   Challenges teach recipes.
 
 ## Workers
 
@@ -64,21 +65,40 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 - Recipes come in six themed **cookbooks** (user, 2026-12-13; an addition to
   the original v1 scope). The player starts owning The Graveyard Grill and
   knowing one recipe, the Brain Burger.
-- Each other book goes on sale at a level and is bought with coins. An owned
-  book teaches each of its recipes on reaching that recipe's level; buying a
-  book teaches at once every recipe up to the current level. Levels teach
-  nothing from books not owned. Later versions may add recipes taught by rare
-  customers.
+- Each other book goes on sale at a level and is bought with coins. A book teaches
+  its first recipe; each of the others has a challenge (below). Levels teach
+  nothing.
 - No ingredients, no dish variations, no burning in v1. Finished pots wait on
   the stove until a worker moves them.
 - Food on a counter never spoils.
 - Each counter holds one dish (all its servings). The number of counters limits
   how many different dishes can be on offer at once.
 
+### Recipe challenges
+
+From the core loop review (user, 2026-12-28 and 29; `src/sim/challenges.ts`). Every recipe but the first of its book
+has one challenge, 57 in all, and finishing it teaches the recipe, whatever the level. All of a book's challenges
+count at once from the day it is bought. Numbers are first guesses.
+
+- **Serve** N servings of a dish. Those sold while the player is away count.
+- **Feed** a special N times, whatever it eats. Its favorite on a counter brings it more often.
+- **Serve N zombies in 5 minutes**: the best five minutes so far count.
+- **Set off N frenzies**, or **keep a frenzy going** for N seconds: the longest one counts.
+- The cookbook shows each one under its "???", with how far it is. A dish not learned or a zombie not met yet is
+  "???" there too. A notice names the recipe when it is learned.
+
+- **The Graveyard Grill.** Finger Fries: serve 25 Brain Burger; Worm Hotdog: serve 40 Finger Fries; Toenail Chips: serve 50 Worm Hotdog; Bat Wing Nuggets: feed Farmer Mulch 10 times; Fanged Burger: serve 200 Toenail Chips; Ghost Pepper Poppers: serve 20 zombies in 5 min; Zombie Meatball Sub: serve 200 Bat Wing Nuggets; Jawbreaker Burger: feed Tex Mortis 10 times; Spider Pizza Slice: set off 5 frenzies; Skinned Tomato Burger: feed Dr. Molar 10 times.
+- **Dead of Morning.** Ear on Toast: serve 60 Brain Jelly Toast; Bloody Pancake Stack: serve 100 Ear on Toast; Bleeding Waffle: feed DJ Decompose 10 times; Monster Egg Omelet: serve 150 Bloody Pancake Stack; Moldy Grilled Cheese: serve 25 zombies in 5 min; Crypt Cracker Stack: serve 200 Bleeding Waffle; Bone Pretzel: serve 200 Monster Egg Omelet; Nose Bun: feed Limber Lindy 12 times; Claw Croissant: keep a frenzy going for 75s.
+- **Sweet Rot Sweets.** Fang Apple: serve 80 Skull Lollipop; Cursed Caramel Apple: serve 150 Fang Apple; Pus Pudding Cup: serve 200 Cursed Caramel Apple; Bone Ice Cream Cone: feed Farmer Mulch 15 times; Brain Shake: serve 200 Pus Pudding Cup; Slime Sundae: serve 30 zombies in 5 min; Eyeball Donut: feed Major Doom 15 times; Witch Finger Cookie: feed Officer Rigor 15 times; Skull Cupcake: serve 250 Bone Ice Cream Cone; Coffin Cake Slice: set off 12 frenzies.
+- **The Butcher's Crypt.** Mummy Wrap: serve 100 Tongue Taco; Bat Wing Sandwich: serve 200 Mummy Wrap; Mouth Sandwich: feed Tex Mortis 25 times; Rotten Fish Sandwich: serve 200 Bat Wing Sandwich; Eyeball Skewer: feed Captain Gangrene 25 times; Tooth Kebab: serve 45 zombies in 5 min; Spine Skewer: serve 250 Mouth Sandwich; Intestine Sausage Link: feed Dr. Molar 25 times; Liver Loaf: keep a frenzy going for 90s; Ribcage Ribs: serve 300 Eyeball Skewer.
+- **The Witch's Cauldron.** Rotten Cheese Wheel: serve 120 Slime Pickle Jar; Eyeball Soup: feed Toxic Todd 35 times; Creepy Chili Bowl: serve 250 Rotten Cheese Wheel; Hand Pie: serve 60 zombies in 5 min; Heart Pie: feed Giggles 35 times; Toothy Pie: serve 250 Creepy Chili Bowl; Bubbling Cauldron Stew: set off 20 frenzies; Monster Meat Pie: feed Air Mortem 35 times.
+- **The Gut Noodle House.** Bone Marrow Roll: serve 150 Brain Sushi; Brain Dumpling: serve 250 Bone Marrow Roll; Ear Dumplings: feed Limber Lindy 50 times; Eyelid Dumpling: serve 300 Brain Dumpling; Tentacle Tempura: serve 80 zombies in 5 min; Leech Noodles: feed Bonny Rotten 50 times; Maggot Mac and Cheese: serve 300 Eyelid Dumpling; Flesh Ravioli: feed Major Doom 50 times; Eyeball Pasta: keep a frenzy going for 100s; Guts Spaghetti Bowl: serve 400 Leech Noodles.
+
 Cookbooks and recipes (tunable; the numbers live in `src/sim/books.ts` and
 `src/sim/recipes.ts`). Within a book cook times climb from 1 minute to 12
 hours on one shared ladder of servings and XP; later books sell for more per
-serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
+serving and give 25% more XP per book; cost is about a pot's takings / 1.6. The
+Level columns are about when a recipe is learned: only the dev presets go by them.
 
 | Book                 | On sale at level |          Price | Recipes | Theme                        |
 | -------------------- | ---------------: | -------------: | ------: | ---------------------------- |
@@ -469,7 +489,7 @@ Shop table (tunable):
 ## Progression
 
 - XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
-- Each level unlocks content (recipes, equipment, expansions, hiring slots) and
+- Each level unlocks content (cookbooks, equipment, expansions, hiring slots) and
   grants **brains**: 3 per level, plus 3 extra at every 5th level (tunable).
 - Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
   totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
@@ -506,13 +526,13 @@ one of them.
 
 Total brains at level L: `3 × (L − 1) + 3 × floor(L / 5)`.
 
-| Level | Total brains | Total XP | What that buys                                      |
-| ----: | -----------: | -------: | --------------------------------------------------- |
-|     2 |            3 |       10 | Three small nodes                                   |
-|     5 |           15 |      300 | A first big node (its shortest path costs 14)       |
-|    10 |           33 |    2,850 | One whole lobe (21) and a good start on another     |
-|    15 |           51 |   10,150 | A bit over half the tree; the last new recipes come |
-|    27 |           93 |   62,010 | The whole tree (92)                                 |
+| Level | Total brains | Total XP | What that buys                                  |
+| ----: | -----------: | -------: | ----------------------------------------------- |
+|     2 |            3 |       10 | Three small nodes                               |
+|     5 |           15 |      300 | A first big node (its shortest path costs 14)   |
+|    10 |           33 |    2,850 | One whole lobe (21) and a good start on another |
+|    15 |           51 |   10,150 | A bit over half the tree                        |
+|    27 |           93 |   62,010 | The whole tree (92)                             |
 
 **Layout**
 
@@ -690,7 +710,7 @@ separate cook menu.
   time, servings, what a pot earns (servings × price) and its XP, and a Cook tag with its
   cost. Cook starts the dish on the first free stove and closes the
   cookbook; it is greyed out, with the reason, when there is no free stove or not enough
-  coins. A locked dish shows "???", its silhouette and the level that teaches it.
+  coins. A locked dish shows "???", its silhouette and its challenge, with how far that is.
 - **Pages** are worn to suit the book, and a torn one shows the next page under it. A page
   turns with one big flop and lies still when it lands.
 - Escape goes back one step, Enter opens the book. With reduced motion every change is

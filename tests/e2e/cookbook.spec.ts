@@ -38,7 +38,7 @@ test('a book comes out of the bookcase, opens, and a dish is cooked from it', as
     'Brain Burger. 3s, 8 servings. Earns 16 coins and 1 XP',
   );
   await expect(recipes.nth(1)).toContainText('???');
-  await expect(recipes.nth(1)).toContainText('Recipe at level 2');
+  await expect(recipes.nth(1)).toContainText('Serve 25 Brain Burger. 0 of 25');
   await expect(book).not.toContainText('Finger Fries'); // locked names stay hidden
   await page.screenshot({ path: 'test-results/cookbook-book.png' });
 

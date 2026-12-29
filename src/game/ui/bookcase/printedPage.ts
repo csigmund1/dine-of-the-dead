@@ -107,7 +107,9 @@ function drawDish(
   const left = x + 50;
   if (!row.known) {
     drawText(fill, row.name, left, y + 4, TEXT.soft, { bold: true });
-    drawText(fill, row.note, left, y + 16, TEXT.warning);
+    const lines = row.numbers.flatMap((text) => wrapText(text, width - 49));
+    lines.forEach((line, i) => drawText(fill, line, left, y + 16 + 10 * i, TEXT.ink));
+    drawText(fill, row.note, left, y + 16 + 10 * lines.length, TEXT.warning);
     return;
   }
   const name = wrapText(row.name, width - 49, true);

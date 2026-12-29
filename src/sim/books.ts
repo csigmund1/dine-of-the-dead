@@ -3,8 +3,8 @@ import type { GameState } from './state';
 
 /**
  * The cookbooks. A book goes on sale at its level and is bought with coins; the Graveyard Grill is
- * owned from the start. An owned book teaches each of its recipes on reaching the recipe's level
- * (at once for levels already reached). Numbers are first-pass tuning values (docs/design.md).
+ * owned from the start. A book teaches its first recipe; the others are learned by challenges
+ * (challenges.ts). Numbers are first-pass tuning values (docs/design.md).
  */
 export const BOOKS = {
   graveyardGrill: {
@@ -135,11 +135,16 @@ export type BookId = keyof typeof BOOKS;
 export const BOOK_IDS = Object.keys(BOOKS) as BookId[];
 export const STARTING_BOOKS: readonly BookId[] = ['graveyardGrill'];
 
-/** The recipes the owned books teach up to `level`, in book order. */
+/** The recipes a player with these books usually knows by `level`, in book order (for the presets). */
 export const recipesTaught = (books: readonly BookId[], level: number): RecipeId[] =>
   books.flatMap((id) => BOOKS[id].recipes.filter((r) => RECIPES[r].level <= level));
 
-/** Adds recipes to the known list, skipping those already known. */
+/** Adds recipes to the known list, skipping those already known, and closes their challenges. */
 export function learn(state: GameState, recipes: readonly RecipeId[]): void {
-  for (const id of recipes) if (!state.knownRecipes.includes(id)) state.knownRecipes.push(id);
+  for (const id of recipes) {
+    if (!state.knownRecipes.includes(id)) state.knownRecipes.push(id);
+  }
+  state.challenges = Object.fromEntries(
+    Object.entries(state.challenges).filter(([id]) => !recipes.includes(id as RecipeId)),
+  );
 }
