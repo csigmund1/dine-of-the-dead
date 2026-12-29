@@ -28,7 +28,7 @@ describe('guestsOf', () => {
   it('lists every zombie, met or not', () => {
     const guests = guestsOf({
       ...NOBODY,
-      guests: { 'zombie-glutton': { visits: 3, isNew: true } },
+      guests: { 'zombie-glutton': { visits: 3, fed: 2, isNew: true } },
     });
     expect(guests).toHaveLength(ZOMBIE_ENTRIES.length);
     expect(guests.filter(({ times }) => times > 0)).toMatchObject([

@@ -51,5 +51,5 @@ questions for the user.
 ## Not rated
 
 Rare customers (the skill tree's "???" node), feeding and dish records
-([design.md](design.md#feeding-and-dish-records-later-version)), burning and the upgrade that
+([design.md](design.md#feeding-and-dish-records)), burning and the upgrade that
 prevents it, iOS through Capacitor.

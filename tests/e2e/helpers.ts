@@ -96,6 +96,7 @@ export function customerSprites(page: Page) {
     return window.__session!.state.customers.map((c) => ({
       id: c.id,
       kind: c.kind,
+      look: c.look,
       sprite: scene.probe.customerSprite(c.id),
     }));
   });

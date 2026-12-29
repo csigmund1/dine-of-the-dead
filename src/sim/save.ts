@@ -14,7 +14,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 
 /** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
 export interface SaveData {
@@ -96,8 +96,17 @@ function isGuestBook(value: unknown): value is GuestBook {
         isOneOf(LOOKS, look) &&
         isRecord(guest) &&
         isPositiveInteger(guest.visits) &&
+        isNonNegativeNumber(guest.fed) &&
         typeof guest.isNew === 'boolean',
     )
+  );
+}
+
+/** Counts by id, where only what was counted has one. */
+function isTally(value: unknown, ids: readonly string[]): boolean {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(([id, count]) => isOneOf(ids, id) && isPositiveInteger(count))
   );
 }
 
@@ -107,10 +116,8 @@ function isStats(value: unknown): value is LifetimeStats {
     Object.entries(newStats()).every(
       ([key, start]) => typeof start !== 'number' || isNonNegativeNumber(value[key]),
     ) &&
-    isRecord(value.dishesCooked) &&
-    Object.entries(value.dishesCooked).every(
-      ([id, times]) => isOneOf(RECIPE_IDS, id) && isPositiveInteger(times),
-    )
+    isTally(value.dishesCooked, RECIPE_IDS) &&
+    isTally(value.dishesServed, DISH_IDS)
   );
 }
 
@@ -148,6 +155,7 @@ function isCustomer(value: unknown): value is Customer {
   return (
     isWalker(value) &&
     isOneOf(CUSTOMER_KINDS, value.kind) &&
+    isOneOf(LOOKS, value.look) &&
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isIdOrNull(value.chairId) &&
     isOneOf(DISH_IDS, value.order) &&

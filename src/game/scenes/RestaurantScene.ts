@@ -55,7 +55,6 @@ import { SoundWaves } from '../soundWaves';
 import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
 import { hasNewGuest, lookAtGuest, meetEveryone } from '../../sim/guests';
-import { lookOf } from '../../sim/looks';
 import { WorkerFigures } from '../workerFigures';
 
 const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
@@ -113,7 +112,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    const spriteOf = (customer: Customer) => this.settings.look ?? lookOf(customer);
+    const spriteOf = (customer: Customer) => this.settings.look ?? customer.look;
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
     this.bubbles = new FrenzyBubbles(this, this.view, this.motion);

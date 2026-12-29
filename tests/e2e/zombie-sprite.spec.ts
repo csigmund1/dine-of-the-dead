@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ZOMBIE_SPRITES } from '../../src/game/pose';
-import { lookOf, ORDINARY_LOOKS } from '../../src/sim/looks';
+import { COMMON_LOOKS } from '../../src/sim/looks';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
@@ -41,7 +41,7 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
     )
     .toMatch(/:walk-(se|ne)$/);
   const [walking] = await customers(page);
-  const look = lookOf(walking!);
+  const look = walking!.look;
   await shotAround(page, nearestTile(walking!.pos), 'test-results/zombie-sprite-walk.png');
 
   // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
@@ -89,7 +89,7 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
   await stockCounter(page, 1);
 
   await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
-  const look = lookOf((await customers(page))[0]!);
+  const look = (await customers(page))[0]!.look;
   await expect
     .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000 })
     .toBe(`${look}:sit-se`);
@@ -103,25 +103,23 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('zombies come in with different looks', async ({ page }) => {
+test('each zombie is drawn as who it is', async ({ page }) => {
   const errors = await startGame(page, '?dev&preset=late&speed=8');
-  // lookOf spreads ids: a few more customers than looks bring every look.
-  await stockCounter(page, 5 * ORDINARY_LOOKS.length);
-  // Each zombie is drawn with its own look's sprite, and every look comes in.
+  await stockCounter(page, 70);
   const seen = new Set<string>();
   await expect
     .poll(
       async () => {
         for (const { sprite, ...zombie } of await customerSprites(page)) {
           if (!sprite) continue;
-          expect(sprite).toBe(lookOf(zombie));
+          expect(sprite).toBe(zombie.look);
           seen.add(sprite);
         }
         return [...seen];
       },
       { timeout: 25_000, intervals: [50] },
     )
-    .toEqual(expect.arrayContaining([...ORDINARY_LOOKS]));
+    .toEqual(expect.arrayContaining([...COMMON_LOOKS]));
   await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
   expect(errors).toEqual([]);
 });
@@ -136,7 +134,7 @@ for (const look of ZOMBIE_SPRITES) {
       second!.tile = { col: 1, row: 2 };
       second!.facing = 'rowPlus';
     });
-    await stockCounter(page, 6);
+    await stockCounter(page, 30); // more zombies come, should one's short pose be missed
 
     const seen = new Set<string>();
     await expect

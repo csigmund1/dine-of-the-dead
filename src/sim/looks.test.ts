@@ -1,29 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { lookOf, ORDINARY_LOOKS, VIP_LOOKS } from './looks';
+import {
+  COMMON_LOOKS,
+  isSpecial,
+  lookForRoll,
+  SPECIAL_LOOKS,
+  specialShare,
+  VIP_LOOKS,
+  type Look,
+} from './looks';
 
-describe('lookOf', () => {
-  const ids = Array.from({ length: 40 }, (_, i) => i + 1);
-  const normal = (id: number) => lookOf({ id, kind: 'normal' });
+/** How often each look comes over evenly spread rolls. */
+function shares(level: number): Map<Look, number> {
+  const rolls = 24_000;
+  const counts = new Map<Look, number>();
+  for (let i = 0; i < rolls; i++) {
+    const look = lookForRoll((i + 0.5) / rolls, level);
+    counts.set(look, (counts.get(look) ?? 0) + 1 / rolls);
+  }
+  return counts;
+}
 
-  it('keeps the same look for a customer', () => {
-    for (const id of ids) expect(normal(id)).toBe(normal(id));
+describe('who an ordinary zombie is', () => {
+  it('is a special 1 time in 10 at first, and up to 15 in 100 later', () => {
+    expect(specialShare(1)).toBeCloseTo(0.1);
+    expect(specialShare(8)).toBeCloseTo(0.125);
+    expect(specialShare(15)).toBeCloseTo(0.15);
+    expect(specialShare(30)).toBeCloseTo(0.15);
   });
 
-  it('gives every look out, not simply in turn', () => {
-    const looks = ids.map(normal);
-    const n = ORDINARY_LOOKS.length;
-    for (const sprite of ORDINARY_LOOKS) {
-      expect(looks.filter((l) => l === sprite).length).toBeGreaterThan(ids.length / (2 * n));
+  it.each([1, 15])('has every special as often as the next, at level %i', (level) => {
+    const come = shares(level);
+    for (const look of SPECIAL_LOOKS)
+      expect(come.get(look)).toBeCloseTo(specialShare(level) / 12, 3);
+    for (const look of COMMON_LOOKS)
+      expect(come.get(look)).toBeCloseTo((1 - specialShare(level)) / COMMON_LOOKS.length, 3);
+  });
+
+  it('is never a VIP', () => {
+    for (const vip of Object.values(VIP_LOOKS)) {
+      expect(shares(20).has(vip)).toBe(false);
+      expect(isSpecial(vip)).toBe(false);
     }
-    expect(looks.every((look, i) => i < n || look === looks[i - n])).toBe(false);
-  });
-
-  it('draws a VIP by its kind, whatever its id', () => {
-    for (const id of ids) expect(lookOf({ id, kind: 'high-roller' })).toBe('zombie-high-roller');
-  });
-
-  it('never picks a VIP look for an ordinary zombie', () => {
-    const looks = new Set<string>(ids.map(normal));
-    for (const vip of Object.values(VIP_LOOKS)) expect(looks.has(vip)).toBe(false);
   });
 });

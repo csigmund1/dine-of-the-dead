@@ -40,18 +40,18 @@ const gluttonCounters = (state: GameState): StockedCounter[] =>
 
 export const VIPS: Record<VipKind, VipRule> = {
   glutton: {
-    chance: 0.02,
+    chance: 0.003,
     fromLevel: 1,
     isUseful: (state) => gluttonCounters(state).length > 0,
   },
-  'high-roller': { chance: 0.02, fromLevel: 3 },
+  'high-roller': { chance: 0.003, fromLevel: 3 },
   'sous-chef': {
-    chance: 0.005,
+    chance: 0.002,
     fromLevel: 1,
     isUseful: (state) => stoves(state).some(({ job }) => job && !isDone(job)),
     onSeat: sousChefCut,
   },
-  'wandering-chef': { chance: 0.005, fromLevel: 4 },
+  'wandering-chef': { chance: 0.002, fromLevel: 4 },
 };
 
 /** The High Roller tips this many times what a normal zombie would. */

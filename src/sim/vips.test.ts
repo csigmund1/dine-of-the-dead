@@ -18,28 +18,28 @@ import { canCome, HIGH_ROLLER_TIP, rollKind, vipForRoll, vipSeated, type VipKind
 describe('the VIP roll', () => {
   it.each([
     [0, 'glutton'],
-    [0.0199, 'glutton'],
-    [0.0201, 'high-roller'],
-    [0.0399, 'high-roller'],
-    [0.0401, 'sous-chef'],
-    [0.0449, 'sous-chef'],
-    [0.0451, 'wandering-chef'],
-    [0.0499, 'wandering-chef'],
-    [0.0501, undefined],
+    [0.0029, 'glutton'],
+    [0.0031, 'high-roller'],
+    [0.0059, 'high-roller'],
+    [0.0061, 'sous-chef'],
+    [0.0079, 'sous-chef'],
+    [0.0081, 'wandering-chef'],
+    [0.0099, 'wandering-chef'],
+    [0.0101, undefined],
     [0.999, undefined],
   ])('a roll of %d lands on %s', (roll, kind) => {
     expect(vipForRoll(roll)).toBe(kind);
   });
 
-  it('sends High Rollers from level 3, about 2 in 100 zombies', () => {
+  it('sends High Rollers from level 3, about 3 in 1000 zombies', () => {
     const share = (level: number) => {
       const state = atLevel(createInitialState(), level);
       const kinds = Array.from({ length: 10_000 }, () => rollKind(state));
       return kinds.filter((k) => k === 'high-roller').length / kinds.length;
     };
     expect(share(2)).toBe(0);
-    expect(share(3)).toBeGreaterThan(0.015);
-    expect(share(3)).toBeLessThan(0.025);
+    expect(share(3)).toBeGreaterThan(0.001);
+    expect(share(3)).toBeLessThan(0.006);
   });
 
   it('rolls every built VIP, and normal zombies otherwise', () => {
@@ -101,13 +101,13 @@ describe('zombies setting off', () => {
   const firstKind = (state: GameState) => state.customers[0]?.kind;
 
   it('are rolled for: some seeds bring a VIP, most a normal zombie', () => {
-    const kinds = Array.from({ length: 300 }, (_, seed) => {
+    const kinds = Array.from({ length: 1500 }, (_, seed) => {
       const state = stocked(3, seed);
       tick(state);
       return firstKind(state);
     });
     expect(new Set(kinds)).toEqual(new Set(['normal', 'glutton', 'high-roller']));
-    expect(kinds.filter((k) => k === 'normal').length).toBeGreaterThan(270);
+    expect(kinds.filter((k) => k === 'normal').length).toBeGreaterThan(1450);
   });
 
   it('are all the forced VIP in dev mode, even below its level', () => {
@@ -120,7 +120,10 @@ describe('zombies setting off', () => {
     const [plain, forced] = [stocked(1), stocked(1)];
     runTicks(plain, 100);
     runTicks(forced, 100, { forcedKind: 'high-roller' });
-    for (const c of forced.customers) c.kind = 'normal';
+    forced.customers.forEach((c, i) => {
+      c.kind = 'normal';
+      c.look = plain.customers[i]!.look;
+    });
     expect(forced).toEqual(plain);
   });
 

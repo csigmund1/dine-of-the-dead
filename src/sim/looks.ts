@@ -1,9 +1,10 @@
-import type { CustomerKind, VipKind } from './vips';
+import type { VipKind } from './vips';
 
-/** The ordinary zombies' looks, picked at random. A look is named after the sprite that shows it. */
-export const ORDINARY_LOOKS = [
-  'zombie',
-  'zombie-blonde',
+/** The everyday zombies. A look is named after the sprite that shows it. */
+export const COMMON_LOOKS = ['zombie', 'zombie-blonde'] as const;
+
+/** The specials: rarer, each with a favorite dish. */
+export const SPECIAL_LOOKS = [
   'zombie-cop',
   'zombie-dentist',
   'zombie-pirate',
@@ -17,8 +18,11 @@ export const ORDINARY_LOOKS = [
   'zombie-basketball',
   'zombie-buccaneer',
 ] as const;
+export type SpecialLook = (typeof SPECIAL_LOOKS)[number];
 
-/** The VIPs' looks, by kind. Never picked at random. */
+export const ORDINARY_LOOKS = [...COMMON_LOOKS, ...SPECIAL_LOOKS] as const;
+
+/** The VIPs' looks, by kind. */
 export const VIP_LOOKS = {
   glutton: 'zombie-glutton',
   'high-roller': 'zombie-high-roller',
@@ -29,14 +33,25 @@ export const VIP_LOOKS = {
 export const LOOKS = [...ORDINARY_LOOKS, ...Object.values(VIP_LOOKS)] as const;
 export type Look = (typeof LOOKS)[number];
 
+export const isSpecial = (look: Look): look is SpecialLook =>
+  (SPECIAL_LOOKS as readonly Look[]).includes(look);
+
+/** The share of ordinary zombies that are specials, growing evenly from level 1 to `grownAt`. */
+export const SPECIAL_SHARE = { start: 0.1, end: 0.15, grownAt: 15 } as const;
+
+export function specialShare(level: number): number {
+  const { start, end, grownAt } = SPECIAL_SHARE;
+  return start + (end - start) * Math.min(1, (level - 1) / (grownAt - 1));
+}
+
 /**
- * Who a zombie is: a VIP's look goes by its kind, an ordinary zombie's by its id, hashed so that
- * looks don't simply alternate in arrival order. It follows from what is saved, so it isn't itself.
+ * Who an ordinary zombie is, for a roll in [0, 1): the specials take an equal share each, and the
+ * common ones share the rest.
  */
-export function lookOf({ id, kind }: { id: number; kind: CustomerKind }): Look {
-  if (kind !== 'normal') return VIP_LOOKS[kind];
-  // Fibonacci hashing: the hash's top bits pick the look, which spreads ids evenly for any count.
-  const hash = Math.imul(id, 0x9e3779b1) >>> 0;
-  const look = Math.floor((hash * ORDINARY_LOOKS.length) / 2 ** 32);
-  return ORDINARY_LOOKS[look] ?? ORDINARY_LOOKS[0];
+export function lookForRoll(roll: number, level: number): Look {
+  const each = specialShare(level) / SPECIAL_LOOKS.length;
+  let end = 0;
+  for (const look of SPECIAL_LOOKS) if (roll < (end += each)) return look;
+  const common = Math.floor(((roll - end) / (1 - end)) * COMMON_LOOKS.length);
+  return COMMON_LOOKS[common] ?? COMMON_LOOKS[0];
 }

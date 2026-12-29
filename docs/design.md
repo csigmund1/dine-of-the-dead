@@ -184,9 +184,9 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 
 ## Customers
 
-- The standard zombie comes in several looks (first, blonde, police officer,
-  dentist), fixed per zombie by its id; looks are only drawn and change nothing
-  in play. Rare VIP zombies are real types the rules know (see "VIP customers").
+- **Who comes** (user, 2026-12-28): two **common** zombies, Plain Morty and Rottina, and twelve **specials**, each a
+  type the rules know. Specials are 10% of ordinary zombies at level 1, growing evenly to 15% at level 15, with an
+  equal share each (`src/sim/looks.ts`). Rare VIPs come on top (see "VIP customers").
 - Zombies arrive at a rate that rises with level. They only come when there is
   a free table and food on a counter.
 - **Choosing a seat at the door** (user, 2026-12-20). A zombie sets off along
@@ -227,11 +227,12 @@ All numbers are starting points for tuning.
 
   | VIP            | Chance | From level | Comes only if                                        |
   | -------------- | -----: | ---------: | ---------------------------------------------------- |
-  | Glutton        |     2% |          1 | Some counter has at least 5 servings not yet ordered |
-  | High Roller    |     2% |          3 | —                                                    |
-  | Sous-Chef      |   0.5% |          1 | A dish is cooking                                    |
-  | Wandering Chef |   0.5% |          4 | —                                                    |
+  | Glutton        |   0.3% |          1 | Some counter has at least 5 servings not yet ordered |
+  | High Roller    |   0.3% |          3 | —                                                    |
+  | Sous-Chef      |   0.2% |          1 | A dish is cooking                                    |
+  | Wandering Chef |   0.2% |          4 | —                                                    |
 
+  Together they are 1 zombie in 100 (user, 2026-12-28; they were 5 in 100).
   If the roll lands on a VIP that can't come yet, or whose effect would do
   nothing, a normal zombie comes instead.
 
@@ -595,21 +596,10 @@ yet judged by playing)
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
-## Feeding and dish records (later version)
+## Feeding and dish records
 
-Earmarked by the user, 2026-12-15. Not in v1 and not designed in detail.
-
-- The game counts how many zombies of each type have been fed, and how many
-  of each dish have been cooked and served.
-- Passing milestones in a count (for example 100, 1,000 and 10,000) gives
-  passive upgrades tied to it: feeding a type might bring more of them or make
-  them tip better; a dish might cook faster or sell for more.
-- These upgrades come from playing, not from spending brains, and add up with
-  the skill tree's bonuses under the same rules.
-- To decide: whether "cooked" counts pots or servings, the milestones and their
-  upgrades, where the records are shown (the cookbook suits dishes), and what
-  counts as a zombie type. Today's looks are only drawn and the rules don't
-  know them, so per-type counts need real types first.
+The game counts how often each zombie was fed (`guests`) and how many servings of each dish were served (`stats`),
+from the diner's first day, and saves both. Recipe challenges and chef hats are built on these counts.
 
 ## The shop
 

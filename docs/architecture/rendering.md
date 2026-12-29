@@ -97,7 +97,7 @@ anchors are in [docs/art-style.md](../art-style.md).
 - **Animations play at real speed**, not the dev time scale (walks speed up only
   with the walking bonuses). The worker's `place` is stepped frame by frame from
   the sim's handling progress; the carried prop follows `PLACE_HANDS`.
-- **A zombie's look** comes from `lookOf(customer)` (`sim/looks.ts`), which is also the name of its sprite: a VIP's
+- **A zombie's look** is `customer.look` (`sim/looks.ts`), which is also the name of its sprite: a VIP's
   from its kind (`VIP_LOOKS`), an ordinary zombie's from its id by Fibonacci
   hashing. A customer is saved without its look; the guest book is saved by look, so renaming one discards saves. `spriteOf` in
   `RestaurantScene.create` is the one place that picks a zombie's sprite;

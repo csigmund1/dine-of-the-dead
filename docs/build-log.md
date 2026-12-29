@@ -716,3 +716,7 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   frenzy, behind `?dev&frenzy`. Its state is an optional part of `GameState` that `serialize` leaves out, so the save
   version stays and nobody's diner is thrown away. The drain follows what the diner could serve
   (`servedPerMinute`). A press on a bubble counts when the pointer goes down, not when it lifts.
+- **Step 2, zombie types and records (2026-12-29).** Who a zombie is, is rolled for as it sets off and saved with it
+  (`Customer.look`) instead of following from its id. VIPs are 1 zombie in 100, down from 5. How often each was fed
+  and the servings of each dish are counted. Save version 28: older saves are discarded. **Left out:** the 6 to 8
+  common reskins, which need the user's eye; until then 85 to 90% of zombies are Morty or Rottina.

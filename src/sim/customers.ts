@@ -1,14 +1,15 @@
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
-import { countVisit } from './guests';
+import { countFed, countVisit } from './guests';
 import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
 import { frenzyArrivals, frenzyServed, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
 import { foodOnTheWay, unclaimedDishes } from './orders';
-import { pickRandom, randomBetween } from './random';
+import { COMMON_LOOKS, lookForRoll, VIP_LOOKS, type Look } from './looks';
+import { nextRandom, pickRandom, randomBetween } from './random';
 import type { DishId } from './dishes';
 import { dishInfo } from './dishes';
 import { bonus, boosted, hasPower } from './bonuses';
@@ -72,6 +73,8 @@ export interface Customer extends Walker {
   id: number;
   /** An ordinary zombie, or which VIP it is. */
   kind: CustomerKind;
+  /** Who it is: a VIP goes by its kind, an ordinary zombie is rolled for (see looks.ts). */
+  look: Look;
   stage: (typeof CUSTOMER_STAGES)[number];
   /**
    * The chair it is heading for or sitting on. Null until it picks one, standing just inside the
@@ -160,7 +163,8 @@ export function billOf(
 export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
   gainXp(state, SERVE_XP * customer.servings);
-  countServed(state, customer.servings);
+  countServed(state, customer);
+  countFed(state, customer.look);
   frenzyServed(state, customer);
 }
 
@@ -185,14 +189,16 @@ export function createCustomer({
   order,
   servings = 1,
   kind = 'normal',
+  look = kind === 'normal' ? COMMON_LOOKS[0] : VIP_LOOKS[kind],
   path = [],
   pos = DOOR_TILE,
   pot = null,
 }: Pick<Customer, 'id' | 'chairId' | 'order'> &
-  Partial<Pick<Customer, 'servings' | 'kind' | 'path' | 'pos' | 'pot'>>): Customer {
+  Partial<Pick<Customer, 'servings' | 'kind' | 'look' | 'path' | 'pos' | 'pot'>>): Customer {
   return {
     id,
     kind,
+    look,
     pos: { ...pos },
     path,
     facing: 'colPlus',
@@ -381,11 +387,13 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   const path = streetRoute(state, start, DOOR_TILE);
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
+  const ordinary = lookForRoll(nextRandom(state), state.level); // rolled even for a VIP
+  const look = kind === 'normal' ? ordinary : VIP_LOOKS[kind];
   const order = (kind === 'glutton' && gluttonOrder(state)) || { order: dish, servings: 1 };
   const pot = kind === 'wandering-chef' ? chefPot(state) : undefined;
   const id = state.nextCustomerId++;
   state.customers.push(
-    createCustomer({ id, chairId: null, ...order, kind, path, pos: start, pot: pot ?? null }),
+    createCustomer({ id, chairId: null, ...order, kind, look, path, pos: start, pot: pot ?? null }),
   );
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);
