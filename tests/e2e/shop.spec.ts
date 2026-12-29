@@ -222,10 +222,31 @@ test.describe('with less motion', () => {
 
   test('there are no doors and nothing slides', async ({ page }) => {
     await startGame(page, '?dev&preset=late');
-    await page.getByRole('button', { name: 'Shop', exact: true }).click();
-    await inShop(page, 'Staff').click({ timeout: 500 });
-    await inShop(page, /^Hire Worker/).click({ timeout: 500 });
-    await expect(shop(page)).toBeHidden({ timeout: 500 });
+    await openShop(page); // its pictures are loaded from here on
+    await page.keyboard.press('Escape');
+    await expect(shop(page)).toHaveCount(0);
+
+    // Counted in frames, so a slow machine can't fail it: a frame moves the shop on by 50 ms at most,
+    // so the doors take 19 or more, a sheet 7 and the stamp 18.
+    const pressAndCount = (press: string, until: string | null) =>
+      page.evaluate(
+        async ([press, until]) => {
+          const named = (name: string) =>
+            [...document.querySelectorAll('button')].find((b) =>
+              (b.getAttribute('aria-label') ?? b.textContent ?? '').startsWith(name),
+            );
+          const isOver = () =>
+            until ? named(until) : !document.querySelector('[role="dialog"][aria-label="Shop"]');
+          named(press!)!.click();
+          let frames = 0;
+          for (; !isOver() && frames < 60; frames++) await new Promise(requestAnimationFrame);
+          return frames;
+        },
+        [press, until] as const,
+      );
+    expect(await pressAndCount('Shop', 'Staff')).toBeLessThan(5);
+    expect(await pressAndCount('Staff', 'Hire Worker')).toBeLessThan(5);
+    expect(await pressAndCount('Hire Worker', null)).toBeLessThan(5);
   });
 });
 

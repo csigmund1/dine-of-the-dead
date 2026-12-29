@@ -8,6 +8,10 @@ Difficulty covers what is left to do, code and art. Within a group, the first is
 
 ## Next
 
+**The core loop draft** (2026-12-28) picks up encyclopedia extras, offline catch-up, decorations,
+ingredients and dish records together: [plans/core-loop.md](plans/core-loop.md). It has open
+questions for the user.
+
 | Idea                    | What is left                                                                                                                                              | Difficulty  | Value     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
 | **Encyclopedia extras** | Favorite dishes that affect play, and rewards for meeting everyone.                                                                                       | Medium      | High      |
