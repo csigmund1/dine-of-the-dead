@@ -8,7 +8,7 @@ All numbers are first guesses.
 with the user". What is left is in "Open questions". Nothing has been coded.
 
 **The loop it aims for:** pick what each counter is for → attract the zombies you want → pop bubbles
-and fill the meter → set off a frenzy → unlock dishes and chef hats → pick again.
+and fill the meter → reach a frenzy → unlock dishes and chef hats → pick again.
 
 ## What the review found
 
@@ -62,19 +62,31 @@ works is still a proposal, below.
   one that can be cooked before level 7.
 - Later, decor can be a second pull on specials.
 
-### Frenzy and bubbles
+### Frenzy and bubbles (meter reworked 2026-12-29)
 
 - A meter fills with a zombie served (+1), a special (+3), a special given its favorite (+5) and a bubble
-  popped (+2). A walkout knocks it down. It grows with level, to fill in about 10 minutes.
-- When it is full **the player sets the frenzy off**: about 60 s of many more zombies, double tips and more
-  specials.
+  popped (about +4: at +2, popping adds only about 40% to the fill). A walkout knocks it down.
+- It **drains all the time**, and has tiers. When it is full the frenzy **starts by itself**.
+
+  | Stage  | Drain                            | Bonus                                                             |
+  | ------ | -------------------------------- | ----------------------------------------------------------------- |
+  | Tier 1 | Slow                             | None                                                              |
+  | Tier 2 | Faster than staff alone can fill | Slightly better tips                                              |
+  | Tier 3 | As tier 2                        | Better tips still                                                 |
+  | Frenzy | Fast, all the way down to zero   | Double tips, many more zombies, more specials, bubbles everywhere |
+
+- Staff alone stall around the start of tier 2; bubbles and favorites carry it the rest of the way. So the drain
+  grows with the diner, or a full endgame staff would set off frenzies without the player.
+- Tiers 2 and 3 never bring more zombies: they would fill the meter, which would bring more again.
+- The meter pauses while the game is closed.
 - **Bubbles** (coin, XP or frenzy) appear over about 1 in 4 zombies. Tapping one gives a small bonus;
-  missing it costs nothing.
-- In a frenzy bubbles come much more often. Each pop adds a little time, less each time, so a frenzy always
-  ends. Pops in a row are the **combo**; letting a bubble fade resets it.
+  missing it costs nothing beyond the fill.
+- In a frenzy each pop pushes the meter back up a little, less each time, so a good run lasts longer but always
+  ends. Pops in a row are the **combo**; letting a bubble fade resets it. Servings in a row are not counted: that
+  measures the staff.
 - Variety is not measured: a varied menu already draws more specials, who fill the meter faster.
-- Still to decide: how this fits the Dinner Bell node. Proposed: the bell starts the frenzy for everyone, and
-  the node makes it stronger.
+- **The Dinner Bell node stays as it is** (3 times the zombies for 60 s, every 10 minutes): it is the player's push
+  from tier 3 into a frenzy.
 
 ### Recipe challenges
 
@@ -103,11 +115,8 @@ bigger pots; its fans are drawn more strongly; a golden version that fills the m
 
 ## Open questions
 
-1. **The frenzy and the Dinner Bell node:** the bell starts the frenzy for everyone and the node makes it stronger
-   (proposed), or they stay two separate things.
-2. **The build order** (below).
-3. **The quest board's details** (below).
-4. **Seeds, before they are built:** does every dish need ingredients, or only special ones? If every dish does,
+1. **The quest board's details** (below), once the steps before it are built.
+2. **Seeds, before they are built:** does every dish need ingredients, or only special ones? If every dish does,
    what happens to a dish's coin price, and do plants grow while the game is closed?
 
 ## Proposed in chat, not agreed
@@ -120,13 +129,18 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
   swapped for coins.
 - Three sizes, each worth a share of the current level: small (15 min, 5%, "pop 15 bubbles"), medium (1–2 h,
   12%, "serve 80 Worm Hotdogs for a funeral"), large (about a day, 25%, "feed 25 specials").
+- **It should bring a story to the game** (user, 2026-12-29): a character gives the quests, as the user remembers a
+  mayor doing in Zombie Restaurant. Ours should be our own character; Claude suggests an undead mayor with a
+  reason to need this diner.
+- Seeds can be quest rewards once they exist.
+- Until the board is built all XP comes from serving, so levelling needs rebalancing when it arrives.
 - Kept apart from recipe challenges: those are permanent and unlock recipes; quests repeat and give XP.
 
 ### Seeds and decor
 
 - Claude's first idea was seeds only for rare dishes (first the ten secret ones, which the Wandering Chef
   reveals), from about level 10, in a planter on the diner's floor. The grow room and the tiers replace the
-  planter and the late start; whether ordinary dishes need ingredients is open question 4.
+  planter and the late start; whether ordinary dishes need ingredients is open question 2.
 - A dish from a rare seed would pay in specials, frenzy meter or quests, not a coin profit; otherwise seeds make
   the player richer and are no use for spending.
 - **Decor** from about level 5: one-off purchases, much art, can attract specials.
@@ -141,15 +155,15 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 - A bet with the High Roller.
 - Overworked staff.
 
-## Proposed order (not agreed)
+## Build order (agreed 2026-12-29)
 
 1. A prototype of bubbles and the frenzy: is popping them still fun after 20 minutes?
 2. Zombie types, rarity and saved records (the Stats page already saves pots cooked per recipe and zombies
    served; who was fed what is missing).
 3. Favorites that attract and pay.
 4. Offline catch-up, and the Sous-Chef window (each stands alone).
-5. The full frenzy.
+5. The full frenzy, finished before what follows.
 6. Recipe challenges, then chef hats.
-7. The quest board.
-8. Decor.
-9. Seeds and the grow room.
+7. Decor.
+8. The quest board and its story.
+9. Seeds and the grow room, with seeds as quest rewards.
