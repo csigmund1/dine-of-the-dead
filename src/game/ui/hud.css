@@ -163,3 +163,30 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The VIPs that can be told what to do (offers.ts), and the portrait in their window. */
+.offers {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 6px;
+  width: max-content;
+}
+@media (max-width: 700px) {
+  .offers {
+    top: 184px;
+  }
+}
+.offer-portrait {
+  display: grid;
+  place-items: end center;
+  min-height: 112px;
+  margin-bottom: 8px;
+  padding-top: 8px;
+  background: linear-gradient(#779abd 78%, #455f87 78%);
+}
+.offer-portrait canvas {
+  image-rendering: pixelated;
+}

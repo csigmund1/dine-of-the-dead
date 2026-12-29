@@ -3,7 +3,7 @@ import { customerChair, customerTable, serveCustomer, type Customer } from './cu
 import type { Tile } from './grid';
 import { ofKind, type Counter, type PlacedItem, type Sink, type Table } from './items';
 import {
-  cookOneTick,
+  cook,
   counterAccepts,
   isDone,
   isStocked,
@@ -49,7 +49,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
       // The dish is gone, already cooked, or no longer needs a cook.
       if (!stove || !job || isDone(job) || simmers(state, job)) return finish(worker);
       if (!goToWork(state, worker, stove)) return; // walking; the timer waits for the cook
-      cookOneTick(state, job);
+      cook(state, job);
       if (isDone(job) || simmers(state, job)) finish(worker);
       return;
     }

@@ -5,8 +5,13 @@ import type { BookId } from '../../sim/books';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
+import type { AwayReport } from '../../sim/away';
+import type { Choice, Offer } from '../../sim/offers';
+import { zombieName } from '../zombieEntries';
 import type { Frenzy } from '../../sim/frenzy';
 import { button, choiceList, el } from './dom';
+import { awayView } from './awayView';
+import { offerPortrait, OfferTags, optionWords } from './offers';
 import { FrenzyMeter } from './frenzyMeter';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
@@ -37,6 +42,8 @@ export interface HudStatus
   scrapbook: () => ScrapbookContent;
   /** The prototype's meter; undefined where it doesn't run. */
   frenzy: Frenzy | undefined;
+  /** The VIPs that can be told what to do. */
+  offers: readonly Offer[];
 }
 
 /** Callbacks for the HUD's buttons. */
@@ -48,6 +55,7 @@ export interface HudActions
     BrainActions,
     ShopActions,
     EncyclopediaActions {
+  onChoose: (customerId: number, choice: Choice) => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -84,6 +92,7 @@ export class Hud {
   private readonly shelves: ShelfView;
   private readonly sellTag: SellTag;
   private readonly frenzyMeter = new FrenzyMeter();
+  private readonly offerTags = new OfferTags((offer) => this.openOffer(offer));
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
@@ -99,12 +108,15 @@ export class Hud {
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
 
-  constructor(parent: HTMLElement, actions: HudActions) {
+  constructor(
+    parent: HTMLElement,
+    private readonly actions: HudActions,
+  ) {
     this.root = el('div', { id: 'ui' });
     this.shelves = new ShelfView(actions);
     this.sellTag = new SellTag(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(this.shelves.root, this.sellTag.root, this.banners);
+    this.root.append(this.shelves.root, this.sellTag.root, this.offerTags.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
@@ -140,6 +152,7 @@ export class Hud {
       if (!this.frenzyMeter.root.isConnected) this.root.prepend(this.frenzyMeter.root);
       this.frenzyMeter.update(status.frenzy);
     }
+    this.offerTags.update(status.offers);
     this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
@@ -222,13 +235,31 @@ export class Hud {
     this.openPanel('Counter', content);
   }
 
+  /** What the diner did while the player was away. */
+  openAway(report: AwayReport): void {
+    this.openPanel('While you were away', awayView(report));
+  }
+
   openBrain(): void {
     this.closeMenu();
     this.brain.show();
   }
 
-  /** A panel of choices; picking one closes it. */
-  private openMenu(title: string, options: MenuOption[]): void {
+  /** What a VIP can be told, beside its portrait. */
+  openOffer({ customer, choices }: Offer): void {
+    this.openMenu(
+      zombieName(customer.look),
+      choices.map((choice) => ({
+        ...optionWords(choice),
+        enabled: true,
+        onPick: () => this.actions.onChoose(customer.id, choice),
+      })),
+      offerPortrait(customer.look),
+    );
+  }
+
+  /** A panel of choices, under a picture if it has one; picking one closes it. */
+  private openMenu(title: string, options: MenuOption[], picture?: HTMLElement): void {
     const picks = options.map((option) => {
       const pick = button('', () => {
         this.closeMenu();
@@ -241,16 +272,16 @@ export class Hud {
       );
       return pick;
     });
-    this.openPanel(title, choiceList(...picks));
+    this.openPanel(title, choiceList(...picks), picture);
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
-  private openPanel(title: string, list: HTMLElement): void {
+  private openPanel(title: string, list: HTMLElement, picture?: HTMLElement): void {
     this.closeMenu();
     this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': title });
     const close = button('Close', () => this.closeMenu());
     close.className = 'panel-close';
-    this.menu.append(el('h2', { textContent: title }), list, close);
+    this.menu.append(el('h2', { textContent: title }), ...(picture ? [picture] : []), list, close);
     this.root.append(this.menu);
   }
 

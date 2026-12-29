@@ -723,3 +723,8 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
 - **Step 3, favorites that attract and pay (2026-12-29).** The favorites moved from the scrapbook's words into the
   rules. Three changed, so that the early books have five of the twelve: Dr. Molar (Jawbreaker Burger), Tex Mortis
   (Ghost Pepper Poppers), Limber Lindy (Bone Pretzel); Farmer Mulch and DJ Decompose had theirs already.
+- **Step 4, time away and the VIPs the player directs (2026-12-29).** `Session` knows up to which real moment its
+  diner has been played, and catches up with any gap of a minute or more, on opening and between frames; a tab
+  closed after hours hidden is saved as of its last frame. The Sous-Chef and the Glutton can be told what to do
+  (`offers.ts`); the Sous-Chef helps by itself as it leaves, no longer as it sits down. Save version 29.
+  Selling away from the game is within 0.8 to 1.3 of the live rate in a new diner (tested).

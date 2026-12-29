@@ -217,6 +217,19 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
   own patience, payment and XP, so that levelling up keeps bringing new zombies
   to discover.
 
+## While you are away
+
+From the check-in play style (user, 2026-12-29). When the game was closed, its tab hidden or the computer
+asleep for a minute or more, the diner catches up (`src/sim/away.ts`):
+
+- Dishes go on cooking, one worker to a stove unless the dish simmers. Finished pots go on the counters.
+- The workers left over sell what nobody has ordered, about as fast as with the player there: up to 5
+  zombies a minute each, and no more than the seats allow.
+- At the plain price: no tips, specials, VIPs, bubbles or frenzy. XP, stats and dish records count as usual.
+- Nobody walks out, and the zombies in the diner stay as they were. No new dish is started, so what was
+  cooking and on the counters is the limit.
+- A "While you were away" panel says how long it was, which dishes finished, and what was sold.
+
 ## VIP customers
 
 Moved into scope by the user, 2026-12-20, after the special visitors in Tiny
@@ -252,6 +265,8 @@ All numbers are starting points for tuning.
   holds that nobody has ordered yet. All of them are set aside at once, like
   any order. If other zombies' orders use up part of that counter first, the
   worker collects the rest from another counter on the same trip.
+- The player can pick once which dish it eats, from those with 5 servings to spare, until its food is on the
+  way (user, 2026-12-29). How many it eats stays its own choice.
 - The bubble shows the dish and ×N. One worker brings all N in one trip, as a
   stack of plates. A stack is one order, so it is one load: Two Hands does not
   add a second order to it.
@@ -274,10 +289,12 @@ All numbers are starting points for tuning.
 
 **The Sous-Chef**
 
-- When it sits down it takes 2 h off the dish cooking with the most time left.
-  A dish with less than 2 h left finishes at once.
-- A short message names the dish: "The Sous-Chef cut 2 h off Fanged Burger."
-- It then orders, eats and pays like a normal zombie.
+- While it is seated, a button (or a tap on it) opens a window with its portrait and the dishes cooking, each
+  with the time it would save (user, 2026-12-28): up to 2 h. A dish with less than that left finishes at once.
+- With one dish cooking there is a second offer: a quarter more servings in that pot.
+- One choice a visit. Left alone it takes the time off the dish with the most left as it goes.
+- A short message names the dish: "The Sous-Chef cut 2h off Fanged Burger."
+- It orders, eats and pays like a normal zombie.
 
 **The Wandering Chef**
 
@@ -596,7 +613,7 @@ yet judged by playing)
 
 **Later**
 
-- Offline bonuses, if offline play is built ("Offline catch-up" in [future work](future-work.md)).
+- Bonuses for the time away.
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
@@ -719,6 +736,6 @@ Left out of v1; don't add any without asking.
 
 Social features and raids, combo chains, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
-monster types (VIPs aside), feeding and dish records, prestige, offline play, iOS.
+monster types (VIPs aside), prestige, iOS.
 
 Ideas for later are collected in `docs/future-work.md`.

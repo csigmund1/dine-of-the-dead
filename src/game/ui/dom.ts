@@ -25,12 +25,12 @@ export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
-/** A panel's list of choices: one list item per button. */
-export function choiceList(...buttons: HTMLButtonElement[]): HTMLUListElement {
+/** A panel's list: one item for each button or line. */
+export function choiceList(...entries: HTMLElement[]): HTMLUListElement {
   const list = el('ul', {});
-  for (const b of buttons) {
+  for (const entry of entries) {
     const item = el('li', {});
-    item.append(b);
+    item.append(entry);
     list.append(item);
   }
   return list;

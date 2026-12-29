@@ -8,6 +8,7 @@ import { FAVORITE_DRAW, FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites
 import { frenzyArrivals, frenzyServed, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
+import { helpUnasked } from './offers';
 import { foodOnTheWay, unclaimedDishes } from './orders';
 import { COMMON_LOOKS, isSpecial, lookForRoll, VIP_LOOKS, type Look } from './looks';
 import { nextRandom, pickRandom, randomBetween } from './random';
@@ -22,7 +23,6 @@ import {
   gluttonOrder,
   HIGH_ROLLER_TIP,
   rollKind,
-  vipSeated,
   type CustomerKind,
 } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -99,6 +99,8 @@ export interface Customer extends Walker {
   pot: Pot | null;
   /** Time spent in 'awaitingCounter' waiting for a counter for the pot. */
   potWaitMs: number;
+  /** A VIP that can still be told what to do (see offers.ts). */
+  offers: boolean;
 }
 
 /** How long a zombie waits for food in this restaurant (PATIENCE_MS with its bonuses). */
@@ -213,6 +215,7 @@ export function createCustomer({
     doorMs: 0,
     pot,
     potWaitMs: 0,
+    offers: kind === 'glutton' || kind === 'sous-chef',
   };
 }
 
@@ -255,7 +258,6 @@ function advance(
       if (customer.path.length === 0 && sameTile(customer.pos, goal)) {
         if (!chair) return atTheDoor(state, customer, events);
         customer.stage = 'waiting';
-        vipSeated(state, customer.kind, events);
         const table = tableFaced(state, chair);
         if (table) faceToward(customer, table.tile);
         return;
@@ -276,6 +278,7 @@ function advance(
         !customer.pot
       ) {
         frenzyWalkout(state);
+        helpUnasked(state, events, customer);
         leave(state, customer);
       }
       return;
@@ -283,6 +286,7 @@ function advance(
       customer.eatingMs += TICK_MS;
       if (customer.eatingMs < eatMs(state, customer)) return;
       earn(state, events, billOf(state, customer), customer.id);
+      helpUnasked(state, events, customer);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += customer.servings;
       // A Chef still holding its pot stays seated for a counter to free up (CHEF_COUNTER_WAIT_MS).

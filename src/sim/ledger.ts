@@ -1,7 +1,7 @@
+import type { DishId } from './dishes';
 import { learn } from './books';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
 import type { Look } from './looks';
-import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 import { countPayment, countSpent } from './stats';
 
@@ -15,7 +15,7 @@ export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
   | { kind: 'levelUp'; level: number; unlocks: Unlocks }
   | { kind: 'met'; look: Look }
-  | { kind: 'sousChefCut'; recipeId: RecipeId };
+  | { kind: 'sousChefCut'; dish: DishId; savedMs: number };
 
 /**
  * The player pays for something (a dish, a hire). Callers check there are enough coins. `on` is given

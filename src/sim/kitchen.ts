@@ -34,9 +34,9 @@ const SIMMER_FROM = 0.5;
 export const simmers = (state: GameState, job: CookJob): boolean =>
   !isDone(job) && cookProgress(job) >= SIMMER_FROM && hasPower(state, 'simmer');
 
-/** One tick of cooking; its XP comes when the dish is done. */
-export function cookOneTick(state: GameState, job: CookJob): void {
-  job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
+/** Cooks a dish for a while, by default a tick; its XP comes when it is done. */
+export function cook(state: GameState, job: CookJob, ms = TICK_MS): void {
+  job.remainingMs = Math.max(0, job.remainingMs - ms);
   if (!isDone(job)) return;
   gainXp(state, RECIPES[job.recipeId].xp);
   countDish(state, job.recipeId);
@@ -45,7 +45,7 @@ export function cookOneTick(state: GameState, job: CookJob): void {
 /** Dishes that simmer cook on with no worker. Call before updateJobs, so no tick counts twice. */
 export function updateKitchen(state: GameState): void {
   for (const item of state.items) {
-    if (isStove(item) && item.job && simmers(state, item.job)) cookOneTick(state, item.job);
+    if (isStove(item) && item.job && simmers(state, item.job)) cook(state, item.job);
   }
 }
 

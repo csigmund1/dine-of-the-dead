@@ -10,6 +10,7 @@ const session = new Session(store, {
   timeScale: settings.timeScale,
   forcedKind: settings.vip,
   frenzy: settings.frenzy,
+  nowMs: Date.now(),
 });
 
 const game = new Phaser.Game({

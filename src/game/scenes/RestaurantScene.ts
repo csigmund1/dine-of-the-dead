@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { isStove, type PlacedItem, type Stove } from '../../sim/items';
-import { RECIPES } from '../../sim/recipes';
-import { SOUS_CHEF_CUT_MS } from '../../sim/vips';
+import { choose, offersNow, type Choice } from '../../sim/offers';
 import {
   cookbookPages,
   cookbookShelf,
@@ -40,6 +39,7 @@ import { createSpriteAnimations, loadSprites } from '../spriteArt';
 import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync';
 import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
+import { chosenWords, cutWords } from '../ui/offers';
 import { counterView } from '../ui/counterView';
 import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
@@ -56,8 +56,6 @@ import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
 import { hasNewGuest, lookAtGuest, meetEveryone } from '../../sim/guests';
 import { WorkerFigures } from '../workerFigures';
-
-const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
 
 /** Dev mode: what the "+coins" cheat gives. */
 const CHEAT_COINS = 100;
@@ -160,6 +158,7 @@ export class RestaurantScene extends Phaser.Scene {
       onSell: (id) => {
         if (sellItem(this.session.state, id) === 'ok') this.editor.clear();
       },
+      onChoose: (id, choice) => this.tellVip(id, choice),
       onCantSell: (why) => this.hud.showNotice(why),
       ...(this.settings.dev ? { dev: this.devCheats() } : {}),
     });
@@ -175,6 +174,10 @@ export class RestaurantScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     const state = this.session.state;
+    // No frame is drawn in a hidden tab or on a sleeping computer.
+    this.session.catchUpTo(Date.now());
+    const report = this.session.takeReport();
+    if (report) this.hud.openAway(report);
     const events = this.session.update(delta, () => {
       this.motion.remember(state.workers);
       this.motion.remember(state.customers);
@@ -208,6 +211,7 @@ export class RestaurantScene extends Phaser.Scene {
         shop: () => shopStatusOf(this.session.state),
         forSale: this.itemForSale(),
         frenzy: state.frenzy,
+        offers: offersNow(state),
         skills: {
           level: state.level,
           brains: state.brains,
@@ -222,9 +226,7 @@ export class RestaurantScene extends Phaser.Scene {
       if (event.kind === 'met') this.hud.showNotice(`New zombie: ${zombieName(event.look)}`);
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
       if (event.kind === 'sousChefCut') {
-        this.hud.showNotice(
-          `The Sous-Chef cut ${SOUS_CHEF_HOURS} h off ${RECIPES[event.recipeId].name}.`,
-        );
+        this.hud.showNotice(cutWords(event.dish, event.savedMs));
       }
     }
   }
@@ -345,9 +347,14 @@ export class RestaurantScene extends Phaser.Scene {
       return;
     }
     const state = this.session.state;
-    const chef = this.chefAt(world);
-    if (chef !== undefined) {
-      sendAway(state, chef); // a Wandering Chef leaves, taking its pot if it has not been put down
+    const offer = offersNow(state).find(({ customer }) => this.isOver(world, customer));
+    if (offer) {
+      this.hud.openOffer(offer);
+      return;
+    }
+    const chef = state.customers.find((c) => c.kind === 'wandering-chef' && this.isOver(world, c));
+    if (chef) {
+      sendAway(state, chef.id); // a Wandering Chef leaves, taking its pot if it has not been put down
       return;
     }
     const tile = worldToTile(world);
@@ -367,13 +374,14 @@ export class RestaurantScene extends Phaser.Scene {
     if (worker) sendWorker(state, worker.id, tile);
   }
 
-  /** The id of the Wandering Chef under the pointer, if one is. */
-  private chefAt(world: Point): number | undefined {
-    return this.session.state.customers.find(
-      (c) =>
-        c.kind === 'wandering-chef' &&
-        this.customers.sprite(c.id)?.getBounds().contains(world.x, world.y),
-    )?.id;
+  /** Whether a point is on a zombie's picture. */
+  private isOver({ x, y }: Point, { id }: Customer): boolean {
+    return this.customers.sprite(id)?.getBounds().contains(x, y) ?? false;
+  }
+
+  private tellVip(customerId: number, choice: Choice): void {
+    const result = choose(this.session.state, customerId, choice);
+    this.hud.showNotice(result === 'ok' ? chosenWords(choice) : 'Too late for that.');
   }
 
   /** A counter's food, and Throw out (which asks first). */

@@ -54,6 +54,33 @@ describe('Session', () => {
     expect(second.state).toEqual(first.state);
   });
 
+  it('catches up with the time since the save, and tells it once', () => {
+    const store = memoryStore();
+    const first = new Session(store, { seed: 1 });
+    first.state.items.forEach((item) => {
+      if (item.kind === 'counter') item.dish = { recipeId: 'brainBurger', servings: 8 };
+    });
+    first.save(1_000);
+    const HOUR = 3_600_000;
+    const back = new Session(store, { nowMs: 1_000 + HOUR });
+    expect(back.takeReport()).toMatchObject({ awayMs: HOUR, served: 8, coins: 16 });
+    expect(back.takeReport()).toBeNull();
+    // A moment is not being away, and neither is a clock set back.
+    for (const nowMs of [20_000, 0]) {
+      const session = new Session(store, { nowMs });
+      expect(session.takeReport()).toBeNull();
+      expect(session.state).toEqual(first.state);
+    }
+  });
+
+  it('hours in a hidden tab are not lost when it is closed', () => {
+    const store = memoryStore();
+    const tab = new Session(store, { nowMs: 1_000 });
+    tab.catchUpTo(2_000); // the last frame
+    tab.save(3_600_000);
+    expect(JSON.parse(store.data!)).toMatchObject({ savedAtMs: 2_000 });
+  });
+
   it('starts over with a new diner, which the old one no longer overwrites', () => {
     const store = memoryStore();
     const old = new Session(store);

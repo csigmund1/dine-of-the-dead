@@ -8,6 +8,7 @@ import {
   customerLook,
   customers,
   items,
+  makePlain,
   orderBubble,
   shotAround,
   startGame,
@@ -28,6 +29,7 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
 
   // Walking in, it thinks of nothing yet.
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('arriving');
+  await makePlain(page); // before its head is measured
   const [arriving] = await customers(page);
   expect(await orderBubble(page, arriving!.id)).toBeNull();
   // Every frame from now until 30 frames after the bubble first shows, where its tail is drawn.

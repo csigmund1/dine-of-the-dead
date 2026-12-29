@@ -27,7 +27,7 @@ From the rules and a simple bot playing the sim for 10 to 30 game hours:
 ### A check-in game (2026-12-29)
 
 Long cook times stay. Dishes cook while the player is away, through offline catch-up
-([future work](../future-work.md)), and frenzies are a reason to stay 5 to 10 minutes.
+("While you are away" in [design.md](../design.md)), and frenzies are a reason to stay 5 to 10 minutes.
 
 ### Quests and XP (2026-12-29)
 

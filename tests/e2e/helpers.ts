@@ -242,6 +242,12 @@ export function customers(page: Page): Promise<Customer[]> {
   return page.evaluate(() => window.__session!.state.customers);
 }
 
+/** Makes the zombies in the diner Plain Mortys: some of the others have taller frames. */
+export const makePlain = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    for (const zombie of window.__session!.state.customers) zombie.look = 'zombie';
+  });
+
 /** One animation frame of trackFirstCustomer. */
 export interface CustomerFrame {
   simMs: number;

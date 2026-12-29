@@ -11,6 +11,7 @@ import {
   customerSprites,
   itemDepth,
   items,
+  makePlain,
   shotAround,
   soundWaves,
   startGame,
@@ -31,6 +32,8 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
   await stockCounter(page, 1);
 
   // Walking in with its real sprite (its look's), once it is beside the diner and on screen.
+  await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
+  await makePlain(page); // its frame is measured
   await expect
     .poll(
       async () => {
