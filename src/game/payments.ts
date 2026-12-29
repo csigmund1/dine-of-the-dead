@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { Customer } from '../sim/customers';
+import { hasFavorite } from '../sim/favorites';
 import type { SimEvent } from '../sim/ledger';
 import type { GameState } from '../sim/state';
 import { floatText } from './floatingText';
@@ -22,7 +23,7 @@ const BURST: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = {
   alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' },
 };
 
-/** Shows zombies paying: "+N" floating over each one, and a burst of gold coins for a High Roller. */
+/** Shows zombies paying: "+N" floating over each one (with a heart for a favorite), and a burst of gold coins for a High Roller. */
 export class Payments {
   private readonly coins: Phaser.GameObjects.Particles.ParticleEmitter;
 
@@ -41,7 +42,8 @@ export class Payments {
       const customer = state.customers.find((c) => c.id === event.customerId);
       if (!customer) continue; // already out of the door
       const head = this.headOf(customer);
-      floatText(this.scene, this.view, `+${event.amount}`, head);
+      const heart = hasFavorite(customer) ? ' ♥' : '';
+      floatText(this.scene, this.view, `+${event.amount}${heart}`, head);
       if (customer.kind === 'high-roller') this.coins.explode(BURST_COINS, head.x, head.y);
     }
   }

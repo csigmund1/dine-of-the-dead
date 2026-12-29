@@ -1,3 +1,4 @@
+import { isSpecial, type Look } from '../../../sim/looks';
 import { isMet, type Guest } from '../../guestBook';
 import type { Side } from '../bookcase/leaves';
 import { fillOn } from '../canvasArt';
@@ -43,6 +44,9 @@ export interface PageTouch extends Touching, SettingsTouch {
 const NOT_MET = 'Has not been in yet.';
 
 const photoId = (i: number): string => `photo-${i + 1}`;
+/** Over the favorite: only a special pays more for it. */
+export const favoriteWords = (look: Look): string =>
+  isSpecial(look) ? 'Pays double for' : 'Favorite food';
 export const cameInWords = (times: number): string => (times === 1 ? 'once' : `${times} times`);
 
 export function drawPage(
@@ -147,7 +151,7 @@ function drawGuest(
   drawLines(fill, at.about.lines, at.left, at.about.y, TEXT.ink);
   if (!met) return;
   for (const y of at.rules) dashes(fill, at.left, at.left + at.width, y);
-  drawText(fill, 'Favorite food', at.left, at.favorite, TEXT.soft);
+  drawText(fill, favoriteWords(guest.id), at.left, at.favorite, TEXT.soft);
   drawFavorite(context, fill, kit, dish, at.left, at.dishTop);
   const dishColor = dish.known ? TEXT.ink : TEXT.line;
   drawLines(fill, at.dish, at.beside, at.dishTop + 16, dishColor, { bold: true });

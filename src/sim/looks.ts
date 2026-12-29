@@ -45,13 +45,17 @@ export function specialShare(level: number): number {
 }
 
 /**
- * Who an ordinary zombie is, for a roll in [0, 1): the specials take an equal share each, and the
- * common ones share the rest.
+ * Who an ordinary zombie is, for a roll in [0, 1): the specials take an equal share each, times how
+ * much each is drawn here now, and the common ones share the rest.
  */
-export function lookForRoll(roll: number, level: number): Look {
+export function lookForRoll(
+  roll: number,
+  level: number,
+  drawOf: (look: SpecialLook) => number = () => 1,
+): Look {
   const each = specialShare(level) / SPECIAL_LOOKS.length;
   let end = 0;
-  for (const look of SPECIAL_LOOKS) if (roll < (end += each)) return look;
+  for (const look of SPECIAL_LOOKS) if (roll < (end += each * drawOf(look))) return look;
   const common = Math.floor(((roll - end) / (1 - end)) * COMMON_LOOKS.length);
   return COMMON_LOOKS[common] ?? COMMON_LOOKS[0];
 }

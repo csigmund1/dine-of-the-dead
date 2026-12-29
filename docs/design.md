@@ -187,6 +187,10 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 - **Who comes** (user, 2026-12-28): two **common** zombies, Plain Morty and Rottina, and twelve **specials**, each a
   type the rules know. Specials are 10% of ordinary zombies at level 1, growing evenly to 15% at level 15, with an
   equal share each (`src/sim/looks.ts`). Rare VIPs come on top (see "VIP customers").
+- **Favorites** (user, 2026-12-28; `src/sim/favorites.ts`): while a special's favorite dish is on a counter with a
+  serving nobody ordered, that special comes 3 times as often. It orders the favorite and pays double for it, tip
+  and all; a heart beside the payment shows it. With four favorites out, specials are about 25% of zombies late in
+  the game. The favorites are spread over the cookbooks: 3, 2, 2, 2, 2 and 1.
 - Zombies arrive at a rate that rises with level. They only come when there is
   a free table and food on a counter.
 - **Choosing a seat at the door** (user, 2026-12-20). A zombie sets off along
@@ -675,7 +679,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 - **Paper:** nearly new, since the book is being made as zombies are met: card with a visible
   grain, and here and there a crease, a bent corner or a tea stain.
 - **Encounter:** a zombie counts once, when it steps through the door, served or not.
-- **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
+- **Favorite food:** a special's says "Pays double for"; for the common zombies and the VIPs it is only shown. It is "???" with the dish's
   silhouette until the player knows the recipe, so that no cookbook is given away.
 - **First meeting:** a short notice names the new zombie; the jar and its photo have a New
   label until its own page is looked at.

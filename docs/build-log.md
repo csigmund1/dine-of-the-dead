@@ -720,3 +720,6 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   (`Customer.look`) instead of following from its id. VIPs are 1 zombie in 100, down from 5. How often each was fed
   and the servings of each dish are counted. Save version 28: older saves are discarded. **Left out:** the 6 to 8
   common reskins, which need the user's eye; until then 85 to 90% of zombies are Morty or Rottina.
+- **Step 3, favorites that attract and pay (2026-12-29).** The favorites moved from the scrapbook's words into the
+  rules. Three changed, so that the early books have five of the twelve: Dr. Molar (Jawbreaker Burger), Tex Mortis
+  (Ghost Pepper Poppers), Limber Lindy (Bone Pretzel); Farmer Mulch and DJ Decompose had theirs already.

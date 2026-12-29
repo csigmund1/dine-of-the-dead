@@ -4,11 +4,12 @@ import { DOOR_TILE, sameTile, type Tile } from './grid';
 import { countFed, countVisit } from './guests';
 import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
+import { FAVORITE_DRAW, FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites';
 import { frenzyArrivals, frenzyServed, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
 import { foodOnTheWay, unclaimedDishes } from './orders';
-import { COMMON_LOOKS, lookForRoll, VIP_LOOKS, type Look } from './looks';
+import { COMMON_LOOKS, isSpecial, lookForRoll, VIP_LOOKS, type Look } from './looks';
 import { nextRandom, pickRandom, randomBetween } from './random';
 import type { DishId } from './dishes';
 import { dishInfo } from './dishes';
@@ -143,13 +144,14 @@ function patienceLeft(state: GameState, waitedMs: number): number {
 
 /**
  * What a zombie pays: for each serving, the price plus a tip that shrinks the longer it waited, and
- * is HIGH_ROLLER_TIP times as big from a High Roller. The tip may be a fraction of a coin (see earn).
+ * is HIGH_ROLLER_TIP times as big from a High Roller. A special pays double for its favorite. The tip may be a fraction of a coin (see earn).
  */
 export function billOf(
   state: GameState,
-  { kind, order, servings, waitedMs }: Pick<Customer, 'kind' | 'order' | 'servings' | 'waitedMs'>,
+  customer: Pick<Customer, 'kind' | 'look' | 'order' | 'servings' | 'waitedMs'>,
 ): Bill {
-  const { price } = dishInfo(order);
+  const { kind, order, servings, waitedMs } = customer;
+  const price = dishInfo(order).price * (hasFavorite(customer) ? FAVORITE_PAY : 1);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
   const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs)) * frenzyTips(state);
@@ -387,9 +389,12 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   const path = streetRoute(state, start, DOOR_TILE);
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
-  const ordinary = lookForRoll(nextRandom(state), state.level); // rolled even for a VIP
+  const isOut = (look: Look): boolean => dishes.includes(FAVORITES[look]);
+  const drawOf = (look: Look): number => (isOut(look) ? FAVORITE_DRAW : 1);
+  const ordinary = lookForRoll(nextRandom(state), state.level, drawOf); // rolled even for a VIP
   const look = kind === 'normal' ? ordinary : VIP_LOOKS[kind];
-  const order = (kind === 'glutton' && gluttonOrder(state)) || { order: dish, servings: 1 };
+  const wants = isSpecial(look) && isOut(look) ? FAVORITES[look] : dish;
+  const order = (kind === 'glutton' && gluttonOrder(state)) || { order: wants, servings: 1 };
   const pot = kind === 'wandering-chef' ? chefPot(state) : undefined;
   const id = state.nextCustomerId++;
   state.customers.push(

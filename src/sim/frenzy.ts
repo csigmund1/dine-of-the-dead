@@ -1,7 +1,9 @@
 import { TICK_MS } from './clock';
 import type { Customer } from './customers';
 import { dishInfo } from './dishes';
+import { hasFavorite } from './favorites';
 import { gainCoins, gainXp } from './ledger';
+import { isSpecial } from './looks';
 import { nextRandom, pickRandom } from './random';
 import type { GameState } from './state';
 
@@ -38,8 +40,9 @@ export interface Frenzy {
 
 /** Points for the meter. */
 export const SERVED_POINTS = 1;
-/** Until specials exist in the rules, only the VIPs count as special. */
+/** For a special or a VIP, and for a special given its favorite. */
 export const SPECIAL_POINTS = 3;
+export const FAVORITE_POINTS = 5;
 export const WALKOUT_POINTS = -5;
 export const POP_POINTS: Record<BubbleKind, number> = { coin: 8, xp: 8, frenzy: 14 };
 
@@ -100,11 +103,16 @@ function addPoints(frenzy: Frenzy, points: number): void {
   if (!frenzy.isOn) frenzy.meter = Math.max(0, frenzy.meter + points);
 }
 
+function pointsFor(customer: Customer): number {
+  if (hasFavorite(customer)) return FAVORITE_POINTS;
+  return customer.kind !== 'normal' || isSpecial(customer.look) ? SPECIAL_POINTS : SERVED_POINTS;
+}
+
 /** A zombie was handed its food: it fills the meter, and may get a bubble. */
 export function frenzyServed(state: GameState, customer: Customer): void {
   const { frenzy } = state;
   if (!frenzy) return;
-  addPoints(frenzy, customer.kind === 'normal' ? SERVED_POINTS : SPECIAL_POINTS);
+  addPoints(frenzy, pointsFor(customer));
   if (nextRandom(state) >= (frenzy.isOn ? FRENZY_BUBBLE_CHANCE : BUBBLE_CHANCE)) return;
   const kind = pickRandom(state, BUBBLE_KINDS) ?? 'coin';
   frenzy.bubbles.push({ id: frenzy.nextBubbleId++, customerId: customer.id, kind, ageMs: 0 });
