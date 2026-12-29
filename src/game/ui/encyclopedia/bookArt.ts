@@ -1,3 +1,4 @@
+import { LINE } from './details';
 import type { Fill, Rect } from '../shelf/pixels';
 import type { EncyclopediaImage } from '../../artUrls';
 import type { DishId } from '../../../sim/dishes';
@@ -45,6 +46,30 @@ export function centred(
   bold = false,
 ): void {
   drawText(fill, text, Math.round(middle - textWidth(text, bold) / 2), y, color, { bold });
+}
+
+/** The line across the top of a page, and what stands over it. */
+export function heading(fill: Fill, page: Rect, text: string, isTitle = false): void {
+  centred(fill, text, page.x + page.w / 2, page.y + 8, isTitle ? TEXT.name : TEXT.soft, isTitle);
+  headLine(fill, page);
+}
+
+export const headLine = (fill: Fill, { x, y, w }: Rect): void =>
+  fill(x + 8, y + 19, w - 16, 1, TEXT.line);
+
+/** Lines of text one under the other. */
+export const drawLines = (
+  fill: Fill,
+  lines: readonly string[],
+  x: number,
+  y: number,
+  color: string,
+  style?: { bold?: boolean },
+): void => lines.forEach((line, k) => drawText(fill, line, x, y + LINE * k, color, style));
+
+/** A dashed line between parts of a page. */
+export function dashes(fill: Fill, left: number, right: number, y: number): void {
+  for (let x = left; x < right; x += 5) fill(x, y, 3, 1, TEXT.line);
 }
 
 /**
@@ -200,3 +225,10 @@ export const mountOf = (
       },
     );
   });
+
+/** Round what the keyboard is on: the shelves' gold ring can't be seen on paper. */
+export function drawInkRing(fill: Fill, { x, y, w, h }: Rect): void {
+  const [left, top, wide, high] = [x - 3, y - 3, w + 6, h + 6];
+  for (const at of [top, top + high - 2]) fill(left, at, wide, 2, TEXT.name);
+  for (const at of [left, left + wide - 2]) fill(at, top, 2, high, TEXT.name);
+}

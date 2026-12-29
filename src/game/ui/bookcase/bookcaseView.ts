@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../preferences';
 import './bookcase.css';
 import { BOOKS, type BookId } from '../../../sim/books';
 import { isOwned, type CookbookEntry, type ShelfBook } from '../../../sim/cookbook';
@@ -89,7 +90,6 @@ export class BookcaseView {
   private readonly words = el('p', { className: 'visually-hidden' });
   private readonly hits: DishHits;
   private readonly motion = new BookcaseMotion();
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private open: OpenBook | null = null;
   /** Counts the dishes' pictures as they load, to draw again with each. */
   private dishesLoaded = 0;
@@ -170,7 +170,7 @@ export class BookcaseView {
     this.motion.step(
       ms,
       status.shelf.map(({ id }) => id),
-      this.stillness.matches,
+      reducedMotion(),
     );
     if (wasUp && !this.isUp && !this.isOpen) {
       this.canvas.remove();
@@ -187,7 +187,7 @@ export class BookcaseView {
     const bought = shelf.find(({ id }) => id === buying);
     if (!buying || !bought || !isOwned(bought)) return;
     this.buying = null;
-    if (!this.stillness.matches) this.motion.unwrap(buying);
+    if (!reducedMotion()) this.motion.unwrap(buying);
   }
 
   private pick(id: ShelfBook['id'] | undefined): void {
@@ -204,7 +204,7 @@ export class BookcaseView {
     if (by) {
       const at = shelf.findIndex(({ id }) => id === motion.selected);
       if (motion.phase === 'book' && motion.selected)
-        motion.turnPage(by, spreadCount(dishes(motion.selected).length), this.stillness.matches);
+        motion.turnPage(by, spreadCount(dishes(motion.selected).length), reducedMotion());
       else if (motion.choosing) this.pick(shelf[at + by]?.id);
     } else if (event.key === 'Escape') {
       if (motion.phase === 'book') motion.back();
@@ -600,7 +600,7 @@ export class BookcaseView {
       ['page-next', 'Next page', 1, 'right', sides[1]],
     ] as const) {
       const disabled = at + by < 0 || at + by >= spreads;
-      const onPress = () => this.motion.turnPage(by, spreads, this.stillness.matches);
+      const onPress = () => this.motion.turnPage(by, spreads, reducedMotion());
       tags.arrow({ id, name, disabled, onPress }, to, middle, y + (h >> 1) - 13, size);
     }
   }
@@ -608,9 +608,7 @@ export class BookcaseView {
   // --- Small movements ---
 
   private knockOf = (id: ShelfBook['id']): number | null =>
-    this.stillness.matches || id !== this.motion.selected
-      ? null
-      : knockFrame(this.motion.onStandMs);
+    reducedMotion() || id !== this.motion.selected ? null : knockFrame(this.motion.onStandMs);
 
   private knock({ shelf }: BookcaseStatus): number | null {
     const chosen = shelf.find(({ id }) => id === this.motion.selected);
@@ -619,7 +617,7 @@ export class BookcaseView {
 
   /** How high the parcels not looked at yet are hopping. */
   private hop({ shelf }: BookcaseStatus, nowMs: number): number {
-    if (this.stillness.matches || !this.motion.choosing || !shelf.some(this.isNew)) return 0;
+    if (reducedMotion() || !this.motion.choosing || !shelf.some(this.isNew)) return 0;
     return Math.round(hopHeight(nowMs) / 1.4);
   }
 
@@ -628,7 +626,7 @@ export class BookcaseView {
     const { hovered, focused } = this.hits.touched;
     const tag = hovered ?? focused;
     const dish = this.openRows.find(({ id }) => cookId(id) === tag);
-    if (!dish || this.stillness.matches) {
+    if (!dish || reducedMotion()) {
       this.hopping = null;
       return 0;
     }

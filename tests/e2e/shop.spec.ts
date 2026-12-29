@@ -14,6 +14,7 @@ import {
   shop,
   startGame,
   turnArrowScreenPos,
+  reduceMotion,
 } from './helpers';
 
 const floorSize = (page: Page) => page.evaluate(() => window.__session!.state.floorSize);
@@ -216,7 +217,7 @@ test('leaving while the stamp comes down still gives you what you bought', async
 });
 
 test.describe('with less motion', () => {
-  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.beforeEach(({ page }) => reduceMotion(page));
 
   test('there are no doors and nothing slides', async ({ page }) => {
     await startGame(page, '?dev&preset=late');

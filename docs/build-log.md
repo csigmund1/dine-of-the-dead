@@ -4,7 +4,7 @@ What was built in each step, in the order it happened, with the user's decisions
 and dates, moved here from `docs/build-plan.md` on 2026-12-20. This is a record,
 not instructions: names and numbers in it may have changed since. For how the
 code works now, read [ARCHITECTURE.md](../ARCHITECTURE.md) and
-[docs/architecture/](architecture/); for what is next, [build-plan.md](build-plan.md).
+[docs/architecture/](architecture/); for the finished v1 step table, [build-plan.md](build-plan.md).
 Read this when you need the reason behind something or the history of an asset.
 
 Add a short dated entry here when a step or sub-step is finished.
@@ -684,3 +684,24 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   last of a kind stays. The tag first hung at the item, where it covered the furniture next to it on a phone, so
   now it hangs over the Edit sign. The browser suite needs `--workers=3` on the 8-core laptop: with 5 or more,
   tests time out.
+
+## Stats and Settings pages (S1 to S4, [plan](plans/stats-and-settings.md))
+
+- **S1, Stats (2026-12-28).** Ten lifetime totals in `GameState.stats` (`src/sim/stats.ts`), so save version
+  27: older saves are discarded (user's OK). The user went from eight photos to 22 lines to ten in four rounds
+  of the mockup; the page is the approved one's, pixel for pixel, on four screens. `earn` now takes a bill, the
+  price and the tip apart. The stats change all the time, so a screen reader hears them as they were when the
+  page was opened.
+- **S2, visit counts (2026-12-28).** Who has been in moved from the game layer into `GameState.guests`
+  (`src/sim/guests.ts`), under the same save version. The zombies' looks are the sim's now (`looks.ts`); a
+  look follows from the id and kind, so nothing more is saved with a zombie. With `?look=` the scrapbook counts
+  who a zombie really is, not how it is drawn.
+- **S3, the dev presets (2026-12-28).** Early, mid and late own 4, 10 and 19 skill nodes, bought through the
+  game's own check, so a preset with an unreachable or unaffordable node fails; the endgame still has them
+  all. The floors of early, mid and endgame are laid out again with chairs facing all four ways.
+- **S4, Settings (2026-12-28).** Reduced motion is the player's choice now, in `src/game/preferences.ts` under a
+  storage key of its own, and all five windows ask it instead of the device. Reset game writes a new diner
+  to the store and loads the page again; the old one can no longer be saved over it.
+- **Whole-codebase review (2026-12-28).** What the brain screen says a reset gives back comes from the sim's
+  rule now, saves with bad stats or guests are tested to be refused, and the screens' layout tests share one
+  list of windows. Left for later: the four full-window screens' common set-up (TECH_DEBT).

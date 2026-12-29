@@ -5,14 +5,14 @@ Browser first (TypeScript, Phaser 4, Vite, Vitest, Playwright); iOS later.
 
 ## Scope and branches
 
-- Stay inside v1 scope in `docs/design.md`. Don't add cut mechanics, or build
-  anything from `docs/future-work.md`, without asking.
-- Never work on `main` (v1 work: branch `v1-build`). Ask before pushing.
+- The game is past v1; features are added one at a time as the user asks. Don't
+  add mechanics they didn't ask for, or build anything from
+  `docs/future-work.md`, without asking.
+- Never work on `main`. Ask before pushing.
 
 ## Starting a session
 
-Read `docs/build-plan.md` (Progress says what is next) and the parts of
-`docs/design.md` your task touches. [docs/INDEX.md](docs/INDEX.md) says which
+Read the parts of `docs/design.md` your task touches. [docs/INDEX.md](docs/INDEX.md) says which
 other document to read for which task; don't read them all.
 
 ## Commands
@@ -70,7 +70,7 @@ other document to read for which task; don't read them all.
 
 ## Development process (required)
 
-Build one step of `docs/build-plan.md` at a time with the `build-step` skill:
+Build one feature, or one step of a big one, at a time with the `build-step` skill:
 build → test → refactor → retest (`npm run check`) → commit. Never start the
 next step until the current one passes; never build several features at once;
 split a big step into sub-commits (12a, 12b, …). Ask the user before starting
@@ -90,7 +90,7 @@ each step or sub-step.
 
 Update docs when what they describe changes, not for every edit:
 
-- Step done: Progress in `docs/build-plan.md` and an entry in `docs/build-log.md`.
+- Step done: an entry in `docs/build-log.md`, and the feature's plan in `docs/plans/` if it has one.
 - Behaviour or numbers: `docs/design.md`. Art decisions: `docs/art-style.md`.
 - Contracts, modules, dependencies: `ARCHITECTURE.md` and `docs/architecture/`.
 - A significant new architectural choice: a record in `docs/decisions/`.

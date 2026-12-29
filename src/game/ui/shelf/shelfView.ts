@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../preferences';
 import './shelf.css';
 import type { BookId } from '../../../sim/books';
 import type { BellStatus } from '../../../sim/dinnerBell';
@@ -69,7 +70,6 @@ export class ShelfView {
   private readonly coins = el('div', { role: 'img', className: 'shelf-coins' });
   private readonly buttons: Record<ShelfButton, HTMLButtonElement>;
   private readonly touch: Touch = { hovered: null, pressed: null, focused: null };
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private loaded: Loaded | null = null;
   /** What each side was last drawn from, so it is only drawn again when that changes. */
   private drawnRight = '';
@@ -166,7 +166,7 @@ export class ShelfView {
     }
     const fill = progress.earned / progress.needed;
     const passed = Math.max(0, nowMs - this.lastMs) / 1000;
-    const still = this.stillness.matches;
+    const still = reducedMotion();
     this.shownFill ??= fill;
     this.shownFill += (fill - this.shownFill) * (still ? 1 : 1 - Math.exp(-JAR_EASE * passed));
     drawJar(this.shownFill, still ? 0 : nowMs / 1000, level);
@@ -178,7 +178,7 @@ export class ShelfView {
       if (parcel && this.parcel !== undefined) this.parcelCameMs = nowMs;
       this.parcel = parcel?.book ?? null;
     }
-    if (!parcel || this.stillness.matches) return 0;
+    if (!parcel || reducedMotion()) return 0;
     const drop = dropHeight(nowMs - this.parcelCameMs);
     return drop > 0 || !parcel.isNew ? drop : hopHeight(nowMs);
   }

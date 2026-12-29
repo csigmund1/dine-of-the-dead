@@ -64,7 +64,7 @@ rounds:
 1. **What it is and does in the game:** furniture (stands on a tile, one item
    per tile) or a prop (sits on furniture or in a worker's hands). For a new
    kind not in `ItemKind` (`src/sim/items.ts`), say that adding it to the game
-   is a design change outside v1 scope (`docs/design.md`) and ask before going
+   is a design change (`docs/design.md`) and ask before going
    past art.
 2. **Look:** material and colour (offer the set's own: brushed steel like the
    stove, brown diner wood like the table), wear (clean, grimy, chipped),

@@ -591,7 +591,7 @@ yet judged by playing)
 
 **Later**
 
-- Offline bonuses, if offline play is built ([future work](future-work.md), idea 12).
+- Offline bonuses, if offline play is built ("Offline catch-up" in [future work](future-work.md)).
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
@@ -664,13 +664,12 @@ separate cook menu.
 
 ## The zombie encyclopedia
 
-Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
+Moved into scope by the user, 2026-12-25, from the ideas in
 [future-work.md](future-work.md); look approved 2026-12-26
 ([art](../art/final/encyclopedia/README.md)).
 
 - **Way in:** pressing the level jar, which has a paper tag, Guests. A leather scrapbook rises
-  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings. Stats and
-  Settings are placeholders for now.
+  shut and swings open. It has three tabs: Zombies (opens first), Stats and Settings.
 - **Size:** the same as the open cookbook's, and in the same place, on every screen; the tabs are
   within it (user, 2026-12-26).
 - **Photos:** both pages hold mounted photos of the 18 zombies, four to a page, each with its
@@ -689,9 +688,30 @@ Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
 - **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
   silhouette until the player knows the recipe, so that no cookbook is given away.
 - **First meeting:** a short notice names the new zombie; the jar and its photo have a New
-  label until its own page is looked at. Zombies already inside when the game loads are counted
-  without a notice.
-- **Not saved yet** (user): counts and discoveries start again when the game loads.
+  label until its own page is looked at.
+- **Stats:** plain lines, Money on the left page and Diner on the right, or one under the other on an
+  upright phone (user, 2026-12-28). They count from the diner's first day and are saved with it.
+
+  | Stat            | What it counts                                      |
+  | --------------- | --------------------------------------------------- |
+  | Coins earned    | What zombies paid, tips and all; not sold furniture |
+  | From tips       | The part of that above the price                    |
+  | Biggest payment | The most one zombie paid at once                    |
+  | Coins spent     | Everything paid for                                 |
+  | On dishes       | The part of that spent on cooking                   |
+  | Time played     | While the game runs                                 |
+  | Zombies served  | When the food reaches it; a Glutton is one          |
+  | Dishes cooked   | Pots finished, not servings                         |
+  | Most cooked     | The dish with the most pots, and how many           |
+  | Plates served   | Servings; a Glutton has several                     |
+
+- **Settings** (user, 2026-12-28): two things, one to a page, or one under the other on an upright phone.
+  - **Reduced motion**, On or Off, Off to begin with: windows change at once instead of moving. The
+    device's own setting is not followed. It belongs to the browser, not the diner, so a new diner keeps it.
+  - **Reset game** asks first (Keep my diner or Reset; Escape keeps it), then opens a new diner. Coins,
+    level, stats and guests go.
+  - No sound settings while there is no sound.
+- **Saved** (user, 2026-12-28): who has been in, how often and who is New are there after a reload.
 
 ## Dev mode
 
@@ -699,10 +719,12 @@ Moved into scope by the user, 2026-12-25, from ideas 1 and 8 in
   loop can be tested quickly.
 - Cheat buttons: add coins, XP (to the next level). Brains come with levels.
 
-## Out of scope for v1
+## Not in the game
+
+Left out of v1; don't add any without asking.
 
 Social features and raids, combo chains, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
 monster types (VIPs aside), feeding and dish records, prestige, offline play, iOS.
 
-Ideas for after v1 are collected in `docs/future-work.md`.
+Ideas for later are collected in `docs/future-work.md`.

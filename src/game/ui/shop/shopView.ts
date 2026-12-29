@@ -1,6 +1,8 @@
+import { COIN } from '../shelf/font';
+import { reducedMotion } from '../../preferences';
 import './shop.css';
 import { FURNITURE_SETS, STARTING_SET, type FurnitureSet, type ItemKind } from '../../../sim/items';
-import { SHOP, SHOP_KINDS } from '../../../sim/catalog';
+import { SHOP_KINDS } from '../../../sim/catalog';
 import { hudImageUrl, SHOP_IMAGES, shopImageUrl } from '../../artUrls';
 import { formatCoins } from '../../format';
 import { FURNITURE_SPRITE, shopFrame } from '../../furnitureArt';
@@ -72,7 +74,6 @@ export class ShopView {
   private readonly words = el('p', { className: 'visually-hidden', 'aria-live': 'polite' });
   private readonly hits: HitLayer;
   private readonly motion = new ShopMotion();
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private pictures: ShopPictures | null = null;
   private layout: ShopLayout | null = null;
   /** The window's size the layout and the kept pictures are for. */
@@ -170,7 +171,7 @@ export class ShopView {
       this.askedMs = nowMs;
       if (!motion.sold) this.keepWordsTrue(this.status);
     }
-    motion.step(ms, coins, this.stillness.matches);
+    motion.step(ms, coins, reducedMotion());
     if (motion.isDoneSelling && motion.isOpen) this.close();
     if (!motion.isOpen && motion.shown <= 0) {
       this.canvas.remove();
@@ -219,7 +220,9 @@ export class ShopView {
     if (!isPart(sheet)) return this.pick(sheet);
     this.lastPart = sheet;
     const kinds = PART_KINDS[sheet];
-    const onSale = kinds.find((kind) => SHOP[kind].level <= status.level);
+    const onSale = kinds.find((kind) =>
+      status.items.some((item) => item.kind === kind && item.result !== 'needsLevel'),
+    );
     const kind = this.lastKinds[sheet] ?? onSale ?? kinds[0];
     if (kind) this.turnTo(kind);
   }
@@ -380,7 +383,7 @@ export class ShopView {
     const parts = [`You have ${formatCoins(status.coins)} coins.`];
     if (picked && motion.drawnSheet) {
       const good = goodOf(status, picked);
-      parts.push(`${good.name}: ${priceText(good).replace('¢', '')}. ${good.have}.`);
+      parts.push(`${good.name}: ${priceText(good).replace(COIN, '')}. ${good.have}.`);
     }
     parts.push(`${MERCHANT} says: ${motion.words}`);
     const words = parts.join(' ');

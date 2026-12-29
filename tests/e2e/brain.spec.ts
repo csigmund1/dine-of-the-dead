@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LOBES, SKILL_NODES, type Lobe, type NodeId } from '../../src/sim/skillNodes';
-import { coins, startGame } from './helpers';
+import { coins, startGame, reduceMotion } from './helpers';
 
 const brain = (page: Page) => page.getByRole('dialog', { name: 'Brain' });
 /** A node, or one of the four parts of the whole brain, by its id. */
@@ -217,7 +217,7 @@ const framesUntil = (page: Page, hit: string, sign: string): Promise<number> =>
   );
 
 test.describe('with less motion', () => {
-  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.beforeEach(({ page }) => reduceMotion(page));
 
   test('everything is there at once', async ({ page }) => {
     await startGame(page);

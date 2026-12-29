@@ -1,29 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { CustomerKind } from '../sim/vips';
-import { GuestBook } from './guestBook';
-import { CUSTOMER_SPRITES, customerSprite, ZOMBIE_SPRITES } from './pose';
+import type { GameState } from '../sim/state';
+import { guestsOf } from './guestBook';
+import { ORDINARY_LOOKS } from '../sim/looks';
+import { ZOMBIE_SPRITES } from './pose';
 import { ZOMBIE_ENTRIES } from './zombieEntries';
-
-const NOTHING_KNOWN = { knownRecipes: [], discoveredDishes: [] };
-const visitor = (id: number, doorMs: number, kind: CustomerKind = 'normal') => ({
-  id,
-  doorMs,
-  kind,
-});
-/** A guest book that has seen the empty diner. */
-function openedBook() {
-  const book = new GuestBook<ReturnType<typeof visitor>>(customerSprite);
-  book.update([]);
-  return book;
-}
-const glutton = (book: ReturnType<typeof openedBook>) =>
-  book.guests(NOTHING_KNOWN).find(({ id }) => id === 'zombie-glutton')!;
 
 describe('the entries', () => {
   it('number every zombie once, the ordinary looks before the VIPs', () => {
     expect(ZOMBIE_ENTRIES.map(({ id }) => id)).toEqual(ZOMBIE_SPRITES);
-    expect(ZOMBIE_ENTRIES.slice(0, CUSTOMER_SPRITES.length).map(({ id }) => id)).toEqual(
-      CUSTOMER_SPRITES,
+    expect(ZOMBIE_ENTRIES.slice(0, ORDINARY_LOOKS.length).map(({ id }) => id)).toEqual(
+      ORDINARY_LOOKS,
     );
   });
 
@@ -36,61 +22,27 @@ describe('the entries', () => {
   });
 });
 
-describe('GuestBook', () => {
-  it('counts a zombie once, when it steps through the door', () => {
-    const book = openedBook();
-    expect(book.update([visitor(1, 0, 'glutton')])).toEqual([]);
-    expect(glutton(book)).toMatchObject({ times: 0, isNew: false });
-    expect(book.update([visitor(1, 100, 'glutton')]).map(({ name }) => name)).toEqual([
-      'The Glutton',
+describe('guestsOf', () => {
+  const NOBODY = { guests: {}, knownRecipes: [], discoveredDishes: [] };
+
+  it('lists every zombie, met or not', () => {
+    const guests = guestsOf({
+      ...NOBODY,
+      guests: { 'zombie-glutton': { visits: 3, isNew: true } },
+    });
+    expect(guests).toHaveLength(ZOMBIE_ENTRIES.length);
+    expect(guests.filter(({ times }) => times > 0)).toMatchObject([
+      { name: 'The Glutton', times: 3, isNew: true },
     ]);
-    // Still there, then gone without being served.
-    expect(book.update([visitor(1, 1000, 'glutton')])).toEqual([]);
-    book.update([]);
-    expect(glutton(book)).toMatchObject({ times: 1, isNew: true });
-  });
-
-  it('counts the next one of the same kind, which is no longer a first meeting', () => {
-    const book = openedBook();
-    book.update([visitor(1, 100, 'glutton')]);
-    expect(book.update([visitor(1, 1000, 'glutton'), visitor(2, 100, 'glutton')])).toEqual([]);
-    expect(glutton(book).times).toBe(2);
-  });
-
-  it('counts those inside when the game loads without announcing them', () => {
-    const book = new GuestBook<ReturnType<typeof visitor>>(customerSprite);
-    expect(book.update([visitor(1, 1000, 'glutton')])).toEqual([]);
-    expect(glutton(book).times).toBe(1);
-    expect(book.hasNew).toBe(true);
-  });
-
-  it('is New until looked at, and not again on the next visit', () => {
-    const book = openedBook();
-    book.update([visitor(1, 100, 'glutton')]);
-    expect(book.hasNew).toBe(true);
-    book.lookAt('zombie-glutton');
-    book.update([visitor(2, 100, 'glutton')]);
-    expect(book.hasNew).toBe(false);
-    expect(glutton(book).isNew).toBe(false);
   });
 
   it('keeps a favorite unknown until its recipe is learned or its secret dish is found', () => {
-    const known = (state: Parameters<GuestBook['guests']>[0]) =>
-      openedBook()
-        .guests(state)
+    const known = (state: Partial<GameState>) =>
+      guestsOf({ ...NOBODY, ...state })
         .filter(({ dish }) => dish.known)
         .map(({ dish }) => dish.name);
-    expect(known(NOTHING_KNOWN)).toEqual([]);
-    expect(known({ ...NOTHING_KNOWN, knownRecipes: ['brainBurger'] })).toEqual(['Brain Burger']);
-    expect(known({ ...NOTHING_KNOWN, discoveredDishes: ['brainWellington'] })).toEqual([
-      'Brain Wellington',
-    ]);
-  });
-
-  it('lets dev mode meet everyone, once', () => {
-    const book = openedBook();
-    book.update([visitor(1, 100, 'glutton')]);
-    book.meetEveryone();
-    expect(book.guests(NOTHING_KNOWN).every(({ times }) => times === 1)).toBe(true);
+    expect(known({})).toEqual([]);
+    expect(known({ knownRecipes: ['brainBurger'] })).toEqual(['Brain Burger']);
+    expect(known({ discoveredDishes: ['brainWellington'] })).toEqual(['Brain Wellington']);
   });
 });

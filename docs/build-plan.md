@@ -1,15 +1,11 @@
 # Build Plan
 
-The game is built in small steps. Each step depends only on finished steps.
-Every step follows the cycle in [CLAUDE.md](../CLAUDE.md) (build → test →
-refactor → retest → commit; the `build-step` skill has the checklist). A step is
-not started until the one before it is solid.
+**Done, kept as a record** (closed by the user, 2026-12-27). The game is past v1 and features are
+added one at a time as the user asks for them. Don't add steps here: a feature that needs a plan gets
+its own file in [plans/](plans/), and what was built goes in [build-log.md](build-log.md). Ideas are in
+[future-work.md](future-work.md).
 
 ## Progress
-
-_Update this section when a step or sub-step is finished, and add a dated entry
-to [build-log.md](build-log.md) (the full history of steps 0–12 and T1–T4 is
-there)._
 
 **Done:** steps 0–11 (the full loop: cook, stock, zombies arrive, are served,
 pay and leave, plates go to the sink; hiring, levels, shop, expansion,
@@ -61,8 +57,8 @@ is gone and every dish cooks on a stove (user, 2026-12-26). Steps and decisions:
 [furniture-sets.md](plans/furniture-sets.md). Done, on branch `furniture-sets`: F1 to F3, F5,
 F6 (a page for each kind in the catalogue) and F7 (selling in Edit mode). F4 (a recoloured fifth set) and different shapes for each set are open.
 
-**Next:** the furniture sets' own shapes, once PixelLab's generations renew (2027-01-07). The user's review of the skill tree is still open. Open review items are in
-[TECH_DEBT.md](TECH_DEBT.md). The last whole-codebase sweep was Z5's (2026-12-26).
+**Still open when this closed:** the furniture sets' own shapes and the fifth set
+([furniture-sets.md](plans/furniture-sets.md)), and the items in [TECH_DEBT.md](TECH_DEBT.md).
 
 ## Steps
 
@@ -125,10 +121,3 @@ Art can be made alongside the code from step 4 onward.
 VIP steps V1–V8 (user, 2026-12-20; design in `design.md`, VIP customers):
 VIPs use stand-in looks (an existing zombie with a tint) until their sprites
 are made in separate sessions from the looks briefs.
-
-## After v1
-
-Rare customers (with the skill tree's "???" node), more monster types, feeding
-and dish records with passive upgrades (earmarked 2026-12-15, see
-`docs/design.md`), offline bonuses in the skill tree, decor, burning and the
-upgrade that prevents it, worker traits, iOS (Capacitor).

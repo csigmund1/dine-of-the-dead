@@ -49,7 +49,7 @@ describe('payment', () => {
   it('only whole coins are paid; the rest is kept and added to the next payment', () => {
     const state = createInitialState();
     const events: SimEvent[] = [];
-    for (let i = 0; i < 10; i++) earn(state, events, 2.1, 1);
+    for (let i = 0; i < 10; i++) earn(state, events, { price: 2, tip: 0.1 }, 1);
     expect(state.coins).toBe(STARTING_COINS + 21);
     expect(state.coinFraction).toBeCloseTo(0);
     expect(events.map((e) => e.kind === 'paid' && e.amount)).toEqual([
