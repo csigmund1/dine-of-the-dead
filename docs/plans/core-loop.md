@@ -4,6 +4,9 @@ Design draft from a review with the user, 2026-12-28. Not in v1 scope and not bu
 starts until it is moved into [design.md](../design.md) and given steps in the
 [build plan](../build-plan.md). All numbers are first guesses.
 
+**Picking this up in a new chat:** the design talk stopped before four questions were answered. Start with
+"Open questions" below: ask the user those, then update this draft. Nothing has been coded.
+
 **The loop it aims for:** pick what each counter is for → attract the zombies you want → pop bubbles
 and fill the meter → set off a frenzy → unlock dishes and chef hats → pick again.
 
@@ -20,10 +23,6 @@ From the rules and a simple bot playing the sim for 10 to 30 game hours:
   level 17, and netted about 8,600 an hour between hours 10 and 30.
 
 ## Agreed with the user
-
-### Offline catch-up
-
-As in [future work](../future-work.md), idea 12. Long dishes need it.
 
 ### Zombie types and rarity
 
@@ -60,8 +59,9 @@ As in [future work](../future-work.md), idea 12. Long dishes need it.
 
 ### Recipe challenges
 
-- A book is bought with coins at its level and teaches its first recipe. Every other recipe has one challenge,
-  which replaces its level lock. All of a book's challenges count at once from the day it is bought.
+- A book is bought with coins at its level and teaches its first recipe. Every other recipe has one challenge.
+  All of a book's challenges count at once from the day it is bought. (Whether a recipe's level still applies
+  is open question 3.)
 - They run from easy to hard and come from a few templates: serve N of a dish, feed a zombie N times, serve N
   zombies in a time, hold a frenzy for 3 minutes. Per book of about ten: 4 easy, 4 that change the menu,
   2 that need the player there.
@@ -82,12 +82,42 @@ bigger pots; its fans are drawn more strongly; a golden version that fills the m
 - **Glutton:** the player can point him at the counter to clear.
 - **High Roller, Wandering Chef:** no choice; the Wandering Chef's pot stays fully random.
 
-## Not decided
+## Open questions
 
-- **Quest board** (user's idea): quests that pay XP and may become its main source.
-- **What late coins are for:** decor, equipment, or seeds bought to grow rare ingredients (user's idea, not
-  settled).
-- Whether those two together are enough to keep old dishes useful.
+Put to the user on 2026-12-29 and not answered yet. The recommendations are Claude's, not decisions.
+
+1. **How much XP should come from quests?** About two thirds (recommended), about a third, or nearly all.
+2. **What are coins for once everything is owned?** Decor mid-game, then seeds late (recommended); decor only;
+   seeds only; or decide after the prototype.
+3. **Does a challenge alone unlock a recipe?** Challenge only (recommended), or the challenge and the recipe's level.
+4. **Check-in or sit-and-play?** Check-in, with offline catch-up ([future work](../future-work.md), idea 12) and
+   frenzies as a reason to stay 5 to 10 minutes (recommended); sit-and-play, with much shorter cook times; or
+   decide after the prototype.
+
+Smaller ones: how the frenzy fits the Dinner Bell node (above), and the build order (below).
+
+## Proposed in chat, not agreed
+
+### Quest board (the user's idea; the details are Claude's)
+
+The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP does not depend on a dish's price.
+
+- Three quests at a time, from recipes owned and zombies the player can attract. No deadlines. One can be
+  swapped for coins.
+- Three sizes, each worth a share of the current level: small (15 min, 5%, "pop 15 bubbles"), medium (1–2 h,
+  12%, "serve 80 Worm Hotdogs for a funeral"), large (about a day, 25%, "feed 25 specials").
+- Kept apart from recipe challenges: those are permanent and unlock recipes; quests repeat and give XP.
+
+### What late coins are for
+
+- **Seeds** (the user's idea: spend larger amounts on rarer seeds). Details from Claude: about 500, 2,500 or
+  10,000 coins, from about level 10, grown in a planter that takes up floor space, to cook a rare dish. First
+  set: the ten secret dishes, which the Wandering Chef reveals. Ordinary dishes never need them.
+- Rare dishes would pay in specials, frenzy meter or quests, never a coin profit; otherwise seeds make the
+  player richer and are no use for spending.
+- **Decor** from about level 5: one-off purchases, much art, can attract specials.
+- Also considered: equipment upgrades (can make the diner too strong), a second floor or diner (later), wages
+  (advised against: they punish being away).
 
 ## Turned down
 
@@ -97,11 +127,11 @@ bigger pots; its fans are drawn more strongly; a golden version that fills the m
 - A bet with the High Roller.
 - Overworked staff.
 
-## Proposed order
+## Proposed order (not agreed)
 
 1. A prototype of bubbles and the frenzy: is popping them still fun after 20 minutes?
 2. Zombie types, rarity and saved records.
 3. Favorites that attract and pay.
-4. Offline catch-up; the Sous-Chef window (each stands alone).
+4. The Sous-Chef window; offline catch-up if question 4 goes that way (each stands alone).
 5. The full frenzy.
 6. Recipe challenges, then chef hats.
