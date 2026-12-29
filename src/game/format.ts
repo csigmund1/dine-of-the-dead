@@ -1,3 +1,5 @@
+const MINUTE = 60_000;
+
 /** Short duration for menus: "45s", "10m", "1m 30s", "4h", "1h 15m", "2d". */
 export function formatDuration(ms: number): string {
   const s = Math.round(ms / 1000);
@@ -14,6 +16,10 @@ export function formatDuration(ms: number): string {
     .map(([n, unit]) => `${n}${unit}`)
     .join(' ');
 }
+
+/** Time played: whole minutes once there is one, so that it doesn't tick. */
+export const formatPlayTime = (ms: number): string =>
+  formatDuration(ms < MINUTE ? ms : ms - (ms % MINUTE));
 
 /** "1 brain", "3 brains". */
 export const countOf = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;

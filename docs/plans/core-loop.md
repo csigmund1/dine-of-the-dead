@@ -1,8 +1,8 @@
 # Core loop: making what you cook matter (draft)
 
-Design draft from a review with the user, 2026-12-28. Not in v1 scope and not built: nothing here
-starts until it is moved into [design.md](../design.md) and given steps in the
-[build plan](../build-plan.md). All numbers are first guesses.
+Design draft from a review with the user, 2026-12-28. Not built: nothing here starts
+until the user agrees it, its rules are in [design.md](../design.md) and its steps are in this file.
+All numbers are first guesses.
 
 **Picking this up in a new chat:** the design talk stopped before four questions were answered. Start with
 "Open questions" below: ask the user those, then update this draft. Nothing has been coded.
@@ -90,7 +90,7 @@ Put to the user on 2026-12-29 and not answered yet. The recommendations are Clau
 2. **What are coins for once everything is owned?** Decor mid-game, then seeds late (recommended); decor only;
    seeds only; or decide after the prototype.
 3. **Does a challenge alone unlock a recipe?** Challenge only (recommended), or the challenge and the recipe's level.
-4. **Check-in or sit-and-play?** Check-in, with offline catch-up ([future work](../future-work.md), idea 12) and
+4. **Check-in or sit-and-play?** Check-in, with offline catch-up ([future work](../future-work.md)) and
    frenzies as a reason to stay 5 to 10 minutes (recommended); sit-and-play, with much shorter cook times; or
    decide after the prototype.
 

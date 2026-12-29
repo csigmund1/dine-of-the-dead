@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WINDOWS } from '../testWindows';
 import { LOBES } from '../../../sim/skillNodes';
 import {
   brainLayout,
@@ -13,17 +14,6 @@ import {
   zoomed,
 } from './camera';
 import { BRAIN_HALF, lobeNodes, placeOf } from './places';
-
-const WINDOWS = [
-  [1280, 720],
-  [844, 390],
-  [390, 844],
-  [360, 640],
-  [1024, 768],
-  [768, 1024],
-  [1920, 1080],
-  [2560, 1440],
-] as const;
 
 describe.each(WINDOWS)('the brain in a window of %i by %i', (w, h) => {
   const layout = brainLayout(w, h);

@@ -8,7 +8,7 @@ Five sets of table, chair, stove, counter and sink (user, 2026-12-26). Made with
 - **The oven is gone.** Every dish is cooked on a stove; recipe levels, costs, times and prices did not
   change.
 - **Sets are looks only.** A piece works the same whatever its set. Dishes that need a certain stove are an
-  idea for later ([future work](../future-work.md), idea 14).
+  idea for later ("Equipment upgrades" in [future work](../future-work.md)).
 - **The grimy set replaces today's furniture**, and a new diner starts with it.
 
 | #   | Set           | Look                                                                                                      | Made by                            |

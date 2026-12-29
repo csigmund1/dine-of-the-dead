@@ -8,7 +8,6 @@ import {
   isDone,
   isStocked,
   simmers,
-  stoveById,
   stockCounter,
   stockedCounters,
   takeServings,
@@ -45,7 +44,7 @@ interface Stop {
 export function advanceTask(state: GameState, worker: Worker, task: Task): void {
   switch (task.kind) {
     case 'cook': {
-      const stove = stoveById(state, task.stoveId);
+      const stove = itemOfKindById(state, task.stoveId, 'stove');
       const job = stove?.job;
       // The dish is gone, already cooked, or no longer needs a cook.
       if (!stove || !job || isDone(job) || simmers(state, job)) return finish(worker);
@@ -56,7 +55,7 @@ export function advanceTask(state: GameState, worker: Worker, task: Task): void 
     }
 
     case 'deliver': {
-      const stove = stoveById(state, task.stoveId);
+      const stove = itemOfKindById(state, task.stoveId, 'stove');
       const job = stove?.job;
       const pickup: Stop | null =
         stove && job && isDone(job)

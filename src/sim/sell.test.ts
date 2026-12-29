@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SHOP, SHOP_KINDS } from './catalog';
 import { sellCheck, sellItem, sellPrice } from './sell';
 import { buyItem } from './shop';
-import { createInitialState, tick, type GameState } from './state';
+import { createInitialState, type GameState } from './state';
 import {
   counterOf,
   finishedPot,
@@ -10,6 +10,7 @@ import {
   noArrivals,
   placeAnyway,
   rich,
+  runUntil,
   seatZombie,
   stockBrainBites,
   stoveOf,
@@ -84,11 +85,11 @@ describe('selling furniture', () => {
       const task = state.workers[0]?.task;
       return task?.kind === 'deliver' ? task.counterId : null;
     };
-    for (let i = 0; i < ticksFor(30_000) && target() === null; i++) tick(state);
+    runUntil(state, () => target() !== null, ticksFor(30_000));
     const sold = target();
     if (sold === null) throw new Error('no counter picked');
     expect(sellItem(state, sold)).toBe('ok');
-    for (let i = 0; i < ticksFor(30_000) && !counterOf(state).dish; i++) tick(state);
+    runUntil(state, () => counterOf(state).dish !== undefined, ticksFor(30_000));
     expect(counterOf(state).dish).toMatchObject({ recipeId: 'brainBurger' });
   });
 });

@@ -1,20 +1,21 @@
 ---
 name: build-step
-description: Carry out one step or sub-step of docs/build-plan.md for Dine of the Dead the required way - build, test (unit, Playwright, a screenshot you look at), refactor checklist plus /simplify, npm run check, commit, update the docs, and write the step summary. Use when starting or finishing a build-plan step ("do step H3", "start V1", "next step", "finish 12e"), or when the user asks for the step summary.
+description: Build one feature, or one step of a bigger one, for Dine of the Dead the required way - build, test (unit, Playwright, a screenshot you look at), refactor checklist plus /simplify, npm run check, commit, update the docs, and write the step summary. Use when starting or finishing a feature or a step of its plan ("build the stats page", "next step", "finish step 2"), or when the user asks for the step summary.
 ---
 
 # Build one step
 
-The required cycle for every step and sub-step of `docs/build-plan.md`. Never
+The required cycle for every feature and every step of one. Never
 start the next step until this one passes, and never build several features at
-once. A big step is split into sub-commits (13a, 13b, …), each a full cycle.
+once. A big step is split into sub-commits (2a, 2b, …), each a full cycle.
 
 ## 0. Before you start
 
 - Ask the user before starting each step or sub-step, unless they have said to build
   the whole plan; then report each step as it is committed.
-- Read the step's row in `docs/build-plan.md` (its "Done when" is the
-  acceptance test), the relevant part of `docs/design.md`, and the architecture
+- Agree with the user what "done" means: that is the acceptance test. A feature that
+  needs several steps gets a plan in `docs/plans/` with a "Done when" for each.
+- Read the relevant part of `docs/design.md`, and the architecture
   doc for the code it touches (`docs/INDEX.md` says which).
 - Check the branch: never work on `main`.
 
@@ -39,8 +40,8 @@ bonuses through `bonuses.ts`), drawing and input in `src/game`.
    unclear names, files getting too large, missing or redundant tests.
 2. Run `/simplify` on the step's changes (reuse, simplification, efficiency,
    altitude). Apply the fixes and note any you skip, with the reason.
-3. Every 3 steps, review the whole codebase, not just the latest diff (the
-   next one is noted in the build plan's Progress section).
+3. Every 3 steps, review the whole codebase, not just the latest diff, and
+   note the date in `docs/build-log.md`.
 
 ## 4. Retest and commit
 
@@ -51,8 +52,8 @@ test you didn't touch fails, run it alone: if it passes, run the check again and
 
 ## 5. Update the docs (only what changed)
 
-- `docs/build-plan.md` Progress: what is done and what is next; a dated entry
-  in `docs/build-log.md`.
+- A dated entry in `docs/build-log.md`, and the feature's plan in `docs/plans/`
+  if it has one. An idea that is now built leaves `docs/future-work.md`.
 - `docs/design.md` tables and text if numbers or behaviour changed.
 - `docs/architecture/*.md` and `ARCHITECTURE.md` if a contract, module or
   dependency changed; `docs/TECH_DEBT.md` for anything deferred.

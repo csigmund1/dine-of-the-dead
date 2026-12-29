@@ -164,7 +164,7 @@ Aseprite, on the existing palette. What they hold is gone when they sit:
 | `zombie-buccaneer`  | 64×52, (32, 49) | 24   | 18  | Teal headscarf, cutlass                                                           |
 
 The Glutton (`zombie-glutton`, 2026-12-20) is the first VIP look: drawn by kind
-(`VIP_SPRITES`), never picked at random. He is 33×49 px standing, in 72×56
+(`VIP_LOOKS`), never picked at random. He is 33×49 px standing, in 72×56
 frames with the anchor at (36, 54), because he is about 1.4 times as wide as the
 plain zombie. A huge bare sage belly under a short maroon vest, a white bib with
 food spots, thin hair, bare feet. His tiny head and extra width are the brief, an

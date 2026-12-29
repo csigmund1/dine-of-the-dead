@@ -72,7 +72,7 @@ function drawBoards(scene: ShopScene): void {
   const good = pieceGood(status, { kind, set });
   const heading = boardHeading(status.board);
   const [name, price] = [SHOP[kind].name, priceText(good)];
-  const art = pictures.items[set][kind];
+  const art = pictures.items[good.id];
   const news = keep(`poster ${heading} ${name} ${price} ${set}`, () =>
     poster(pictures.art.poster, wall.rect, { art, heading, name, price }),
   );

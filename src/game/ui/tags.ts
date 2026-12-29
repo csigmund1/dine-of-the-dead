@@ -98,3 +98,9 @@ export class Tags {
     if (this.touched?.focused === id) drawFocus(this.fill, rect);
   }
 }
+
+/** What a part of a picture that can be pressed is given to draw itself with. */
+export interface Touching {
+  tags: Tags;
+  touched: Touched;
+}

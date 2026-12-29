@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { coins, cookbook, itemOfKind, openBook, startGame } from './helpers';
+import {
+  coins,
+  cookbook,
+  expectAllPressable,
+  itemOfKind,
+  openBook,
+  reduceMotion,
+  startGame,
+} from './helpers';
 
 const open = (page: Page) => page.getByRole('button', { name: 'Cookbook' }).click();
 const onStand = (page: Page, name: string) =>
@@ -146,7 +154,7 @@ test('nothing in an open book moves when a page lands, and tears show paper', as
 });
 
 test('with reduced motion everything is there at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reduceMotion(page);
   await startGame(page, '?dev&preset=late');
   await open(page);
   await onStand(page, 'The Graveyard Grill');
@@ -167,18 +175,9 @@ for (const [name, width, height] of [
     const book = cookbook(page);
     await onStand(page, 'The Graveyard Grill');
     const file = `test-results/cookbook-phone-${name.replace(' ', '-')}`;
-    /** Every button is on the screen, big enough for a finger, with nothing over it. */
-    const check = async () => {
-      for (const button of await book.getByRole('button').all()) {
-        await expect(button).toBeInViewport({ ratio: 0.95 });
-        const box = (await button.boundingBox())!;
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-        if (await button.isEnabled()) await button.click({ trial: true });
-      }
-    };
-    await check();
+    await expectAllPressable(book);
     await page.screenshot({ path: `${file}.png` });
     await openBook(page);
-    await check();
+    await expectAllPressable(book);
     await page.screenshot({ path: `${file}-book.png` });
   });

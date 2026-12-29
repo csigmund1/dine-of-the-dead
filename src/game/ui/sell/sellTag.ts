@@ -18,8 +18,8 @@ export interface SellActions {
 const SIZE = { scale: HUD_PIXEL, screen: TAG_SIZE };
 const CORNER = { x: 0, y: 0 };
 const MIDDLE = TAG_SIZE.w / 2;
-/** On an upright phone its middle stays this far (screen pixels) from the left, clear of the Guests tag. */
-const GUESTS_TAG_CLEAR = 192;
+/** On an upright phone its middle stays this far (HUD pixels) from the left, clear of the Guests tag. */
+const GUESTS_TAG_CLEAR = BUTTON_RECTS.guests.x + BUTTON_RECTS.guests.w + 15;
 
 /**
  * The paper tag over the Edit sign, in Edit mode: Sell and what the selected item gives, which asks
@@ -44,8 +44,7 @@ export class SellTag {
     this.root.hidden = true;
     const { edit } = BUTTON_RECTS;
     const right = RIGHT.w - edit.x - (edit.w + TAG_SIZE.w) / 2;
-    const width = TAG_SIZE.w * HUD_PIXEL;
-    const farthest = `calc(100% - ${GUESTS_TAG_CLEAR + width / 2}px)`;
+    const farthest = `calc(100% - ${(GUESTS_TAG_CLEAR + TAG_SIZE.w / 2) * HUD_PIXEL}px)`;
     this.root.style.right = `min(${right * HUD_PIXEL}px, ${farthest})`;
     this.root.style.bottom = `${(RIGHT.h - edit.y) * HUD_PIXEL}px`;
   }

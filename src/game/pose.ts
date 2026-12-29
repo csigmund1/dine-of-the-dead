@@ -3,7 +3,7 @@ import { PLACE_ANIMATION, PLACE_FRAME_MS, type HandlingKind } from '../sim/worke
 import type { Direction } from '../sim/grid';
 import type { Point } from './iso';
 import { pointFacing, type FigureView } from './walkerView';
-import type { CustomerKind, VipKind } from '../sim/vips';
+import { LOOKS, type Look } from '../sim/looks';
 
 /**
  * Which animation a figure with real art shows (no Phaser here). The randomness of the idle fidget
@@ -64,51 +64,12 @@ export function choosePose(
   return 'fidget';
 }
 
-/** The ordinary zombies' looks, picked at random: one packed sprite each, all with the same poses. */
-export const CUSTOMER_SPRITES = [
-  'zombie',
-  'zombie-blonde',
-  'zombie-cop',
-  'zombie-dentist',
-  'zombie-pirate',
-  'zombie-astronaut',
-  'zombie-acrobat',
-  'zombie-dj',
-  'zombie-clown',
-  'zombie-hazmat',
-  'zombie-farmer',
-  'zombie-cowboy',
-  'zombie-basketball',
-  'zombie-buccaneer',
-] as const;
-
-/** The VIPs' looks, by kind. Never picked at random. */
-export const VIP_SPRITES = {
-  glutton: 'zombie-glutton',
-  'high-roller': 'zombie-high-roller',
-  'sous-chef': 'zombie-sous-chef',
-  'wandering-chef': 'zombie-wandering-chef',
-} as const satisfies Partial<Record<VipKind, string>>;
-
-/** Every sprite a zombie can be drawn with. */
-export const ZOMBIE_SPRITES = [...CUSTOMER_SPRITES, ...Object.values(VIP_SPRITES)] as const;
-export type ZombieSprite = (typeof ZOMBIE_SPRITES)[number];
+/** The sprites a zombie is drawn with: one for each of the sim's looks, all with the same poses. */
+export const ZOMBIE_SPRITES = LOOKS;
+export type ZombieSprite = Look;
 
 export const isZombieSprite = (name: string | null): name is ZombieSprite =>
   (ZOMBIE_SPRITES as readonly (string | null)[]).includes(name);
-
-/**
- * A zombie's look (its sprite): a VIP's goes by its kind, an ordinary zombie's by its id, hashed so
- * that looks don't simply alternate in arrival order. The sim knows the kind, never the look.
- */
-export function customerSprite({ id, kind }: Pick<Customer, 'id' | 'kind'>): ZombieSprite {
-  const vip = (VIP_SPRITES as Partial<Record<CustomerKind, ZombieSprite>>)[kind];
-  if (vip) return vip;
-  // Fibonacci hashing: the hash's top bits pick the look, which spreads ids evenly for any count.
-  const hash = Math.imul(id, 0x9e3779b1) >>> 0;
-  const look = Math.floor((hash * CUSTOMER_SPRITES.length) / 2 ** 32);
-  return CUSTOMER_SPRITES[look] ?? CUSTOMER_SPRITES[0];
-}
 
 /**
  * The top centre of each look's head in its `sit` pose (first frame), per drawn view, in px from the

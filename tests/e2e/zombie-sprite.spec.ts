@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER_SPRITES, customerSprite, ZOMBIE_SPRITES } from '../../src/game/pose';
+import { ZOMBIE_SPRITES } from '../../src/game/pose';
+import { lookOf, ORDINARY_LOOKS } from '../../src/sim/looks';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import { OUTSIDE_DOOR } from '../../src/sim/street';
 import {
@@ -40,7 +41,7 @@ test('a zombie walks in, sits on its chair behind the backrest, its back to us, 
     )
     .toMatch(/:walk-(se|ne)$/);
   const [walking] = await customers(page);
-  const look = customerSprite(walking!);
+  const look = lookOf(walking!);
   await shotAround(page, nearestTile(walking!.pos), 'test-results/zombie-sprite-walk.png');
 
   // Seated: the starting chairs face their tables up-right, so it shows its back (NE, unmirrored),
@@ -88,7 +89,7 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
   await stockCounter(page, 1);
 
   await expect.poll(async () => (await customers(page)).length, { timeout: 15_000 }).toBe(1);
-  const look = customerSprite((await customers(page))[0]!);
+  const look = lookOf((await customers(page))[0]!);
   await expect
     .poll(async () => (await customerLook(page))?.anim, { timeout: 15_000 })
     .toBe(`${look}:sit-se`);
@@ -104,8 +105,8 @@ test('a zombie facing the viewer sits in front of its chair', async ({ page }) =
 
 test('zombies come in with different looks', async ({ page }) => {
   const errors = await startGame(page, '?dev&preset=late&speed=8');
-  // customerSprite spreads ids: a few more customers than looks bring every look.
-  await stockCounter(page, 5 * CUSTOMER_SPRITES.length);
+  // lookOf spreads ids: a few more customers than looks bring every look.
+  await stockCounter(page, 5 * ORDINARY_LOOKS.length);
   // Each zombie is drawn with its own look's sprite, and every look comes in.
   const seen = new Set<string>();
   await expect
@@ -113,14 +114,14 @@ test('zombies come in with different looks', async ({ page }) => {
       async () => {
         for (const { sprite, ...zombie } of await customerSprites(page)) {
           if (!sprite) continue;
-          expect(sprite).toBe(customerSprite(zombie));
+          expect(sprite).toBe(lookOf(zombie));
           seen.add(sprite);
         }
         return [...seen];
       },
       { timeout: 25_000, intervals: [50] },
     )
-    .toEqual(expect.arrayContaining([...CUSTOMER_SPRITES]));
+    .toEqual(expect.arrayContaining([...ORDINARY_LOOKS]));
   await page.screenshot({ path: 'test-results/zombie-sprite-looks-game.png' });
   expect(errors).toEqual([]);
 });

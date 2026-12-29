@@ -1,8 +1,9 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import { nearestTile, type Tile } from '../../src/sim/grid';
 import type { Point } from '../../src/game/iso';
+import { PREFERENCES_KEY } from '../../src/game/preferences';
 import type { TurnSide } from '../../src/game/pixels';
 import type { Worker } from '../../src/sim/workers';
 import type { ItemKind, ItemOf, PlacedItem } from '../../src/sim/items';
@@ -23,6 +24,14 @@ export async function startGame(page: Page, query = '?dev'): Promise<string[]> {
     window.__session!.options.forcedKind ??= 'normal';
   });
   return errors;
+}
+
+/** Turns on the game's own Reduced motion setting for every page opened from here on. */
+export function reduceMotion(page: Page): Promise<unknown> {
+  return page.addInitScript(
+    (key) => localStorage.setItem(key, JSON.stringify({ reducedMotion: true })),
+    PREFERENCES_KEY,
+  );
 }
 
 export function waitForScene(page: Page): Promise<unknown> {
@@ -393,6 +402,17 @@ export async function stockCounter(page: Page, servings: number): Promise<void> 
 /** Stops zombies coming in on their own, for tests about workers alone. */
 export async function noArrivals(page: Page): Promise<void> {
   await page.evaluate(() => (window.__session!.state.nextArrivalMs = Number.MAX_SAFE_INTEGER));
+}
+
+/** The button is on the screen, big enough for a finger, with nothing over it. */
+export async function expectPressable(button: Locator, ratio = 0.95): Promise<void> {
+  await expect(button).toBeInViewport({ ratio });
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
+  if (await button.isEnabled()) await button.click({ trial: true });
+}
+export async function expectAllPressable(dialog: Locator): Promise<void> {
+  for (const button of await dialog.getByRole('button').all()) await expectPressable(button);
 }
 
 /** The cookbook: the bookcase, or a book open in front of it. */

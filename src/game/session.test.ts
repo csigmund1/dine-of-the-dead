@@ -53,4 +53,15 @@ describe('Session', () => {
     const second = new Session(store);
     expect(second.state).toEqual(first.state);
   });
+
+  it('starts over with a new diner, which the old one no longer overwrites', () => {
+    const store = memoryStore();
+    const old = new Session(store);
+    old.state.coins = 777;
+    old.save(1);
+    old.startOver(42);
+    old.update(1000);
+    old.save(43); // as when the page is closed
+    expect(new Session(store).state).toEqual(createInitialState(42));
+  });
 });

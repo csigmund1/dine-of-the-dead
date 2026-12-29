@@ -1,6 +1,7 @@
+import { COIN } from '../shelf/font';
+import { reducedMotion } from '../../preferences';
 import './shop.css';
-import { FURNITURE_SETS, STARTING_SET, type FurnitureSet, type ItemKind } from '../../../sim/items';
-import { SHOP, SHOP_KINDS } from '../../../sim/catalog';
+import { STARTING_SET, type FurnitureSet, type ItemKind } from '../../../sim/items';
 import { hudImageUrl, SHOP_IMAGES, shopImageUrl } from '../../artUrls';
 import { formatCoins } from '../../format';
 import { FURNITURE_SPRITE, shopFrame } from '../../furnitureArt';
@@ -19,12 +20,14 @@ import {
   MERCHANT,
   PART_KINDS,
   partOf,
+  pieceGood,
   pieceId,
+  PIECES,
   pitch,
   priceText,
   soldWords,
 } from './goods';
-import type { GoodId, Part, Piece, ShopStatus } from './goods';
+import type { GoodId, Part, Piece, PieceId, ShopStatus } from './goods';
 import { drawCounter } from './counterScene';
 import { doorLeaf, doorsFading, drawDoors } from './doors';
 import { isPart, pagesOf, sheetRect, shopLayout, type ShopLayout } from './layout';
@@ -72,7 +75,6 @@ export class ShopView {
   private readonly words = el('p', { className: 'visually-hidden', 'aria-live': 'polite' });
   private readonly hits: HitLayer;
   private readonly motion = new ShopMotion();
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private pictures: ShopPictures | null = null;
   private layout: ShopLayout | null = null;
   /** The window's size the layout and the kept pictures are for. */
@@ -83,7 +85,6 @@ export class ShopView {
   private picked: GoodId | null = null;
   /** What the merchant says about it instead of what it is for: why it is on his board. */
   private advice: string | undefined;
-  private lastPart: Part = 'kitchen';
   /** The page each part was last open at, and the one that is open or was last. */
   private readonly lastKinds: Partial<Record<Part, ItemKind>> = {};
   private kind: ItemKind = 'stove';
@@ -115,22 +116,14 @@ export class ShopView {
   }
 
   private async load(): Promise<void> {
-    const looks = FURNITURE_SETS.map(async (set) => {
-      const items = await loadFrames(FURNITURE_SPRITE, SHOP_KINDS, (kind) => shopFrame(kind, set));
-      return [set, items] as const;
-    });
+    const pieces = Object.keys(PIECES) as PieceId[];
     const [art, coins, items, { worker }] = await Promise.all([
       loadPictures(SHOP_IMAGES, shopImageUrl),
       loadPicture(hudImageUrl('coins')),
-      Promise.all(looks),
+      loadFrames(FURNITURE_SPRITE, pieces, (id) => shopFrame(PIECES[id])),
       loadFrames('worker', ['worker'], () => 'idle-se-0'),
     ]);
-    this.pictures = {
-      art,
-      coins,
-      worker,
-      items: Object.fromEntries(items) as ShopPictures['items'],
-    };
+    this.pictures = { art, coins, worker, items };
   }
 
   show(): void {
@@ -170,7 +163,7 @@ export class ShopView {
       this.askedMs = nowMs;
       if (!motion.sold) this.keepWordsTrue(this.status);
     }
-    motion.step(ms, coins, this.stillness.matches);
+    motion.step(ms, coins, reducedMotion());
     if (motion.isDoneSelling && motion.isOpen) this.close();
     if (!motion.isOpen && motion.shown <= 0) {
       this.canvas.remove();
@@ -196,14 +189,11 @@ export class ShopView {
   private readonly press: ShopPresses = {
     onClose: () => this.close(),
     onOpen: (sheet) => this.open(sheet),
-    onCatalogue: () => this.open(this.lastPart),
+    onCatalogue: () => this.open(partOf(this.kind)),
     onBoard: () => {
       if (!this.status) return;
       const { board } = this.status;
-      const part = partOf(board.kind);
-      this.lastKinds[part] = board.kind;
-      this.open(part);
-      this.pick(pieceId({ kind: board.kind, set: this.set }), boardAdvice(board));
+      this.open(partOf(board.kind), board.kind, boardAdvice(board));
     },
     onBack: () => this.back(),
     onPick: (id) => this.pick(id),
@@ -211,25 +201,26 @@ export class ShopView {
     onBuy: (id) => this.buy(id),
   };
 
-  private open(sheet: Sheet): void {
+  /** `kind` is the page to open the catalogue at, instead of the one it was last open at. */
+  private open(sheet: Sheet, kind?: ItemKind, advice?: string): void {
     const { status, motion } = this;
     if (!status || !motion.ready) return;
     motion.open(sheet);
     if (sheet === 'floor' && floorOnSale(status)) this.lookedAt = status.floorSize;
     if (!isPart(sheet)) return this.pick(sheet);
-    this.lastPart = sheet;
     const kinds = PART_KINDS[sheet];
-    const onSale = kinds.find((kind) => SHOP[kind].level <= status.level);
-    const kind = this.lastKinds[sheet] ?? onSale ?? kinds[0];
-    if (kind) this.turnTo(kind);
+    const { set } = this;
+    const onSale = kinds.find((k) => pieceGood(status, { kind: k, set }).result !== 'needsLevel');
+    const page = kind ?? this.lastKinds[sheet] ?? onSale ?? kinds[0];
+    if (page) this.turnTo(page, advice);
   }
 
   /** Opens the catalogue at a kind of item, with the style picked last. */
-  private turnTo(kind: ItemKind): void {
+  private turnTo(kind: ItemKind, advice?: string): void {
     if (!this.motion.ready) return;
     this.kind = kind;
     this.lastKinds[partOf(kind)] = kind;
-    this.pick(pieceId({ kind, set: this.set }));
+    this.pick(pieceId({ kind, set: this.set }), advice);
   }
 
   private pick(id: GoodId, advice?: string): void {
@@ -380,7 +371,7 @@ export class ShopView {
     const parts = [`You have ${formatCoins(status.coins)} coins.`];
     if (picked && motion.drawnSheet) {
       const good = goodOf(status, picked);
-      parts.push(`${good.name}: ${priceText(good).replace('¢', '')}. ${good.have}.`);
+      parts.push(`${good.name}: ${priceText(good).replace(COIN, '')}. ${good.have}.`);
     }
     parts.push(`${MERCHANT} says: ${motion.words}`);
     const words = parts.join(' ');

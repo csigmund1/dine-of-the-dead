@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../preferences';
 import './brain.css';
 import {
   LOBE_NAMES,
@@ -81,7 +82,6 @@ export class BrainView {
   private readonly hits: HitLayer;
   private readonly motion = new BrainMotion();
   private readonly handling: Handling;
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private pictures: Pictures | null = null;
   private layout: BrainLayout | null = null;
   /** The window's size it is for. */
@@ -162,7 +162,7 @@ export class BrainView {
     motion.step(ms, layout, {
       owned: status.owned,
       wantsLabel: this.resetting,
-      still: this.stillness.matches,
+      still: reducedMotion(),
     });
     if (!motion.isOpen && motion.shown <= 0) {
       this.canvas.remove();
@@ -247,7 +247,7 @@ export class BrainView {
     const { buying } = this;
     if (!buying || !owned.includes(buying)) return;
     this.buying = null;
-    if (this.stillness.matches) return;
+    if (reducedMotion()) return;
     this.motion.strikeAt(buying, new Set([STEM, ...owned.filter((id) => id !== buying)]));
   }
 
@@ -305,7 +305,7 @@ export class BrainView {
 
   private draw(pictures: Pictures, layout: BrainLayout, status: BrainStatus): void {
     const { motion, selected, resetting } = this;
-    const still = this.stillness.matches;
+    const still = reducedMotion();
     const { shown, label, camera, target, strike, thought } = motion;
     // Drawn again only when something it shows has changed. The rings' light needs every frame.
     const drawn = JSON.stringify([
@@ -380,7 +380,7 @@ export class BrainView {
       : motion.camera;
     const { hovered, pressed, focused } = this.hits.touched;
     const lit = LOBES.find((lobe) => [hovered, pressed, focused].includes(lobe));
-    const swell = this.swellFrame(this.stillness.matches);
+    const swell = this.swellFrame(reducedMotion());
     const bright = thought ? passing(thought) : [];
     const drawn = JSON.stringify([
       [screen, camera, coming, lit, swell, bright],

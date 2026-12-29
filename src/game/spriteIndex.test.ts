@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { facingsOf, FURNITURE_SETS, ITEM_KINDS } from '../sim/items';
 import { PLACE_ANIMATION } from '../sim/workers';
 import { DISH_SPRITE } from './dishArt';
-import { FURNITURE_SPRITE, furnitureFrame } from './furnitureArt';
+import {
+  CHAIR_BACK_SPRITE,
+  chairBackFrame,
+  FURNITURE_SPRITE,
+  furnitureFrame,
+} from './furnitureArt';
 import { RECIPE_IDS } from '../sim/recipes';
 import { CUSTOMER_POSES, ZOMBIE_SPRITES } from './pose';
 import { FIGURE_VIEWS } from './walkerView';
@@ -73,15 +78,24 @@ describe('gameSprites', () => {
 
 const packed = JSON.parse(readFileSync('public/assets/sprites/index.json', 'utf8')) as SpriteIndex;
 
+const framesOf = (sprite: string): string[] =>
+  (packed.sprites[sprite]?.animations.flatMap((a) => a.frames) ?? []).sort();
+
 describe('the packed furniture sprite', () => {
   it('has exactly one frame per item kind, set and facing, and no others', () => {
-    const frames = packed.sprites[FURNITURE_SPRITE]?.animations.flatMap((a) => a.frames) ?? [];
     const expected = ITEM_KINDS.flatMap((kind) =>
       FURNITURE_SETS.flatMap((set) =>
         facingsOf(kind).map((facing) => furnitureFrame({ kind, set, facing })),
       ),
     );
-    expect([...frames].sort()).toEqual(expected.sort());
+    expect(framesOf(FURNITURE_SPRITE)).toEqual(expected.sort());
+  });
+
+  it('has a backrest for every set of chair seen from behind', () => {
+    const expected = FURNITURE_SETS.flatMap((set) =>
+      facingsOf('chair').flatMap((facing) => chairBackFrame({ kind: 'chair', set, facing }) ?? []),
+    );
+    expect(framesOf(CHAIR_BACK_SPRITE)).toEqual(expected.sort());
   });
 });
 

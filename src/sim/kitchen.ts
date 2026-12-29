@@ -1,8 +1,9 @@
 import type { Check } from './check';
-import { isStove, ofKind, type Counter, type PlacedItem, type Stove } from './items';
+import { isStove, ofKind, type Counter, type Stove } from './items';
 import { TICK_MS } from './clock';
 import { gainXp, spend } from './ledger';
-import { itemById } from './occupancy';
+import { countDish } from './stats';
+import { itemOfKindById } from './occupancy';
 import type { DishId } from './dishes';
 import { RECIPES, type Dish, type Recipe, type RecipeId } from './recipes';
 import { boosted, hasPower } from './bonuses';
@@ -36,7 +37,9 @@ export const simmers = (state: GameState, job: CookJob): boolean =>
 /** One tick of cooking; its XP comes when the dish is done. */
 export function cookOneTick(state: GameState, job: CookJob): void {
   job.remainingMs = Math.max(0, job.remainingMs - TICK_MS);
-  if (isDone(job)) gainXp(state, RECIPES[job.recipeId].xp);
+  if (!isDone(job)) return;
+  gainXp(state, RECIPES[job.recipeId].xp);
+  countDish(state, job.recipeId);
 }
 
 /** Dishes that simmer cook on with no worker. Call before updateJobs, so no tick counts twice. */
@@ -51,16 +54,8 @@ export function cookProgress(job: CookJob): number {
   return Math.min(1, 1 - job.remainingMs / job.totalMs);
 }
 
-/** Whether an item can be given a dish to cook right now: a stove that is not in use. */
-export function canTakeOrder(item: PlacedItem): boolean {
-  return isStove(item) && !item.job;
-}
-
-/** The stove with this id, if it still exists. */
-export function stoveById(state: GameState, id: number): Stove | undefined {
-  const item = itemById(state, id);
-  return isStove(item) ? item : undefined;
-}
+/** Whether a stove can be given a dish to cook right now. */
+export const canTakeOrder = (stove: Stove): boolean => !stove.job;
 
 export function stoves(state: GameState): Stove[] {
   return state.items.filter(isStove);
@@ -95,7 +90,7 @@ export function cookCheck(
   stoveId: number,
   recipeId: RecipeId,
 ): Check<CookResult, { stove: Stove }> {
-  const stove = stoveById(state, stoveId);
+  const stove = itemOfKindById(state, stoveId, 'stove');
   if (!stove) return { result: 'notStove' };
   if (stove.job) return { result: 'busy' };
   if (!state.knownRecipes.includes(recipeId)) return { result: 'unknownRecipe' };
@@ -114,7 +109,7 @@ export function startCooking(
   if (check.result !== 'ok') return check.result;
   const { stove } = check;
   const terms = dishTerms(state, recipeId, cookMs);
-  spend(state, terms.cost);
+  spend(state, terms.cost, 'dish');
   stove.job = {
     recipeId,
     remainingMs: terms.cookMs,

@@ -3,6 +3,7 @@ import {
   clickTile,
   coins,
   enterEditMode,
+  expectPressable,
   itemOfKind,
   itemOnTile,
   items,
@@ -10,6 +11,7 @@ import {
   noArrivals,
   selectedItemId,
   startGame,
+  stockCounter,
 } from './helpers';
 
 const sellTag = (page: Page) => page.getByRole('group', { name: 'Sell' });
@@ -79,10 +81,7 @@ test('a counter with food on it is not sold', async ({ page }) => {
   await startGame(page, '?dev&preset=late');
   await noArrivals(page);
   const counter = await itemOfKind(page, 'counter');
-  await page.evaluate((id) => {
-    const found = window.__session!.state.items.find((item) => item.id === id);
-    if (found?.kind === 'counter') found.dish = { recipeId: 'brainBurger', servings: 3 };
-  }, counter.id);
+  await stockCounter(page, 3);
   await enterEditMode(page);
   await clickTile(page, counter.tile);
   await onTag(page, /There is food on it\.$/).click();
@@ -104,10 +103,7 @@ for (const [name, width, height] of [
     for (const { tile, kind } of await items(page)) {
       await clickTile(page, tile);
       const sell = onTag(page, new RegExp(`^Sell Grimy ${kind}`));
-      await expect(sell).toBeInViewport({ ratio: 0.99 });
-      const box = (await sell.boundingBox())!;
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-      await sell.click({ trial: true });
+      await expectPressable(sell, 0.99);
       if (kind === 'table') {
         await page.screenshot({ path: `test-results/sell-phone-${name}.png` });
       }

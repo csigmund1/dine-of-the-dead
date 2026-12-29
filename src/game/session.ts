@@ -17,6 +17,7 @@ export class Session {
   private readonly store: SaveStore;
   /** Dev mode's changes to how the game runs (browser tests set them too). */
   readonly options: TickOptions;
+  private isOver = false;
 
   constructor(
     store: SaveStore,
@@ -42,7 +43,18 @@ export class Session {
     return events;
   }
 
+  /** Nothing is saved while a thrown-away diner is still on screen. */
   save(nowMs: number): void {
+    if (this.isOver) return;
     this.store.write(serialize(this.state, nowMs));
+  }
+
+  /**
+   * Throws the diner away: a new one is in the store, and opens when the page is loaded again. (A
+   * preset keeps nothing, so there the player's own diner is left alone and the preset starts afresh.)
+   */
+  startOver(nowMs: number): void {
+    this.store.write(serialize(createInitialState(nowMs), nowMs));
+    this.isOver = true;
   }
 }

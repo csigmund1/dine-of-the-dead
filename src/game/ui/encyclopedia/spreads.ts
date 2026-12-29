@@ -1,4 +1,4 @@
-import type { Guest } from '../../guestBook';
+import { isMet, type Guest } from '../../guestBook';
 
 /** The scrapbook's pages in order: the photos, two pages for each zombie, then stats and settings. */
 
@@ -77,7 +77,7 @@ export class Spreads {
 
 /** "5 of 13 met". */
 export const metWords = (guests: readonly Guest[]): string =>
-  `${guests.filter(({ times }) => times > 0).length} of ${guests.length} met`;
+  `${guests.filter(isMet).length} of ${guests.length} met`;
 
 export const photosWords = (n: number, spreads: Spreads): string =>
   `Page ${n + 1} of ${spreads.photos}`;

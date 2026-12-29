@@ -29,7 +29,7 @@ Read first: `CLAUDE.md` (PixelLab and derived-art rules, step process),
 
 - **The game's characters:** the worker and the zombie customers. This skill
   makes a customer _look_: the game picks a look per customer
-  (`customerSprite` in `src/game/pose.ts`) and every look has the same poses,
+  (`lookOf` in `src/sim/looks.ts`) and every look has the same poses,
   `idle`, `walk`, `sit`, `eat`, drawn SE and NE (SW/NW are mirrors). If the
   blurb is a worker or anything that isn't a customer, say so and stop.
 - **Name:** `zombie-<slug>` (e.g. `zombie-mailman`); drafts are
@@ -223,7 +223,7 @@ Follow `CLAUDE.md`'s step process (tests, screenshots you look at,
 1. Move the frames and the `.aseprite` file to `art/final/<name>/`; in `art/sprites.json` rename the
    entry to `<name>`, add `"sourceFolders": ["<name>"]`, drop `draft`;
    delete the packed `<name>-drafts` files and index entry; `npm run sprites:pack`.
-2. Add `'<name>'` to `CUSTOMER_SPRITES` in `src/game/pose.ts`, and its scrapbook entry (name, a favorite no
+2. Add `'<name>'` to `ORDINARY_LOOKS` in `src/sim/looks.ts`, and its scrapbook entry (name, a favorite no
    other zombie has, one sentence) to `src/game/zombieEntries.ts`; show the user the words. The unit tests
    (`spriteIndex.test.ts`, `pose.test.ts`) and the browser test
    (`tests/e2e/zombie-sprite.spec.ts`, every look comes in) cover a new look
@@ -231,8 +231,7 @@ Follow `CLAUDE.md`'s step process (tests, screenshots you look at,
 3. `npm run check`; open `test-results/zombie-sprite-looks-game.png` and find
    the new look in the restaurant.
 4. Docs: the look's paragraph in `docs/art-style.md` (frames, palette
-   additions), a dated entry in `docs/build-log.md` (and Progress in
-   `docs/build-plan.md`), and the character's
+   additions), a dated entry in `docs/build-log.md`, and the character's
    ids, prompts and lessons in `docs/pixellab-notes.md` (Characters table and
    a section like the police zombie's).
 5. Summarise per the `build-step` skill (built, tested, **Refactor:** line, try-it URL)

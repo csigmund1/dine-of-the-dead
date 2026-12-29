@@ -5,6 +5,7 @@ import {
   coins,
   editSign,
   enterEditMode,
+  expectAllPressable,
   inShop,
   itemLook,
   items,
@@ -14,6 +15,7 @@ import {
   shop,
   startGame,
   turnArrowScreenPos,
+  reduceMotion,
 } from './helpers';
 
 const floorSize = (page: Page) => page.evaluate(() => window.__session!.state.floorSize);
@@ -216,7 +218,7 @@ test('leaving while the stamp comes down still gives you what you bought', async
 });
 
 test.describe('with less motion', () => {
-  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.beforeEach(({ page }) => reduceMotion(page));
 
   test('there are no doors and nothing slides', async ({ page }) => {
     await startGame(page, '?dev&preset=late');
@@ -227,16 +229,10 @@ test.describe('with less motion', () => {
   });
 });
 
-/** Every button is on the screen, big enough for a finger, with nothing over it. */
 async function checkButtons(page: Page, file: string): Promise<void> {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `test-results/shop-phone-${file}.png` });
-  for (const button of await shop(page).getByRole('button').all()) {
-    await expect(button).toBeInViewport({ ratio: 0.95 });
-    const box = (await button.boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-    if (await button.isEnabled()) await button.click({ trial: true });
-  }
+  await expectAllPressable(shop(page));
 }
 
 for (const [name, width, height] of [

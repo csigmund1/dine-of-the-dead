@@ -1,41 +1,49 @@
-import type { Guest } from '../../guestBook';
+import { isMet, type Guest } from '../../guestBook';
 import type { Side } from '../bookcase/leaves';
 import { fillOn } from '../canvasArt';
 import { dishPicture, drawCloche, drawDishShadow, drawPlateShadow } from '../dishPicture';
-import { drawText, textWidth, wrapText } from '../shelf/font';
+import { drawText, textWidth } from '../shelf/font';
 import type { Fill, Rect } from '../shelf/pixels';
 import { drawSticker } from '../shelf/wood';
-import { Tags, type Touched } from '../tags';
-import { centred, paperOf, TEXT, type Kit } from './bookArt';
-import { detailLines, LINE } from './details';
+import { Tags, type Touching } from '../tags';
+import {
+  centred,
+  dashes,
+  drawInkRing,
+  drawLines,
+  heading,
+  headLine,
+  paperOf,
+  TEXT,
+  type Kit,
+} from './bookArt';
+import { detailLines } from './details';
 import { captionOf, NUMBER_ROOM, photoPlaces, RETURN_ROOM, startOf } from './layout';
 import { drawPhoto } from './photos';
+import { drawSettings, type SettingsShown, type SettingsTouch } from './settingsPage';
+import type { StatPage } from './statLines';
+import { drawStats } from './statsPage';
 import { metWords, photosWords, type Spread, type Spreads } from './spreads';
 
 /** What is on the scrapbook's pages: the photos, a zombie's own two pages, stats and settings. */
 
 export interface Printed {
   guests: readonly Guest[];
+  stats: readonly StatPage[];
+  settings: SettingsShown;
   spreads: Spreads;
 }
 
 /** A page that lies open and can be pressed; without it a page is only drawn. */
-export interface PageTouch {
-  tags: Tags;
-  touched: Touched;
+export interface PageTouch extends Touching, SettingsTouch {
   onPhoto: (i: number) => void;
   onBack: () => void;
 }
 
 const NOT_MET = 'Has not been in yet.';
-const NOT_READY = {
-  stats: { title: 'Stats', words: 'Coins earned, plates served and other sums will go here.' },
-  settings: { title: 'Settings', words: 'Sound and other choices will go here.' },
-};
 
 const photoId = (i: number): string => `photo-${i + 1}`;
 export const cameInWords = (times: number): string => (times === 1 ? 'once' : `${times} times`);
-export const isMet = ({ times }: Guest): boolean => times > 0;
 
 export function drawPage(
   context: CanvasRenderingContext2D,
@@ -57,23 +65,11 @@ export function drawPage(
       return guest && drawGuest(context, fill, kit, printed, guest, spread.i, side, page, touch);
     }
     case 'stats':
-    case 'settings': {
-      const { title, words } = NOT_READY[spread.kind];
-      if (side === 'left') return heading(fill, page, title, true);
-      heading(fill, page, 'Not ready yet');
-      wrapText(words, page.w - 16).forEach((line, k) =>
-        drawText(fill, line, page.x + 8, page.y + 28 + LINE * k, TEXT.ink),
-      );
-    }
+      return drawStats(fill, kit, printed.stats, side, page);
+    case 'settings':
+      return drawSettings(fill, kit, printed.settings, side, page, touch);
   }
 }
-
-/** The line across the top of a page, and what stands over it. */
-function heading(fill: Fill, page: Rect, text: string, isTitle = false): void {
-  centred(fill, text, page.x + page.w / 2, page.y + 8, isTitle ? TEXT.name : TEXT.soft, isTitle);
-  headLine(fill, page);
-}
-const headLine = (fill: Fill, { x, y, w }: Rect): void => fill(x + 8, y + 19, w - 16, 1, TEXT.line);
 
 function drawPhotos(
   context: CanvasRenderingContext2D,
@@ -118,13 +114,6 @@ function drawPhotos(
     centred(fill, photosWords(n, spreads), page.x + page.w / 2, page.y + page.h - 11, TEXT.soft);
 }
 
-/** Round what the keyboard is on: the shelves' gold ring can't be seen on paper. */
-function drawInkRing(fill: Fill, { x, y, w, h }: Rect): void {
-  const [left, top, wide, high] = [x - 3, y - 3, w + 6, h + 6];
-  for (const at of [top, top + high - 2]) fill(left, at, wide, 2, TEXT.name);
-  for (const at of [left, left + wide - 2]) fill(at, top, 2, high, TEXT.name);
-}
-
 function drawGuest(
   context: CanvasRenderingContext2D,
   fill: Fill,
@@ -155,19 +144,13 @@ function drawGuest(
   const { dish } = guest;
   const dishName = dish.known ? dish.name : '???';
   const at = detailLines(kit.layout, page, met ? guest.about : NOT_MET, dishName);
-  at.about.lines.forEach((line, k) =>
-    drawText(fill, line, at.left, at.about.y + LINE * k, TEXT.ink),
-  );
+  drawLines(fill, at.about.lines, at.left, at.about.y, TEXT.ink);
   if (!met) return;
-  for (const y of at.rules)
-    for (let k = 0; k < at.width; k += 5) fill(at.left + k, y, 3, 1, TEXT.line);
+  for (const y of at.rules) dashes(fill, at.left, at.left + at.width, y);
   drawText(fill, 'Favorite food', at.left, at.favorite, TEXT.soft);
   drawFavorite(context, fill, kit, dish, at.left, at.dishTop);
-  at.dish.forEach((line, k) =>
-    drawText(fill, line, at.beside, at.dishTop + 16 + LINE * k, dish.known ? TEXT.ink : TEXT.line, {
-      bold: true,
-    }),
-  );
+  const dishColor = dish.known ? TEXT.ink : TEXT.line;
+  drawLines(fill, at.dish, at.beside, at.dishTop + 16, dishColor, { bold: true });
   drawText(fill, 'Came in', at.left, at.cameIn, TEXT.soft);
   drawText(fill, cameInWords(guest.times), at.beside, at.cameIn, TEXT.ink, { bold: true });
 }

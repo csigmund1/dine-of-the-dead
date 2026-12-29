@@ -15,19 +15,11 @@ import { bellStatus, ringBell } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
-import { sellCheck, sellItem, sellPrice } from '../../sim/sell';
-import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
-import { shopBoard } from '../../sim/shopBoard';
+import { sellItem } from '../../sim/sell';
+import { buyBook, buyItem, expandFloor } from '../../sim/shop';
 import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
 import { throwOut, throwOutSplit } from '../../sim/throwOut';
-import {
-  hireCheck,
-  hireCost,
-  hireWorker,
-  MAX_WORKERS,
-  nextSlotLevel,
-  sendWorker,
-} from '../../sim/workers';
+import { hireWorker, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { BackdropView } from '../backdropView';
@@ -48,23 +40,20 @@ import { setDepthIfChanged, setFrameIfChanged, syncSprites } from '../spriteSync
 import { StatusOverlay } from '../statusOverlay';
 import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
+import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
-import { CANT_SELL, type ForSale } from '../ui/sell/sellWords';
-import {
-  boughtNotice,
-  ownedOf,
-  pieceName,
-  type GoodId,
-  type Piece,
-  type ShopStatus,
-} from '../ui/shop/goods';
-import { GuestBook } from '../guestBook';
+import { forSaleOf, type ForSale } from '../ui/sell/sellWords';
+import { boughtNotice, type GoodId, type Piece } from '../ui/shop/goods';
+import { shopStatusOf } from '../ui/shop/status';
+import { guestsOf } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
 import { SoundWaves } from '../soundWaves';
-import { customerSprite } from '../pose';
+import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
+import { hasNewGuest, lookAtGuest, meetEveryone } from '../../sim/guests';
+import { lookOf } from '../../sim/looks';
 import { WorkerFigures } from '../workerFigures';
 
 const SOUS_CHEF_HOURS = SOUS_CHEF_CUT_MS / 3_600_000;
@@ -87,7 +76,6 @@ export class RestaurantScene extends Phaser.Scene {
   private customers!: CustomerFigures;
   private soundWaves!: SoundWaves;
   private motion!: Motion;
-  private guestBook!: GuestBook;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
   /** The stove the cookbook was opened for, if one was tapped. */
@@ -122,8 +110,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.backdrop = new BackdropView(this, this.view);
     this.backdrop.sync(this.session.state.floorSize);
     this.workers = new WorkerFigures(this, this.view, this.motion, sprites);
-    const spriteOf = (customer: Customer) => this.settings.look ?? customerSprite(customer);
-    this.guestBook = new GuestBook(spriteOf);
+    const spriteOf = (customer: Customer) => this.settings.look ?? lookOf(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
     this.editor = new ItemEditor(this, this.session.state, this.view);
@@ -153,7 +140,11 @@ export class RestaurantScene extends Phaser.Scene {
       onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
       onGuests: () => this.hud.openGuests(),
-      onGuestSeen: (id) => this.guestBook.lookAt(id),
+      onGuestSeen: (id) => lookAtGuest(this.session.state, id),
+      onResetGame: () => {
+        this.session.startOver(Date.now());
+        window.location.reload();
+      },
       onBuyBook: (book) => buyBook(this.session.state, book),
       onCookDish: (entry) => this.cookFromBook(entry),
       onBuyNode: (id) => buyNode(this.session.state, id),
@@ -197,8 +188,6 @@ export class RestaurantScene extends Phaser.Scene {
 
   private updateHud(events: readonly SimEvent[], time: number): void {
     const state = this.session.state;
-    for (const { name } of this.guestBook.update(state.customers))
-      this.hud.showNotice(`New zombie: ${name}`);
     this.hud.update(
       {
         coins: state.coins,
@@ -206,12 +195,12 @@ export class RestaurantScene extends Phaser.Scene {
         progress: levelProgress(state),
         brains: state.brains,
         shelf: cookbookShelf(state),
-        guests: () => this.guestBook.guests(state),
-        hasNewGuest: this.guestBook.hasNew,
+        scrapbook: () => ({ guests: guestsOf(state), stats: () => statPages(state) }),
+        hasNewGuest: hasNewGuest(state),
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
-        shop: () => this.shopStatus(),
+        shop: () => shopStatusOf(this.session.state),
         forSale: this.itemForSale(),
         skills: {
           level: state.level,
@@ -224,6 +213,7 @@ export class RestaurantScene extends Phaser.Scene {
       time,
     );
     for (const event of events) {
+      if (event.kind === 'met') this.hud.showNotice(`New zombie: ${zombieName(event.look)}`);
       if (event.kind === 'levelUp') this.hud.showLevelUp(event.level, event.unlocks);
       if (event.kind === 'sousChefCut') {
         this.hud.showNotice(
@@ -258,7 +248,7 @@ export class RestaurantScene extends Phaser.Scene {
     return {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
-      onMeetEveryone: () => this.guestBook.meetEveryone(),
+      onMeetEveryone: () => meetEveryone(state),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
@@ -393,40 +383,10 @@ export class RestaurantScene extends Phaser.Scene {
   /** What is selected in edit mode, as the Sell tag shows it. */
   private itemForSale(): ForSale | null {
     const item = this.editMode ? this.editor.selectedItem() : undefined;
-    if (!item) return null;
-    const { result } = sellCheck(this.session.state, item.id);
-    return {
-      id: item.id,
-      name: pieceName(item),
-      price: sellPrice(item.kind),
-      obstacle: result === 'ok' || result === 'noItem' ? null : CANT_SELL[result](item.kind),
-    };
+    return item ? forSaleOf(this.session.state, item) : null;
   }
 
   // --- The shop ---
-
-  private shopStatus(): ShopStatus {
-    const { state } = this.session;
-    return {
-      coins: state.coins,
-      level: state.level,
-      items: shopOptions(state).map((option) => ({
-        ...option,
-        owned: ownedOf(state.items, option.kind),
-      })),
-      hire: {
-        result: hireCheck(state).result,
-        cost: hireCost(state),
-        slotLevel: nextSlotLevel(state),
-      },
-      workers: state.workers.length,
-      maxWorkers: MAX_WORKERS,
-      expansion: expansionOption(state),
-      floorSize: state.floorSize,
-      furniture: state.items.map(({ tile }) => ({ ...tile })),
-      board: shopBoard(state),
-    };
-  }
 
   private buyFromShop({ kind, set }: Piece): boolean {
     const item = buyItem(this.session.state, kind, set);
@@ -443,6 +403,6 @@ export class RestaurantScene extends Phaser.Scene {
       this.setEditMode(true);
       this.editor.selectItem(bought);
     }
-    this.hud.showNotice(boughtNotice(this.shopStatus(), id));
+    this.hud.showNotice(boughtNotice(shopStatusOf(this.session.state), id));
   }
 }

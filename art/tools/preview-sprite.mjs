@@ -39,9 +39,9 @@ const drafts = await Promise.all(
 const index = JSON.parse(await readFile('art/sprites.json', 'utf8')).sprites;
 const references = await Promise.all(
   [
-    ['furniture', 'stove', 'stove-sw-0', 'Stove'],
-    ['furniture', 'sink', 'sink-sw-0', 'Sink'],
-    ['furniture', 'counter', 'counter-sw-0', 'Counter'],
+    ['furniture', 'stove', 'stove-grimy-sw-0', 'Stove'],
+    ['furniture', 'sink', 'sink-grimy-sw-0', 'Sink'],
+    ['furniture', 'counter', 'counter-grimy-sw-0', 'Counter'],
     ['worker', 'worker', 'idle-se-0', 'Worker'],
   ].map(async ([sprite, folder, file, label]) => ({
     url: await dataUrl(`art/final/${folder}/${file}.png`),

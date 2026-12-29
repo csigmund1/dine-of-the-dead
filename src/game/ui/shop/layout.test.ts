@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { WINDOWS } from '../testWindows';
+import { overlap } from '../testRects';
 import { FURNITURE_SETS } from '../../../sim/items';
 import type { BoardReason } from '../../../sim/shopBoard';
 import { textWidth, wrapText } from '../shelf/font';
@@ -30,29 +32,10 @@ import {
 import { noteLines } from './speech';
 import { statusAt } from './testStatus';
 
-const WINDOWS = [
-  [1280, 720],
-  [1440, 900],
-  [1920, 1080],
-  [2560, 1440],
-  [1024, 768],
-  [844, 390],
-  [932, 430],
-  [667, 375],
-  [390, 844],
-  [430, 932],
-  [375, 667],
-  [360, 640],
-  [768, 1024],
-  [1024, 1366],
-] as const;
-
 const within = (inner: Rect, { w, h }: { w: number; h: number }): boolean =>
   inner.x >= 0 && inner.y >= 0 && inner.x + inner.w <= w && inner.y + inner.h <= h;
 const inside = (inner: Rect, outer: Rect): boolean =>
   within({ ...inner, x: inner.x - outer.x, y: inner.y - outer.y }, outer);
-const overlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** The paper of a tag, as Tags draws it. */
 const tagRect = (text: string, { x, y }: { x: number; y: number }, bold = false): Rect => {
@@ -156,6 +139,15 @@ describe.each(WINDOWS)('the shop in a window of %i by %i', (width, height) => {
     const most = Math.floor((sheet.y + sheet.h - 21 - top + 1) / 10);
     for (const words of goods.flatMap(said))
       expect(wrapText(words, w).length, words).toBeLessThanOrEqual(most);
+  });
+
+  it('a page keeps its two rows when there are more styles', () => {
+    const sheet = sheetRect(layout, 'kitchen');
+    const [four, six] = [4, 6].map((count) => pagesOf(sheet, count, upright).cells);
+    expect(new Set(six!.map(({ y, h }) => `${y} ${h}`))).toEqual(
+      new Set(four!.map(({ y, h }) => `${y} ${h}`)),
+    );
+    for (const cell of six!) expect(inside(cell, sheet)).toBe(true);
   });
 
   it('the plan and the staff board fit, words and all', () => {
