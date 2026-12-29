@@ -1,9 +1,11 @@
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
+import { countVisit } from './guests';
 import type { Chair, Table } from './items';
 import { itemOfKindById } from './occupancy';
-import { earn, gainXp, type SimEvent } from './ledger';
+import { earn, gainXp, type Bill, type SimEvent } from './ledger';
+import { countServed } from './stats';
 import { foodOnTheWay, unclaimedDishes } from './orders';
 import { pickRandom, randomBetween } from './random';
 import type { DishId } from './dishes';
@@ -125,21 +127,25 @@ function patienceLeft(state: GameState, waitedMs: number): number {
  * What a zombie pays: for each serving, the price plus a tip that shrinks the longer it waited, and
  * is HIGH_ROLLER_TIP times as big from a High Roller. The tip may be a fraction of a coin (see earn).
  */
-export function payment(
+export function billOf(
   state: GameState,
   { kind, order, servings, waitedMs }: Pick<Customer, 'kind' | 'order' | 'servings' | 'waitedMs'>,
-): number {
+): Bill {
   const { price } = dishInfo(order);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
   const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
-  return servings * (price + tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1));
+  return {
+    price: servings * price,
+    tip: servings * tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1),
+  };
 }
 
 /** A worker hands the zombie its food. */
 export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
   gainXp(state, SERVE_XP * customer.servings);
+  countServed(state, customer.servings);
 }
 
 /** The chair a customer is heading for or sitting on, if it has picked one and it is still there. */
@@ -223,7 +229,7 @@ function advance(
       if (customer.chairId !== null && !chair) return leave(state, customer);
       const goal = chair?.tile ?? DOOR_TILE;
       if (customer.path.length === 0 && sameTile(customer.pos, goal)) {
-        if (!chair) return atTheDoor(state, customer);
+        if (!chair) return atTheDoor(state, customer, events);
         customer.stage = 'waiting';
         vipSeated(state, customer.kind, events);
         const table = tableFaced(state, chair);
@@ -251,7 +257,7 @@ function advance(
     case 'eating': {
       customer.eatingMs += TICK_MS;
       if (customer.eatingMs < eatMs(state, customer)) return;
-      earn(state, events, payment(state, customer), customer.id);
+      earn(state, events, billOf(state, customer), customer.id);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += customer.servings;
       // A Chef still holding its pot stays seated for a counter to free up (CHEF_COUNTER_WAIT_MS).
@@ -278,7 +284,8 @@ function advance(
  * picks a free chair at random and walks to it. If none is left (the seat it counted on was taken
  * by dirty plates or the player's edits while it walked), it turns round and leaves.
  */
-function atTheDoor(state: GameState, customer: Customer): void {
+function atTheDoor(state: GameState, customer: Customer, events: SimEvent[]): void {
+  if (customer.doorMs === 0) countVisit(state, events, customer);
   if (customer.doorMs < DOOR_PAUSE_MS) {
     customer.doorMs += TICK_MS;
     return;

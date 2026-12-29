@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCustomer } from './customers';
 import { placeItem } from './items';
 import { deserialize, SAVE_VERSION, serialize } from './save';
+import { newStats } from './stats';
 import { itemOfKind, stockBrainBites } from './testUtils';
 import { createInitialState, runTicks } from './state';
 
@@ -58,6 +59,20 @@ describe('save data', () => {
     runTicks(loaded, 100);
 
     expect(loaded).toEqual(original);
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['no stats', { stats: undefined }],
+    ['a stat missing', { stats: { ...newStats(), tips: undefined } }],
+    ['a negative stat', { stats: { ...newStats(), tips: -1 } }],
+    ['an unknown dish cooked', { stats: { ...newStats(), dishesCooked: { toast: 1 } } }],
+    ['no guest book', { guests: undefined }],
+    ['an unknown guest', { guests: { ghost: { visits: 1, isNew: true } } }],
+    ['a guest who never came', { guests: { zombie: { visits: 0, isNew: true } } }],
+    ['a guest neither new nor not', { guests: { zombie: { visits: 1 } } }],
+  ])('returns null for %s', (_, wrong) => {
+    const state = { ...createInitialState(), ...wrong };
+    expect(deserialize(JSON.stringify({ version: SAVE_VERSION, savedAtMs: 0, state }))).toBeNull();
   });
 
   it.each([

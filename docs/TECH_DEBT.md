@@ -99,6 +99,7 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The brain screen (BR1 to BR4)
 
+- The user's review of the skill tree is still open.
 - `camera.ts` takes the pixel size from the bookcase's `caseLayout`; the scale could move to a place
   of its own.
 - The browser tests time out in many places at once when the computer goes to sleep during a run
@@ -119,9 +120,12 @@ Mostly preparation for the next VIP steps; do each with the step named.
 
 ## The zombie scrapbook (Z1 to Z5)
 
-- Who has been in, how often, and who is new are not saved (user, 2026-12-25): after a reload every
-  zombie is announced and new again. Saving them means moving the counts from
-  `src/game/guestBook.ts` into `GameState`, which needs the look of an ordinary zombie to be known to
-  the sim, and a new `SAVE_VERSION`.
-- Stats and Settings are empty pages. Settings may be hard to find behind a level jar.
+- Settings may be hard to find behind a level jar.
 - It loads all 18 zombies' sheets a second time (from the browser's cache) for one frame of each.
+
+## The full-window screens (review of 2026-12-28)
+
+- `encyclopediaView.ts`, `shopView.ts`, `brainView.ts` and `bookcaseView.ts` each set up their canvas, dialog,
+  spoken words, key listener and returning focus by hand. A small helper they hold would make a focus fix one
+  change; it needs a step of its own, because closing and focus order are easy to break.
+- The cookbook and the scrapbook each have their own dashed line and page ink colours.

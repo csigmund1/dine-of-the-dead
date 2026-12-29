@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { coins, cookbook, expectAllPressable, itemOfKind, openBook, startGame } from './helpers';
+import {
+  coins,
+  cookbook,
+  expectAllPressable,
+  itemOfKind,
+  openBook,
+  reduceMotion,
+  startGame,
+} from './helpers';
 
 const open = (page: Page) => page.getByRole('button', { name: 'Cookbook' }).click();
 const onStand = (page: Page, name: string) =>
@@ -146,7 +154,7 @@ test('nothing in an open book moves when a page lands, and tears show paper', as
 });
 
 test('with reduced motion everything is there at once', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await reduceMotion(page);
   await startGame(page, '?dev&preset=late');
   await open(page);
   await onStand(page, 'The Graveyard Grill');

@@ -107,3 +107,5 @@ export const ZOMBIE_ENTRIES: readonly ZombieEntry[] = ZOMBIE_SPRITES.map((id) =>
   id,
   ...ENTRIES[id],
 }));
+
+export const zombieName = (id: ZombieSprite): string => ENTRIES[id].name;

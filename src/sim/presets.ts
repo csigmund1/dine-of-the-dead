@@ -1,11 +1,11 @@
 import { STARTING_BOOKS, type BookId } from './books';
 import { ofKind, placeItem, type FurnitureSet, type ItemFacing, type ItemKind } from './items';
 import { stockCounter } from './kitchen';
-import { gainXp, reachLevels, spendBrains } from './ledger';
+import { gainXp, reachLevels } from './ledger';
 import { xpForLevel } from './levels';
 import type { Dish } from './recipes';
-import { NODE_IDS, type NodeId } from './skillNodes';
-import { nodeCost } from './skillTree';
+import { NODE_IDS, type Lobe, type LobeSlot, type NodeId } from './skillNodes';
+import { buyNode } from './skillTree';
 import { createInitialState, runTicks, type GameState } from './state';
 import { createWorker } from './workers';
 
@@ -23,11 +23,17 @@ interface Stage {
   books: readonly BookId[];
   /** What is on the counters, in the order they appear in `floor`. */
   dishes: readonly Dish[];
-  /** Skill nodes owned; the level's other brains are there to spend. */
+  /**
+   * Skill nodes owned, in the order bought: deeper into the lobes at a higher level. A few of the
+   * level's brains are left to spend.
+   */
   nodes: readonly NodeId[];
   /** What its furniture looks like. */
   set: FurnitureSet;
-  /** The floor from above, one character a tile (see LEGEND). The door is at column 0, row 5. */
+  /**
+   * The floor from above, one character a tile (see LEGEND). The door is at column 0, row 5. Chairs
+   * face all four ways, so that every view of sitting and eating can be checked.
+   */
   floor: readonly string[];
 }
 
@@ -43,6 +49,9 @@ const LEGEND: Readonly<Record<string, { kind: ItemKind; facing?: ItemFacing }>> 
   '>': { kind: 'chair', facing: 'colPlus' },
 };
 
+const inLobe = (lobe: Lobe, ...slots: readonly LobeSlot[]): NodeId[] =>
+  slots.map((slot) => `${lobe}-${slot}` as const);
+
 export const STAGES = {
   early: {
     name: 'Early',
@@ -51,16 +60,16 @@ export const STAGES = {
     workers: 2,
     books: ['deadOfMorning'],
     dishes: [{ recipeId: 'fingerFries', servings: 20 }],
-    nodes: [],
+    nodes: [...inLobe('kitchen', 1, 2), ...inLobe('service', 1, 2)],
     set: 'grimy',
     floor: [
       '.S.C.K.', //
       '.......',
+      '.v..>T.',
+      '.T.....',
+      '....T..',
+      '..T<^..',
       '.......',
-      '.T..T.T',
-      '.^..^.^',
-      '.......',
-      '..>T...',
     ],
   },
   mid: {
@@ -73,16 +82,21 @@ export const STAGES = {
       { recipeId: 'fangedBurger', servings: 100 },
       { recipeId: 'cursedCaramelApple', servings: 30 },
     ],
-    nodes: [],
+    nodes: [
+      ...inLobe('kitchen', 1, 2, 5, 6, 'right'), // Big Pots
+      ...inLobe('service', 1, 2),
+      ...inLobe('dining', 1, 2),
+      ...inLobe('street', 1),
+    ],
     set: 'retro',
     floor: [
-      '.SSCC.K.',
+      '.SSCC.K.', //
       '........',
-      '........',
-      '.T.T.T.T',
-      '.^.^.^.^',
-      '........',
-      '..>T.>T.',
+      '.v.v.>T.',
+      '.T.T....',
+      '.....T<.',
+      '..T.....',
+      '..^.>T..',
       '........',
     ],
   },
@@ -97,7 +111,12 @@ export const STAGES = {
       { recipeId: 'intestineSausageLink', servings: 183 },
       { recipeId: 'moldyGrilledCheese', servings: 51 },
     ],
-    nodes: [],
+    nodes: [
+      ...inLobe('kitchen', 1, 2, 3, 4, 'left', 7, 8, 'big'), // Hot Stoves, Simmer
+      ...inLobe('service', 1, 2, 5, 6, 'right'), // Stacked Plates
+      ...inLobe('dining', 1, 2, 5, 6),
+      ...inLobe('street', 1, 2),
+    ],
     set: 'midnight',
     floor: [
       '.SCC.K...',
@@ -126,16 +145,16 @@ export const STAGES = {
     nodes: NODE_IDS,
     set: 'highclass',
     floor: [
-      '.SSSSCCCCK',
+      '.SSSSCCCCK', //
       '..........',
+      '.v.v.v.v.v',
       '.T.T.T.T.T',
-      '.^.^.^.^.^',
+      '.>T.T<.>T.',
       '..........',
-      '.T.T.T.T.T',
-      '.^.^.^.^.^',
+      '.>T.T<.T<.',
       '..........',
-      '.T.T.T.T.T',
-      '.^.^.^.^.^',
+      '.T.T.T.T..',
+      '.^.^.^.^..',
     ],
   },
 } as const satisfies Record<string, Stage>;
@@ -154,10 +173,11 @@ export const isPresetId = (id: string | null): id is PresetId =>
 export function presetInfo(id: PresetId): { name: string; detail: string } {
   if (id === 'new') return { name: 'New game', detail: 'Level 1, as a new player starts' };
   const { name, level, workers, floor, nodes }: Stage = STAGES[id];
-  const tree = nodes.length === NODE_IDS.length ? ', every skill node' : '';
+  const tree =
+    nodes.length === NODE_IDS.length ? 'every skill node' : `${nodes.length} skill nodes`;
   return {
     name,
-    detail: `Level ${level}, ${floor.length}×${floor.length} floor, ${workers} workers${tree}`,
+    detail: `Level ${level}, ${floor.length}×${floor.length} floor, ${workers} workers, ${tree}`,
   };
 }
 
@@ -178,8 +198,10 @@ function stageState(stage: Stage): GameState {
   state.ownedBooks = [...STARTING_BOOKS, ...stage.books];
   gainXp(state, xpForLevel(stage.level));
   reachLevels(state, []); // grants each level's brains and recipes
-  for (const id of stage.nodes) spendBrains(state, nodeCost(id));
-  state.ownedNodes = [...stage.nodes];
+  for (const id of stage.nodes) {
+    const result = buyNode(state, id);
+    if (result !== 'ok') throw new Error(`Preset ${stage.name} can't buy ${id}: ${result}`);
+  }
   state.workers = Array.from({ length: stage.workers }, (_, i) =>
     createWorker(i + 1, { col: i + 1, row: 1 }),
   );

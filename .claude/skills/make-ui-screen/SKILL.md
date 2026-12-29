@@ -80,7 +80,7 @@ screen, [shelf object rules](../../../docs/plans/hud-baseline.md#rules-for-shelf
 ## 4. Approval, then the plan
 
 Ask plainly: "Is the look approved?" Then save the art to `art/final/<screen>/` with a README and
-PixelLab's originals, and add steps to [build-plan.md](../../../docs/build-plan.md). The bookcase's
+PixelLab's originals, and write the steps in a plan of their own in `docs/plans/`. The bookcase's
 split works for most screens:
 
 1. The art, copied into `public/assets` by its own command in `scripts/objects/cli.ts` (**never run

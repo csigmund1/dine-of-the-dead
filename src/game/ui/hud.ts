@@ -9,8 +9,11 @@ import { button, choiceList, el } from './dom';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
 import type { BrainStatus } from './brain/brainWords';
-import type { Guest } from '../guestBook';
-import { EncyclopediaView, type EncyclopediaActions } from './encyclopedia/encyclopediaView';
+import {
+  EncyclopediaView,
+  type EncyclopediaActions,
+  type ScrapbookContent,
+} from './encyclopedia/encyclopediaView';
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
@@ -28,8 +31,8 @@ export interface HudStatus
   shop: () => ShopStatus;
   /** What is selected in Edit mode, for the Sell tag. */
   forSale: ForSale | null;
-  /** Who has been in; only asked for while the scrapbook is open. */
-  guests: () => readonly Guest[];
+  /** Who has been in, and the stats; only asked for while the scrapbook is open. */
+  scrapbook: () => ScrapbookContent;
 }
 
 /** Callbacks for the HUD's buttons. */
@@ -124,7 +127,7 @@ export class Hud {
     bookcase.update({ ...status, hud, onStove: this.onStove }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
-    this.encyclopedia.update(status.guests, nowMs);
+    this.encyclopedia.update(status.scrapbook, nowMs);
     this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }

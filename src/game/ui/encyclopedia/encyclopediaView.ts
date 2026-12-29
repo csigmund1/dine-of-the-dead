@@ -1,5 +1,6 @@
+import { reducedMotion, setReducedMotion } from '../../preferences';
 import { dishImageUrl, ENCYCLOPEDIA_IMAGES, encyclopediaImageUrl } from '../../artUrls';
-import type { Guest } from '../../guestBook';
+import { isMet, type Guest } from '../../guestBook';
 import { ZOMBIE_SPRITES, type ZombieSprite } from '../../pose';
 import { ZOMBIE_ENTRIES } from '../../zombieEntries';
 import { isSecretDish } from '../../../sim/dishes';
@@ -13,13 +14,24 @@ import { Tags } from '../tags';
 import type { Keep, Kit, ScrapbookPictures } from './bookArt';
 import { photosPerSpread, scrapbookLayout, type ScrapbookLayout } from './layout';
 import { drawOpenBook, drawSwingingOpen, type BookTouch } from './openScrapbook';
-import { cameInWords, isMet, type Printed } from './printedPages';
+import { cameInWords, type Printed } from './printedPages';
 import { ScrapbookMotion } from './scrapbookMotion';
+import { KEEP, RESET, settingsWords } from './settingsPage';
+import { statWords, type StatPage } from './statLines';
 import { metWords, photosWords, Spreads, tabOf, type Spread, type Tab, type Way } from './spreads';
 
 export interface EncyclopediaActions {
   /** The player has looked at a zombie's own pages. */
   onGuestSeen: (id: ZombieSprite) => void;
+  /** The player threw the diner away, to start with a new one. */
+  onResetGame: () => void;
+}
+
+/** What the book shows, looked up while it is open. */
+export interface ScrapbookContent {
+  guests: readonly Guest[];
+  /** Only looked up while a Stats page is seen: they change with everything that happens. */
+  stats: () => readonly StatPage[];
 }
 
 const CORNER = { x: 0, y: 0 };
@@ -29,7 +41,7 @@ const STILLS: Partial<Record<ZombieSprite, number>> = { 'zombie-dj': 4, 'zombie-
 /**
  * The zombie encyclopedia: a scrapbook of everyone who has been in, opened with the level jar. It
  * rises shut and swings open. Everything is drawn on one canvas that fills the window, with real
- * buttons over what can be pressed (hitLayer.ts). It shows the guests it is given.
+ * buttons over what can be pressed (hitLayer.ts). It shows the guests and stats it is given.
  */
 export class EncyclopediaView {
   private readonly canvas = el('canvas', {
@@ -45,7 +57,6 @@ export class EncyclopediaView {
   private readonly words = el('p', { className: 'visually-hidden', 'aria-live': 'polite' });
   private readonly hits: HitLayer;
   private readonly motion = new ScrapbookMotion();
-  private readonly stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   private pictures: ScrapbookPictures | null = null;
   private layout: ScrapbookLayout | null = null;
   /** The window's size the layout and the kept pictures are for. */
@@ -57,6 +68,12 @@ export class EncyclopediaView {
   private printed = '';
   /** What it was last drawn from, to draw it again only when that has changed. */
   private drawn = '';
+  /** The kind of page last put into words. */
+  private described: Spread['kind'] = 'photos';
+  /** Settings asks whether to throw the diner away. */
+  private asking = false;
+  /** The button the keyboard goes to once it is there. */
+  private focusNext: string | null = null;
   private lastMs = 0;
   private returnFocus: HTMLElement | null = null;
 
@@ -93,23 +110,24 @@ export class EncyclopediaView {
     this.dialog.remove();
   }
 
-  /** Moves and draws it; called every frame. `read` looks the guests up. */
-  update(read: () => readonly Guest[], nowMs: number): void {
+  /** Moves and draws it; called every frame. `read` looks up what it shows. */
+  update(read: () => ScrapbookContent, nowMs: number): void {
     const ms = clamp(nowMs - this.lastMs, 0, 50);
     this.lastMs = nowMs;
     const { motion, pictures } = this;
     if (!pictures || !motion.isUp) return;
-    motion.step(ms, this.stillness.matches);
+    motion.step(ms, reducedMotion());
     if (!motion.isUp) {
       this.canvas.remove();
       this.drawn = '';
       return;
     }
+    if (motion.here.kind !== 'settings') this.asking = false;
     const layout = this.fitted();
-    const guests = read();
-    this.draw({ pictures, layout, keep: this.keep }, guests);
+    const content = read();
+    this.draw({ pictures, layout, keep: this.keep }, content);
     const { here } = motion;
-    const shown = here.kind === 'guest' ? guests[here.i] : undefined;
+    const shown = here.kind === 'guest' ? content.guests[here.i] : undefined;
     if (shown?.isNew && motion.ready && !motion.flight) this.actions.onGuestSeen(shown.id);
   }
 
@@ -130,7 +148,7 @@ export class EncyclopediaView {
   // --- What the player does ---
 
   private turnTo(to: Spread | null, flip: boolean): void {
-    if (to) this.motion.turnTo(to, this.spreads, flip, this.stillness.matches);
+    if (to) this.motion.turnTo(to, this.spreads, flip, reducedMotion());
   }
 
   private readonly turnPage = (by: Way): void =>
@@ -149,6 +167,12 @@ export class EncyclopediaView {
     else if (tabOf(here) !== tab) this.turnTo({ kind: 'photos', n: 0 }, true);
   };
 
+  /** Asks before a reset, or no longer; the keyboard follows to the button that is there now. */
+  private readonly ask = (asking: boolean): void => {
+    this.asking = asking;
+    this.focusNext = asking ? KEEP : RESET;
+  };
+
   private readonly onKey = (event: KeyboardEvent): void => {
     const { motion } = this;
     if (!motion.isOpen || event.defaultPrevented) return;
@@ -156,16 +180,21 @@ export class EncyclopediaView {
     else if (event.key === 'ArrowRight') this.turnPage(1);
     else if (event.key !== 'Escape') return;
     else if (motion.ready && motion.here.kind === 'guest') this.backToPhotos();
+    else if (this.asking) this.ask(false);
     else this.close();
     event.preventDefault();
   };
 
   // --- Drawing ---
 
-  private draw(kit: Kit, guests: readonly Guest[]): void {
+  private draw(kit: Kit, content: ScrapbookContent): void {
     const { motion, hits, spreads } = this;
     const { risen, opened, here, flight, ready } = motion;
-    const printed = JSON.stringify(guests);
+    const { guests } = content;
+    const hasStats = [here, ...(flight?.path ?? [])].some(({ kind }) => kind === 'stats');
+    const stats = hasStats ? content.stats() : [];
+    const settings = { reducedMotion: reducedMotion(), asking: this.asking };
+    const printed = JSON.stringify([guests, stats, settings]);
     const drawn = JSON.stringify([
       [this.window, printed, hits.touched],
       [risen, opened, here, flight, ready],
@@ -183,7 +212,7 @@ export class EncyclopediaView {
     context.globalAlpha = 0.62 * up;
     fill(0, 0, screen.w, screen.h, INK);
     context.globalAlpha = 1;
-    const book: Printed = { guests, spreads };
+    const book: Printed = { guests, stats, settings, spreads };
     if (ready) {
       const tags = new Tags(fill, hits.touched);
       const touch: BookTouch = {
@@ -192,10 +221,15 @@ export class EncyclopediaView {
         onPhoto: (i) => this.turnTo({ kind: 'guest', i }, true),
         onBack: this.backToPhotos,
         onTab: this.openTab,
+        onMotion: setReducedMotion,
+        onAsk: this.ask,
+        onReset: this.actions.onResetGame,
       };
       drawOpenBook(context, kit, book, here, flight, this.keepPage, touch);
       this.drawEdgeTags(layout, tags);
       hits.sync(tags.hits, CORNER, layout);
+      if (this.focusNext) hits.focus(this.focusNext);
+      this.focusNext = null;
     } else {
       const flat = picture(screen.w, screen.h, () => {});
       drawOpenBook(contextOf(flat), kit, book, here, null, this.keepPage, null);
@@ -203,7 +237,7 @@ export class EncyclopediaView {
       drawSwingingOpen(context, kit, flat, opened);
       hits.sync([], CORNER, layout);
     }
-    this.describe(guests);
+    this.describe(book);
   }
 
   /** Close, and the arrows at the sides. */
@@ -226,20 +260,28 @@ export class EncyclopediaView {
   private readonly keep: Keep = (key, make) => kept(this.kept, key, make);
   private readonly keepPage: Keep = (key, make) => kept(this.pages, key, make);
 
-  /** What a screen reader finds: the photos, or all about the zombie shown. */
-  private describe(guests: readonly Guest[]): void {
-    const lines = this.wordsFor(guests);
+  /**
+   * What a screen reader finds: the photos, all about the zombie shown, the settings, or the stats.
+   * Those go up all the time while the diner runs, so they are said as they were when the page was
+   * opened.
+   */
+  private describe(book: Printed): void {
+    const { kind } = this.motion.here;
+    if (kind === 'stats' && this.described === kind) return;
+    this.described = kind;
+    const lines = this.wordsFor(book);
     const text = lines.map((line) => (line.endsWith('.') ? line : `${line}.`)).join(' ');
     if (this.words.textContent !== text) this.words.textContent = text;
   }
 
-  private wordsFor(guests: readonly Guest[]): string[] {
+  private wordsFor({ guests, stats, settings }: Printed): string[] {
     const { here } = this.motion;
     if (here.kind === 'photos')
       return ['Zombies', metWords(guests), photosWords(here.n, this.spreads)];
-    const guest = here.kind === 'guest' ? guests[here.i] : undefined;
-    if (here.kind !== 'guest' || !guest)
-      return [here.kind === 'stats' ? 'Stats' : 'Settings', 'Not ready yet'];
+    if (here.kind === 'stats') return statWords(stats);
+    if (here.kind === 'settings') return settingsWords(settings);
+    const guest = here.kind === 'guest' && guests[here.i];
+    if (!guest) return [];
     const number = `Number ${here.i + 1} of ${guests.length}`;
     if (!isMet(guest)) return [number, 'Has not been in yet'];
     const favorite = guest.dish.known ? guest.dish.name : 'not known yet';

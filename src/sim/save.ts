@@ -1,17 +1,20 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
 import { BOOK_IDS } from './books';
+import type { GuestBook } from './guests';
+import { LOOKS } from './looks';
 import { DISH_IDS } from './dishes';
 import { RECIPE_IDS } from './recipes';
 import { SECRET_DISH_IDS } from './secretDishes';
 import { NODE_IDS } from './skillNodes';
 import type { GameState } from './state';
+import { newStats, type LifetimeStats } from './stats';
 import { HANDLING_KINDS, type Worker } from './workers';
 import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 /** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
 export interface SaveData {
@@ -77,7 +80,35 @@ function isGameState(value: unknown): value is GameState {
     value.customers.every(isCustomer) &&
     isPositiveInteger(value.nextCustomerId) &&
     (value.bellRungMs === null || isNonNegativeNumber(value.bellRungMs)) &&
+    isStats(value.stats) &&
+    isGuestBook(value.guests) &&
     isUint32(value.rngState)
+  );
+}
+
+function isGuestBook(value: unknown): value is GuestBook {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([look, guest]) =>
+        isOneOf(LOOKS, look) &&
+        isRecord(guest) &&
+        isPositiveInteger(guest.visits) &&
+        typeof guest.isNew === 'boolean',
+    )
+  );
+}
+
+function isStats(value: unknown): value is LifetimeStats {
+  if (!isRecord(value)) return false;
+  return (
+    Object.entries(newStats()).every(
+      ([key, start]) => typeof start !== 'number' || isNonNegativeNumber(value[key]),
+    ) &&
+    isRecord(value.dishesCooked) &&
+    Object.entries(value.dishesCooked).every(
+      ([id, times]) => isOneOf(RECIPE_IDS, id) && isPositiveInteger(times),
+    )
   );
 }
 

@@ -1,8 +1,8 @@
 # Architecture
 
-A map of the code as it is now (v1 in progress). What the game should do is in
-[docs/design.md](docs/design.md); what is built next is in
-[docs/build-plan.md](docs/build-plan.md). Each layer has a deeper document,
+A map of the code as it is now. What the game should do is in
+[docs/design.md](docs/design.md); ideas for later are in
+[docs/future-work.md](docs/future-work.md). Each layer has a deeper document,
 linked in the table below.
 
 ## Layers
@@ -94,6 +94,4 @@ cooking, `ledger.ts` pays coins and XP and grants levels.
 
 ## Planned, not built
 
-- **VIP customers** (V1–V8): the first zombie types the sim knows; see
-  `docs/design.md`, "VIP customers".
-- **iOS** (after v1, through Capacitor).
+- **iOS** (through Capacitor).

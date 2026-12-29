@@ -5,7 +5,7 @@ import {
   type SpriteEntry,
   type SpriteIndex,
 } from '../game/spriteIndex';
-import { VIP_SPRITES } from '../game/pose';
+import { VIP_LOOKS } from '../sim/looks';
 import type { VipKind } from '../sim/vips';
 
 const VIP_NAMES: Record<VipKind, string> = {
@@ -17,7 +17,7 @@ const VIP_NAMES: Record<VipKind, string> = {
 
 /** The note for a VIP's look: which VIP it is, and that it is in the game. Undefined for others. */
 export function vipNote(sprite: string): string | undefined {
-  const kind = (Object.keys(VIP_SPRITES) as VipKind[]).find((k) => VIP_SPRITES[k] === sprite);
+  const kind = (Object.keys(VIP_LOOKS) as VipKind[]).find((k) => VIP_LOOKS[k] === sprite);
   return kind ? `VIP: ${VIP_NAMES[kind]}, in the game` : undefined;
 }
 

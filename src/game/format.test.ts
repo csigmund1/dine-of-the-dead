@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatCoins, formatDuration, shortCoins } from './format';
+import { formatClock, formatCoins, formatDuration, formatPlayTime, shortCoins } from './format';
+
+describe('formatPlayTime', () => {
+  it.each([
+    [0, '0s'],
+    [42_000, '42s'],
+    [90_000, '1m'],
+    [3_599_000, '59m'],
+    [4_500_000, '1h 15m'],
+    [100_860_000, '1d 4h'],
+  ])('%i ms is %s', (ms, text) => expect(formatPlayTime(ms)).toBe(text));
+});
 
 describe('formatDuration', () => {
   it.each([

@@ -1,7 +1,9 @@
 import { learn } from './books';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
+import type { Look } from './looks';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
+import { countPayment, countSpent } from './stats';
 
 /**
  * Coins, XP and brains only change through here, so the rules that hang off them live in one
@@ -12,11 +14,16 @@ import type { GameState } from './state';
 export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
   | { kind: 'levelUp'; level: number; unlocks: Unlocks }
+  | { kind: 'met'; look: Look }
   | { kind: 'sousChefCut'; recipeId: RecipeId };
 
-/** The player pays for something (a dish, a hire). Callers check there are enough coins. */
-export function spend(state: GameState, amount: number): void {
+/**
+ * The player pays for something (a dish, a hire). Callers check there are enough coins. `on` is given
+ * when the stats count it apart.
+ */
+export function spend(state: GameState, amount: number, on?: 'dish'): void {
   state.coins -= amount;
+  countSpent(state, amount, on === 'dish');
 }
 
 /** Coins come back from something the player sells. */
@@ -57,20 +64,27 @@ export function reachLevels(state: GameState, events: SimEvent[]): void {
 /** Keeps sums of fractions such as 0.1 from falling just short of a whole coin. */
 const ROUNDING_SLACK = 1e-6;
 
+/** What a zombie pays: the price of its food, and a tip on top. */
+export interface Bill {
+  price: number;
+  tip: number;
+}
+
 /**
- * A customer pays `amount`, which may be a fraction (tips are). Only whole coins change hands; what
+ * A customer pays its bill, which may come to a fraction (tips do). Only whole coins change hands; what
  * is left over is kept for the next payment, so even the smallest bonus to tips pays out in time.
  */
 export function earn(
   state: GameState,
   events: SimEvent[],
-  amount: number,
+  { price, tip }: Bill,
   customerId: number,
 ): void {
-  const owed = amount + state.coinFraction;
+  const owed = price + tip + state.coinFraction;
   const coins = Math.floor(owed + ROUNDING_SLACK);
   state.coinFraction = Math.max(0, owed - coins);
   state.coins += coins;
+  countPayment(state, coins, tip);
   events.push({ kind: 'paid', customerId, amount: coins });
 }
 

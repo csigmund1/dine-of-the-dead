@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { BOOKS } from './books';
 import { EXPANSIONS, SHOP } from './catalog';
 import { createCustomer, customerTable } from './customers';
-import { STARTING_FLOOR_SIZE } from './grid';
+import { DIRECTION_NAMES, STARTING_FLOOR_SIZE } from './grid';
 import { ofKind } from './items';
 import { STAFF_SLOT_LEVELS } from './levels';
 import { PRESET_IDS, presetState, STAGE_IDS, STAGES } from './presets';
 import { deserialize, serialize } from './save';
+import { skillNode } from './skillNodes';
 import { createInitialState, runTicks } from './state';
 
 describe('presets', () => {
@@ -35,7 +36,28 @@ describe('presets', () => {
     for (const book of state.ownedBooks) expect(BOOKS[book].level).toBeLessThanOrEqual(level);
     for (const { recipeId } of stage.dishes) expect(state.knownRecipes).toContain(recipeId);
     expect(stage.dishes).toHaveLength(state.items.filter(ofKind('counter')).length);
-    expect(state.brains).toBeGreaterThanOrEqual(0);
+  });
+
+  it.each(STAGE_IDS)('%s has zombies sitting down facing all four ways', (id) => {
+    const state = presetState(id);
+    const seated = new Set<string>();
+    for (let i = 0; i < 3000 && seated.size < 4; i++) {
+      runTicks(state, 1);
+      for (const { stage, facing } of state.customers) if (stage === 'eating') seated.add(facing);
+    }
+    expect([...seated].sort()).toEqual([...DIRECTION_NAMES].sort());
+  });
+
+  it('have more of the skill tree at a higher level, with brains left until it is full', () => {
+    const owned = STAGE_IDS.map((id) => presetState(id).ownedNodes.length);
+    expect(owned).toEqual([...owned].sort((a, b) => a - b));
+    expect(owned[0]).toBeGreaterThan(0);
+    for (const id of STAGE_IDS.filter((stage) => stage !== 'endgame'))
+      expect(presetState(id).brains).toBeGreaterThan(0);
+    const sizes = (id: (typeof STAGE_IDS)[number]) =>
+      new Set(presetState(id).ownedNodes.map((node) => skillNode(node).size));
+    expect(sizes('mid')).toContain('medium');
+    expect(sizes('late')).toContain('big');
   });
 
   it.each(STAGE_IDS)('%s opens busy, with a table at every chair, and goes on running', (id) => {

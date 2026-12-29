@@ -43,6 +43,8 @@ browser once with `npx playwright install chromium`.
   (`src/main.ts`) and the scene's public methods.
 - **Clicks go by screen position** (`tileScreenPos`), so a change to anchors,
   origins, zoom or the camera can move them.
+- **Less motion** is the game's own setting, so `emulateMedia` does nothing: call `reduceMotion(page)`
+  before `startGame`.
 - Headless Chrome renders in software and the ground is costly: tests that
   sample frames run at `?speed=0.5` (see `worker-place.spec.ts`).
 - **Screenshots:** `page.screenshot({ path: 'test-results/<name>.png' })`, or
