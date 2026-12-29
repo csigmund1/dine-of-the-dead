@@ -31,6 +31,11 @@ export function refundCoins(state: GameState, amount: number): void {
   state.coins += amount;
 }
 
+/** Coins from a popped bubble: not a zombie's payment, so not in the stats. */
+export function gainCoins(state: GameState, amount: number): void {
+  state.coins += amount;
+}
+
 /** The player spends brains on the skill tree. Callers check there are enough. */
 export function spendBrains(state: GameState, brains: number): void {
   state.brains -= brains;

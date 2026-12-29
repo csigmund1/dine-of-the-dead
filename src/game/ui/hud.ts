@@ -5,7 +5,9 @@ import type { BookId } from '../../sim/books';
 import type { Unlocks } from '../../sim/levels';
 import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
+import type { Frenzy } from '../../sim/frenzy';
 import { button, choiceList, el } from './dom';
+import { FrenzyMeter } from './frenzyMeter';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
 import type { BrainStatus } from './brain/brainWords';
@@ -33,6 +35,8 @@ export interface HudStatus
   forSale: ForSale | null;
   /** Who has been in, and the stats; only asked for while the scrapbook is open. */
   scrapbook: () => ScrapbookContent;
+  /** The prototype's meter; undefined where it doesn't run. */
+  frenzy: Frenzy | undefined;
 }
 
 /** Callbacks for the HUD's buttons. */
@@ -52,6 +56,8 @@ export interface DevActions {
   onAddCoins: () => void;
   onLevelUp: () => void;
   onMeetEveryone: () => void;
+  /** Only with the frenzy prototype. */
+  onFillMeter?: () => void;
   /** The ready-made restaurant being played, or null for the player's own. */
   preset: PresetId | null;
   onPreset: (preset: PresetId | null) => void;
@@ -77,6 +83,7 @@ export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
   private readonly sellTag: SellTag;
+  private readonly frenzyMeter = new FrenzyMeter();
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
@@ -113,6 +120,7 @@ export class Hud {
         button('Level up', dev.onLevelUp),
         button('Meet everyone', dev.onMeetEveryone),
       );
+      if (dev.onFillMeter) cheats.append(button('Fill meter', dev.onFillMeter));
       this.root.append(cheats);
     }
     parent.append(this.root);
@@ -128,6 +136,10 @@ export class Hud {
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
     this.encyclopedia.update(status.scrapbook, nowMs);
+    if (status.frenzy) {
+      if (!this.frenzyMeter.root.isConnected) this.root.prepend(this.frenzyMeter.root);
+      this.frenzyMeter.update(status.frenzy);
+    }
     this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }

@@ -18,6 +18,8 @@ export interface Settings {
    * (?vip=high-roller; ?vip=normal for no VIPs). See rollKind.
    */
   vip: CustomerKind | null;
+  /** Dev mode: the prototype of the frenzy meter and its bubbles (?dev&frenzy; see sim/frenzy.ts). */
+  frenzy: boolean;
 }
 
 const DEV_COOK_MS = 3000;
@@ -36,6 +38,7 @@ export function readSettings(search: string): Settings {
     preset: dev && isPresetId(preset) ? preset : null,
     look: dev && isZombieSprite(look) ? look : null,
     vip: dev && isCustomerKind(vip) ? vip : null,
+    frenzy: dev && params.has('frenzy'),
   };
 }
 

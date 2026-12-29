@@ -2,14 +2,12 @@ import type Phaser from 'phaser';
 import type { Customer } from '../sim/customers';
 import type { SimEvent } from '../sim/ledger';
 import type { GameState } from '../sim/state';
+import { floatText } from './floatingText';
 import { FRONT_DEPTH, type Point } from './iso';
 import type { Motion } from './motion';
 import { TEX } from './placeholderArt';
 import type { View } from './view';
 
-/** How far (screen px) and how long (ms) a payment amount floats up before fading. */
-const FLOAT_RISE = 28;
-const FLOAT_MS = 1000;
 /** Height (world px) of a figure's head above its feet, where its payment shows. */
 const HEAD_HEIGHT = 44;
 
@@ -43,7 +41,7 @@ export class Payments {
       const customer = state.customers.find((c) => c.id === event.customerId);
       if (!customer) continue; // already out of the door
       const head = this.headOf(customer);
-      this.floatText(`+${event.amount}`, head);
+      floatText(this.scene, this.view, `+${event.amount}`, head);
       if (customer.kind === 'high-roller') this.coins.explode(BURST_COINS, head.x, head.y);
     }
   }
@@ -56,27 +54,5 @@ export class Payments {
   private headOf(customer: Customer): Point {
     const { foot } = this.motion.drawn(customer);
     return { x: foot.x, y: foot.y - HEAD_HEIGHT };
-  }
-
-  private floatText(text: string, at: Point): void {
-    const p = this.view.worldToScreen(at);
-    const label = this.view.screen(
-      this.scene.add
-        .text(p.x, p.y, text, {
-          fontFamily: 'monospace',
-          fontSize: '16px',
-          color: '#f2d060',
-          stroke: '#1a1420',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5, 1),
-    );
-    this.scene.tweens.add({
-      targets: label,
-      y: p.y - FLOAT_RISE,
-      alpha: 0,
-      duration: FLOAT_MS,
-      onComplete: () => label.destroy(),
-    });
   }
 }

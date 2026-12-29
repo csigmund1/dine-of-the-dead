@@ -2,8 +2,9 @@ import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
 import { countVisit } from './guests';
-import type { Chair, Table } from './items';
+import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
+import { frenzyArrivals, frenzyServed, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
 import { foodOnTheWay, unclaimedDishes } from './orders';
@@ -113,10 +114,24 @@ export function servingsLeft(state: GameState, customer: Customer): number {
   return Math.max(1, customer.servings - eaten);
 }
 
-/** How many times as often as at level 1 zombies come in. */
+/** How many times as often as at level 1 zombies come in, outside a rush. */
+const usualArrivalRate = (state: GameState): number =>
+  1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals');
+
+/** The same now: a bell's rush in a frenzy brings no more than the larger of the two. */
 const arrivalRate = (state: GameState): number =>
-  (1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals')) *
-  (rushLeft(state) > 0 ? RUSH_ARRIVALS : 1);
+  usualArrivalRate(state) *
+  Math.max(rushLeft(state) > 0 ? RUSH_ARRIVALS : 1, frenzyArrivals(state));
+
+/** Zombies a minute that one seat can take, from measuring the presets. */
+const SERVED_PER_SEAT = 1.2;
+
+/** About how many zombies a minute this diner serves with food out and staff to spare. */
+export function servedPerMinute(state: GameState): number {
+  const meanGapMs = (ARRIVAL_GAP_MS.min + ARRIVAL_GAP_MS.max) / 2;
+  const come = (usualArrivalRate(state) * 60_000) / meanGapMs;
+  return Math.min(come, Math.max(1, state.items.filter(ofKind('chair')).length) * SERVED_PER_SEAT);
+}
 
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
 function patienceLeft(state: GameState, waitedMs: number): number {
@@ -134,7 +149,7 @@ export function billOf(
   const { price } = dishInfo(order);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
-  const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
+  const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs)) * frenzyTips(state);
   return {
     price: servings * price,
     tip: servings * tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1),
@@ -146,6 +161,7 @@ export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
   gainXp(state, SERVE_XP * customer.servings);
   countServed(state, customer.servings);
+  frenzyServed(state, customer);
 }
 
 /** The chair a customer is heading for or sitting on, if it has picked one and it is still there. */
@@ -251,6 +267,7 @@ function advance(
         !foodOnTheWay(state, customer) &&
         !customer.pot
       ) {
+        frenzyWalkout(state);
         leave(state, customer);
       }
       return;

@@ -6,6 +6,8 @@ const DRAG_THRESHOLD = 6;
 
 /** What the scene does for each gesture. Points are in world coordinates. */
 export interface GestureHandlers {
+  /** Something is pressed here at once, before it can become a tap or a pan: true if it was. */
+  press(world: Point): boolean;
   /** The item a press here would drag, or null to pan the camera instead. */
   draggableAt(world: Point): number | null;
   tap(world: Point): void;
@@ -27,12 +29,13 @@ export function listenForGestures(
   on: GestureHandlers,
 ): void {
   let pressedItemId: number | null = null;
-  let gesture: 'tap' | 'pan' | 'drag' = 'tap';
+  let gesture: 'tap' | 'pan' | 'drag' | 'pressed' = 'tap';
   const worldAt = (p: Phaser.Input.Pointer): Point => toWorld(p.x, p.y);
   const input = scene.input;
 
   input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-    gesture = 'tap';
+    gesture = on.press(worldAt(pointer)) ? 'pressed' : 'tap';
+    if (gesture === 'pressed') return;
     pressedItemId = on.draggableAt(worldAt(pointer));
   });
 

@@ -1,5 +1,6 @@
 import { TICK_MS } from './clock';
-import { updateCustomers, type Customer } from './customers';
+import { servedPerMinute, updateCustomers, type Customer } from './customers';
+import { updateFrenzy, type Frenzy } from './frenzy';
 import { STARTING_FLOOR_SIZE } from './grid';
 import type { GuestBook } from './guests';
 import { placeItem, STARTING_LAYOUT, type PlacedItem } from './items';
@@ -50,6 +51,8 @@ export interface GameState {
   guests: GuestBook;
   /** Seeded random generator state (see random.ts). */
   rngState: number;
+  /** Prototype, dev mode only: never saved (see frenzy.ts and serialize). */
+  frenzy?: Frenzy;
 }
 
 export const STARTING_COINS = 100;
@@ -100,6 +103,7 @@ export function tick(state: GameState, { forcedKind }: TickOptions = {}): SimEve
   updateKitchen(state);
   updateJobs(state);
   updateCustomers(state, events, forcedKind);
+  if (state.frenzy) updateFrenzy(state, servedPerMinute(state));
   reachLevels(state, events);
   return events;
 }

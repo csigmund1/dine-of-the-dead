@@ -709,3 +709,10 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
 - **Whole-codebase review (2026-12-28).** What the brain screen says a reset gives back comes from the sim's
   rule now, saves with bad stats or guests are tested to be refused, and the screens' layout tests share one
   list of windows. Left for later: the four full-window screens' common set-up (TECH_DEBT).
+
+## Core loop ([plan](plans/core-loop.md))
+
+- **Step 1, a prototype of the frenzy (2026-12-29).** The draining meter with its tiers, bubbles to pop and the
+  frenzy, behind `?dev&frenzy`. Its state is an optional part of `GameState` that `serialize` leaves out, so the save
+  version stays and nobody's diner is thrown away. The drain follows what the diner could serve
+  (`servedPerMinute`). A press on a bubble counts when the pointer goes down, not when it lifts.

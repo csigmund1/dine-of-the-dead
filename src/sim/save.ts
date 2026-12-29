@@ -30,7 +30,9 @@ export interface SaveStore {
 }
 
 export function serialize(state: GameState, savedAtMs: number): string {
-  const data: SaveData = { version: SAVE_VERSION, savedAtMs, state };
+  const saved = { ...state };
+  delete saved.frenzy; // a prototype
+  const data: SaveData = { version: SAVE_VERSION, savedAtMs, state: saved };
   return JSON.stringify(data);
 }
 

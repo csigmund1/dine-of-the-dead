@@ -10,6 +10,7 @@ describe('readSettings', () => {
       preset: null,
       look: null,
       vip: null,
+      frenzy: false,
     });
   });
 
@@ -21,6 +22,7 @@ describe('readSettings', () => {
       preset: null,
       look: null,
       vip: null,
+      frenzy: false,
     });
   });
 
@@ -46,6 +48,11 @@ describe('readSettings', () => {
     expect(readSettings('?dev&vip=normal').vip).toBe('normal'); // no VIPs
     expect(readSettings('?dev&vip=nope').vip).toBeNull();
   });
+});
+
+it('reads the frenzy prototype in dev mode only', () => {
+  expect(readSettings('?dev&frenzy').frenzy).toBe(true);
+  expect(readSettings('?frenzy').frenzy).toBe(false);
 });
 
 describe('searchForPreset', () => {

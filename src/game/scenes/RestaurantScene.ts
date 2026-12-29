@@ -12,6 +12,7 @@ import {
 import { SECRET_BOOK_ID } from '../../sim/secretDishes';
 import { canTakeOrder, isStocked, startCooking, type StockedCounter } from '../../sim/kitchen';
 import { bellStatus, ringBell } from '../../sim/dinnerBell';
+import { fillMeter } from '../../sim/frenzy';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
@@ -49,6 +50,7 @@ import { guestsOf } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
 import { CustomerFigures } from '../customerFigures';
+import { FrenzyBubbles } from '../frenzyBubbles';
 import { SoundWaves } from '../soundWaves';
 import { zombieName } from '../zombieEntries';
 import { sendAway, type Customer } from '../../sim/customers';
@@ -76,6 +78,7 @@ export class RestaurantScene extends Phaser.Scene {
   private customers!: CustomerFigures;
   private soundWaves!: SoundWaves;
   private motion!: Motion;
+  private bubbles!: FrenzyBubbles;
   /** Read-only views for the browser tests (see sceneProbe.ts). */
   probe!: SceneProbe;
   /** The stove the cookbook was opened for, if one was tapped. */
@@ -113,6 +116,7 @@ export class RestaurantScene extends Phaser.Scene {
     const spriteOf = (customer: Customer) => this.settings.look ?? lookOf(customer);
     this.customers = new CustomerFigures(this, this.view, this.motion, spriteOf, sprites);
     this.soundWaves = new SoundWaves(this, this.view, this.motion, spriteOf);
+    this.bubbles = new FrenzyBubbles(this, this.view, this.motion);
     this.editor = new ItemEditor(this, this.session.state, this.view);
     this.overlay = new StatusOverlay(
       this,
@@ -132,6 +136,7 @@ export class RestaurantScene extends Phaser.Scene {
       customers: this.customers,
       soundWaves: this.soundWaves,
       overlay: this.overlay,
+      bubbles: this.bubbles,
     });
     this.hud = new Hud(document.body, {
       onEdit: () => this.setEditMode(!this.editMode),
@@ -180,6 +185,7 @@ export class RestaurantScene extends Phaser.Scene {
     this.workers.update(state, time);
     this.customers.update(state);
     this.soundWaves.update(state);
+    this.bubbles.update(state);
     this.editor.update();
     this.overlay.update(state, (item) => this.itemFoot(item), events);
     this.updateHud(events, time);
@@ -202,6 +208,7 @@ export class RestaurantScene extends Phaser.Scene {
         bell: bellStatus(state),
         shop: () => shopStatusOf(this.session.state),
         forSale: this.itemForSale(),
+        frenzy: state.frenzy,
         skills: {
           level: state.level,
           brains: state.brains,
@@ -249,6 +256,7 @@ export class RestaurantScene extends Phaser.Scene {
       onAddCoins: () => grantCoins(state, CHEAT_COINS),
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
       onMeetEveryone: () => meetEveryone(state),
+      ...(state.frenzy ? { onFillMeter: () => fillMeter(state) } : {}),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
@@ -322,6 +330,7 @@ export class RestaurantScene extends Phaser.Scene {
   /** In edit mode, pressing on an item and moving drags it; anything else that moves pans. */
   private setUpInput(): void {
     listenForGestures(this, (x, y) => this.view.screenToWorld(x, y), {
+      press: (world) => !this.editMode && this.bubbles.press(this.session.state, world),
       draggableAt: (world) => (this.editMode ? (this.editor.itemUnder(world)?.id ?? null) : null),
       tap: (world) => this.onTap(world),
       pan: (dx, dy) => this.view.pan(dx, dy),
