@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import type { Customer } from '../../src/sim/customers';
 import { nearestTile, type Tile } from '../../src/sim/grid';
@@ -402,6 +402,17 @@ export async function stockCounter(page: Page, servings: number): Promise<void> 
 /** Stops zombies coming in on their own, for tests about workers alone. */
 export async function noArrivals(page: Page): Promise<void> {
   await page.evaluate(() => (window.__session!.state.nextArrivalMs = Number.MAX_SAFE_INTEGER));
+}
+
+/** The button is on the screen, big enough for a finger, with nothing over it. */
+export async function expectPressable(button: Locator, ratio = 0.95): Promise<void> {
+  await expect(button).toBeInViewport({ ratio });
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
+  if (await button.isEnabled()) await button.click({ trial: true });
+}
+export async function expectAllPressable(dialog: Locator): Promise<void> {
+  for (const button of await dialog.getByRole('button').all()) await expectPressable(button);
 }
 
 /** The cookbook: the bookcase, or a book open in front of it. */

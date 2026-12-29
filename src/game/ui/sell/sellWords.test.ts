@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SHOP } from '../../../sim/catalog';
+import { SHOP_KINDS } from '../../../sim/catalog';
 import { sellPrice } from '../../../sim/sell';
+import { createInitialState } from '../../../sim/state';
+import { stoveOf } from '../../../sim/testUtils';
 import { textWidth } from '../shelf/font';
-import { askText, sellName, sellText, TAG_SIZE, type ForSale } from './sellWords';
+import { askText, forSaleOf, sellName, sellText, TAG_SIZE, type ForSale } from './sellWords';
 
 const table: ForSale = {
   id: 4,
@@ -20,8 +22,18 @@ describe('the Sell tag', () => {
     );
   });
 
+  it('says of an item what it is called, what it gives and what keeps it', () => {
+    const state = createInitialState();
+    const stove = stoveOf(state);
+    const sale = { id: stove.id, name: 'Grimy stove', price: 75 };
+    const only = 'Your only stove has to stay. Buy another first.';
+    expect(forSaleOf(state, stove)).toEqual({ ...sale, obstacle: only });
+    state.items.push({ ...stove, id: 99, tile: { col: 5, row: 5 } });
+    expect(forSaleOf(state, stove)).toEqual({ ...sale, obstacle: null });
+  });
+
   it('has room for the question about the dearest item', () => {
-    const price = Math.max(...Object.keys(SHOP).map((kind) => sellPrice(kind as 'stove')));
+    const price = Math.max(...SHOP_KINDS.map(sellPrice));
     expect(textWidth(askText({ ...table, price }), true) + 2).toBeLessThanOrEqual(TAG_SIZE.w);
   });
 });

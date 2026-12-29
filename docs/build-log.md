@@ -684,6 +684,10 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   last of a kind stays. The tag first hung at the item, where it covered the furniture next to it on a phone, so
   now it hangs over the Edit sign. The browser suite needs `--workers=3` on the 8-core laptop: with 5 or more,
   tests time out.
+- **Clean-up after F1–F7 (2026-12-27),** the `/simplify` review of the whole furniture work. The shop loads the
+  furniture sheet once instead of once per set; one `shopStatusOf` serves the game and the tests; the
+  shop no longer works out levels itself. A catalogue page keeps two rows and adds columns, so a fifth
+  set fits, and a test fails if a set has no chair back. Left alone: the one-off `clean-set-*` art scripts.
 
 ## Stats and Settings pages (S1 to S4, [plan](plans/stats-and-settings.md))
 

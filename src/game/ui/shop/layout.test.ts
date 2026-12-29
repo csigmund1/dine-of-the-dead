@@ -141,6 +141,15 @@ describe.each(WINDOWS)('the shop in a window of %i by %i', (width, height) => {
       expect(wrapText(words, w).length, words).toBeLessThanOrEqual(most);
   });
 
+  it('a page keeps its two rows when there are more styles', () => {
+    const sheet = sheetRect(layout, 'kitchen');
+    const [four, six] = [4, 6].map((count) => pagesOf(sheet, count, upright).cells);
+    expect(new Set(six!.map(({ y, h }) => `${y} ${h}`))).toEqual(
+      new Set(four!.map(({ y, h }) => `${y} ${h}`)),
+    );
+    for (const cell of six!) expect(inside(cell, sheet)).toBe(true);
+  });
+
   it('the plan and the staff board fit, words and all', () => {
     const status = statusAt(1, 0);
     for (const id of ['floor', 'worker'] as const) {

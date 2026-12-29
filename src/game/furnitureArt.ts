@@ -1,4 +1,4 @@
-import type { FurnitureSet, ItemFacing, ItemKind, PlacedItem } from '../sim/items';
+import type { ItemFacing, ItemKind, PlacedItem } from '../sim/items';
 import type { Point } from './iso';
 
 /** The packed sprite holding one frame per item kind, set and drawn view from art/final/. */
@@ -22,8 +22,8 @@ export const furnitureFrame = (item: Pick<PlacedItem, 'kind' | 'set' | 'facing'>
   `${item.kind}-${item.set}-${FACING_VIEW[item.facing]}-0`;
 
 /** The frame that shows an item in the shop: its front, facing down-right. */
-export const shopFrame = (kind: ItemKind, set: FurnitureSet): string =>
-  furnitureFrame({ kind, set, facing: 'colPlus' });
+export const shopFrame = (piece: Pick<PlacedItem, 'kind' | 'set'>): string =>
+  furnitureFrame({ ...piece, facing: 'colPlus' });
 
 /** The packed sprite with the chair's backrest alone, for its two back views. */
 export const CHAIR_BACK_SPRITE = 'chair-back';

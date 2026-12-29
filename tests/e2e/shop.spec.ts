@@ -5,6 +5,7 @@ import {
   coins,
   editSign,
   enterEditMode,
+  expectAllPressable,
   inShop,
   itemLook,
   items,
@@ -228,16 +229,10 @@ test.describe('with less motion', () => {
   });
 });
 
-/** Every button is on the screen, big enough for a finger, with nothing over it. */
 async function checkButtons(page: Page, file: string): Promise<void> {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `test-results/shop-phone-${file}.png` });
-  for (const button of await shop(page).getByRole('button').all()) {
-    await expect(button).toBeInViewport({ ratio: 0.95 });
-    const box = (await button.boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(38);
-    if (await button.isEnabled()) await button.click({ trial: true });
-  }
+  await expectAllPressable(shop(page));
 }
 
 for (const [name, width, height] of [

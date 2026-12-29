@@ -15,19 +15,11 @@ import { bellStatus, ringBell } from '../../sim/dinnerBell';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
-import { sellCheck, sellItem, sellPrice } from '../../sim/sell';
-import { buyBook, buyItem, expandFloor, expansionOption, shopOptions } from '../../sim/shop';
-import { shopBoard } from '../../sim/shopBoard';
+import { sellItem } from '../../sim/sell';
+import { buyBook, buyItem, expandFloor } from '../../sim/shop';
 import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
 import { throwOut, throwOutSplit } from '../../sim/throwOut';
-import {
-  hireCheck,
-  hireCost,
-  hireWorker,
-  MAX_WORKERS,
-  nextSlotLevel,
-  sendWorker,
-} from '../../sim/workers';
+import { hireWorker, sendWorker } from '../../sim/workers';
 import { startAutosave } from '../autosave';
 import { listenForGestures } from '../gestures';
 import { BackdropView } from '../backdropView';
@@ -50,15 +42,9 @@ import { recipeRow, secretRow, type DishRow } from '../ui/bookcase/dishRows';
 import { counterView } from '../ui/counterView';
 import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
-import { CANT_SELL, type ForSale } from '../ui/sell/sellWords';
-import {
-  boughtNotice,
-  ownedOf,
-  pieceName,
-  type GoodId,
-  type Piece,
-  type ShopStatus,
-} from '../ui/shop/goods';
+import { forSaleOf, type ForSale } from '../ui/sell/sellWords';
+import { boughtNotice, type GoodId, type Piece } from '../ui/shop/goods';
+import { shopStatusOf } from '../ui/shop/status';
 import { guestsOf } from '../guestBook';
 import { View } from '../view';
 import { Motion } from '../motion';
@@ -214,7 +200,7 @@ export class RestaurantScene extends Phaser.Scene {
         dishes: (book) => this.dishesOf(book),
         editing: this.editMode,
         bell: bellStatus(state),
-        shop: () => this.shopStatus(),
+        shop: () => shopStatusOf(this.session.state),
         forSale: this.itemForSale(),
         skills: {
           level: state.level,
@@ -397,40 +383,10 @@ export class RestaurantScene extends Phaser.Scene {
   /** What is selected in edit mode, as the Sell tag shows it. */
   private itemForSale(): ForSale | null {
     const item = this.editMode ? this.editor.selectedItem() : undefined;
-    if (!item) return null;
-    const { result } = sellCheck(this.session.state, item.id);
-    return {
-      id: item.id,
-      name: pieceName(item),
-      price: sellPrice(item.kind),
-      obstacle: result === 'ok' || result === 'noItem' ? null : CANT_SELL[result](item.kind),
-    };
+    return item ? forSaleOf(this.session.state, item) : null;
   }
 
   // --- The shop ---
-
-  private shopStatus(): ShopStatus {
-    const { state } = this.session;
-    return {
-      coins: state.coins,
-      level: state.level,
-      items: shopOptions(state).map((option) => ({
-        ...option,
-        owned: ownedOf(state.items, option.kind),
-      })),
-      hire: {
-        result: hireCheck(state).result,
-        cost: hireCost(state),
-        slotLevel: nextSlotLevel(state),
-      },
-      workers: state.workers.length,
-      maxWorkers: MAX_WORKERS,
-      expansion: expansionOption(state),
-      floorSize: state.floorSize,
-      furniture: state.items.map(({ tile }) => ({ ...tile })),
-      board: shopBoard(state),
-    };
-  }
 
   private buyFromShop({ kind, set }: Piece): boolean {
     const item = buyItem(this.session.state, kind, set);
@@ -447,6 +403,6 @@ export class RestaurantScene extends Phaser.Scene {
       this.setEditMode(true);
       this.editor.selectItem(bought);
     }
-    this.hud.showNotice(boughtNotice(this.shopStatus(), id));
+    this.hud.showNotice(boughtNotice(shopStatusOf(this.session.state), id));
   }
 }

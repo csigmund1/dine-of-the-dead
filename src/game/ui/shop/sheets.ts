@@ -17,7 +17,7 @@ import {
   buyName,
   goodsOf,
   hasPrice,
-  KIND_PAGES,
+  pageName,
   PART_KINDS,
   PART_NAMES,
   PARTS,
@@ -27,6 +27,7 @@ import {
   workerGood,
   type Good,
   type Part,
+  type PieceGood,
 } from './goods';
 import { cardsOf, isPart, pageNames, pagesOf, sheetRect, slipHeight, tabHeight } from './layout';
 import { drawPaper } from './materials';
@@ -129,7 +130,7 @@ function drawCatalogue(scene: ShopScene, sheet: Rect, part: Part): void {
   const { fill, layout, status, kind } = scene;
   const goods = goodsOf(status, kind);
   const { half, listH, cells, room } = pagesOf(sheet, goods.length, layout.upright);
-  const tallest = Math.max(...goods.map((good) => pictureOf(scene, good).height));
+  const tallest = Math.max(...goods.map((good) => scene.pictures.items[good.id].height));
   const lines = cells.every(({ h }) => h - LABEL[2] >= tallest) ? 2 : 1;
   drawPaper(fill, sheet);
   drawPageNames(scene, sheet, part);
@@ -145,19 +146,17 @@ function drawCatalogue(scene: ShopScene, sheet: Rect, part: Part): void {
     fill(fold - 4, sheet.y, 3, sheet.h, '#d3c1ad');
     fill(fold, sheet.y, 1, sheet.h, '#f3f6ef');
   }
-  const good = scene.picked ?? goods[0];
+  const good = goods.find(({ id }) => id === scene.picked?.id) ?? goods[0];
   if (good) drawPicked(scene, good, sheet, room);
 }
 
 const isLocked = ({ result }: Good): boolean => result === 'needsLevel';
-const pictureOf = ({ pictures }: ShopScene, { piece }: Good) =>
-  piece ? pictures.items[piece.set][piece.kind] : pictures.worker;
 
 /** The part's pages by name: a tag to turn to each, and the open one written on the page itself. */
 function drawPageNames(scene: ShopScene, sheet: Rect, part: Part): void {
   const { fill, tags, touched, press, kind: open } = scene;
   for (const { kind, middle, rect } of pageNames(sheet, PART_KINDS[part])) {
-    const [id, name] = [`kind-${kind}`, KIND_PAGES[kind]];
+    const [id, name] = [`kind-${kind}`, pageName(kind)];
     const onPress = () => press.onKind(kind);
     if (kind !== open) {
       tags.text({ id, name, text: name, bold: true, onTop: true, onPress }, middle, rect.y, 2);
@@ -179,13 +178,13 @@ const LABEL = { 1: 13, 2: 22 } as const;
  */
 function drawGood(
   scene: ShopScene,
-  good: Good,
+  good: PieceGood,
   cell: Rect & { middle: number },
   lines: keyof typeof LABEL,
 ): void {
-  const { context, fill, tags, touched, motion, status, picked, press } = scene;
+  const { context, fill, tags, touched, motion, status, pictures, picked, press } = scene;
   const [x, foot] = [cell.middle, cell.y + cell.h - LABEL[lines]];
-  const art = pictureOf(scene, good);
+  const art = pictures.items[good.id];
   if (isLocked(good)) context.globalAlpha = 0.4;
   context.drawImage(art, x - Math.round(art.width / 2), foot - art.height);
   context.globalAlpha = 1;
@@ -210,15 +209,15 @@ function drawRing(fill: Fill, x: number, y: number, w: number, h: number): void 
   }
 }
 
-function drawPicked(scene: ShopScene, good: Good, sheet: Rect, room: Rect): void {
-  const { context, fill, layout, motion, keep } = scene;
+function drawPicked(scene: ShopScene, good: PieceGood, sheet: Rect, room: Rect): void {
+  const { context, fill, layout, motion, pictures, keep } = scene;
   const { upright } = layout;
   context.drawImage(
     keep('show room', () => showRoom(room.w, room.h)),
     room.x,
     room.y,
   );
-  const art = pictureOf(scene, good);
+  const art = pictures.items[good.id];
   const [x, foot] = [Math.round(room.x + room.w / 2), room.y + room.h - 10];
   const alpha = isLocked(good) ? 0.55 : 1;
   context.globalAlpha = alpha * 0.5;

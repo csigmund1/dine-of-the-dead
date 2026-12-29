@@ -1,11 +1,14 @@
-import type { SellResult } from '../../../sim/sell';
+import type { PlacedItem } from '../../../sim/items';
+import { sellCheck, sellPrice, type SellResult } from '../../../sim/sell';
+import type { GameState } from '../../../sim/state';
 import { formatCoins } from '../../format';
 import { COIN } from '../shelf/font';
+import { pieceName } from '../shop/goods';
 
 /** The Sell tag's words, and how large it is. No drawing. */
 
 /** Why an item can't be sold, said when the tag is pressed. */
-export const CANT_SELL: Record<Exclude<SellResult, 'ok' | 'noItem'>, (kind: string) => string> = {
+const CANT_SELL: Record<Exclude<SellResult, 'ok' | 'noItem'>, (kind: string) => string> = {
   lastOne: (kind) => `Your only ${kind} has to stay. Buy another first.`,
   inUse: () => 'Someone is using it.',
   cooking: () => 'There is a dish on it.',
@@ -23,6 +26,16 @@ export interface ForSale {
   price: number;
   /** Why it can't be sold now, or null. */
   obstacle: string | null;
+}
+
+export function forSaleOf(state: GameState, item: PlacedItem): ForSale {
+  const { result } = sellCheck(state, item.id);
+  return {
+    id: item.id,
+    name: pieceName(item),
+    price: sellPrice(item.kind),
+    obstacle: result === 'ok' || result === 'noItem' ? null : CANT_SELL[result](item.kind),
+  };
 }
 
 export const sellText = ({ price }: ForSale): string => `Sell ${COIN}${formatCoins(price)}`;
