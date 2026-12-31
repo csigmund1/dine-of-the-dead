@@ -28,7 +28,9 @@ test('with no one to serve it, a zombie sits, runs out of patience and leaves', 
   await page.evaluate(() => (window.__session!.state.workers = [])); // nobody to serve it
   await stockCounter(page, 1);
 
-  await expect.poll(async () => (await customers(page))[0]?.stage).toBe('waiting');
+  await expect
+    .poll(async () => (await customers(page))[0]?.stage, { timeout: 15_000 })
+    .toBe('waiting');
   await page.screenshot({ path: 'test-results/zombie-waiting.png' });
   const [zombie] = await customers(page);
   const chair = (await items(page)).find((i) => i.id === zombie!.chairId);

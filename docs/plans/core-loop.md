@@ -123,6 +123,8 @@ bigger pots; its fans are drawn more strongly; a golden version that fills the m
 
 ### Quest board (the user's idea; the details are Claude's)
 
+The user has since chosen the story and how the board works: [quest-board.md](quest-board.md) goes before this.
+
 The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP does not depend on a dish's price.
 
 - Three quests at a time, from recipes owned and zombies the player can attract. No deadlines. One can be
@@ -165,7 +167,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 5. **Built with placeholder art.** The full frenzy, finished before what follows.
 6. **Built, the hats with placeholder art.** Recipe challenges, then chef hats.
 7. **Planned in words, waiting for its art.** Decor: [decor.md](decor.md) (user, 2026-12-29).
-8. The quest board and its story.
+8. **Mockup made, nothing built.** The quest board and its story: [quest-board.md](quest-board.md).
 9. Seeds and the grow room, with seeds as quest rewards.
 
 ### The prototype (step 1)
