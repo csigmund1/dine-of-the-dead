@@ -143,7 +143,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
   planter and the late start; whether ordinary dishes need ingredients is open question 2.
 - A dish from a rare seed would pay in specials, frenzy meter or quests, not a coin profit; otherwise seeds make
   the player richer and are no use for spending.
-- **Decor** from about level 5: one-off purchases, much art, can attract specials.
+- **Decor** has a plan of its own: [decor.md](decor.md).
 - Also considered: equipment upgrades (can make the diner too strong), a second floor or diner (later), wages
   (advised against: they punish being away).
 
@@ -164,7 +164,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 4. **Built.** Offline catch-up, and the Sous-Chef window (each stands alone).
 5. **Built with placeholder art.** The full frenzy, finished before what follows.
 6. **Built, the hats with placeholder art.** Recipe challenges, then chef hats.
-7. Decor.
+7. **Planned in words, waiting for its art.** Decor: [decor.md](decor.md) (user, 2026-12-29).
 8. The quest board and its story.
 9. Seeds and the grow room, with seeds as quest rewards.
 

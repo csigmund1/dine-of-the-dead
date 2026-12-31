@@ -743,3 +743,5 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   ten is a special now, and some of those are taller. They make it a Plain Morty first (`makePlain`).
 - **Whole-codebase review (2026-12-29).** What a notice says about an event is in one place (`ui/notices.ts`), and
   the list of VIPs "whose effect is built" is gone, as all are. Left for later: splitting `customers.ts` (TECH_DEBT).
+- **Step 7, decor, planned only (2026-12-30).** Nothing is built: the user is out of PixelLab generations and wants to
+  go on with the next step. What was decided and 20 pieces in words are in [plans/decor.md](plans/decor.md).
