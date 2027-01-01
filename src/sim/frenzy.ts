@@ -6,6 +6,7 @@ import { hasFavorite } from './favorites';
 import { HAT_POINTS, hatsOf } from './hats';
 import { gainCoins, gainXp } from './ledger';
 import { isSpecial } from './looks';
+import { countQuestMoment } from './quests';
 import { nextRandom, pickRandom } from './random';
 import type { GameState } from './state';
 
@@ -162,6 +163,7 @@ function start(state: GameState, frenzy: Frenzy): void {
   frenzy.pops = 0;
   frenzy.lastedMs = 0;
   countFrenzy(state);
+  countQuestMoment(state, 'frenzies');
   frenzy.combo = 0;
   state.nextArrivalMs = Math.min(state.nextArrivalMs, state.simTimeMs);
 }
@@ -201,6 +203,7 @@ export function popBubble(state: GameState, bubbleId: number): Popped | null {
     addPoints(frenzy, POP_POINTS[bubble.kind]);
   }
 
+  countQuestMoment(state, 'bubbles');
   const { price } = dishInfo(customer.order);
   const coins = bubble.kind === 'coin' ? Math.ceil(price * COIN_BUBBLE_SHARE) : 0;
   const xp = bubble.kind === 'xp' ? XP_BUBBLE : 0;

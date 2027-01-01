@@ -745,3 +745,10 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   the list of VIPs "whose effect is built" is gone, as all are. Left for later: splitting `customers.ts` (TECH_DEBT).
 - **Step 7, decor, planned only (2026-12-30).** Nothing is built: the user is out of PixelLab generations and wants to
   go on with the next step. What was decided and 20 pieces in words are in [plans/decor.md](plans/decor.md).
+- **Step 8a, the quest board's look (2027-01-01).** Three rounds of a free mockup. The user turned down a coffin and a
+  zombie as the quest giver, and chose, for now, a notice board opened from a top hat on a HUD shelf, with the human
+  grave keeper Digby beside it. All its art is drawn by code and is a placeholder.
+- **Step 8b, quests in the rules (2027-01-01).** `src/sim/quests.ts`. What a quest asks for follows from how many
+  zombies the diner can serve, so "about 15 minutes" holds in a small diner and a big one. Quests draw from a random
+  sequence of their own, so they don't change who comes in. Levels cost more, measured with a bot: about two thirds of
+  XP comes from quests from level 6 on ([the table](plans/quest-board.md)). Save version 33: older saves are discarded.

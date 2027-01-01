@@ -53,7 +53,7 @@ test('the shelves show the restaurant and follow it', async ({ page }) => {
   await drawn(page);
   await page.screenshot({ path: 'test-results/hud-late.png' });
   await expect(coinStack(page)).toHaveAccessibleName(/^8,0\d\d coins$/);
-  await expect(jar(page)).toHaveAccessibleName(/^Level 10, \d+ of 1000 XP$/);
+  await expect(jar(page)).toHaveAccessibleName(/^Level 10, \d+ of 3600 XP$/);
 
   // One more book on the shelf once the secret book is found.
   const before = await shelfShot(page, 'right');
@@ -130,7 +130,7 @@ test('the jar fills with the XP of this level and starts again on a new one', as
       for (let i = 0; i < data.length; i += 4) if (data[i + 1]! > data[i + 2]! + 20) rows++;
       return rows;
     });
-  await expect(jar(page)).toHaveAccessibleName('Level 1, 0 of 10 XP');
+  await expect(jar(page)).toHaveAccessibleName('Level 1, 0 of 40 XP');
   expect(await brine()).toBe(0);
   // The empty glass is clear: only a faint tint over whatever is behind the jar.
   const glass = await page.evaluate(() => {
@@ -139,12 +139,12 @@ test('the jar fills with the XP of this level and starts again on a new one', as
   });
   for (const alpha of glass) expect(alpha).toBeLessThan(80);
   await shelfShot(page, 'left', 'hud-jar-empty.png');
-  await xp(9);
-  await expect(jar(page)).toHaveAccessibleName('Level 1, 9 of 10 XP');
+  await xp(39);
+  await expect(jar(page)).toHaveAccessibleName('Level 1, 39 of 40 XP');
   await expect.poll(brine).toBeGreaterThan(25);
   await shelfShot(page, 'left', 'hud-jar-full.png');
-  await xp(10);
-  await expect(jar(page)).toHaveAccessibleName('Level 2, 0 of 40 XP');
+  await xp(40);
+  await expect(jar(page)).toHaveAccessibleName('Level 2, 0 of 160 XP');
   await expect.poll(brine).toBeLessThan(3);
 });
 

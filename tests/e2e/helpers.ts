@@ -205,7 +205,7 @@ export async function leaveEditMode(page: Page): Promise<void> {
   await expect(editSign(page)).toHaveAttribute('aria-pressed', 'false');
 }
 
-/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 40 XP". */
+/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 160 XP". */
 export const jar = (page: Page) => page.getByRole('img', { name: /^Level/ });
 /** The coins on the shelf; their name is the whole total, such as "1,250 coins". */
 export const coinStack = (page: Page) => page.getByRole('img', { name: /coins$/ });

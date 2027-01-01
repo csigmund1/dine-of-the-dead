@@ -10,6 +10,7 @@ import { updateJobs } from './jobs';
 import { updateKitchen } from './kitchen';
 import { STARTING_BOOKS, type BookId } from './books';
 import { finishChallenges, openBook, type Challenges } from './challenges';
+import { newQuestBoard, reportQuests, type QuestBoard } from './quests';
 import type { RecipeId } from './recipes';
 import type { SecretDishId } from './secretDishes';
 import type { NodeId } from './skillNodes';
@@ -61,13 +62,14 @@ export interface GameState {
   servedAtMs: number[];
   /** The frenzy meter and its bubbles. */
   frenzy: Frenzy;
+  quests: QuestBoard;
 }
 
 export const STARTING_COINS = 100;
 
 /** `seed` starts the random sequence; the game passes a fresh one, tests a fixed one. */
 export function createInitialState(seed = 1): GameState {
-  const state: GameState = {
+  const state = {
     simTimeMs: 0,
     coins: STARTING_COINS,
     coinFraction: 0,
@@ -93,12 +95,13 @@ export function createInitialState(seed = 1): GameState {
     guests: {},
     frenzy: newFrenzy(),
     rngState: seed >>> 0,
-  };
+  } as Omit<GameState, 'quests'> as GameState;
   for (const id of STARTING_BOOKS) openBook(state, id);
   for (const { kind, tile, facing } of STARTING_LAYOUT) {
     if (!placeItem(state, kind, tile, facing))
       throw new Error(`Starting layout blocked at ${kind}`);
   }
+  state.quests = newQuestBoard(state, seed); // last: quests are drawn from what the diner can do
   return state;
 }
 
@@ -119,6 +122,7 @@ export function tick(state: GameState, { forcedKind }: TickOptions = {}): SimEve
   updateFrenzy(state, servedPerMinute(state));
   finishChallenges(state, events);
   awardHats(state, events);
+  reportQuests(state, events);
   reachLevels(state, events);
   return events;
 }

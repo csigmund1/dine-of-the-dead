@@ -488,16 +488,51 @@ Shop table (tunable):
 
 ## Progression
 
-- XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
+- XP comes from quests (about two thirds of it from level 6 on; see "Quests"), from finishing dishes (recipe XP) and
+  from serving (1 per serving).
 - Each level unlocks content (cookbooks, equipment, expansions, hiring slots) and
   grants **brains**: 3 per level, plus 3 extra at every 5th level (tunable).
-- Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
-  totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
-  Level 2 comes after about one pot of Brain Burgers cooked and served.
+- Level curve (tunable, `LEVEL_XP` in `src/sim/levels.ts`): going from level L to L+1 takes 40 × L² XP up to level 9
+  and 360 × L after that, so the totals are 40 XP for level 2, 200 for 3, 560 for 4, 1,200 for 5, 2,200 for 6 and
+  11,400 for 10. It was 10 × L² before quests (2027-01-01). With food always out a level takes about 10 minutes at
+  first, an hour at level 6 and an hour and a half from level 10 on.
 - Zombies arrive 10% more often for each level above 1.
 - **Brains** are spent on the skill tree (see "Skill tree"; moved into v1 scope
   by the user, 2026-12-15).
 - All currency is earned. There are no real-money purchases.
+
+## Quests
+
+From the core loop review (user, 2026-12-29 to 2027-01-01; `src/sim/quests.ts`, the story in
+`src/game/ui/quests/questWords.ts`). Digby Graves, the human grave keeper across the road, has lost his business because
+nobody stays buried. He sells wakes instead, and the diner caters them.
+
+- **Three quests at a time**, one of each size. All count at once, with the player there or not, and none has a
+  deadline. A finished one waits on the board until its XP is collected; then another takes its place.
+
+  | Size   | Asks for about        | Pays            | A swap costs     |
+  | ------ | --------------------- | --------------- | ---------------- |
+  | Small  | 15 minutes of serving | 5% of the level | 10 coins × level |
+  | Medium | An hour and a half    | 12%             | 25 coins × level |
+  | Large  | A day of looking in   | 25%             | 50 coins × level |
+
+- **They ask for:** servings of a dish, zombies served, specials fed, specials given their favorite, bubbles popped or
+  frenzies set off. The numbers come from how many zombies this diner can serve. A dish is one the player knows and
+  could cook in that time, and a favorite is asked for only if one is known. The large quest never needs the player
+  there, so it has no bubbles or frenzies.
+- **Early quests are shorter:** 28% of these times at level 1, growing to all of it at level 10.
+- **A swap** brings a quest that asks for something else. A story quest, and one that is done, can't be swapped.
+- **The story** has six chapters. Each takes the large quest's place, the first time that place is free from its level
+  on, and ordinary large quests fill the time between.
+
+  | #   | Level | Chapter            | Asks for                       |
+  | --- | ----- | ------------------ | ------------------------------ |
+  | 1   | 1     | The first wake     | 40 Brain Burgers               |
+  | 2   | 3     | Second helpings    | 250 zombies                    |
+  | 3   | 6     | The family reunion | 10 specials fed their favorite |
+  | 4   | 9     | The rival          | 6 frenzies                     |
+  | 5   | 12    | The quiet grave    | 100 specials                   |
+  | 6   | 15    | The last wake      | 200 Brain Burgers              |
 
 ## Skill tree
 

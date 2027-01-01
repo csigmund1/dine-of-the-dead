@@ -1,4 +1,5 @@
 import { countGuest } from './challenges';
+import { countQuestServed } from './quests';
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
@@ -171,6 +172,7 @@ export function serveCustomer(state: GameState, customer: Customer): void {
   countServed(state, customer);
   countFed(state, customer.look);
   countGuest(state, customer);
+  countQuestServed(state, customer);
   frenzyServed(state, customer);
 }
 

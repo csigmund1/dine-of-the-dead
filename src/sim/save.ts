@@ -6,6 +6,7 @@ import { BUBBLE_KINDS, type Frenzy } from './frenzy';
 import type { GuestBook } from './guests';
 import { LOOKS } from './looks';
 import { DISH_IDS } from './dishes';
+import { CHAPTERS, QUEST_KINDS, QUEST_SIZES, type QuestBoard } from './quests';
 import { RECIPE_IDS } from './recipes';
 import { SECRET_DISH_IDS } from './secretDishes';
 import { NODE_IDS } from './skillNodes';
@@ -16,7 +17,7 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 
 /** What is written to storage. savedAtMs is real wall-clock time, so that the diner can catch up with the time since (away.ts). */
 export interface SaveData {
@@ -92,7 +93,44 @@ function isGameState(value: unknown): value is GameState {
     ) &&
     Array.isArray(value.servedAtMs) &&
     value.servedAtMs.every(isNonNegativeNumber) &&
+    isQuestBoard(value.quests) &&
     isUint32(value.rngState)
+  );
+}
+
+function isQuestBoard(value: unknown): value is QuestBoard {
+  if (!isRecord(value)) return false;
+  const { onBoard, chaptersDone, toTell } = value;
+  return (
+    isRecord(onBoard) &&
+    QUEST_SIZES.every((size) => isQuest(onBoard[size])) &&
+    isPositiveInteger(value.nextId) &&
+    isNonNegativeNumber(chaptersDone) &&
+    chaptersDone <= CHAPTERS.length &&
+    Array.isArray(toTell) &&
+    toTell.every(
+      (telling) =>
+        isRecord(telling) &&
+        isChapter(telling.chapter) &&
+        isOneOf(['before', 'after'], telling.part),
+    ) &&
+    isUint32(value.rngState)
+  );
+}
+
+const isChapter = (value: unknown): boolean => isPositiveInteger(value) && value <= CHAPTERS.length;
+
+function isQuest(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isPositiveInteger(value.id) &&
+    isRecord(value.goal) &&
+    isOneOf(QUEST_KINDS, value.goal.kind) &&
+    (value.goal.kind !== 'dish' || isOneOf(RECIPE_IDS, value.goal.dish)) &&
+    isPositiveInteger(value.need) &&
+    isNonNegativeNumber(value.have) &&
+    (value.chapter === null || isChapter(value.chapter)) &&
+    typeof value.isReported === 'boolean'
   );
 }
 

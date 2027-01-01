@@ -1,6 +1,7 @@
 import type { DishId } from './dishes';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
 import type { Look } from './looks';
+import type { Quest } from './quests';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 import { countPayment, countSpent } from './stats';
@@ -16,6 +17,7 @@ export type SimEvent =
   | { kind: 'levelUp'; level: number; unlocks: Unlocks }
   | { kind: 'learned'; recipeId: RecipeId }
   | { kind: 'hat'; recipeId: RecipeId; hats: number }
+  | { kind: 'questDone'; quest: Quest }
   | { kind: 'met'; look: Look }
   | { kind: 'sousChefCut'; dish: DishId; savedMs: number };
 
