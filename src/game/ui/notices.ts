@@ -4,6 +4,7 @@ import type { SimEvent } from '../../sim/ledger';
 import { RECIPES, type RecipeId } from '../../sim/recipes';
 import { formatDuration } from '../format';
 import { zombieName } from '../zombieEntries';
+import { questTitle } from './quests/questWords';
 
 /** What a short notice says about something that happened, or null if it is shown another way. */
 export function noticeOf(event: SimEvent): string | null {
@@ -14,6 +15,8 @@ export function noticeOf(event: SimEvent): string | null {
       return `New recipe: ${RECIPES[event.recipeId].name}`;
     case 'hat':
       return hatWords(event.recipeId, event.hats);
+    case 'questDone':
+      return `Quest done: ${questTitle(event.quest)}`;
     case 'sousChefCut':
       return cutWords(event.dish, event.savedMs);
     case 'paid':

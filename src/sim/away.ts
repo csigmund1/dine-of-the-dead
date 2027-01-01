@@ -12,6 +12,7 @@ import {
 } from './kitchen';
 import { earn, gainXp } from './ledger';
 import { spareServings } from './orders';
+import { countQuestServed } from './quests';
 import { pickRandom } from './random';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
@@ -111,6 +112,7 @@ function sellOne(state: GameState, report: AwayReport): boolean {
   takeServings(counter);
   countServed(state, { order: dish, servings: 1 });
   countServings(state, dish, 1);
+  countQuestServed(state, { order: dish, servings: 1 });
   gainXp(state, SERVE_XP);
   earn(state, [], { price: servingPrice(state, dish), tip: 0 }, 0);
   report.served++;

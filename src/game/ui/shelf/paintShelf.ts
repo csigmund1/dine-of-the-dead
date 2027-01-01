@@ -35,7 +35,7 @@ import {
  * shelf"). The left picture is kept in the bottom left corner of the screen, the right one in the
  * bottom right.
  */
-export type ShelfButton = 'cook' | 'shop' | 'edit' | 'brains' | 'bell' | 'guests';
+export type ShelfButton = 'cook' | 'shop' | 'edit' | 'brains' | 'bell' | 'guests' | 'quests';
 
 /** The art that comes as files, without outlines (the coin stack keeps its own). */
 export interface ShelfArt {
@@ -44,6 +44,8 @@ export interface ShelfArt {
   bag: Pixels;
   sign: Pixels;
   signOn: Pixels;
+  /** Digby's hat, on a shelf of its own (questShelf.ts). */
+  topHat: Pixels;
   coins: Pixels;
 }
 
@@ -88,7 +90,7 @@ const UPPER_X = RIGHT.w - 62;
 const UPPER_CENTRE = RIGHT.w - 32;
 
 /** What can be pressed: the object and its tag. */
-export const BUTTON_RECTS: Readonly<Record<ShelfButton, Rect>> = {
+export const BUTTON_RECTS: Readonly<Record<Exclude<ShelfButton, 'quests'>, Rect>> = {
   cook: { x: 81, y: 89, w: 57, h: 51 },
   shop: { x: 43, y: 82, w: 34, h: 58 },
   edit: { x: 9, y: 87, w: 31, h: 42 },
@@ -118,7 +120,7 @@ interface ObjectLook {
 }
 
 /** Draws an object standing on the shelf at `shelf`, without its shadow. */
-function drawObject(
+export function drawObject(
   fill: Fill,
   pixels: Pixels,
   x: number,
@@ -129,11 +131,11 @@ function drawObject(
   drawPixels(fill, outlined(disabled ? grayed(pixels) : pixels, outline), x - 1, y - 1);
 }
 
-const shade = (fill: Fill, pixels: Pixels, x: number, shelf: number): void =>
+export const shade = (fill: Fill, pixels: Pixels, x: number, shelf: number): void =>
   drawShadow(fill, feetOf(outlined(pixels)), x - 1, shelf);
 
 /** How a touched object looks: lifted with a pale edge, or pushed down. */
-function touchLook(button: ShelfButton, { hovered, pressed }: Touch): ObjectLook {
+export function touchLook(button: ShelfButton, { hovered, pressed }: Touch): ObjectLook {
   if (pressed === button) return { lift: -1 };
   return hovered === button ? { lift: 1, outline: PAPER } : {};
 }
@@ -141,7 +143,7 @@ function touchLook(button: ShelfButton, { hovered, pressed }: Touch): ObjectLook
 /** An object that is a button by itself, with its shadow and tag. */
 function drawButton(
   fill: Fill,
-  button: ShelfButton,
+  button: keyof typeof BUTTON_RECTS,
   pixels: Pixels,
   shelf: number,
   touch: Touch,
@@ -155,7 +157,7 @@ function drawButton(
   if (label) drawTag(fill, label, x + w / 2, shelf, tagLook(button, touch, look));
 }
 
-const tagLook = (button: ShelfButton, touch: Touch, look: ObjectLook = {}): TagLook => ({
+export const tagLook = (button: ShelfButton, touch: Touch, look: ObjectLook = {}): TagLook => ({
   bold: button === 'cook',
   pressed: touch.pressed === button,
   disabled: look.disabled ?? false,
@@ -278,6 +280,10 @@ export function paintOverJar(fill: Fill, hasNewGuest: boolean): void {
   if (hasNewGuest) drawSticker(fill, 64, 6);
 }
 
-function drawFocused(fill: Fill, { focused }: Touch, here: readonly ShelfButton[]): void {
-  if (focused && here.includes(focused)) drawFocus(fill, BUTTON_RECTS[focused]);
+function drawFocused(
+  fill: Fill,
+  { focused }: Touch,
+  here: readonly (keyof typeof BUTTON_RECTS)[],
+): void {
+  for (const button of here) if (button === focused) drawFocus(fill, BUTTON_RECTS[button]);
 }

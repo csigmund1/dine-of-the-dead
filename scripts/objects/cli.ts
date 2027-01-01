@@ -15,6 +15,7 @@
  *   node scripts/objects/cli.ts shop              copy the shop's approved art to public/assets/shop
  *   node scripts/objects/cli.ts encyclopedia      copy the zombie scrapbook's approved art to
  *                                                 public/assets/encyclopedia
+ *   node scripts/objects/cli.ts quests            copy the quest board's art to public/assets/quests
  *
  * After build, `npm run sprites:pack dishes` packs the in-game frames. The plates themselves are
  * art/final/plates (the `plates` sprite, drawn by art/tools/draw-plates.py).
@@ -42,6 +43,8 @@ import {
   ENCYCLOPEDIA_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
+  QUEST_IMAGES,
+  QUEST_IMAGES_URL,
   SHOP_IMAGES,
   SHOP_IMAGES_URL,
 } from '../../src/game/artUrls.ts';
@@ -164,6 +167,11 @@ switch (command) {
       (name) => `encyclopedia/${name}.png`,
     );
     break;
+  case 'quests':
+    copyApproved(QUEST_IMAGES_URL, QUEST_IMAGES, (name) => `quests/${name}.png`);
+    break;
   default:
-    console.log('Commands: import <folder…>, build, hud, bookcase, brain, shop, encyclopedia');
+    console.log(
+      'Commands: import <folder…>, build, hud, bookcase, brain, shop, encyclopedia, quests',
+    );
 }

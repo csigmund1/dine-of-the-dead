@@ -24,11 +24,12 @@ import {
 describe('the level curve', () => {
   it.each([
     [1, 0],
-    [2, 10],
-    [3, 50],
-    [4, 140],
-    [5, 300],
-    [6, 550],
+    [2, 40],
+    [3, 200],
+    [4, 560],
+    [9, 8160],
+    [10, 11_400], // from here on each costs 360 more than the last
+    [11, 15_000],
   ])('level %i needs %i XP in total', (level, xp) => {
     expect(xpForLevel(level)).toBe(xp);
   });
@@ -42,12 +43,12 @@ describe('the level curve', () => {
 
   it.each([
     [0, 1],
-    [9, 1],
-    [10, 2],
-    [49, 2],
-    [50, 3],
-    [549, 5],
-    [550, 6],
+    [39, 1],
+    [40, 2],
+    [199, 2],
+    [200, 3],
+    [11_399, 9],
+    [11_400, 10],
   ])('%i XP is level %i', (xp, level) => {
     expect(levelForXp(xp)).toBe(level);
   });
@@ -62,12 +63,12 @@ describe('the level curve', () => {
 
 describe('progress within a level', () => {
   it.each([
-    [0, 1, 0, 10],
-    [9, 1, 9, 10],
-    [10, 2, 0, 40], // a new level starts from nothing
-    [30, 2, 20, 40],
-    [50, 2, 40, 40], // reached, but the level is only granted at the end of the tick
-    [5, 2, 0, 40],
+    [0, 1, 0, 40],
+    [39, 1, 39, 40],
+    [40, 2, 0, 160], // a new level starts from nothing
+    [60, 2, 20, 160],
+    [200, 2, 160, 160], // reached, but the level is only granted at the end of the tick
+    [5, 2, 0, 160],
   ])('%i XP at level %i is %i of %i', (xp, level, earned, needed) => {
     expect(levelProgress({ xp, level })).toEqual({ earned, needed });
   });
@@ -103,7 +104,9 @@ describe('levelling up', () => {
 
   it('reaching a level grants brains and is reported', () => {
     const state = createInitialState();
-    expect(gain(state, 10)).toEqual([{ kind: 'levelUp', level: 2, unlocks: unlocksAt(2) }]);
+    expect(gain(state, xpForLevel(2))).toEqual([
+      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2) },
+    ]);
     expect(state.brains).toBe(3);
     expect(state.knownRecipes).toEqual(['brainBurger']); // challenges teach recipes
   });
@@ -130,7 +133,7 @@ describe('levelling up', () => {
   it('XP to the next level is exactly what reaches it', () => {
     const state = createInitialState();
     gain(state, 3);
-    expect(xpToNextLevel(state)).toBe(7);
+    expect(xpToNextLevel(state)).toBe(37);
     expect(gain(state, xpToNextLevel(state))).toHaveLength(1);
     expect(state.level).toBe(2);
   });

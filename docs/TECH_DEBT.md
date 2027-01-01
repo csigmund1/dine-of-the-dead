@@ -127,7 +127,16 @@ Mostly preparation for the next VIP steps; do each with the step named.
 - Settings may be hard to find behind a level jar.
 - It loads all 18 zombies' sheets a second time (from the browser's cache) for one frame of each.
 
+## The quest board (step 8 of the core loop)
+
+- All its art is a placeholder drawn by code (`art/final/quests/draw.py`, `ui/quests/boardArt.ts`): Digby, his hat and
+  the board are to be painted when the user comes back to the look.
+- On small sideways phones Digby's portrait is so low that it shows only his eyes and nose.
+- The XP balance was measured with a bot that plays better than a person; judge it by playing.
+
 ## The full-window screens (review of 2026-12-28)
+
+- `questView.ts` (2027-01-01) sets them up by hand too, which makes five.
 
 - `encyclopediaView.ts`, `shopView.ts`, `brainView.ts` and `bookcaseView.ts` each set up their canvas, dialog,
   spoken words, key listener and returning focus by hand. A small helper they hold would make a focus fix one

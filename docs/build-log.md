@@ -743,3 +743,18 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   ten is a special now, and some of those are taller. They make it a Plain Morty first (`makePlain`).
 - **Whole-codebase review (2026-12-29).** What a notice says about an event is in one place (`ui/notices.ts`), and
   the list of VIPs "whose effect is built" is gone, as all are. Left for later: splitting `customers.ts` (TECH_DEBT).
+- **Step 7, decor, planned only (2026-12-30).** Nothing is built: the user is out of PixelLab generations and wants to
+  go on with the next step. What was decided and 20 pieces in words are in [plans/decor.md](plans/decor.md).
+- **Step 8a, the quest board's look (2027-01-01).** Three rounds of a free mockup. The user turned down a coffin and a
+  zombie as the quest giver, and chose, for now, a notice board opened from a top hat on a HUD shelf, with the human
+  grave keeper Digby beside it. All its art is drawn by code and is a placeholder.
+- **Step 8b, quests in the rules (2027-01-01).** `src/sim/quests.ts`. What a quest asks for follows from how many
+  zombies the diner can serve, so "about 15 minutes" holds in a small diner and a big one. Quests draw from a random
+  sequence of their own, so they don't change who comes in. Levels cost more, measured with a bot: about two thirds of
+  XP comes from quests from level 6 on ([the table](plans/quest-board.md)). Save version 33: older saves are discarded.
+- **Steps 8c and 8d, the quest board and its story (2027-01-01).** One commit, because the board's first visit is the
+  story's first chapter. `src/game/ui/quests/`, and the hat on a third HUD shelf. Drawn from the same quests, the screen
+  has the same pixels as the approved mockup on a computer and an upright phone. Sideways 20 differ, on purpose: "Story
+  3" instead of "Story 3/6", or +2430 XP does not fit beside it. A test puts every quest and every line of Digby's into
+  15 window sizes; it found words that ran over on phones and a board wider than a 360 px screen. Dev mode has a Finish
+  quests button to play through the story.

@@ -51,6 +51,7 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 | [Brain art](../art/final/brain/README.md)                     | The skill tree's brain, its folds and how they are traced                           | Changing the brain screen, or moving a node       |
 | [Scrapbook art](../art/final/encyclopedia/README.md)          | The zombie scrapbook's cover, pages and photo mounts                                | Changing the zombie encyclopedia                  |
 | [Shop art](../art/final/shop/README.md)                       | The shop's merchant, counter and boards, and how each is used                       | Changing the shop screen                          |
+| [Quest board art](../art/final/quests/README.md)              | Digby and his hat, placeholders, and the script that draws them                     | Changing the quest board                          |
 | `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work                         |
 
 ## History
@@ -61,6 +62,8 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 | [build-plan.md](build-plan.md)                                            | The finished v1 step table (closed 2026-12-27)                                                              | You need what an old step id (B4, Z2) meant         |
 | [plans/stats-and-settings.md](plans/stats-and-settings.md)                | The scrapbook's Stats and Settings pages: decisions, steps S1–S4                                            | Working on either page                              |
 | [plans/core-loop.md](plans/core-loop.md)                                  | Draft after v1: frenzy, bubbles, favorites that attract, challenges, chef hats                              | Working on what players cook, collect or spend for  |
+| [plans/decor.md](plans/decor.md)                                          | Decor, planned but not built: what the user decided, the pieces in words, steps 7a–7c                       | Building decor, or making its art                   |
+| [plans/quest-board.md](plans/quest-board.md)                              | The quest board: the grave keeper, six chapters, steps 8a–8d, the XP problem                                | Working on quests or the story                      |
 | [plans/furniture-sets.md](plans/furniture-sets.md)                        | The five furniture sets: looks, decisions, steps F1–F5                                                      | Working on furniture art or sets                    |
 | [plans/vip-sprites/](plans/vip-sprites/README.md)                         | Handoff prompts for the four VIP looks, one per session (`/make-character`)                                 | Starting a VIP sprite session                       |
 | [plans/additional-characters/](plans/additional-characters/README.md)     | The pirate, astronaut, acrobat, DJ and clown: prompts, PixelLab ids, frame picks, what failed               | Redoing one of their animations                     |

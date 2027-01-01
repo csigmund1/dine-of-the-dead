@@ -20,6 +20,8 @@ import {
   type EncyclopediaActions,
   type ScrapbookContent,
 } from './encyclopedia/encyclopediaView';
+import { QuestView, type QuestActions } from './quests/questView';
+import type { QuestStatus } from './quests/status';
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
@@ -35,6 +37,8 @@ export interface HudStatus
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
+  /** What the quest board shows; only asked for while it is open. */
+  quests: () => QuestStatus;
   /** What is selected in Edit mode, for the Sell tag. */
   forSale: ForSale | null;
   /** Who has been in, and the stats; only asked for while the scrapbook is open. */
@@ -52,7 +56,8 @@ export interface HudActions
     BookcaseActions,
     BrainActions,
     ShopActions,
-    EncyclopediaActions {
+    EncyclopediaActions,
+    QuestActions {
   onChoose: (customerId: number, choice: Choice) => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
@@ -63,6 +68,7 @@ export interface DevActions {
   onLevelUp: () => void;
   onMeetEveryone: () => void;
   onFillMeter: () => void;
+  onFinishQuests: () => void;
   /** The ready-made restaurant being played, or null for the player's own. */
   preset: PresetId | null;
   onPreset: (preset: PresetId | null) => void;
@@ -81,7 +87,7 @@ const BANNER_MS = 4000;
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
  * (a counter's food), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts),
- * the shop (shop/shopView.ts), the zombie scrapbook (encyclopedia/encyclopediaView.ts) and the
+ * the shop (shop/shopView.ts), the quest board (quests/questView.ts), the zombie scrapbook (encyclopedia/encyclopediaView.ts) and the
  * level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
@@ -95,6 +101,7 @@ export class Hud {
   /** The skill tree. */
   private readonly brain: BrainView;
   private readonly shop: ShopView;
+  private readonly quests: QuestView;
   /** The zombies who have been in. */
   private readonly encyclopedia: EncyclopediaView;
   /** Whether the cookbook was opened by tapping a stove. */
@@ -119,6 +126,7 @@ export class Hud {
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
+    this.quests = new QuestView(this.root, actions);
     this.encyclopedia = new EncyclopediaView(this.root, actions);
     const { dev } = actions;
     if (dev) {
@@ -131,6 +139,7 @@ export class Hud {
         button('Level up', dev.onLevelUp),
         button('Meet everyone', dev.onMeetEveryone),
         button('Fill meter', dev.onFillMeter),
+        button('Finish quests', dev.onFinishQuests),
       );
       top.classList.add('under-cheats');
       this.root.append(cheats);
@@ -147,6 +156,7 @@ export class Hud {
     bookcase.update({ ...status, hud, onStove: this.onStove }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
+    this.quests.update(status.quests, nowMs);
     this.encyclopedia.update(status.scrapbook, nowMs);
     this.frenzyMeter.update(status.frenzy);
     this.offerTags.update(status.offers);
@@ -187,6 +197,12 @@ export class Hud {
     this.shop.show();
   }
 
+  openQuests(): void {
+    this.closeMenu();
+    this.clearNotices(); // that a quest is done is on the board
+    this.quests.show();
+  }
+
   /** The scrapbook of the zombies who have been in. */
   openGuests(): void {
     this.closeMenu();
@@ -221,6 +237,7 @@ export class Hud {
     this.menu = null;
     this.brain.close();
     this.shop.close();
+    this.quests.close();
     this.encyclopedia.close();
     this.onStove = onStove;
     this.bookcase.show();
@@ -285,6 +302,7 @@ export class Hud {
     this.bookcase.close();
     this.brain.close();
     this.shop.close();
+    this.quests.close();
     this.encyclopedia.close();
     this.menu?.remove();
     this.menu = null;
@@ -294,6 +312,7 @@ export class Hud {
     this.bookcase.destroy();
     this.brain.destroy();
     this.shop.destroy();
+    this.quests.destroy();
     this.encyclopedia.destroy();
     this.root.remove();
   }

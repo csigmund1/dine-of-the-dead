@@ -21,7 +21,7 @@ questions for the user.
 | Idea                   | What it is                                                                                                              | Difficulty | Value       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
 | **Random events**      | Weather, a zombie influx and the like change play for a while. Uses the sim's seeded randomness.                        | Medium     | High        |
-| **Decorations**        | Floor tiles, wallpaper, plants, paintings. Cosmetic only first; decor that attracts certain zombies would come after.   | High (art) | High        |
+| **Decorations**        | Floors, wallpaper, wall hangings and floor pieces that attract specials. Planned: [plans/decor.md](plans/decor.md).     | High (art) | High        |
 | **Equipment upgrades** | Better stoves, counters and sinks. Must not make the Kitchen lobe pointless. A dish could also ask for a certain stove. | Medium     | Medium-high |
 
 ## Small polish

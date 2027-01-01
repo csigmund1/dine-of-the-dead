@@ -205,7 +205,7 @@ export async function leaveEditMode(page: Page): Promise<void> {
   await expect(editSign(page)).toHaveAttribute('aria-pressed', 'false');
 }
 
-/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 40 XP". */
+/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 160 XP". */
 export const jar = (page: Page) => page.getByRole('img', { name: /^Level/ });
 /** The coins on the shelf; their name is the whole total, such as "1,250 coins". */
 export const coinStack = (page: Page) => page.getByRole('img', { name: /coins$/ });
@@ -463,6 +463,17 @@ export async function openShop(page: Page): Promise<void> {
   await expect(inShop(page, 'Catalogue')).toBeVisible();
 }
 
+/** The quest board that Digby's hat opens. */
+export const quests = (page: Page) => page.getByRole('dialog', { name: 'Quests' });
+export const inQuests = (page: Page, name: string | RegExp) =>
+  quests(page).getByRole('button', { name });
+
+/** Opens the quest board and waits until it is in its place. */
+export async function openQuests(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Quests/ }).click();
+  await expect(inQuests(page, 'Close')).toBeVisible();
+}
+
 /** The zombie scrapbook that the jar opens. */
 export const guests = (page: Page) => page.getByRole('dialog', { name: 'Guests' });
 export const inGuests = (page: Page, name: string | RegExp) =>
@@ -475,5 +486,7 @@ export async function openGuests(page: Page): Promise<void> {
 }
 
 /** Presses a dev cheat, even under a window that covers it. */
-export const cheat = (page: Page, name: 'Level up' | '+100 coins' | 'Meet everyone') =>
-  page.getByRole('button', { name }).dispatchEvent('click');
+export const cheat = (
+  page: Page,
+  name: 'Level up' | '+100 coins' | 'Meet everyone' | 'Finish quests',
+) => page.getByRole('button', { name }).dispatchEvent('click');

@@ -12,7 +12,7 @@ import {
 
 test('levelling up shows a banner, and grants brains', async ({ page }) => {
   const errors = await startGame(page, '?dev');
-  await expect(jar(page)).toHaveAccessibleName('Level 1, 0 of 10 XP');
+  await expect(jar(page)).toHaveAccessibleName('Level 1, 0 of 40 XP');
   const brains = page.getByRole('button', { name: /^Brains/ });
   await expect(brains).toHaveAccessibleName('Brains, 0 points to spend');
 
@@ -20,7 +20,7 @@ test('levelling up shows a banner, and grants brains', async ({ page }) => {
   const banner = page.getByRole('status');
   await expect(banner).toContainText('Level 2!');
   await expect(banner).toContainText('You can hire another worker');
-  await expect(jar(page)).toHaveAccessibleName('Level 2, 0 of 40 XP');
+  await expect(jar(page)).toHaveAccessibleName('Level 2, 0 of 160 XP');
   await expect(brains).toHaveAccessibleName('Brains, 3 points to spend');
   await page.screenshot({ path: 'test-results/level-up.png' });
 

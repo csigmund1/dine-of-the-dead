@@ -45,6 +45,8 @@ Map of the parts and their contracts: `docs/architecture/rendering.md`.
 - The shop is a place with a zombie merchant (user, 2026-12-25; `docs/design.md`, The shop): one
   catalogue with a tab for each part, not a book for each; what is locked is faded, with its level;
   buying goes straight to the floor; a page for each kind of furniture (stoves with stoves, chairs with chairs), each style sold by itself, never as a set (user, 2026-12-27); things on the counter lie flat at the counter's own angle.
+- Quests are on a notice board opened by a top hat on a HUD shelf; the human grave keeper Digby stands beside it (user,
+  2027-01-01, for now; `docs/design.md`, The quest board). No coffins, and the quest giver is not a zombie.
 - The zombie encyclopedia is a leather scrapbook opened with the jar, whose tag says Guests (user,
   2026-12-26; `docs/design.md`, The zombie encyclopedia): four mounted photos to a page, each with its
   number and name; a photo flips several pages, an arrow turns one; one not met shows only its shape.

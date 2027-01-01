@@ -9,6 +9,11 @@
 .shelf-side.right {
   right: 0;
 }
+/* The hat's own shelf, over the jar. */
+.shelf-side.quests {
+  left: 0;
+  bottom: 204px;
+}
 .shelf-coins,
 .shelf-side canvas {
   position: absolute;
@@ -25,9 +30,12 @@
   touch-action: manipulation;
 }
 /* Too narrow for both sides (an upright phone): the left shelf moves up over the right one's bottom
-   row. */
+   row, and the hat's shelf goes under it. */
 @media (max-width: 570px) {
   .shelf-side.left {
-    bottom: 124px;
+    bottom: 156px;
+  }
+  .shelf-side.quests {
+    bottom: -10px;
   }
 }

@@ -13,7 +13,7 @@ All numbers in this document are starting points for tuning, not final values.
 ## Restaurant HUD
 
 The controls stand on wooden shelves in the bottom corners
-([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
+([the shelf](plans/hud-baseline.md#the-shelf)): Digby's hat, the level jar and the dinner bell
 on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
 Hiring is in the shop, on the staff board; the shop also writes the coin total out in full.
 
@@ -488,16 +488,67 @@ Shop table (tunable):
 
 ## Progression
 
-- XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
+- XP comes from quests (about two thirds of it from level 6 on; see "Quests"), from finishing dishes (recipe XP) and
+  from serving (1 per serving).
 - Each level unlocks content (cookbooks, equipment, expansions, hiring slots) and
   grants **brains**: 3 per level, plus 3 extra at every 5th level (tunable).
-- Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
-  totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
-  Level 2 comes after about one pot of Brain Burgers cooked and served.
+- Level curve (tunable, `LEVEL_XP` in `src/sim/levels.ts`): going from level L to L+1 takes 40 × L² XP up to level 9
+  and 360 × L after that, so the totals are 40 XP for level 2, 200 for 3, 560 for 4, 1,200 for 5, 2,200 for 6 and
+  11,400 for 10. It was 10 × L² before quests (2027-01-01). With food always out a level takes about 10 minutes at
+  first, an hour at level 6 and an hour and a half from level 10 on.
 - Zombies arrive 10% more often for each level above 1.
 - **Brains** are spent on the skill tree (see "Skill tree"; moved into v1 scope
   by the user, 2026-12-15).
 - All currency is earned. There are no real-money purchases.
+
+## Quests
+
+From the core loop review (user, 2026-12-29 to 2027-01-01; `src/sim/quests.ts`, the story in
+`src/game/ui/quests/questWords.ts`). Digby Graves, the human grave keeper across the road, has lost his business because
+nobody stays buried. He sells wakes instead, and the diner caters them.
+
+- **Three quests at a time**, one of each size. All count at once, with the player there or not, and none has a
+  deadline. A finished one waits on the board until its XP is collected; then another takes its place.
+
+  | Size   | Asks for about        | Pays            | A swap costs     |
+  | ------ | --------------------- | --------------- | ---------------- |
+  | Small  | 15 minutes of serving | 5% of the level | 10 coins × level |
+  | Medium | An hour and a half    | 12%             | 25 coins × level |
+  | Large  | A day of looking in   | 25%             | 50 coins × level |
+
+- **They ask for:** servings of a dish, zombies served, specials fed, specials given their favorite, bubbles popped or
+  frenzies set off. The numbers come from how many zombies this diner can serve. A dish is one the player knows and
+  could cook in that time, and a favorite is asked for only if one is known. The large quest never needs the player
+  there, so it has no bubbles or frenzies.
+- **Early quests are shorter:** 28% of these times at level 1, growing to all of it at level 10.
+- **A swap** brings a quest that asks for something else. A story quest, and one that is done, can't be swapped.
+- **The story** has six chapters. Each takes the large quest's place, the first time that place is free from its level
+  on, and ordinary large quests fill the time between.
+
+  | #   | Level | Chapter            | Asks for                       |
+  | --- | ----- | ------------------ | ------------------------------ |
+  | 1   | 1     | The first wake     | 40 Brain Burgers               |
+  | 2   | 3     | Second helpings    | 250 zombies                    |
+  | 3   | 6     | The family reunion | 10 specials fed their favorite |
+  | 4   | 9     | The rival          | 6 frenzies                     |
+  | 5   | 12    | The quiet grave    | 100 specials                   |
+  | 6   | 15    | The last wake      | 200 Brain Burgers              |
+
+### The quest board
+
+Chosen by the user from three rounds of mockups, for now (2027-01-01, [plan](plans/quest-board.md); placeholder
+[art](../art/final/quests/README.md)).
+
+- **Digby's top hat** opens it, from a HUD shelf of its own over the level jar (on an upright phone under it, beside the
+  Edit sign). It wears a New sticker while Digby has something to tell, and a Done one while a quest can be collected.
+- **A parish notice board** comes down over the diner with the three notices nailed to it. Each has its size, what it
+  pays, what to do and how far it is, which goes on counting while the board is open. The story's has a black edge.
+- **Digby stands beside the board** and talks. On an upright or a very small phone he is a portrait on his note, and on
+  the lowest upright ones there is only the note.
+- **Collect** stamps a notice Paid; it drops off and the next is slapped up. **Swap** shows its price, and when the
+  player is short Digby says by how much.
+- **The story is told a line at a time.** The first time, the notices go up only after Digby has introduced himself. A
+  part that was not heard to its last line is told again the next time, also after the game was closed.
 
 ## Skill tree
 
@@ -789,7 +840,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 
 - A time-scale setting, for example 1 real hour = 2 seconds, so the whole
   loop can be tested quickly.
-- Cheat buttons: add coins, XP (to the next level). Brains come with levels.
+- Cheat buttons: add coins, XP (to the next level), finish the quests on the board, and a few more. Brains come with levels.
 
 ## Not in the game
 
