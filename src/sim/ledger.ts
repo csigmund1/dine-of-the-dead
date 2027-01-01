@@ -1,6 +1,7 @@
-import { learn } from './books';
+import type { DishId } from './dishes';
 import { levelForXp, unlocksAt, type Unlocks } from './levels';
 import type { Look } from './looks';
+import type { Quest } from './quests';
 import type { RecipeId } from './recipes';
 import type { GameState } from './state';
 import { countPayment, countSpent } from './stats';
@@ -14,8 +15,11 @@ import { countPayment, countSpent } from './stats';
 export type SimEvent =
   | { kind: 'paid'; customerId: number; amount: number }
   | { kind: 'levelUp'; level: number; unlocks: Unlocks }
+  | { kind: 'learned'; recipeId: RecipeId }
+  | { kind: 'hat'; recipeId: RecipeId; hats: number }
+  | { kind: 'questDone'; quest: Quest }
   | { kind: 'met'; look: Look }
-  | { kind: 'sousChefCut'; recipeId: RecipeId };
+  | { kind: 'sousChefCut'; dish: DishId; savedMs: number };
 
 /**
  * The player pays for something (a dish, a hire). Callers check there are enough coins. `on` is given
@@ -28,6 +32,11 @@ export function spend(state: GameState, amount: number, on?: 'dish'): void {
 
 /** Coins come back from something the player sells. */
 export function refundCoins(state: GameState, amount: number): void {
+  state.coins += amount;
+}
+
+/** Coins from a popped bubble: not a zombie's payment, so not in the stats. */
+export function gainCoins(state: GameState, amount: number): void {
   state.coins += amount;
 }
 
@@ -47,16 +56,15 @@ export function gainXp(state: GameState, xp: number): void {
 }
 
 /**
- * Grants, in order, each level the XP now reaches beyond `state.level`: its brains and the owned books' recipes
+ * Grants, in order, each level the XP now reaches beyond `state.level`: its brains
  * (worker slots follow the level by themselves; see hireCheck), reported as 'levelUp' events.
  */
 export function reachLevels(state: GameState, events: SimEvent[]): void {
   const reached = levelForXp(state.xp);
   for (let level = state.level + 1; level <= reached; level++) {
     state.level = level;
-    const unlocks = unlocksAt(level, state.ownedBooks);
+    const unlocks = unlocksAt(level);
     state.brains += unlocks.brains;
-    learn(state, unlocks.recipes);
     events.push({ kind: 'levelUp', level, unlocks });
   }
 }

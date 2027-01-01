@@ -13,7 +13,7 @@ All numbers in this document are starting points for tuning, not final values.
 ## Restaurant HUD
 
 The controls stand on wooden shelves in the bottom corners
-([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
+([the shelf](plans/hud-baseline.md#the-shelf)): Digby's hat, the level jar and the dinner bell
 on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
 Hiring is in the shop, on the staff board; the shop also writes the coin total out in full.
 
@@ -36,7 +36,8 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 6. **Clear.** A worker takes the dirty plates off the table, and the table is
    free again. The worker carries them to a sink.
 7. **Grow.** XP from cooking and serving raises the restaurant's level. Levels
-   unlock recipes, equipment, expansions and hiring slots, and grant brains.
+   put cookbooks, equipment and expansions on sale, open hiring slots, and grant brains.
+   Challenges teach recipes.
 
 ## Workers
 
@@ -64,21 +65,40 @@ Hiring is in the shop, on the staff board; the shop also writes the coin total o
 - Recipes come in six themed **cookbooks** (user, 2026-12-13; an addition to
   the original v1 scope). The player starts owning The Graveyard Grill and
   knowing one recipe, the Brain Burger.
-- Each other book goes on sale at a level and is bought with coins. An owned
-  book teaches each of its recipes on reaching that recipe's level; buying a
-  book teaches at once every recipe up to the current level. Levels teach
-  nothing from books not owned. Later versions may add recipes taught by rare
-  customers.
+- Each other book goes on sale at a level and is bought with coins. A book teaches
+  its first recipe; each of the others has a challenge (below). Levels teach
+  nothing.
 - No ingredients, no dish variations, no burning in v1. Finished pots wait on
   the stove until a worker moves them.
 - Food on a counter never spoils.
 - Each counter holds one dish (all its servings). The number of counters limits
   how many different dishes can be on offer at once.
 
+### Recipe challenges
+
+From the core loop review (user, 2026-12-28 and 29; `src/sim/challenges.ts`). Every recipe but the first of its book
+has one challenge, 57 in all, and finishing it teaches the recipe, whatever the level. All of a book's challenges
+count at once from the day it is bought. Numbers are first guesses.
+
+- **Serve** N servings of a dish. Those sold while the player is away count.
+- **Feed** a special N times, whatever it eats. Its favorite on a counter brings it more often.
+- **Serve N zombies in 5 minutes**: the best five minutes so far count.
+- **Set off N frenzies**, or **keep a frenzy going** for N seconds: the longest one counts.
+- The cookbook shows each one under its "???", with how far it is. A dish not learned or a zombie not met yet is
+  "???" there too. A notice names the recipe when it is learned.
+
+- **The Graveyard Grill.** Finger Fries: serve 25 Brain Burger; Worm Hotdog: serve 40 Finger Fries; Toenail Chips: serve 50 Worm Hotdog; Bat Wing Nuggets: feed Farmer Mulch 10 times; Fanged Burger: serve 200 Toenail Chips; Ghost Pepper Poppers: serve 20 zombies in 5 min; Zombie Meatball Sub: serve 200 Bat Wing Nuggets; Jawbreaker Burger: feed Tex Mortis 10 times; Spider Pizza Slice: set off 5 frenzies; Skinned Tomato Burger: feed Dr. Molar 10 times.
+- **Dead of Morning.** Ear on Toast: serve 60 Brain Jelly Toast; Bloody Pancake Stack: serve 100 Ear on Toast; Bleeding Waffle: feed DJ Decompose 10 times; Monster Egg Omelet: serve 150 Bloody Pancake Stack; Moldy Grilled Cheese: serve 25 zombies in 5 min; Crypt Cracker Stack: serve 200 Bleeding Waffle; Bone Pretzel: serve 200 Monster Egg Omelet; Nose Bun: feed Limber Lindy 12 times; Claw Croissant: keep a frenzy going for 75s.
+- **Sweet Rot Sweets.** Fang Apple: serve 80 Skull Lollipop; Cursed Caramel Apple: serve 150 Fang Apple; Pus Pudding Cup: serve 200 Cursed Caramel Apple; Bone Ice Cream Cone: feed Farmer Mulch 15 times; Brain Shake: serve 200 Pus Pudding Cup; Slime Sundae: serve 30 zombies in 5 min; Eyeball Donut: feed Major Doom 15 times; Witch Finger Cookie: feed Officer Rigor 15 times; Skull Cupcake: serve 250 Bone Ice Cream Cone; Coffin Cake Slice: set off 12 frenzies.
+- **The Butcher's Crypt.** Mummy Wrap: serve 100 Tongue Taco; Bat Wing Sandwich: serve 200 Mummy Wrap; Mouth Sandwich: feed Tex Mortis 25 times; Rotten Fish Sandwich: serve 200 Bat Wing Sandwich; Eyeball Skewer: feed Captain Gangrene 25 times; Tooth Kebab: serve 45 zombies in 5 min; Spine Skewer: serve 250 Mouth Sandwich; Intestine Sausage Link: feed Dr. Molar 25 times; Liver Loaf: keep a frenzy going for 90s; Ribcage Ribs: serve 300 Eyeball Skewer.
+- **The Witch's Cauldron.** Rotten Cheese Wheel: serve 120 Slime Pickle Jar; Eyeball Soup: feed Toxic Todd 35 times; Creepy Chili Bowl: serve 250 Rotten Cheese Wheel; Hand Pie: serve 60 zombies in 5 min; Heart Pie: feed Giggles 35 times; Toothy Pie: serve 250 Creepy Chili Bowl; Bubbling Cauldron Stew: set off 20 frenzies; Monster Meat Pie: feed Air Mortem 35 times.
+- **The Gut Noodle House.** Bone Marrow Roll: serve 150 Brain Sushi; Brain Dumpling: serve 250 Bone Marrow Roll; Ear Dumplings: feed Limber Lindy 50 times; Eyelid Dumpling: serve 300 Brain Dumpling; Tentacle Tempura: serve 80 zombies in 5 min; Leech Noodles: feed Bonny Rotten 50 times; Maggot Mac and Cheese: serve 300 Eyelid Dumpling; Flesh Ravioli: feed Major Doom 50 times; Eyeball Pasta: keep a frenzy going for 100s; Guts Spaghetti Bowl: serve 400 Leech Noodles.
+
 Cookbooks and recipes (tunable; the numbers live in `src/sim/books.ts` and
 `src/sim/recipes.ts`). Within a book cook times climb from 1 minute to 12
 hours on one shared ladder of servings and XP; later books sell for more per
-serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
+serving and give 25% more XP per book; cost is about a pot's takings / 1.6. The
+Level columns are about when a recipe is learned: only the dev presets go by them.
 
 | Book                 | On sale at level |          Price | Recipes | Theme                        |
 | -------------------- | ---------------: | -------------: | ------: | ---------------------------- |
@@ -184,9 +204,13 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
 
 ## Customers
 
-- The standard zombie comes in several looks (first, blonde, police officer,
-  dentist), fixed per zombie by its id; looks are only drawn and change nothing
-  in play. Rare VIP zombies are real types the rules know (see "VIP customers").
+- **Who comes** (user, 2026-12-28): two **common** zombies, Plain Morty and Rottina, and twelve **specials**, each a
+  type the rules know. Specials are 10% of ordinary zombies at level 1, growing evenly to 15% at level 15, with an
+  equal share each (`src/sim/looks.ts`). Rare VIPs come on top (see "VIP customers").
+- **Favorites** (user, 2026-12-28; `src/sim/favorites.ts`): while a special's favorite dish is on a counter with a
+  serving nobody ordered, that special comes 3 times as often. It orders the favorite and pays double for it, tip
+  and all; a heart beside the payment shows it. With four favorites out, specials are about 25% of zombies late in
+  the game. The favorites are spread over the cookbooks: 3, 2, 2, 2, 2 and 1.
 - Zombies arrive at a rate that rises with level. They only come when there is
   a free table and food on a counter.
 - **Choosing a seat at the door** (user, 2026-12-20). A zombie sets off along
@@ -213,6 +237,44 @@ serving and give 25% more XP per book; cost is about a pot's takings / 1.6.
   own patience, payment and XP, so that levelling up keeps bringing new zombies
   to discover.
 
+## Frenzy and bubbles
+
+From the core loop review (user, 2026-12-28 and 29; `src/sim/frenzy.ts`). It is always on. Its look is a
+placeholder.
+
+- **The meter** at the top of the window fills with a zombie served (+1), a special or a VIP (+3), a special given
+  its favorite (+5) and a bubble popped (+8, a frenzy bubble +14). A walkout takes 5 away. Full is what the diner
+  can serve in 4 minutes, so it grows with the diner.
+- It **drains all the time**, and has tiers:
+
+  | Stage                | Drain, of what serving brings in | Bonus                                                                                   |
+  | -------------------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+  | Tier 1               | 50%                              | None                                                                                    |
+  | Tier 2, from a third | 120%                             | Tips × 1.1                                                                              |
+  | Tier 3, from 2 / 3   | 120%                             | Tips × 1.25                                                                             |
+  | Frenzy, when full    | All of it in 60 s                | Tips × 2, zombies 3 times as often, twice as many specials, a bubble over 1 zombie in 2 |
+
+- Staff alone stall as tier 2 begins; bubbles, specials and favorites carry it on. A frenzy starts by itself.
+- **Bubbles** (coin, XP or frenzy) come over 1 zombie in 10, only while it eats, and fade after 8 s. A coin bubble
+  gives a fifth of the dish's price, an XP bubble 1 XP. Missing one costs nothing but the fill.
+- In a frenzy each pop pushes the meter up by 15%, then a tenth less each time: at most about 2½ minutes. Pops in a
+  row are the **combo**; a bubble that fades ends it.
+- The meter is saved, and stands still while the game is closed.
+- The Dinner Bell goes on as before; in a frenzy it brings no more than the frenzy does.
+
+## While you are away
+
+From the check-in play style (user, 2026-12-29). When the game was closed, its tab hidden or the computer
+asleep for a minute or more, the diner catches up (`src/sim/away.ts`):
+
+- Dishes go on cooking, one worker to a stove unless the dish simmers. Finished pots go on the counters.
+- The workers left over sell what nobody has ordered, about as fast as with the player there: up to 5
+  zombies a minute each, and no more than the seats allow.
+- At the plain price: no tips, specials, VIPs, bubbles or frenzy. XP, stats and dish records count as usual.
+- Nobody walks out, and the zombies in the diner stay as they were. No new dish is started, so what was
+  cooking and on the counters is the limit.
+- A "While you were away" panel says how long it was, which dishes finished, and what was sold.
+
 ## VIP customers
 
 Moved into scope by the user, 2026-12-20, after the special visitors in Tiny
@@ -227,11 +289,12 @@ All numbers are starting points for tuning.
 
   | VIP            | Chance | From level | Comes only if                                        |
   | -------------- | -----: | ---------: | ---------------------------------------------------- |
-  | Glutton        |     2% |          1 | Some counter has at least 5 servings not yet ordered |
-  | High Roller    |     2% |          3 | —                                                    |
-  | Sous-Chef      |   0.5% |          1 | A dish is cooking                                    |
-  | Wandering Chef |   0.5% |          4 | —                                                    |
+  | Glutton        |   0.3% |          1 | Some counter has at least 5 servings not yet ordered |
+  | High Roller    |   0.3% |          3 | —                                                    |
+  | Sous-Chef      |   0.2% |          1 | A dish is cooking                                    |
+  | Wandering Chef |   0.2% |          4 | —                                                    |
 
+  Together they are 1 zombie in 100 (user, 2026-12-28; they were 5 in 100).
   If the roll lands on a VIP that can't come yet, or whose effect would do
   nothing, a normal zombie comes instead.
 
@@ -247,6 +310,8 @@ All numbers are starting points for tuning.
   holds that nobody has ordered yet. All of them are set aside at once, like
   any order. If other zombies' orders use up part of that counter first, the
   worker collects the rest from another counter on the same trip.
+- The player can pick once which dish it eats, from those with 5 servings to spare, until its food is on the
+  way (user, 2026-12-29). How many it eats stays its own choice.
 - The bubble shows the dish and ×N. One worker brings all N in one trip, as a
   stack of plates. A stack is one order, so it is one load: Two Hands does not
   add a second order to it.
@@ -269,10 +334,12 @@ All numbers are starting points for tuning.
 
 **The Sous-Chef**
 
-- When it sits down it takes 2 h off the dish cooking with the most time left.
-  A dish with less than 2 h left finishes at once.
-- A short message names the dish: "The Sous-Chef cut 2 h off Fanged Burger."
-- It then orders, eats and pays like a normal zombie.
+- While it is seated, a button (or a tap on it) opens a window with its portrait and the dishes cooking, each
+  with the time it would save (user, 2026-12-28): up to 2 h. A dish with less than that left finishes at once.
+- With one dish cooking there is a second offer: a quarter more servings in that pot.
+- One choice a visit. Left alone it takes the time off the dish with the most left as it goes.
+- A short message names the dish: "The Sous-Chef cut 2h off Fanged Burger."
+- It orders, eats and pays like a normal zombie.
 
 **The Wandering Chef**
 
@@ -421,16 +488,67 @@ Shop table (tunable):
 
 ## Progression
 
-- XP comes from finishing dishes (recipe XP) and from serving (1 per serving).
-- Each level unlocks content (recipes, equipment, expansions, hiring slots) and
+- XP comes from quests (about two thirds of it from level 6 on; see "Quests"), from finishing dishes (recipe XP) and
+  from serving (1 per serving).
+- Each level unlocks content (cookbooks, equipment, expansions, hiring slots) and
   grants **brains**: 3 per level, plus 3 extra at every 5th level (tunable).
-- Level curve (tunable): going from level L to L+1 takes 10 × L² XP, so the
-  totals are 10 XP for level 2, 50 for 3, 140 for 4, 300 for 5 and 550 for 6.
-  Level 2 comes after about one pot of Brain Burgers cooked and served.
+- Level curve (tunable, `LEVEL_XP` in `src/sim/levels.ts`): going from level L to L+1 takes 40 × L² XP up to level 9
+  and 360 × L after that, so the totals are 40 XP for level 2, 200 for 3, 560 for 4, 1,200 for 5, 2,200 for 6 and
+  11,400 for 10. It was 10 × L² before quests (2027-01-01). With food always out a level takes about 10 minutes at
+  first, an hour at level 6 and an hour and a half from level 10 on.
 - Zombies arrive 10% more often for each level above 1.
 - **Brains** are spent on the skill tree (see "Skill tree"; moved into v1 scope
   by the user, 2026-12-15).
 - All currency is earned. There are no real-money purchases.
+
+## Quests
+
+From the core loop review (user, 2026-12-29 to 2027-01-01; `src/sim/quests.ts`, the story in
+`src/game/ui/quests/questWords.ts`). Digby Graves, the human grave keeper across the road, has lost his business because
+nobody stays buried. He sells wakes instead, and the diner caters them.
+
+- **Three quests at a time**, one of each size. All count at once, with the player there or not, and none has a
+  deadline. A finished one waits on the board until its XP is collected; then another takes its place.
+
+  | Size   | Asks for about        | Pays            | A swap costs     |
+  | ------ | --------------------- | --------------- | ---------------- |
+  | Small  | 15 minutes of serving | 5% of the level | 10 coins × level |
+  | Medium | An hour and a half    | 12%             | 25 coins × level |
+  | Large  | A day of looking in   | 25%             | 50 coins × level |
+
+- **They ask for:** servings of a dish, zombies served, specials fed, specials given their favorite, bubbles popped or
+  frenzies set off. The numbers come from how many zombies this diner can serve. A dish is one the player knows and
+  could cook in that time, and a favorite is asked for only if one is known. The large quest never needs the player
+  there, so it has no bubbles or frenzies.
+- **Early quests are shorter:** 28% of these times at level 1, growing to all of it at level 10.
+- **A swap** brings a quest that asks for something else. A story quest, and one that is done, can't be swapped.
+- **The story** has six chapters. Each takes the large quest's place, the first time that place is free from its level
+  on, and ordinary large quests fill the time between.
+
+  | #   | Level | Chapter            | Asks for                       |
+  | --- | ----- | ------------------ | ------------------------------ |
+  | 1   | 1     | The first wake     | 40 Brain Burgers               |
+  | 2   | 3     | Second helpings    | 250 zombies                    |
+  | 3   | 6     | The family reunion | 10 specials fed their favorite |
+  | 4   | 9     | The rival          | 6 frenzies                     |
+  | 5   | 12    | The quiet grave    | 100 specials                   |
+  | 6   | 15    | The last wake      | 200 Brain Burgers              |
+
+### The quest board
+
+Chosen by the user from three rounds of mockups, for now (2027-01-01, [plan](plans/quest-board.md); placeholder
+[art](../art/final/quests/README.md)).
+
+- **Digby's top hat** opens it, from a HUD shelf of its own over the level jar (on an upright phone under it, beside the
+  Edit sign). It wears a New sticker while Digby has something to tell, and a Done one while a quest can be collected.
+- **A parish notice board** comes down over the diner with the three notices nailed to it. Each has its size, what it
+  pays, what to do and how far it is, which goes on counting while the board is open. The story's has a black edge.
+- **Digby stands beside the board** and talks. On an upright or a very small phone he is a portrait on his note, and on
+  the lowest upright ones there is only the note.
+- **Collect** stamps a notice Paid; it drops off and the next is slapped up. **Swap** shows its price, and when the
+  player is short Digby says by how much.
+- **The story is told a line at a time.** The first time, the notices go up only after Digby has introduced himself. A
+  part that was not heard to its last line is told again the next time, also after the game was closed.
 
 ## Skill tree
 
@@ -459,13 +577,13 @@ one of them.
 
 Total brains at level L: `3 × (L − 1) + 3 × floor(L / 5)`.
 
-| Level | Total brains | Total XP | What that buys                                      |
-| ----: | -----------: | -------: | --------------------------------------------------- |
-|     2 |            3 |       10 | Three small nodes                                   |
-|     5 |           15 |      300 | A first big node (its shortest path costs 14)       |
-|    10 |           33 |    2,850 | One whole lobe (21) and a good start on another     |
-|    15 |           51 |   10,150 | A bit over half the tree; the last new recipes come |
-|    27 |           93 |   62,010 | The whole tree (92)                                 |
+| Level | Total brains | Total XP | What that buys                                  |
+| ----: | -----------: | -------: | ----------------------------------------------- |
+|     2 |            3 |       10 | Three small nodes                               |
+|     5 |           15 |      300 | A first big node (its shortest path costs 14)   |
+|    10 |           33 |    2,850 | One whole lobe (21) and a good start on another |
+|    15 |           51 |   10,150 | A bit over half the tree                        |
+|    27 |           93 |   62,010 | The whole tree (92)                             |
 
 **Layout**
 
@@ -591,25 +709,31 @@ yet judged by playing)
 
 **Later**
 
-- Offline bonuses, if offline play is built ("Offline catch-up" in [future work](future-work.md)).
+- Bonuses for the time away.
 - Prestige was considered and left out: a reset would wipe a diner the player
   arranged. A second location that keeps the first could do the same job.
 
-## Feeding and dish records (later version)
+## Feeding and dish records
 
-Earmarked by the user, 2026-12-15. Not in v1 and not designed in detail.
+The game counts how often each zombie was fed (`guests`) and how many servings of each dish were served (`stats`),
+from the diner's first day, and saves both.
 
-- The game counts how many zombies of each type have been fed, and how many
-  of each dish have been cooked and served.
-- Passing milestones in a count (for example 100, 1,000 and 10,000) gives
-  passive upgrades tied to it: feeding a type might bring more of them or make
-  them tip better; a dish might cook faster or sell for more.
-- These upgrades come from playing, not from spending brains, and add up with
-  the skill tree's bonuses under the same rules.
-- To decide: whether "cooked" counts pots or servings, the milestones and their
-  upgrades, where the records are shown (the cookbook suits dishes), and what
-  counts as a zombie type. Today's looks are only drawn and the rules don't
-  know them, so per-type counts need real types first.
+### Chef hats
+
+From the core loop review (user, 2026-12-28; `src/sim/hats.ts`). Every cookbook dish can earn three, by servings
+served, with the player there or not. A hat stays once it is earned.
+
+| Hat    | Servings        | What it brings                                                                                                       |
+| ------ | --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| First  | The target      | A fifth more servings in a pot                                                                                       |
+| Second | 3 times as many | Its fans come 5 times as often instead of 3; a dish that is no special's favorite sells for 10% more (Claude's idea) |
+| Golden | 8 times as many | Each zombie served it fills the frenzy meter twice as much                                                           |
+
+- The target is 30 × (cook minutes)^−0.3 pots, so 240 Brain Burgers (30 pots, half an hour of cooking) and 1,330
+  Ribcage Ribs (4 pots, 50 hours): neither end of the menu is the best grind.
+- With the second hat on four favorites, specials are about 35% of zombies late in the game: the intended cap.
+- The cookbook shows a dish's three hats under its picture (placeholder art) and "240/720 served" where it said
+  "Stove". A notice names each hat as it is earned. Secret dishes have none.
 
 ## The shop
 
@@ -654,13 +778,12 @@ separate cook menu.
   time, servings, what a pot earns (servings × price) and its XP, and a Cook tag with its
   cost. Cook starts the dish on the first free stove and closes the
   cookbook; it is greyed out, with the reason, when there is no free stove or not enough
-  coins. A locked dish shows "???", its silhouette and the level that teaches it.
+  coins. A locked dish shows "???", its silhouette and its challenge, with how far that is.
 - **Pages** are worn to suit the book, and a torn one shows the next page under it. A page
   turns with one big flop and lies still when it lands.
 - Escape goes back one step, Enter opens the book. With reduced motion every change is
   made at once.
-- Not built (seen in the reference): mastery (chef hats, "cooked 0/3"; see
-  "Feeding and dish records") and a favourite customer per dish.
+- Not built (seen in the reference): a favourite customer per dish.
 
 ## The zombie encyclopedia
 
@@ -685,7 +808,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 - **Paper:** nearly new, since the book is being made as zombies are met: card with a visible
   grain, and here and there a crease, a bent corner or a tea stain.
 - **Encounter:** a zombie counts once, when it steps through the door, served or not.
-- **Favorite food:** only shown; it changes nothing in play. It is "???" with the dish's
+- **Favorite food:** a special's says "Pays double for"; for the common zombies and the VIPs it is only shown. It is "???" with the dish's
   silhouette until the player knows the recipe, so that no cookbook is given away.
 - **First meeting:** a short notice names the new zombie; the jar and its photo have a New
   label until its own page is looked at.
@@ -717,14 +840,14 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 
 - A time-scale setting, for example 1 real hour = 2 seconds, so the whole
   loop can be tested quickly.
-- Cheat buttons: add coins, XP (to the next level). Brains come with levels.
+- Cheat buttons: add coins, XP (to the next level), finish the quests on the board, and a few more. Brains come with levels.
 
 ## Not in the game
 
 Left out of v1; don't add any without asking.
 
-Social features and raids, combo chains, star ratings, decor effects, worker
+Social features and raids, star ratings, decor effects, worker
 traits and the hiring board, dish variations, ingredients, burning, more
-monster types (VIPs aside), feeding and dish records, prestige, offline play, iOS.
+monster types (VIPs aside), prestige, iOS.
 
 Ideas for later are collected in `docs/future-work.md`.

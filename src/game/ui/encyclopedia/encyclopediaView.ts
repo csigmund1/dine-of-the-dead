@@ -14,7 +14,7 @@ import { Tags } from '../tags';
 import type { Keep, Kit, ScrapbookPictures } from './bookArt';
 import { photosPerSpread, scrapbookLayout, type ScrapbookLayout } from './layout';
 import { drawOpenBook, drawSwingingOpen, type BookTouch } from './openScrapbook';
-import { cameInWords, type Printed } from './printedPages';
+import { cameInWords, favoriteWords, type Printed } from './printedPages';
 import { ScrapbookMotion } from './scrapbookMotion';
 import { KEEP, RESET, settingsWords } from './settingsPage';
 import { statWords, type StatPage } from './statLines';
@@ -288,7 +288,7 @@ export class EncyclopediaView {
     return [
       number,
       guest.name,
-      `Favorite food: ${favorite}`,
+      `${favoriteWords(guest.id)}: ${favorite}`,
       `Came in ${cameInWords(guest.times)}`,
       guest.about,
     ];

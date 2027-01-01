@@ -1,15 +1,21 @@
+import { countGuest } from './challenges';
+import { countQuestServed } from './quests';
 import { TICK_MS } from './clock';
 import { RUSH_ARRIVALS, rushLeft } from './dinnerBell';
 import { DOOR_TILE, sameTile, type Tile } from './grid';
-import { countVisit } from './guests';
-import type { Chair, Table } from './items';
+import { countFed, countVisit } from './guests';
+import { ofKind, type Chair, type Table } from './items';
 import { itemOfKindById } from './occupancy';
+import { FAVORITE_PAY, FAVORITES, hasFavorite } from './favorites';
+import { favoriteDraw, servingPrice } from './hats';
+import { frenzyArrivals, frenzyServed, frenzySpecials, frenzyTips, frenzyWalkout } from './frenzy';
 import { earn, gainXp, type Bill, type SimEvent } from './ledger';
 import { countServed } from './stats';
+import { helpUnasked } from './offers';
 import { foodOnTheWay, unclaimedDishes } from './orders';
-import { pickRandom, randomBetween } from './random';
+import { COMMON_LOOKS, isSpecial, lookForRoll, VIP_LOOKS, type Look } from './looks';
+import { nextRandom, pickRandom, randomBetween } from './random';
 import type { DishId } from './dishes';
-import { dishInfo } from './dishes';
 import { bonus, boosted, hasPower } from './bonuses';
 import { aSeatIsFree, seatsFromTheDoor, tableFaced } from './seating';
 import type { GameState } from './state';
@@ -19,7 +25,6 @@ import {
   gluttonOrder,
   HIGH_ROLLER_TIP,
   rollKind,
-  vipSeated,
   type CustomerKind,
 } from './vips';
 import { faceToward, planRoute, stepPerTick, walk, type Walker } from './walking';
@@ -71,6 +76,8 @@ export interface Customer extends Walker {
   id: number;
   /** An ordinary zombie, or which VIP it is. */
   kind: CustomerKind;
+  /** Who it is: a VIP goes by its kind, an ordinary zombie is rolled for (see looks.ts). */
+  look: Look;
   stage: (typeof CUSTOMER_STAGES)[number];
   /**
    * The chair it is heading for or sitting on. Null until it picks one, standing just inside the
@@ -94,6 +101,8 @@ export interface Customer extends Walker {
   pot: Pot | null;
   /** Time spent in 'awaitingCounter' waiting for a counter for the pot. */
   potWaitMs: number;
+  /** A VIP that can still be told what to do (see offers.ts). */
+  offers: boolean;
 }
 
 /** How long a zombie waits for food in this restaurant (PATIENCE_MS with its bonuses). */
@@ -113,10 +122,24 @@ export function servingsLeft(state: GameState, customer: Customer): number {
   return Math.max(1, customer.servings - eaten);
 }
 
-/** How many times as often as at level 1 zombies come in. */
+/** How many times as often as at level 1 zombies come in, outside a rush. */
+const usualArrivalRate = (state: GameState): number =>
+  1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals');
+
+/** The same now: a bell's rush in a frenzy brings no more than the larger of the two. */
 const arrivalRate = (state: GameState): number =>
-  (1 + ARRIVAL_SPEEDUP_PER_LEVEL * (state.level - 1) + bonus(state, 'arrivals')) *
-  (rushLeft(state) > 0 ? RUSH_ARRIVALS : 1);
+  usualArrivalRate(state) *
+  Math.max(rushLeft(state) > 0 ? RUSH_ARRIVALS : 1, frenzyArrivals(state));
+
+/** Zombies a minute that one seat can take, from measuring the presets. */
+const SERVED_PER_SEAT = 1.2;
+
+/** About how many zombies a minute this diner serves with food out and staff to spare. */
+export function servedPerMinute(state: GameState): number {
+  const meanGapMs = (ARRIVAL_GAP_MS.min + ARRIVAL_GAP_MS.max) / 2;
+  const come = (usualArrivalRate(state) * 60_000) / meanGapMs;
+  return Math.min(come, Math.max(1, state.items.filter(ofKind('chair')).length) * SERVED_PER_SEAT);
+}
 
 /** How much patience is left after waiting `waitedMs`: 1 (just sat down) to 0 (run out). */
 function patienceLeft(state: GameState, waitedMs: number): number {
@@ -125,16 +148,17 @@ function patienceLeft(state: GameState, waitedMs: number): number {
 
 /**
  * What a zombie pays: for each serving, the price plus a tip that shrinks the longer it waited, and
- * is HIGH_ROLLER_TIP times as big from a High Roller. The tip may be a fraction of a coin (see earn).
+ * is HIGH_ROLLER_TIP times as big from a High Roller. A special pays double for its favorite. The tip may be a fraction of a coin (see earn).
  */
 export function billOf(
   state: GameState,
-  { kind, order, servings, waitedMs }: Pick<Customer, 'kind' | 'order' | 'servings' | 'waitedMs'>,
+  customer: Pick<Customer, 'kind' | 'look' | 'order' | 'servings' | 'waitedMs'>,
 ): Bill {
-  const { price } = dishInfo(order);
+  const { kind, order, servings, waitedMs } = customer;
+  const price = servingPrice(state, order) * (hasFavorite(customer) ? FAVORITE_PAY : 1);
   const maxTip = price * (MAX_TIP_RATE + bonus(state, 'maxTip'));
   const least = hasPower(state, 'regulars') ? REGULARS_TIP_SHARE : 0;
-  const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs));
+  const tip = maxTip * Math.max(least, patienceLeft(state, waitedMs)) * frenzyTips(state);
   return {
     price: servings * price,
     tip: servings * tip * (kind === 'high-roller' ? HIGH_ROLLER_TIP : 1),
@@ -145,7 +169,11 @@ export function billOf(
 export function serveCustomer(state: GameState, customer: Customer): void {
   customer.stage = 'eating';
   gainXp(state, SERVE_XP * customer.servings);
-  countServed(state, customer.servings);
+  countServed(state, customer);
+  countFed(state, customer.look);
+  countGuest(state, customer);
+  countQuestServed(state, customer);
+  frenzyServed(state, customer);
 }
 
 /** The chair a customer is heading for or sitting on, if it has picked one and it is still there. */
@@ -169,14 +197,16 @@ export function createCustomer({
   order,
   servings = 1,
   kind = 'normal',
+  look = kind === 'normal' ? COMMON_LOOKS[0] : VIP_LOOKS[kind],
   path = [],
   pos = DOOR_TILE,
   pot = null,
 }: Pick<Customer, 'id' | 'chairId' | 'order'> &
-  Partial<Pick<Customer, 'servings' | 'kind' | 'path' | 'pos' | 'pot'>>): Customer {
+  Partial<Pick<Customer, 'servings' | 'kind' | 'look' | 'path' | 'pos' | 'pot'>>): Customer {
   return {
     id,
     kind,
+    look,
     pos: { ...pos },
     path,
     facing: 'colPlus',
@@ -189,6 +219,7 @@ export function createCustomer({
     doorMs: 0,
     pot,
     potWaitMs: 0,
+    offers: kind === 'glutton' || kind === 'sous-chef',
   };
 }
 
@@ -231,7 +262,6 @@ function advance(
       if (customer.path.length === 0 && sameTile(customer.pos, goal)) {
         if (!chair) return atTheDoor(state, customer, events);
         customer.stage = 'waiting';
-        vipSeated(state, customer.kind, events);
         const table = tableFaced(state, chair);
         if (table) faceToward(customer, table.tile);
         return;
@@ -251,6 +281,8 @@ function advance(
         !foodOnTheWay(state, customer) &&
         !customer.pot
       ) {
+        frenzyWalkout(state);
+        helpUnasked(state, events, customer);
         leave(state, customer);
       }
       return;
@@ -258,6 +290,7 @@ function advance(
       customer.eatingMs += TICK_MS;
       if (customer.eatingMs < eatMs(state, customer)) return;
       earn(state, events, billOf(state, customer), customer.id);
+      helpUnasked(state, events, customer);
       const table = customerTable(state, customer);
       if (table) table.dirtyPlates += customer.servings;
       // A Chef still holding its pot stays seated for a counter to free up (CHEF_COUNTER_WAIT_MS).
@@ -364,11 +397,17 @@ function admitCustomer(state: GameState, forcedKind: CustomerKind | null): void 
   const path = streetRoute(state, start, DOOR_TILE);
   if (!dish || !path) return;
   const kind = rollKind(state, forcedKind);
-  const order = (kind === 'glutton' && gluttonOrder(state)) || { order: dish, servings: 1 };
+  const isOut = (look: Look): boolean => dishes.includes(FAVORITES[look]);
+  const drawOf = (look: Look): number =>
+    (isOut(look) ? favoriteDraw(state, look) : 1) * frenzySpecials(state);
+  const ordinary = lookForRoll(nextRandom(state), state.level, drawOf); // rolled even for a VIP
+  const look = kind === 'normal' ? ordinary : VIP_LOOKS[kind];
+  const wants = isSpecial(look) && isOut(look) ? FAVORITES[look] : dish;
+  const order = (kind === 'glutton' && gluttonOrder(state)) || { order: wants, servings: 1 };
   const pot = kind === 'wandering-chef' ? chefPot(state) : undefined;
   const id = state.nextCustomerId++;
   state.customers.push(
-    createCustomer({ id, chairId: null, ...order, kind, path, pos: start, pot: pot ?? null }),
+    createCustomer({ id, chairId: null, ...order, kind, look, path, pos: start, pot: pot ?? null }),
   );
   const gap = randomBetween(state, ARRIVAL_GAP_MS.min, ARRIVAL_GAP_MS.max) / arrivalRate(state);
   state.nextArrivalMs = state.simTimeMs + Math.round(gap);

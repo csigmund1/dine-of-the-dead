@@ -9,6 +9,8 @@ import {
   ENCYCLOPEDIA_IMAGES_URL,
   HUD_IMAGES,
   HUD_IMAGES_URL,
+  QUEST_IMAGES,
+  QUEST_IMAGES_URL,
   SHOP_IMAGES,
   SHOP_IMAGES_URL,
   type HudImage,
@@ -35,6 +37,8 @@ import {
   type ShelfStatus,
   type Touch,
 } from '../../src/game/ui/shelf/paintShelf.ts';
+import { paintQuestShelf, QUEST_SHELF, questShelf } from '../../src/game/ui/shelf/questShelf.ts';
+import { drawNail, drawSheet, drawStamp, paintBoard } from '../../src/game/ui/quests/boardArt.ts';
 import { getPixel, readPng, type Image } from '../sprites/image.ts';
 import { HUD_SOURCES } from './hudSources.ts';
 
@@ -56,7 +60,7 @@ function pixels(img: Image, x0 = 0, y0 = 0, w = img.width, h = img.height): Pixe
   );
 }
 const picture = (name: HudImage) => pixels(readPng(approved(name)));
-const OBJECTS = ['brain', 'bell', 'bag', 'sign', 'sign-on'] as const;
+const OBJECTS = ['brain', 'bell', 'bag', 'sign', 'sign-on', 'top-hat'] as const;
 
 const art: ShelfArt = {
   brain: withoutOutline(picture('brain')),
@@ -64,6 +68,7 @@ const art: ShelfArt = {
   bag: withoutOutline(picture('bag')),
   sign: withoutOutline(picture('sign')),
   signOn: withoutOutline(picture('sign-on')),
+  topHat: withoutOutline(picture('top-hat')),
   coins: pixels(readPng(approved('coins')), 1, 2, 21, 20),
 };
 const untouched: Touch = { hovered: null, pressed: null, focused: null };
@@ -111,6 +116,7 @@ describe.each([
   { screen: 'bookcase', names: BOOKCASE_IMAGES, url: BOOKCASE_IMAGES_URL },
   { screen: 'shop', names: SHOP_IMAGES, url: SHOP_IMAGES_URL },
   { screen: 'encyclopedia', names: ENCYCLOPEDIA_IMAGES, url: ENCYCLOPEDIA_IMAGES_URL },
+  { screen: 'quests', names: QUEST_IMAGES, url: QUEST_IMAGES_URL },
 ])('$screen art', ({ screen, names, url }) => {
   it.each(names)('%s in public/assets is the approved file, in palette colours', (name) => {
     const file = join(ROOT, 'art', 'final', screen, `${name}.png`);
@@ -165,6 +171,44 @@ describe('the painted shelves', () => {
     ];
     const used = new Set(pictures.flat(2).filter(Boolean));
     expect([...used].filter((color) => !palette.has(color))).toEqual([]);
+  });
+
+  const quests = (screenW: number, isUnderJar: boolean, touch: Partial<Touch> = {}) => {
+    const shelf = questShelf(screenW, isUnderJar);
+    const grid = painted(QUEST_SHELF, (fill) =>
+      paintQuestShelf(fill, shelf, art.topHat, isUnderJar ? 'Done' : 'New', {
+        ...untouched,
+        ...touch,
+      }),
+    );
+    return { shelf, grid };
+  };
+
+  it("use only palette colours for the quest board and the hat's shelf", () => {
+    const sheet = { x: 2, y: 2, w: 95, h: 112 };
+    const pictures = [
+      quests(640, false, { hovered: 'quests', focused: 'quests' }).grid,
+      quests(195, true, { pressed: 'quests' }).grid,
+      painted({ w: 436, h: 236 }, (fill) =>
+        paintBoard(fill, { w: 436, h: 236, roof: 22, foot: 44 }),
+      ),
+      painted({ w: 110, h: 120 }, (fill) => {
+        drawSheet(fill, sheet, true);
+        drawNail(fill, 50, 3);
+        drawStamp(fill, 50, 60, 'Paid');
+      }),
+    ];
+    const used = new Set(pictures.flat(2).filter(Boolean));
+    expect([...used].filter((color) => !palette.has(color))).toEqual([]);
+  });
+
+  it("leave the Edit sign clear of the hat's shelf on every upright phone", () => {
+    for (const phone of [360, 375, 390, 412, 430, 570]) {
+      const { shelf } = quests(phone / 2, true);
+      expect(shelf.rect.w * 2).toBeGreaterThanOrEqual(38);
+      expect(shelf.w).toBeGreaterThanOrEqual(art.topHat[0]!.length + 2);
+      expect(shelf.rect.w).toBeLessThanOrEqual(phone / 2 - RIGHT.w + BUTTON_RECTS.edit.x);
+    }
   });
 
   it('lift the jar when it is pointed at, and give it a sticker only for someone new', () => {

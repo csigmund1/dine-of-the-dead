@@ -1,6 +1,6 @@
 /**
  * Pictures shown as HTML (the cookbook, /objects) rather than drawn on the game's canvas, each a
- * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase, brain, shop, encyclopedia).
+ * file of its own, copied into public/assets by `node scripts/objects/cli.ts` (build, hud, bookcase, brain, shop, encyclopedia, quests).
  */
 
 /** Each dish's in-game picture (the canvas draws the packed `dishes` sprite instead). */
@@ -24,6 +24,7 @@ export const HUD_IMAGES = [
   'sign',
   'sign-on',
   'coins',
+  'top-hat',
   'jar-shell',
   'jar-eye',
   'jar-bone',
@@ -87,6 +88,13 @@ export type EncyclopediaImage = (typeof ENCYCLOPEDIA_IMAGES)[number];
 
 export const encyclopediaImageUrl = (name: EncyclopediaImage): string =>
   `${ENCYCLOPEDIA_IMAGES_URL}/${name}.png`;
+
+/** The quest board's pictures: the grave keeper who puts up the notices. */
+export const QUEST_IMAGES_URL = '/assets/quests';
+export const QUEST_IMAGES = ['digby', 'digby-blink', 'digby-talk'] as const;
+export type QuestImage = (typeof QUEST_IMAGES)[number];
+
+export const questImageUrl = (name: QuestImage): string => `${QUEST_IMAGES_URL}/${name}.png`;
 
 /** The brain screen's folds: not a picture but the smooth fields it is coloured from (ui/brain/flesh.ts). */
 export const BRAIN_FOLDS_URL = '/assets/brain/folds.png';

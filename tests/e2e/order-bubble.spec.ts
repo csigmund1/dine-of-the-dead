@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import { DISH_SPRITE } from '../../src/game/dishArt';
 import type { RestaurantScene } from '../../src/game/scenes/RestaurantScene';
 import { seatedHeadTop } from '../../src/game/pose';
-import { lookOf } from '../../src/sim/looks';
 import type { Worker } from '../../src/sim/workers';
 import {
   cameraZoom,
   customerLook,
   customers,
   items,
+  makePlain,
   orderBubble,
   shotAround,
   startGame,
@@ -29,6 +29,7 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
 
   // Walking in, it thinks of nothing yet.
   await expect.poll(async () => (await customers(page))[0]?.stage).toBe('arriving');
+  await makePlain(page); // before its head is measured
   const [arriving] = await customers(page);
   expect(await orderBubble(page, arriving!.id)).toBeNull();
   // Every frame from now until 30 frames after the bubble first shows, where its tail is drawn.
@@ -63,7 +64,7 @@ test('a seated zombie thinks of the dish it ordered until a worker brings it', a
   const zoom = await cameraZoom(page);
   // The frame's bottom is 2 px below the feet (52 px frames anchored at y 50).
   const foot = { x: look.bottom.x, y: look.bottom.y - 2 * zoom };
-  const head = seatedHeadTop(lookOf(zombie!), zombie!.facing);
+  const head = seatedHeadTop(zombie!.look, zombie!.facing);
   // Within an art pixel: the bubble is drawn at whole art pixels, some heads centre on a half.
   expect(Math.abs(bubble.tail.x - (foot.x + head.x * zoom))).toBeLessThanOrEqual(zoom);
   expect(Math.abs(bubble.tail.y - (foot.y + head.y * zoom))).toBeLessThanOrEqual(zoom);

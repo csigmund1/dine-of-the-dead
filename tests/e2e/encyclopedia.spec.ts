@@ -82,6 +82,9 @@ test('one not met yet gives nothing away', async ({ page }) => {
 test('the arrows run on from the photos to the first zombie, and to the last', async ({ page }) => {
   const errors = await startGame(page, '?dev&preset=late&speed=0.001');
   await cheat(page, 'Meet everyone');
+  await page.evaluate(() => {
+    window.__session!.state.guests.zombie!.visits = 1; // he is a regular in this preset
+  });
   await openGuests(page);
   await expect(words(page)).toHaveText('Zombies. 18 of 18 met. Page 1 of 3.');
   await expect(inGuests(page, 'Previous page')).toBeDisabled();

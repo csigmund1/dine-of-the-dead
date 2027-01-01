@@ -1,6 +1,8 @@
 import type { BackdropView } from '../backdropView';
 import type { Point } from '../iso';
 import type { CustomerFigures } from '../customerFigures';
+import type { GameState } from '../../sim/state';
+import type { FrenzyBubbles } from '../frenzyBubbles';
 import type { ItemEditor } from '../itemEditor';
 import type { TurnSide } from '../pixels';
 import { lookOf } from '../spriteSync';
@@ -21,6 +23,7 @@ export interface ProbeParts {
   customers: CustomerFigures;
   soundWaves: SoundWaves;
   overlay: StatusOverlay;
+  bubbles: FrenzyBubbles;
 }
 
 /**
@@ -38,6 +41,14 @@ export class SceneProbe {
   turnArrowToScreen(side: TurnSide): Point | null {
     const p = this.parts.editor.turnArrowWorldPos(side);
     return p && this.parts.view.worldToScreen(p);
+  }
+
+  /** Where the bubbles are on the screen. */
+  bubblesOnScreen(state: GameState) {
+    return state.frenzy.bubbles.map((bubble) => ({
+      ...bubble,
+      at: this.parts.bubbles.screenPos(state, bubble),
+    }));
   }
 
   /** The walls, then the trees by the diner: sprite, frame and depth. */

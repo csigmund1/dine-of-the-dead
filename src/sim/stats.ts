@@ -1,3 +1,4 @@
+import type { DishId } from './dishes';
 import { RECIPE_IDS, type RecipeId } from './recipes';
 import type { GameState } from './state';
 
@@ -19,6 +20,8 @@ export interface LifetimeStats {
   platesServed: number;
   /** Pots finished, by recipe. */
   dishesCooked: Partial<Record<RecipeId, number>>;
+  /** Servings handed to zombies, by dish. */
+  dishesServed: Partial<Record<DishId, number>>;
 }
 
 export const newStats = (): LifetimeStats => ({
@@ -30,6 +33,7 @@ export const newStats = (): LifetimeStats => ({
   zombiesServed: 0,
   platesServed: 0,
   dishesCooked: {},
+  dishesServed: {},
 });
 
 /** Counts what a zombie paid: whole `coins`, of which `tip` was its tip. */
@@ -48,9 +52,13 @@ export function countDish({ stats: { dishesCooked } }: GameState, recipeId: Reci
   dishesCooked[recipeId] = (dishesCooked[recipeId] ?? 0) + 1;
 }
 
-export function countServed({ stats }: GameState, plates: number): void {
+export function countServed(
+  { stats }: GameState,
+  { order, servings }: { order: DishId; servings: number },
+): void {
   stats.zombiesServed++;
-  stats.platesServed += plates;
+  stats.platesServed += servings;
+  stats.dishesServed[order] = (stats.dishesServed[order] ?? 0) + servings;
 }
 
 export const totalCooked = ({ dishesCooked }: LifetimeStats): number =>

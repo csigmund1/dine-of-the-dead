@@ -92,7 +92,7 @@ export const RECIPES = {
 
 export interface Recipe {
   name: string;
-  /** Restaurant level at which it is learned, once its book is owned. */
+  /** About the restaurant level at which it is learned: the presets go by it, play does not. */
   level: number;
   cost: number;
   cookMs: number;

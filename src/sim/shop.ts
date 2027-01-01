@@ -1,4 +1,5 @@
-import { BOOKS, learn, recipesTaught, type BookId } from './books';
+import { BOOKS, type BookId } from './books';
+import { openBook } from './challenges';
 import type { Check } from './check';
 import { tileDistance, type Tile } from './grid';
 import { EXPANSIONS, SHOP, SHOP_KINDS, type Expansion } from './catalog';
@@ -124,12 +125,12 @@ export function buyBookCheck(
   return { result: 'ok', price };
 }
 
-/** Pays for a cookbook and learns the recipes it teaches up to the current level. */
+/** Pays for a cookbook, which teaches its first recipe and opens the challenges for the others. */
 export function buyBook(state: GameState, id: BookId): BuyBookResult {
   const check = buyBookCheck(state, id);
   if (check.result !== 'ok') return check.result;
   spend(state, check.price);
   state.ownedBooks.push(id);
-  learn(state, recipesTaught([id], state.level));
+  openBook(state, id);
   return 'ok';
 }

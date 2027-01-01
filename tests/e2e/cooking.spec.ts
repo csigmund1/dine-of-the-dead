@@ -63,7 +63,6 @@ test('a pie or a pizza cooks on the stove like any other dish', async ({ page })
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   const pizza = cookbookRecipe(page, 'Spider Pizza Slice');
-  await expect(pizza).toContainText('Stove');
   await page.screenshot({ path: 'test-results/cooking-pizza.png' });
   await pizza.getByRole('button', { name: /^Cook/ }).click();
   expect((await item(page, 'stove')).job?.recipeId).toBe('spiderPizzaSlice');

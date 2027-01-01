@@ -8,21 +8,20 @@ Difficulty covers what is left to do, code and art. Within a group, the first is
 
 ## Next
 
-**The core loop draft** (2026-12-28) picks up encyclopedia extras, offline catch-up, decorations,
+**The core loop draft** (2026-12-28) picks up encyclopedia extras, decorations,
 ingredients and dish records together: [plans/core-loop.md](plans/core-loop.md). It has open
 questions for the user.
 
-| Idea                    | What is left                                                                                                                                              | Difficulty  | Value     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
-| **Encyclopedia extras** | Favorite dishes that affect play, and rewards for meeting everyone.                                                                                       | Medium      | High      |
-| **Offline catch-up**    | Dishes take up to 12 hours but nothing cooks while the game is closed. Simulate the time away at base pay, no tips or VIPs, and show a summary on return. | Medium-high | Very high |
+| Idea                    | What is left                  | Difficulty | Value |
+| ----------------------- | ----------------------------- | ---------- | ----- |
+| **Encyclopedia extras** | Rewards for meeting everyone. | Medium     | High  |
 
 ## Later
 
 | Idea                   | What it is                                                                                                              | Difficulty | Value       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
 | **Random events**      | Weather, a zombie influx and the like change play for a while. Uses the sim's seeded randomness.                        | Medium     | High        |
-| **Decorations**        | Floor tiles, wallpaper, plants, paintings. Cosmetic only first; decor that attracts certain zombies would come after.   | High (art) | High        |
+| **Decorations**        | Floors, wallpaper, wall hangings and floor pieces that attract specials. Planned: [plans/decor.md](plans/decor.md).     | High (art) | High        |
 | **Equipment upgrades** | Better stoves, counters and sinks. Must not make the Kitchen lobe pointless. A dish could also ask for a certain stove. | Medium     | Medium-high |
 
 ## Small polish
@@ -50,6 +49,5 @@ questions for the user.
 
 ## Not rated
 
-Rare customers (the skill tree's "???" node), feeding and dish records
-([design.md](design.md#feeding-and-dish-records-later-version)), burning and the upgrade that
+Rare customers (the skill tree's "???" node), burning and the upgrade that
 prevents it, iOS through Capacitor.

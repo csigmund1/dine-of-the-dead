@@ -1,15 +1,18 @@
 import { EXPANSIONS, SHOP, SHOP_KINDS } from './catalog';
 import type { ItemKind } from './items';
-import { BOOK_IDS, BOOKS, recipesTaught, type BookId } from './books';
-import { RECIPES, type RecipeId } from './recipes';
+import { BOOK_IDS, BOOKS, type BookId } from './books';
 import type { GameState } from './state';
 
 /**
- * The restaurant's level comes from its total XP. Each level costs more than the last: going
- * from level L to L+1 takes LEVEL_XP_STEP × L² XP (10, 40, 90, 160, …), so level 2 comes after
- * about one pot of Brain Burger cooked and served.
+ * The restaurant's level comes from its total XP. What a level costs grows quickly at first, so the
+ * first ones go by fast, and then evenly: with quests, a later level takes about as long as the one
+ * before (see "Progression" in docs/design.md).
  */
-export const LEVEL_XP_STEP = 10;
+export const LEVEL_XP = { early: 40, later: 360 } as const;
+
+/** The XP it takes to go from `level` to the next. */
+const levelCost = (level: number): number =>
+  Math.min(LEVEL_XP.early * level ** 2, LEVEL_XP.later * level);
 
 /** Brains granted on reaching each new level, and the extra ones at every `every`th level. */
 const BRAINS = { perLevel: 3, extra: 3, every: 5 } as const;
@@ -26,15 +29,15 @@ export const STAFF_SLOT_LEVELS = [1, 2, 3, 5] as const;
 
 /** Total XP needed to reach `level` (level 1 needs none). */
 export function xpForLevel(level: number): number {
-  const n = Math.max(0, level - 1);
-  // The sum of LEVEL_XP_STEP × k² for k = 1 … n.
-  return (LEVEL_XP_STEP * n * (n + 1) * (2 * n + 1)) / 6;
+  let xp = 0;
+  for (let l = 1; l < level; l++) xp += levelCost(l);
+  return xp;
 }
 
 /** The level reached with `xp` total XP. */
 export function levelForXp(xp: number): number {
   let level = 1;
-  while (xpForLevel(level + 1) <= xp) level++;
+  for (let left = xp - levelCost(1); left >= 0; left -= levelCost(level)) level++;
   return level;
 }
 
@@ -60,8 +63,6 @@ export function levelProgress({ xp, level }: Pick<GameState, 'xp' | 'level'>): L
 /** What reaching a level brings. */
 export interface Unlocks {
   brains: number;
-  /** Recipes learned at this level: those of the owned books. */
-  recipes: RecipeId[];
   /** Cookbooks that go on sale at this level. */
   books: BookId[];
   /** Items the shop starts selling at this level. */
@@ -72,11 +73,10 @@ export interface Unlocks {
   staffSlot: boolean;
 }
 
-/** What reaching `level` brings, with recipes from `ownedBooks` only. */
-export function unlocksAt(level: number, ownedBooks: readonly BookId[]): Unlocks {
+/** What reaching `level` brings. */
+export function unlocksAt(level: number): Unlocks {
   return {
     brains: brainsFor(level),
-    recipes: recipesTaught(ownedBooks, level).filter((id) => RECIPES[id].level === level),
     books: BOOK_IDS.filter((id) => BOOKS[id].level === level),
     items: SHOP_KINDS.filter((kind) => SHOP[kind].level === level),
     expansion: EXPANSIONS.some((e) => e.level === level),

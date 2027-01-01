@@ -1,8 +1,10 @@
-import { STARTING_BOOKS, type BookId } from './books';
+import { learn, recipesTaught, STARTING_BOOKS, type BookId } from './books';
+import { openBook } from './challenges';
 import { ofKind, placeItem, type FurnitureSet, type ItemFacing, type ItemKind } from './items';
 import { stockCounter } from './kitchen';
 import { gainXp, reachLevels } from './ledger';
 import { xpForLevel } from './levels';
+import { CHAPTERS, newQuestBoard } from './quests';
 import type { Dish } from './recipes';
 import { NODE_IDS, type Lobe, type LobeSlot, type NodeId } from './skillNodes';
 import { buyNode } from './skillTree';
@@ -196,8 +198,10 @@ function stageState(stage: Stage): GameState {
   const state = createInitialState();
   state.coins = stage.coins;
   state.ownedBooks = [...STARTING_BOOKS, ...stage.books];
+  for (const id of stage.books) openBook(state, id);
+  learn(state, recipesTaught(state.ownedBooks, stage.level)); // as if their challenges were done
   gainXp(state, xpForLevel(stage.level));
-  reachLevels(state, []); // grants each level's brains and recipes
+  reachLevels(state, []); // grants each level's brains
   for (const id of stage.nodes) {
     const result = buyNode(state, id);
     if (result !== 'ok') throw new Error(`Preset ${stage.name} can't buy ${id}: ${result}`);
@@ -209,6 +213,9 @@ function stageState(stage: Stage): GameState {
   state.items
     .filter(ofKind('counter'))
     .forEach((counter, i) => stage.dishes[i] && stockCounter(counter, { ...stage.dishes[i] }));
+  // The chapters of the levels before are done and read; this level's, if it has one, is next.
+  const chaptersDone = CHAPTERS.filter(({ level }) => level < stage.level).length;
+  state.quests = newQuestBoard(state, 1, chaptersDone);
   return state;
 }
 

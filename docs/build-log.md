@@ -709,3 +709,52 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
 - **Whole-codebase review (2026-12-28).** What the brain screen says a reset gives back comes from the sim's
   rule now, saves with bad stats or guests are tested to be refused, and the screens' layout tests share one
   list of windows. Left for later: the four full-window screens' common set-up (TECH_DEBT).
+
+## Core loop ([plan](plans/core-loop.md))
+
+- **Step 1, a prototype of the frenzy (2026-12-29).** The draining meter with its tiers, bubbles to pop and the
+  frenzy, behind `?dev&frenzy`. Its state is an optional part of `GameState` that `serialize` leaves out, so the save
+  version stays and nobody's diner is thrown away. The drain follows what the diner could serve
+  (`servedPerMinute`). A press on a bubble counts when the pointer goes down, not when it lifts.
+- **Step 2, zombie types and records (2026-12-29).** Who a zombie is, is rolled for as it sets off and saved with it
+  (`Customer.look`) instead of following from its id. VIPs are 1 zombie in 100, down from 5. How often each was fed
+  and the servings of each dish are counted. Save version 28: older saves are discarded. **Left out:** the 6 to 8
+  common reskins, which need the user's eye; until then 85 to 90% of zombies are Morty or Rottina.
+- **Step 3, favorites that attract and pay (2026-12-29).** The favorites moved from the scrapbook's words into the
+  rules. Three changed, so that the early books have five of the twelve: Dr. Molar (Jawbreaker Burger), Tex Mortis
+  (Ghost Pepper Poppers), Limber Lindy (Bone Pretzel); Farmer Mulch and DJ Decompose had theirs already.
+- **Step 4, time away and the VIPs the player directs (2026-12-29).** `Session` knows up to which real moment its
+  diner has been played, and catches up with any gap of a minute or more, on opening and between frames; a tab
+  closed after hours hidden is saved as of its last frame. The Sous-Chef and the Glutton can be told what to do
+  (`offers.ts`); the Sous-Chef helps by itself as it leaves, no longer as it sits down. Save version 29.
+  Selling away from the game is within 0.8 to 1.3 of the live rate in a new diner (tested).
+- **Step 5, the full frenzy (2026-12-29).** The prototype's flag is gone: the meter is on for everyone, saved and
+  checked on loading (save version 30), and a frenzy brings twice as many specials. The meter and the VIPs' buttons
+  share one column at the top. **Open:** the art is a placeholder, and full seats still keep a frenzy from serving
+  many more zombies.
+- **Step 6a, recipe challenges (2026-12-29).** Levels no longer teach recipes: a book teaches its first, and each of
+  the other 57 has a challenge of one of five kinds. A test follows every book's challenges to check that all can be
+  done with the books up to it. "Hold a frenzy for 3 minutes" from the draft can't be done (2½ minutes is the most),
+  so those ask for 75 to 100 seconds. Save version 31.
+- **Step 6b, chef hats (2026-12-29).** Three a dish, kept in the save (version 32) rather than worked out from the
+  servings, so that a change of targets never takes one away. A bot with all favorites out feeds one fan 12 times an
+  hour in the early preset and about 60 in the endgame, which set the later books' challenges.
+- **A flaky test from step 2, fixed with step 4.** Two browser tests measured a zombie as a 52 px frame, but one in
+  ten is a special now, and some of those are taller. They make it a Plain Morty first (`makePlain`).
+- **Whole-codebase review (2026-12-29).** What a notice says about an event is in one place (`ui/notices.ts`), and
+  the list of VIPs "whose effect is built" is gone, as all are. Left for later: splitting `customers.ts` (TECH_DEBT).
+- **Step 7, decor, planned only (2026-12-30).** Nothing is built: the user is out of PixelLab generations and wants to
+  go on with the next step. What was decided and 20 pieces in words are in [plans/decor.md](plans/decor.md).
+- **Step 8a, the quest board's look (2027-01-01).** Three rounds of a free mockup. The user turned down a coffin and a
+  zombie as the quest giver, and chose, for now, a notice board opened from a top hat on a HUD shelf, with the human
+  grave keeper Digby beside it. All its art is drawn by code and is a placeholder.
+- **Step 8b, quests in the rules (2027-01-01).** `src/sim/quests.ts`. What a quest asks for follows from how many
+  zombies the diner can serve, so "about 15 minutes" holds in a small diner and a big one. Quests draw from a random
+  sequence of their own, so they don't change who comes in. Levels cost more, measured with a bot: about two thirds of
+  XP comes from quests from level 6 on ([the table](plans/quest-board.md)). Save version 33: older saves are discarded.
+- **Steps 8c and 8d, the quest board and its story (2027-01-01).** One commit, because the board's first visit is the
+  story's first chapter. `src/game/ui/quests/`, and the hat on a third HUD shelf. Drawn from the same quests, the screen
+  has the same pixels as the approved mockup on a computer and an upright phone. Sideways 20 differ, on purpose: "Story
+  3" instead of "Story 3/6", or +2430 XP does not fit beside it. A test puts every quest and every line of Digby's into
+  15 window sizes; it found words that ran over on phones and a board wider than a 360 px screen. Dev mode has a Finish
+  quests button to play through the story.

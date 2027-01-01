@@ -1,9 +1,12 @@
 import { DIRECTION_NAMES } from './grid';
 import { canFace, FURNITURE_SETS, ITEM_KINDS, type PlacedItem } from './items';
+import { CHALLENGES } from './challenges';
 import { BOOK_IDS } from './books';
+import { BUBBLE_KINDS, type Frenzy } from './frenzy';
 import type { GuestBook } from './guests';
 import { LOOKS } from './looks';
 import { DISH_IDS } from './dishes';
+import { CHAPTERS, QUEST_KINDS, QUEST_SIZES, type QuestBoard } from './quests';
 import { RECIPE_IDS } from './recipes';
 import { SECRET_DISH_IDS } from './secretDishes';
 import { NODE_IDS } from './skillNodes';
@@ -14,9 +17,9 @@ import { CUSTOMER_STAGES, type Customer } from './customers';
 import { CUSTOMER_KINDS } from './vips';
 
 /** Bump whenever GameState's shape changes. Older saves are discarded (no migrations before release). */
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 33;
 
-/** What is written to storage. savedAtMs is real wall-clock time, kept for offline catch-up (docs/future-work.md). */
+/** What is written to storage. savedAtMs is real wall-clock time, so that the diner can catch up with the time since (away.ts). */
 export interface SaveData {
   version: number;
   savedAtMs: number;
@@ -82,7 +85,72 @@ function isGameState(value: unknown): value is GameState {
     (value.bellRungMs === null || isNonNegativeNumber(value.bellRungMs)) &&
     isStats(value.stats) &&
     isGuestBook(value.guests) &&
+    isFrenzy(value.frenzy) &&
+    isTally(value.hats, RECIPE_IDS) &&
+    isRecord(value.challenges) &&
+    Object.entries(value.challenges).every(
+      ([id, now]) => isOneOf(Object.keys(CHALLENGES), id) && isNonNegativeNumber(now),
+    ) &&
+    Array.isArray(value.servedAtMs) &&
+    value.servedAtMs.every(isNonNegativeNumber) &&
+    isQuestBoard(value.quests) &&
     isUint32(value.rngState)
+  );
+}
+
+function isQuestBoard(value: unknown): value is QuestBoard {
+  if (!isRecord(value)) return false;
+  const { onBoard, chaptersDone, toTell } = value;
+  return (
+    isRecord(onBoard) &&
+    QUEST_SIZES.every((size) => isQuest(onBoard[size])) &&
+    isPositiveInteger(value.nextId) &&
+    isNonNegativeNumber(chaptersDone) &&
+    chaptersDone <= CHAPTERS.length &&
+    Array.isArray(toTell) &&
+    toTell.every(
+      (telling) =>
+        isRecord(telling) &&
+        isChapter(telling.chapter) &&
+        isOneOf(['before', 'after'], telling.part),
+    ) &&
+    isUint32(value.rngState)
+  );
+}
+
+const isChapter = (value: unknown): boolean => isPositiveInteger(value) && value <= CHAPTERS.length;
+
+function isQuest(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isPositiveInteger(value.id) &&
+    isRecord(value.goal) &&
+    isOneOf(QUEST_KINDS, value.goal.kind) &&
+    (value.goal.kind !== 'dish' || isOneOf(RECIPE_IDS, value.goal.dish)) &&
+    isPositiveInteger(value.need) &&
+    isNonNegativeNumber(value.have) &&
+    (value.chapter === null || isChapter(value.chapter)) &&
+    typeof value.isReported === 'boolean'
+  );
+}
+
+function isFrenzy(value: unknown): value is Frenzy {
+  return (
+    isRecord(value) &&
+    (['meter', 'full', 'lastedMs', 'pops', 'combo'] as const).every((key) =>
+      isNonNegativeNumber(value[key]),
+    ) &&
+    typeof value.isOn === 'boolean' &&
+    isPositiveInteger(value.nextBubbleId) &&
+    Array.isArray(value.bubbles) &&
+    value.bubbles.every(
+      (bubble) =>
+        isRecord(bubble) &&
+        isPositiveInteger(bubble.id) &&
+        isPositiveInteger(bubble.customerId) &&
+        isOneOf(BUBBLE_KINDS, bubble.kind) &&
+        isNonNegativeNumber(bubble.ageMs),
+    )
   );
 }
 
@@ -94,8 +162,17 @@ function isGuestBook(value: unknown): value is GuestBook {
         isOneOf(LOOKS, look) &&
         isRecord(guest) &&
         isPositiveInteger(guest.visits) &&
+        isNonNegativeNumber(guest.fed) &&
         typeof guest.isNew === 'boolean',
     )
+  );
+}
+
+/** Counts by id, where only what was counted has one. */
+function isTally(value: unknown, ids: readonly string[]): boolean {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(([id, count]) => isOneOf(ids, id) && isPositiveInteger(count))
   );
 }
 
@@ -105,10 +182,8 @@ function isStats(value: unknown): value is LifetimeStats {
     Object.entries(newStats()).every(
       ([key, start]) => typeof start !== 'number' || isNonNegativeNumber(value[key]),
     ) &&
-    isRecord(value.dishesCooked) &&
-    Object.entries(value.dishesCooked).every(
-      ([id, times]) => isOneOf(RECIPE_IDS, id) && isPositiveInteger(times),
-    )
+    isTally(value.dishesCooked, RECIPE_IDS) &&
+    isTally(value.dishesServed, DISH_IDS)
   );
 }
 
@@ -146,6 +221,7 @@ function isCustomer(value: unknown): value is Customer {
   return (
     isWalker(value) &&
     isOneOf(CUSTOMER_KINDS, value.kind) &&
+    isOneOf(LOOKS, value.look) &&
     isOneOf(CUSTOMER_STAGES, value.stage) &&
     isIdOrNull(value.chairId) &&
     isOneOf(DISH_IDS, value.order) &&
@@ -154,7 +230,8 @@ function isCustomer(value: unknown): value is Customer {
     isNonNegativeNumber(value.eatingMs) &&
     isNonNegativeNumber(value.doorMs) &&
     (value.pot === null || isPot(value.pot)) &&
-    isNonNegativeNumber(value.potWaitMs)
+    isNonNegativeNumber(value.potWaitMs) &&
+    typeof value.offers === 'boolean'
   );
 }
 

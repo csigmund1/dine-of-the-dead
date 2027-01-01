@@ -66,10 +66,11 @@ describe('save data', () => {
     ['a stat missing', { stats: { ...newStats(), tips: undefined } }],
     ['a negative stat', { stats: { ...newStats(), tips: -1 } }],
     ['an unknown dish cooked', { stats: { ...newStats(), dishesCooked: { toast: 1 } } }],
+    ['an unknown dish served', { stats: { ...newStats(), dishesServed: { toast: 1 } } }],
     ['no guest book', { guests: undefined }],
-    ['an unknown guest', { guests: { ghost: { visits: 1, isNew: true } } }],
-    ['a guest who never came', { guests: { zombie: { visits: 0, isNew: true } } }],
-    ['a guest neither new nor not', { guests: { zombie: { visits: 1 } } }],
+    ['an unknown guest', { guests: { ghost: { visits: 1, fed: 0, isNew: true } } }],
+    ['a guest who never came', { guests: { zombie: { visits: 0, fed: 0, isNew: true } } }],
+    ['a guest neither new nor not', { guests: { zombie: { visits: 1, fed: 0 } } }],
   ])('returns null for %s', (_, wrong) => {
     const state = { ...createInitialState(), ...wrong };
     expect(deserialize(JSON.stringify({ version: SAVE_VERSION, savedAtMs: 0, state }))).toBeNull();

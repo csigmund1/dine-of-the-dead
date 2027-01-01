@@ -3,9 +3,15 @@ import './hud.css';
 import { SHOP } from '../../sim/catalog';
 import type { BookId } from '../../sim/books';
 import type { Unlocks } from '../../sim/levels';
-import { RECIPES } from '../../sim/recipes';
 import { countOf } from '../format';
+import type { AwayReport } from '../../sim/away';
+import type { Choice, Offer } from '../../sim/offers';
+import { zombieName } from '../zombieEntries';
+import type { Frenzy } from '../../sim/frenzy';
 import { button, choiceList, el } from './dom';
+import { awayView } from './awayView';
+import { offerPortrait, OfferTags, optionWords } from './offers';
+import { FrenzyMeter } from './frenzyMeter';
 import { BookcaseView, type BookcaseActions, type BookcaseStatus } from './bookcase/bookcaseView';
 import { BrainView, type BrainActions } from './brain/brainView';
 import type { BrainStatus } from './brain/brainWords';
@@ -14,6 +20,8 @@ import {
   type EncyclopediaActions,
   type ScrapbookContent,
 } from './encyclopedia/encyclopediaView';
+import { QuestView, type QuestActions } from './quests/questView';
+import type { QuestStatus } from './quests/status';
 import { booksOnHud, forSale } from './shelf/parcel';
 import type { ShopStatus } from './shop/goods';
 import { ShopView, type ShopActions } from './shop/shopView';
@@ -29,10 +37,15 @@ export interface HudStatus
   skills: BrainStatus;
   /** What the shop shows; only asked for while it is open. */
   shop: () => ShopStatus;
+  /** What the quest board shows; only asked for while it is open. */
+  quests: () => QuestStatus;
   /** What is selected in Edit mode, for the Sell tag. */
   forSale: ForSale | null;
   /** Who has been in, and the stats; only asked for while the scrapbook is open. */
   scrapbook: () => ScrapbookContent;
+  frenzy: Frenzy;
+  /** The VIPs that can be told what to do. */
+  offers: readonly Offer[];
 }
 
 /** Callbacks for the HUD's buttons. */
@@ -43,7 +56,9 @@ export interface HudActions
     BookcaseActions,
     BrainActions,
     ShopActions,
-    EncyclopediaActions {
+    EncyclopediaActions,
+    QuestActions {
+  onChoose: (customerId: number, choice: Choice) => void;
   /** Dev mode cheats; the buttons only exist when these are given. */
   dev?: DevActions;
 }
@@ -52,6 +67,8 @@ export interface DevActions {
   onAddCoins: () => void;
   onLevelUp: () => void;
   onMeetEveryone: () => void;
+  onFillMeter: () => void;
+  onFinishQuests: () => void;
   /** The ready-made restaurant being played, or null for the player's own. */
   preset: PresetId | null;
   onPreset: (preset: PresetId | null) => void;
@@ -70,18 +87,21 @@ const BANNER_MS = 4000;
 /**
  * The HTML layer over the game: the shelves in the bottom corners (shelf/shelfView.ts), the panels
  * (a counter's food), the cookbook (bookcase/bookcaseView.ts), the skill tree (brain/brainView.ts),
- * the shop (shop/shopView.ts), the zombie scrapbook (encyclopedia/encyclopediaView.ts) and the
+ * the shop (shop/shopView.ts), the quest board (quests/questView.ts), the zombie scrapbook (encyclopedia/encyclopediaView.ts) and the
  * level-up banner. Holds no game rules; it shows what it is given and reports clicks.
  */
 export class Hud {
   private readonly root: HTMLElement;
   private readonly shelves: ShelfView;
   private readonly sellTag: SellTag;
+  private readonly frenzyMeter = new FrenzyMeter();
+  private readonly offerTags = new OfferTags((offer) => this.openOffer(offer));
   /** The cookbook. */
   private readonly bookcase: BookcaseView;
   /** The skill tree. */
   private readonly brain: BrainView;
   private readonly shop: ShopView;
+  private readonly quests: QuestView;
   /** The zombies who have been in. */
   private readonly encyclopedia: EncyclopediaView;
   /** Whether the cookbook was opened by tapping a stove. */
@@ -92,15 +112,21 @@ export class Hud {
   /** Level-up banners, stacked so quick level-ups don't cover each other. */
   private readonly banners: HTMLElement;
 
-  constructor(parent: HTMLElement, actions: HudActions) {
+  constructor(
+    parent: HTMLElement,
+    private readonly actions: HudActions,
+  ) {
     this.root = el('div', { id: 'ui' });
     this.shelves = new ShelfView(actions);
     this.sellTag = new SellTag(actions);
     this.banners = el('div', { className: 'banners' });
-    this.root.append(this.shelves.root, this.sellTag.root, this.banners);
+    const top = el('div', { className: 'hud-top' });
+    top.append(this.frenzyMeter.root, this.offerTags.root);
+    this.root.append(top, this.shelves.root, this.sellTag.root, this.banners);
     this.bookcase = new BookcaseView(this.root, actions);
     this.brain = new BrainView(this.root, actions);
     this.shop = new ShopView(this.root, actions);
+    this.quests = new QuestView(this.root, actions);
     this.encyclopedia = new EncyclopediaView(this.root, actions);
     const { dev } = actions;
     if (dev) {
@@ -112,7 +138,10 @@ export class Hud {
         button('+100 coins', dev.onAddCoins),
         button('Level up', dev.onLevelUp),
         button('Meet everyone', dev.onMeetEveryone),
+        button('Fill meter', dev.onFillMeter),
+        button('Finish quests', dev.onFinishQuests),
       );
+      top.classList.add('under-cheats');
       this.root.append(cheats);
     }
     parent.append(this.root);
@@ -127,7 +156,10 @@ export class Hud {
     bookcase.update({ ...status, hud, onStove: this.onStove }, nowMs);
     this.brain.update(status.skills, nowMs);
     this.shop.update(status.coins, status.shop, nowMs);
+    this.quests.update(status.quests, nowMs);
     this.encyclopedia.update(status.scrapbook, nowMs);
+    this.frenzyMeter.update(status.frenzy);
+    this.offerTags.update(status.offers);
     this.sellTag.update(status.editing, status.forSale);
     this.shelves.update({ ...status, ...hud, booksOut: bookcase.isUp }, nowMs);
   }
@@ -135,7 +167,6 @@ export class Hud {
   /** Announces a new level and what it brought. */
   showLevelUp(level: number, unlocks: Unlocks): void {
     const gains = [`+${countOf(unlocks.brains, 'brain')}`];
-    for (const id of unlocks.recipes) gains.push(`New recipe: ${RECIPES[id].name}`);
     // Which book it is stays a surprise until the parcel is looked at.
     if (unlocks.books.length > 0) gains.push('A parcel has come for you');
     for (const kind of unlocks.items) gains.push(`New in the shop: ${SHOP[kind].name}`);
@@ -164,6 +195,12 @@ export class Hud {
     this.closeMenu();
     this.clearNotices(); // what was just bought would cover the merchant
     this.shop.show();
+  }
+
+  openQuests(): void {
+    this.closeMenu();
+    this.clearNotices(); // that a quest is done is on the board
+    this.quests.show();
   }
 
   /** The scrapbook of the zombies who have been in. */
@@ -200,6 +237,7 @@ export class Hud {
     this.menu = null;
     this.brain.close();
     this.shop.close();
+    this.quests.close();
     this.encyclopedia.close();
     this.onStove = onStove;
     this.bookcase.show();
@@ -210,13 +248,31 @@ export class Hud {
     this.openPanel('Counter', content);
   }
 
+  /** What the diner did while the player was away. */
+  openAway(report: AwayReport): void {
+    this.openPanel('While you were away', awayView(report));
+  }
+
   openBrain(): void {
     this.closeMenu();
     this.brain.show();
   }
 
-  /** A panel of choices; picking one closes it. */
-  private openMenu(title: string, options: MenuOption[]): void {
+  /** What a VIP can be told, beside its portrait. */
+  openOffer({ customer, choices }: Offer): void {
+    this.openMenu(
+      zombieName(customer.look),
+      choices.map((choice) => ({
+        ...optionWords(choice),
+        enabled: true,
+        onPick: () => this.actions.onChoose(customer.id, choice),
+      })),
+      offerPortrait(customer.look),
+    );
+  }
+
+  /** A panel of choices, under a picture if it has one; picking one closes it. */
+  private openMenu(title: string, options: MenuOption[], picture?: HTMLElement): void {
     const picks = options.map((option) => {
       const pick = button('', () => {
         this.closeMenu();
@@ -229,16 +285,16 @@ export class Hud {
       );
       return pick;
     });
-    this.openPanel(title, choiceList(...picks));
+    this.openPanel(title, choiceList(...picks), picture);
   }
 
   /** Replaces any open panel with a new one holding `list`, and a Close button. */
-  private openPanel(title: string, list: HTMLElement): void {
+  private openPanel(title: string, list: HTMLElement, picture?: HTMLElement): void {
     this.closeMenu();
     this.menu = el('div', { className: 'panel', role: 'dialog', 'aria-label': title });
     const close = button('Close', () => this.closeMenu());
     close.className = 'panel-close';
-    this.menu.append(el('h2', { textContent: title }), list, close);
+    this.menu.append(el('h2', { textContent: title }), ...(picture ? [picture] : []), list, close);
     this.root.append(this.menu);
   }
 
@@ -246,6 +302,7 @@ export class Hud {
     this.bookcase.close();
     this.brain.close();
     this.shop.close();
+    this.quests.close();
     this.encyclopedia.close();
     this.menu?.remove();
     this.menu = null;
@@ -255,6 +312,7 @@ export class Hud {
     this.bookcase.destroy();
     this.brain.destroy();
     this.shop.destroy();
+    this.quests.destroy();
     this.encyclopedia.destroy();
     this.root.remove();
   }

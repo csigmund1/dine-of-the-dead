@@ -46,7 +46,7 @@ describe('bonuses', () => {
 
   it('dishes cook faster, cost less and hold more, as the cookbook shows', () => {
     const state = wholeTree();
-    const terms = { cost: 9, cookMs: 41_400, servings: 9 }; // from 8.5 coins and 9.2 servings
+    const terms = { cost: 9, cookMs: 41_400, servings: 9, price: 2 }; // from 8.5 coins and 9.2 servings
     expect(dishTerms(state, 'brainBurger')).toEqual(terms);
     expect(cookbookPages(state, 'graveyardGrill')[0]).toMatchObject(terms);
     expect(dishTerms(state, 'brainBurger', 10_000).cookMs).toBe(6900); // dev mode's cook time too

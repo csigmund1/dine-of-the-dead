@@ -96,6 +96,7 @@ export function customerSprites(page: Page) {
     return window.__session!.state.customers.map((c) => ({
       id: c.id,
       kind: c.kind,
+      look: c.look,
       sprite: scene.probe.customerSprite(c.id),
     }));
   });
@@ -204,7 +205,7 @@ export async function leaveEditMode(page: Page): Promise<void> {
   await expect(editSign(page)).toHaveAttribute('aria-pressed', 'false');
 }
 
-/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 40 XP". */
+/** The jar on the shelf; its name is the level and XP, such as "Level 2, 0 of 160 XP". */
 export const jar = (page: Page) => page.getByRole('img', { name: /^Level/ });
 /** The coins on the shelf; their name is the whole total, such as "1,250 coins". */
 export const coinStack = (page: Page) => page.getByRole('img', { name: /coins$/ });
@@ -240,6 +241,12 @@ export function workers(page: Page): Promise<Worker[]> {
 export function customers(page: Page): Promise<Customer[]> {
   return page.evaluate(() => window.__session!.state.customers);
 }
+
+/** Makes the zombies in the diner Plain Mortys: some of the others have taller frames. */
+export const makePlain = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    for (const zombie of window.__session!.state.customers) zombie.look = 'zombie';
+  });
 
 /** One animation frame of trackFirstCustomer. */
 export interface CustomerFrame {
@@ -418,9 +425,9 @@ export async function expectAllPressable(dialog: Locator): Promise<void> {
 /** The cookbook: the bookcase, or a book open in front of it. */
 export const cookbook = (page: Page) => page.getByRole('dialog', { name: 'Cookbook' });
 
-/** A recipe's row in the open cookbook. */
+/** A known recipe's row in the open cookbook. (A locked one's challenge may name it too.) */
 export const cookbookRecipe = (page: Page, name: string) =>
-  cookbook(page).locator('.cookbook-recipe', { hasText: name });
+  cookbook(page).locator('.cookbook-recipe', { hasText: new RegExp(`^${name}\\.`) });
 
 /** Opens the book on the stand once it is there (the Grill comes out by itself). */
 export async function openBook(page: Page, name = 'The Graveyard Grill'): Promise<void> {
@@ -456,6 +463,17 @@ export async function openShop(page: Page): Promise<void> {
   await expect(inShop(page, 'Catalogue')).toBeVisible();
 }
 
+/** The quest board that Digby's hat opens. */
+export const quests = (page: Page) => page.getByRole('dialog', { name: 'Quests' });
+export const inQuests = (page: Page, name: string | RegExp) =>
+  quests(page).getByRole('button', { name });
+
+/** Opens the quest board and waits until it is in its place. */
+export async function openQuests(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Quests/ }).click();
+  await expect(inQuests(page, 'Close')).toBeVisible();
+}
+
 /** The zombie scrapbook that the jar opens. */
 export const guests = (page: Page) => page.getByRole('dialog', { name: 'Guests' });
 export const inGuests = (page: Page, name: string | RegExp) =>
@@ -468,5 +486,7 @@ export async function openGuests(page: Page): Promise<void> {
 }
 
 /** Presses a dev cheat, even under a window that covers it. */
-export const cheat = (page: Page, name: 'Level up' | '+100 coins' | 'Meet everyone') =>
-  page.getByRole('button', { name }).dispatchEvent('click');
+export const cheat = (
+  page: Page,
+  name: 'Level up' | '+100 coins' | 'Meet everyone' | 'Finish quests',
+) => page.getByRole('button', { name }).dispatchEvent('click');

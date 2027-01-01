@@ -1,0 +1,4 @@
+/* The quest board (questView.ts): one picture that fills the window, and see-through buttons on it. */
+.quests {
+  touch-action: manipulation;
+}

@@ -17,6 +17,7 @@ const BUSY = {
     zombiesServed: 12_316,
     platesServed: 12_981,
     dishesCooked: { brainBurger: 224, fingerFries: 118 },
+    dishesServed: {},
   },
   simTimeMs: 100_860_000,
 };

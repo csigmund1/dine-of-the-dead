@@ -179,7 +179,7 @@ test('a High Roller pays 100 times the tip in a burst of coins; others do not', 
   expect(errors).toEqual([]);
 });
 
-test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which dish', async ({
+test('a Sous-Chef takes 2 h off the dish picked in its window, and says which', async ({
   page,
 }) => {
   const errors = await startGame(page, '?dev&speed=4&vip=sous-chef');
@@ -203,9 +203,14 @@ test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which
   for (const { kind, sprite } of await customerSprites(page)) {
     expect({ kind, sprite }).toEqual({ kind: 'sous-chef', sprite: 'zombie-sous-chef' });
   }
-  await expect(page.locator('.notice-banner').last()).toHaveText(
-    /^The Sous-Chef cut 2 h off .+\.$/,
-  );
+  await page.getByRole('button', { name: 'The Sous-Chef: choose a dish' }).click();
+  const choices = page.getByRole('dialog', { name: 'The Sous-Chef' });
+  await expect(choices.locator('canvas')).toBeVisible();
+  await expect(choices.getByRole('button', { name: '2 more servings in the pot' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/vip-sous-chef-window.png' });
+  await choices.getByRole('button', { name: 'Ready 2h sooner' }).click();
+  await expect(page.locator('.notice-banner').last()).toHaveText(/^The Sous-Chef cut 2h off .+\.$/);
+  await expect(choices).toHaveCount(0);
   const [chef] = await customers(page);
   const chair = (await items(page)).find((i) => i.id === chef!.chairId)!;
   await shotAround(page, chair.tile, 'test-results/vip-sous-chef-seated.png', 380);
@@ -214,5 +219,24 @@ test('a Sous-Chef takes 2 h off the dish cooking as it sits down, and says which
   );
   expect(left).toBe(3 * 3_600_000);
   await page.screenshot({ path: 'test-results/vip-sous-chef-notice.png' });
+  expect(errors).toEqual([]);
+});
+
+test('a Glutton eats the dish the player picks', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await startGame(page, '?dev&preset=late');
+  await noArrivals(page);
+  await page.evaluate(() => {
+    window.__session!.state.workers = [];
+  });
+  await seat(page, { kind: 'glutton', look: 'zombie-glutton', offers: true, stage: 'waiting' });
+  await page.getByRole('button', { name: 'The Glutton: choose a dish' }).click();
+  const choices = page.getByRole('dialog', { name: 'The Glutton' });
+  await expect(choices.locator('canvas')).toBeVisible();
+  await page.screenshot({ path: 'test-results/vip-glutton-window.png' });
+  await choices.getByRole('button', { name: /^Moldy Grilled Cheese/ }).click();
+  await expect.poll(async () => (await customers(page))[0]?.order).toBe('moldyGrilledCheese');
+  expect((await customers(page))[0]!.servings).toBeGreaterThanOrEqual(5);
+  await expect(page.getByRole('button', { name: /choose a dish/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

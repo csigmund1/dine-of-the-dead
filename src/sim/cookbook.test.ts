@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK_IDS, BOOKS, recipesTaught } from './books';
+import { BOOK_IDS, BOOKS } from './books';
 import { cookbookPages, cookbookShelf, isOwned } from './cookbook';
 import { stoves } from './kitchen';
 import { gainXp, grantCoins } from './ledger';
@@ -47,38 +47,26 @@ describe('buying a book', () => {
     expect(poor.ownedBooks).toEqual(['graveyardGrill']);
   });
 
-  it('pays, and teaches the recipes up to the current level at once', () => {
+  it('pays, teaches its first recipe and opens the challenges for the others', () => {
     const state = reachedLevel(4);
     state.coins = BOOKS.deadOfMorning.price + 5;
     expect(buyBook(state, 'deadOfMorning')).toBe('ok');
     expect(state.coins).toBe(5);
     expect(state.ownedBooks).toContain('deadOfMorning');
-    const taught = recipesTaught(['deadOfMorning'], 4);
-    expect(taught.length).toBeGreaterThan(1);
-    for (const id of taught) expect(state.knownRecipes).toContain(id);
+    const [first, ...others] = BOOKS.deadOfMorning.recipes;
+    expect(state.knownRecipes).toContain(first);
+    for (const id of others) expect(state.challenges[id]).toBe(0);
   });
 
-  it('then teaches its later recipes as levels are reached', () => {
-    const state = reachedLevel(2);
-    grantCoins(state, 1000);
-    buyBook(state, 'deadOfMorning');
-    const later = BOOKS.deadOfMorning.recipes.find((r) => RECIPES[r].level === 3)!;
-    expect(state.knownRecipes).not.toContain(later);
-    gainXp(state, xpForLevel(3) - state.xp);
-    tick(state);
-    expect(state.knownRecipes).toContain(later);
-  });
-
-  it('levels teach nothing from books not owned', () => {
-    const state = reachedLevel(6);
-    expect(state.knownRecipes).toEqual(recipesTaught(['graveyardGrill'], 6));
+  it('levels teach nothing', () => {
+    expect(reachedLevel(6).knownRecipes).toEqual(['brainBurger']);
   });
 });
 
 describe('the cookbook shelf', () => {
   it('lists the books owned and on sale, with how many of their recipes are known', () => {
     expect(cookbookShelf(reachedLevel(2))).toEqual([
-      { id: 'graveyardGrill', result: 'owned', learned: 3 },
+      { id: 'graveyardGrill', result: 'owned', learned: 1 },
       { id: 'deadOfMorning', result: 'notEnoughCoins', learned: 0 },
     ]);
   });
@@ -116,6 +104,9 @@ describe('a book’s pages', () => {
     expect(pages[0]).toEqual({
       id: 'brainBurger',
       known: true,
+      challenge: null,
+      mastery: { hats: 0, served: 0, next: 240 },
+      price: 2,
       cost: 10,
       cookMs: 60_000,
       servings: 8,

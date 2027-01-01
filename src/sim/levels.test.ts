@@ -10,8 +10,6 @@ import {
   xpForLevel,
   xpToNextLevel,
 } from './levels';
-import { BOOK_IDS, recipesTaught } from './books';
-import { RECIPE_IDS, RECIPES } from './recipes';
 import { createInitialState, runTicks, tick, type GameState } from './state';
 import {
   arrivalGap,
@@ -26,11 +24,12 @@ import {
 describe('the level curve', () => {
   it.each([
     [1, 0],
-    [2, 10],
-    [3, 50],
-    [4, 140],
-    [5, 300],
-    [6, 550],
+    [2, 40],
+    [3, 200],
+    [4, 560],
+    [9, 8160],
+    [10, 11_400], // from here on each costs 360 more than the last
+    [11, 15_000],
   ])('level %i needs %i XP in total', (level, xp) => {
     expect(xpForLevel(level)).toBe(xp);
   });
@@ -44,12 +43,12 @@ describe('the level curve', () => {
 
   it.each([
     [0, 1],
-    [9, 1],
-    [10, 2],
-    [49, 2],
-    [50, 3],
-    [549, 5],
-    [550, 6],
+    [39, 1],
+    [40, 2],
+    [199, 2],
+    [200, 3],
+    [11_399, 9],
+    [11_400, 10],
   ])('%i XP is level %i', (xp, level) => {
     expect(levelForXp(xp)).toBe(level);
   });
@@ -64,12 +63,12 @@ describe('the level curve', () => {
 
 describe('progress within a level', () => {
   it.each([
-    [0, 1, 0, 10],
-    [9, 1, 9, 10],
-    [10, 2, 0, 40], // a new level starts from nothing
-    [30, 2, 20, 40],
-    [50, 2, 40, 40], // reached, but the level is only granted at the end of the tick
-    [5, 2, 0, 40],
+    [0, 1, 0, 40],
+    [39, 1, 39, 40],
+    [40, 2, 0, 160], // a new level starts from nothing
+    [60, 2, 20, 160],
+    [200, 2, 160, 160], // reached, but the level is only granted at the end of the tick
+    [5, 2, 0, 160],
   ])('%i XP at level %i is %i of %i', (xp, level, earned, needed) => {
     expect(levelProgress({ xp, level })).toEqual({ earned, needed });
   });
@@ -103,13 +102,13 @@ describe('levelling up', () => {
     expect(state.brains).toBe(0);
   });
 
-  it('reaching a level grants brains, teaches its recipes and is reported', () => {
+  it('reaching a level grants brains and is reported', () => {
     const state = createInitialState();
-    expect(gain(state, 10)).toEqual([
-      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2, ['graveyardGrill']) },
+    expect(gain(state, xpForLevel(2))).toEqual([
+      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2) },
     ]);
     expect(state.brains).toBe(3);
-    expect(state.knownRecipes).toEqual(['brainBurger', 'fingerFries', 'wormHotdog']);
+    expect(state.knownRecipes).toEqual(['brainBurger']); // challenges teach recipes
   });
 
   it('a big gain passes several levels, each granted and reported in order', () => {
@@ -117,37 +116,24 @@ describe('levelling up', () => {
     const events = gain(state, xpForLevel(6));
     expect(events.map((e) => e.kind === 'levelUp' && e.level)).toEqual([2, 3, 4, 5, 6]);
     expect(state.brains).toBe(totalBrainsAt(6));
-    expect(state.knownRecipes).toEqual(recipesTaught(['graveyardGrill'], 6));
   });
 
-  it('each recipe unlocks at its own level, once its book is owned', () => {
-    for (const id of RECIPE_IDS) {
-      expect(unlocksAt(RECIPES[id].level, BOOK_IDS).recipes).toContain(id);
-      expect(unlocksAt(RECIPES[id].level, []).recipes).not.toContain(id);
-    }
-    expect(unlocksAt(3, ['graveyardGrill'])).toEqual({
+  it('a level brings brains and what goes on sale at it', () => {
+    expect(unlocksAt(3)).toEqual({
       brains: brainsFor(3),
-      recipes: ['toenailChips', 'batWingNuggets'],
       books: [],
       items: ['sink'],
       expansion: true,
       staffSlot: true,
     });
-    expect(unlocksAt(4, []).staffSlot).toBe(false);
-    expect(unlocksAt(4, []).books).toEqual(['sweetRotSweets']);
-  });
-
-  it('a recipe already known is not learned twice', () => {
-    const state = createInitialState();
-    state.knownRecipes.push('fingerFries');
-    gain(state, 10);
-    expect(state.knownRecipes).toEqual(['brainBurger', 'fingerFries', 'wormHotdog']);
+    expect(unlocksAt(4).staffSlot).toBe(false);
+    expect(unlocksAt(4).books).toEqual(['sweetRotSweets']);
   });
 
   it('XP to the next level is exactly what reaches it', () => {
     const state = createInitialState();
     gain(state, 3);
-    expect(xpToNextLevel(state)).toBe(7);
+    expect(xpToNextLevel(state)).toBe(37);
     expect(gain(state, xpToNextLevel(state))).toHaveLength(1);
     expect(state.level).toBe(2);
   });
@@ -165,9 +151,7 @@ describe('levelling up', () => {
     startCooking(state, stoveOf(state).id, 'brainBurger', 3000);
     runUntil(state, () => hasStarted(stoveOf(state).job));
     const events = runTicks(state, ticksFor(3000));
-    expect(events).toEqual([
-      { kind: 'levelUp', level: 2, unlocks: unlocksAt(2, ['graveyardGrill']) },
-    ]);
+    expect(events).toEqual([{ kind: 'levelUp', level: 2, unlocks: unlocksAt(2) }]);
   });
 });
 

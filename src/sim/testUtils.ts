@@ -132,7 +132,7 @@ export const pays = (
   waitedMs: number,
   kind: CustomerKind = 'normal',
 ): number => {
-  const { price, tip } = billOf(state, { kind, order, servings: 1, waitedMs });
+  const { price, tip } = billOf(state, { kind, look: 'zombie', order, servings: 1, waitedMs });
   return price + tip;
 };
 

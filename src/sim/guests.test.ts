@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createCustomer } from './customers';
+import { createCustomer, serveCustomer } from './customers';
 import { DOOR_TILE } from './grid';
 import { countVisit, hasNewGuest, lookAtGuest, meetEveryone } from './guests';
 import type { SimEvent } from './ledger';
 import { LOOKS } from './looks';
 import { deserialize, serialize } from './save';
 import { createInitialState, runTicks, type GameState } from './state';
-import { noArrivals } from './testUtils';
+import { noArrivals, seatZombie } from './testUtils';
 
 /** A Glutton that has just reached the door. */
 function gluttonAtTheDoor(state: GameState, id = state.nextCustomerId++) {
@@ -28,7 +28,15 @@ describe('the guest book', () => {
     expect(metIn(runTicks(state, 1))).toEqual(['zombie-glutton']);
     expect(metIn(runTicks(state, 600))).toEqual([]);
     expect(state.customers).toEqual([]);
-    expect(state.guests).toEqual({ 'zombie-glutton': { visits: 1, isNew: true } });
+    expect(state.guests).toEqual({ 'zombie-glutton': { visits: 1, fed: 0, isNew: true } });
+  });
+
+  it('counts how often each was fed', () => {
+    const state = emptyDiner();
+    const zombie = { ...seatZombie(state), look: 'zombie-cop' as const };
+    serveCustomer(state, zombie);
+    serveCustomer(state, zombie);
+    expect(state.guests['zombie-cop']?.fed).toBe(2);
   });
 
   it('counts the next one of the same look, which is no longer a first meeting', () => {
@@ -43,10 +51,10 @@ describe('the guest book', () => {
   it('has someone new until the player looks, and not again on the next visit', () => {
     const state = emptyDiner();
     expect(hasNewGuest(state)).toBe(false);
-    countVisit(state, [], { id: 1, kind: 'glutton' });
+    countVisit(state, [], { look: 'zombie-glutton' });
     expect(hasNewGuest(state)).toBe(true);
     lookAtGuest(state, 'zombie-glutton');
-    countVisit(state, [], { id: 2, kind: 'glutton' });
+    countVisit(state, [], { look: 'zombie-glutton' });
     expect(hasNewGuest(state)).toBe(false);
   });
 
@@ -57,13 +65,13 @@ describe('the guest book', () => {
     lookAtGuest(state, 'zombie-glutton');
     const loaded = deserialize(serialize(state, 0))!.state;
     expect(metIn(runTicks(loaded, 5))).toEqual([]);
-    expect(loaded.guests).toEqual({ 'zombie-glutton': { visits: 1, isNew: false } });
+    expect(loaded.guests).toEqual({ 'zombie-glutton': { visits: 1, fed: 0, isNew: false } });
   });
 
   it('lets dev mode meet everyone, without counting anyone again', () => {
     const state = emptyDiner();
-    countVisit(state, [], { id: 1, kind: 'glutton' });
-    countVisit(state, [], { id: 2, kind: 'glutton' });
+    countVisit(state, [], { look: 'zombie-glutton' });
+    countVisit(state, [], { look: 'zombie-glutton' });
     meetEveryone(state);
     expect(Object.keys(state.guests).sort()).toEqual([...LOOKS].sort());
     expect(state.guests['zombie-glutton']?.visits).toBe(2);

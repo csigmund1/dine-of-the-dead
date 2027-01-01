@@ -1,0 +1,42 @@
+/* The frenzy meter (frenzyMeter.ts), a placeholder. */
+.frenzy {
+  width: min(320px, 70vw);
+  text-align: center;
+  font-size: 13px;
+  text-shadow: 0 1px 2px #1a1420;
+}
+.frenzy-bar {
+  position: relative;
+  height: 14px;
+  background: #1a1420ee;
+  border: 2px solid #5a4f66;
+}
+.frenzy-fill {
+  height: 100%;
+  background: #8fd16a;
+}
+.frenzy-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e8e2d6;
+}
+.frenzy[data-tier='2'] .frenzy-fill {
+  background: #f0cf4e;
+}
+.frenzy[data-tier='3'] .frenzy-fill {
+  background: #ee8a3a;
+}
+.frenzy[data-tier='frenzy'] .frenzy-fill {
+  background: #e0554a;
+}
+.frenzy[data-tier='frenzy'] .frenzy-words {
+  font-size: 18px;
+  font-weight: bold;
+  color: #f2d060;
+}
+/* The window glows while a frenzy is on. */
+#ui:has(.frenzy[data-tier='frenzy']) {
+  box-shadow: inset 0 0 90px #e0554a99;
+}

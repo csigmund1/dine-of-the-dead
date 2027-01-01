@@ -102,15 +102,28 @@ export function drawTag(
   drawText(fill, text, x + 4, y + 2, disabled ? '#3a3632' : '#2a1f33', { bold });
 }
 
-/** A red sticker, its middle at `centre`: something new, not looked at yet. */
-export function drawSticker(fill: Fill, centre: number, y: number): void {
-  const w = textWidth('New') + 6;
+const STICKERS = {
+  /** Something not looked at yet. */
+  New: { face: '#d8504a', edge: '#9e2834' },
+  /** Something to collect. */
+  Done: { face: '#5a7f3a', edge: '#35552f' },
+};
+
+/** A sticker, its middle at `centre`. */
+export function drawSticker(
+  fill: Fill,
+  centre: number,
+  y: number,
+  text: keyof typeof STICKERS = 'New',
+): void {
+  const { face, edge } = STICKERS[text];
+  const w = textWidth(text) + 6;
   const x = Math.round(centre - w / 2);
   fill(x, y, w, 11, INK);
   fill(x - 1, y + 1, w + 2, 9, INK);
-  fill(x, y + 1, w, 9, '#d8504a');
-  fill(x, y + 9, w, 1, '#9e2834');
-  drawText(fill, 'New', x + 3, y + 2, PAPER);
+  fill(x, y + 1, w, 9, face);
+  fill(x, y + 9, w, 1, edge);
+  drawText(fill, text, x + 3, y + 2, PAPER);
 }
 
 /** The ring round the button the keyboard is on. */
