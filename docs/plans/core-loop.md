@@ -167,7 +167,7 @@ The aim is that new dishes earn coins and old dishes earn XP, since a quest's XP
 5. **Built with placeholder art.** The full frenzy, finished before what follows.
 6. **Built, the hats with placeholder art.** Recipe challenges, then chef hats.
 7. **Planned in words, waiting for its art.** Decor: [decor.md](decor.md) (user, 2026-12-29).
-8. **Being built.** The quest board and its story: [quest-board.md](quest-board.md).
+8. **Done, with placeholder art.** The quest board and its story: [quest-board.md](quest-board.md).
 9. Seeds and the grow room, with seeds as quest rewards.
 
 ### The prototype (step 1)

@@ -152,11 +152,18 @@ test('the keyboard reaches every shelf button in order, and only those', async (
   await startGame(page, '');
   await drawn(page);
   const names: (string | null)[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab');
     names.push(await page.evaluate(() => document.activeElement!.getAttribute('aria-label')));
   }
-  expect(names).toEqual(['Guests', 'Edit', 'Shop', 'Cookbook', 'Brains, 0 points to spend']);
+  expect(names).toEqual([
+    'Quests, Digby has something to say',
+    'Guests',
+    'Edit',
+    'Shop',
+    'Cookbook',
+    'Brains, 0 points to spend',
+  ]);
   await shelfShot(page, 'right', 'hud-focus.png');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Brain' })).toBeVisible();

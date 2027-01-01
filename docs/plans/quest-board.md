@@ -1,6 +1,7 @@
 # Quest board and story (step 8 of the core loop)
 
-The look is approved (2027-01-01) and the rules are built (8b); the screen (8c) and the story's lines on it (8d) come next.
+**Built (2027-01-01), all steps.** The user approved the look for now and will come back to it. What the game does is in
+[design.md](../design.md) (Quests); this is how it was decided.
 
 ## Decided by the user (2026-12-30)
 

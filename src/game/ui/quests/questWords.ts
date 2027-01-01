@@ -1,5 +1,6 @@
 import { dishInfo } from '../../../sim/dishes';
-import { CHAPTERS, type Quest, type QuestKind, type Telling } from '../../../sim/quests';
+import { formatCoins } from '../../format';
+import { type Quest, type QuestKind, type Telling } from '../../../sim/quests';
 
 /** What the quest board says: the notices, and the grave keeper who puts them up. */
 
@@ -9,7 +10,7 @@ export const QUEST_GIVER = 'Digby Graves';
 const TITLES: Record<QuestKind, readonly string[]> = {
   dish: ['A quick wake', "Mrs. Moss's third funeral", 'Last orders', "The gravediggers' lunch"],
   zombies: ['The whole cemetery', 'A crowded plot', 'Open casket, open bar'],
-  specials: ['A guest list of oddities', 'The far corner of the graveyard', 'Odd fellows'],
+  specials: ['A guest list of oddities', 'The far corner', 'Odd fellows'],
   favorites: ['Last requests', 'As the will says', 'Just how they liked it'],
   bubbles: ['Cheer up the mourners', 'A few last words'],
   frenzies: ['A lively procession', 'Wake the neighbors'],
@@ -73,7 +74,7 @@ const STORY: readonly Chapter[] = [
     title: 'The quiet grave',
     before: [
       'You asked about the grave that never opened. You did not? I heard you think it.',
-      'It is my grandfather. He taught me the trade. Everyone else got up. Not him.',
+      'My grandfather. He taught me the trade. Everyone else got up. Not him.',
       'Fill the place with odd company. He always liked odd company.',
     ],
     after: [
@@ -85,7 +86,7 @@ const STORY: readonly Chapter[] = [
     title: 'The last wake',
     before: [
       'One more wake. His. He never had a proper one, we were too busy digging.',
-      'He was a plain man. Brain Burgers, as many as you can. And leave the door open.',
+      'He was a plain man. Brain Burgers, then. And leave the door open.',
     ],
     after: [
       'It was the smell that did it. He sat up and asked who was cooking.',
@@ -95,9 +96,7 @@ const STORY: readonly Chapter[] = [
   },
 ];
 
-export const CHAPTER_COUNT = CHAPTERS.length;
-
-/** What the board says in the story's empty hours. */
+/** What he says to pass the time. */
 const IDLE = [
   'Take your time. My clients have plenty.',
   'You are the first person I have met all week with a pulse.',
@@ -110,7 +109,7 @@ const PAID = [
 const SWAPPED = ['Too grim? I will find you another.', 'Quite right. They would not have tipped.'];
 
 const pick = (list: readonly string[], n: number): string => list[n % list.length] ?? '';
-/** What he says to pass the time, when he pays and when a quest is swapped; `n` picks one. */
+/** `n` picks one. */
 export const idleLine = (n: number): string => pick(IDLE, n);
 export const paidLine = (n: number): string => pick(PAID, n);
 export const swappedLine = (n: number): string => pick(SWAPPED, n);
@@ -142,3 +141,6 @@ export function questTask({ goal, need }: Pick<Quest, 'goal' | 'need'>): string 
 /** What Digby has to say about a chapter, a note at a time. */
 export const tellingLines = ({ chapter, part }: Telling): readonly string[] =>
   STORY[chapter - 1]?.[part] ?? [];
+
+export const shortOfCoins = (price: number, coins: number): string =>
+  `Another one costs ${formatCoins(price)} coins. You have ${formatCoins(coins)}. I can wait.`;

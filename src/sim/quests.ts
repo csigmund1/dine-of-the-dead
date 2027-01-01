@@ -233,6 +233,11 @@ export function hearTelling(state: GameState): void {
   state.quests.toTell.shift();
 }
 
+/** Dev mode: every quest on the board is done. */
+export function finishQuests({ quests }: GameState): void {
+  for (const quest of Object.values(quests.onBoard)) quest.have = quest.need;
+}
+
 function count(state: GameState, amount: (goal: QuestGoal) => number): void {
   for (const quest of Object.values(state.quests.onBoard))
     quest.have = Math.min(quest.need, quest.have + amount(quest.goal));

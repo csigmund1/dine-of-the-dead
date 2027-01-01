@@ -13,7 +13,7 @@ All numbers in this document are starting points for tuning, not final values.
 ## Restaurant HUD
 
 The controls stand on wooden shelves in the bottom corners
-([the shelf](plans/hud-baseline.md#the-shelf)): the level jar and the dinner bell
+([the shelf](plans/hud-baseline.md#the-shelf)): Digby's hat, the level jar and the dinner bell
 on the left; the Edit sign, shopping bag, cookbooks, brain and coins on the right.
 Hiring is in the shop, on the staff board; the shop also writes the coin total out in full.
 
@@ -534,6 +534,22 @@ nobody stays buried. He sells wakes instead, and the diner caters them.
   | 5   | 12    | The quiet grave    | 100 specials                   |
   | 6   | 15    | The last wake      | 200 Brain Burgers              |
 
+### The quest board
+
+Chosen by the user from three rounds of mockups, for now (2027-01-01, [plan](plans/quest-board.md); placeholder
+[art](../art/final/quests/README.md)).
+
+- **Digby's top hat** opens it, from a HUD shelf of its own over the level jar (on an upright phone under it, beside the
+  Edit sign). It wears a New sticker while Digby has something to tell, and a Done one while a quest can be collected.
+- **A parish notice board** comes down over the diner with the three notices nailed to it. Each has its size, what it
+  pays, what to do and how far it is, which goes on counting while the board is open. The story's has a black edge.
+- **Digby stands beside the board** and talks. On an upright or a very small phone he is a portrait on his note, and on
+  the lowest upright ones there is only the note.
+- **Collect** stamps a notice Paid; it drops off and the next is slapped up. **Swap** shows its price, and when the
+  player is short Digby says by how much.
+- **The story is told a line at a time.** The first time, the notices go up only after Digby has introduced himself. A
+  part that was not heard to its last line is told again the next time, also after the game was closed.
+
 ## Skill tree
 
 Designed and built 2026-12-15 (steps T1–T4 in `docs/build-plan.md`). All numbers
@@ -824,7 +840,7 @@ Moved into scope by the user, 2026-12-25, from the ideas in
 
 - A time-scale setting, for example 1 real hour = 2 seconds, so the whole
   loop can be tested quickly.
-- Cheat buttons: add coins, XP (to the next level). Brains come with levels.
+- Cheat buttons: add coins, XP (to the next level), finish the quests on the board, and a few more. Brains come with levels.
 
 ## Not in the game
 

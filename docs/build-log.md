@@ -752,3 +752,9 @@ pixels lower than in the approved mockup, so they show a zombie from the waist u
   zombies the diner can serve, so "about 15 minutes" holds in a small diner and a big one. Quests draw from a random
   sequence of their own, so they don't change who comes in. Levels cost more, measured with a bot: about two thirds of
   XP comes from quests from level 6 on ([the table](plans/quest-board.md)). Save version 33: older saves are discarded.
+- **Steps 8c and 8d, the quest board and its story (2027-01-01).** One commit, because the board's first visit is the
+  story's first chapter. `src/game/ui/quests/`, and the hat on a third HUD shelf. Drawn from the same quests, the screen
+  has the same pixels as the approved mockup on a computer and an upright phone. Sideways 20 differ, on purpose: "Story
+  3" instead of "Story 3/6", or +2430 XP does not fit beside it. A test puts every quest and every line of Digby's into
+  15 window sizes; it found words that ran over on phones and a board wider than a 360 px screen. Dev mode has a Finish
+  quests button to play through the story.

@@ -51,6 +51,7 @@ Decision records: [0001 pure sim](decisions/0001-pure-deterministic-sim.md) ·
 | [Brain art](../art/final/brain/README.md)                     | The skill tree's brain, its folds and how they are traced                           | Changing the brain screen, or moving a node       |
 | [Scrapbook art](../art/final/encyclopedia/README.md)          | The zombie scrapbook's cover, pages and photo mounts                                | Changing the zombie encyclopedia                  |
 | [Shop art](../art/final/shop/README.md)                       | The shop's merchant, counter and boards, and how each is used                       | Changing the shop screen                          |
+| [Quest board art](../art/final/quests/README.md)              | Digby and his hat, placeholders, and the script that draws them                     | Changing the quest board                          |
 | `.claude/agents/pixellab.md`                                  | The subagent that runs approved PixelLab calls                                      | Handing off PixelLab work                         |
 
 ## History

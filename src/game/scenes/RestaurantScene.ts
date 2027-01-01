@@ -15,6 +15,7 @@ import { fillMeter } from '../../sim/frenzy';
 import { gainXp, grantCoins, type SimEvent } from '../../sim/ledger';
 import { levelProgress, xpToNextLevel } from '../../sim/levels';
 import { itemAt } from '../../sim/occupancy';
+import { collectQuest, finishQuests, hearTelling, swapQuest } from '../../sim/quests';
 import { sellItem } from '../../sim/sell';
 import { buyBook, buyItem, expandFloor } from '../../sim/shop';
 import { buyNode, buyNodeCheck, resetCheck, resetCost, resetTree } from '../../sim/skillTree';
@@ -44,6 +45,7 @@ import { chosenWords } from '../ui/offers';
 import { counterView } from '../ui/counterView';
 import { statPages } from '../ui/encyclopedia/statLines';
 import { Hud, type DevActions } from '../ui/hud';
+import { questMark, questStatusOf } from '../ui/quests/status';
 import { forSaleOf, type ForSale } from '../ui/sell/sellWords';
 import { boughtNotice, type GoodId, type Piece } from '../ui/shop/goods';
 import { shopStatusOf } from '../ui/shop/status';
@@ -142,6 +144,10 @@ export class RestaurantScene extends Phaser.Scene {
       onBrains: () => this.hud.openBrain(),
       onBell: () => ringBell(this.session.state),
       onGuests: () => this.hud.openGuests(),
+      onQuests: () => this.hud.openQuests(),
+      onCollectQuest: (size) => collectQuest(this.session.state, size) > 0,
+      onSwapQuest: (size) => swapQuest(this.session.state, size) === 'ok',
+      onTold: () => hearTelling(this.session.state),
       onGuestSeen: (id) => lookAtGuest(this.session.state, id),
       onResetGame: () => {
         this.session.startOver(Date.now());
@@ -209,6 +215,8 @@ export class RestaurantScene extends Phaser.Scene {
         editing: this.editMode,
         bell: bellStatus(state),
         shop: () => shopStatusOf(this.session.state),
+        quests: () => questStatusOf(state),
+        questMark: questMark(state),
         forSale: this.itemForSale(),
         frenzy: state.frenzy,
         offers: offersNow(state),
@@ -256,6 +264,7 @@ export class RestaurantScene extends Phaser.Scene {
       onLevelUp: () => gainXp(state, xpToNextLevel(state)),
       onMeetEveryone: () => meetEveryone(state),
       onFillMeter: () => fillMeter(state),
+      onFinishQuests: () => finishQuests(state),
       preset: this.settings.preset,
       onPreset: (id) => window.location.assign(searchForPreset(window.location.search, id)),
     };
